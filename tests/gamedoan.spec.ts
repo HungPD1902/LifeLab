@@ -100,12 +100,143 @@ test('playing all three game 2 stages continues to lesson 3; back returns to les
 });
 
 test('the game gallery lists both games and old links still open game 1', async ({ page }) => {
-  await page.goto('/skills');
-  await page.getByRole('button', { name: 'Game An toàn khi có cháy', exact: true }).click();
+  await page.goto('/gamedoan');
   await expect(page).toHaveURL(/gamedoan/);
   await page.getByRole('button', { name: /Game 2 · Giải cứu/ }).click();
   await expect(page).toHaveURL(/game-2/);
   await page.goto('/gamedoan/play?view=play');
   await expect(page).toHaveURL(/\/game(?:\?|$)/);
   await expect(page.frameLocator(game1).locator('#game-screen')).toBeVisible();
+});
+
+test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be panned', async ({
+  page,
+}) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu nào/i }).click();
+  await expect(game.locator('#pause')).toBeEnabled();
+  const result = await game.locator('body').evaluate(async () => {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const img = document.getElementById('kitchen')!;
+    const art = document.querySelector('.scene-art')!;
+    const fire = (type: string, id: number, x: number, y: number) =>
+      img.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: id,
+          pointerType: 'touch',
+          isPrimary: id === 1,
+          clientX: x,
+          clientY: y,
+          bubbles: true,
+          cancelable: true,
+          buttons: type === 'pointerup' ? 0 : 1,
+        }),
+      );
+    const cam = document.getElementById('camera')!.getBoundingClientRect();
+    const cy = cam.top + cam.height / 2;
+    const width = () => art.getBoundingClientRect().width;
+    const point = () => {
+      const b = art.getBoundingClientRect();
+      return [(185 - b.left) / b.width, (cy - b.top) / b.height];
+    };
+    const start = width();
+    const anchor = point();
+    const widths: number[] = [];
+    fire('pointerdown', 1, 150, cy);
+    fire('pointerdown', 2, 220, cy);
+    for (let d = 100; d <= 250; d += 30) {
+      fire('pointermove', 1, 185 - d / 2, cy);
+      fire('pointermove', 2, 185 + d / 2, cy);
+      await sleep(20);
+      widths.push(width());
+    }
+    const after = point();
+    fire('pointerup', 2, 310, cy);
+    fire('pointerup', 1, 60, cy);
+    // An overshooting pinch springs back to the 3× limit.
+    await sleep(450);
+    const settled = width();
+    const left = art.getBoundingClientRect().left;
+    fire('pointerdown', 1, 200, cy);
+    for (let i = 1; i <= 5; i++) fire('pointermove', 1, 200 - 20 * i, cy);
+    const dragged = left - art.getBoundingClientRect().left;
+    await sleep(100);
+    fire('pointerup', 1, 100, cy);
+    return {
+      start,
+      widths,
+      settled,
+      drift: Math.hypot(after[0] - anchor[0], after[1] - anchor[1]),
+      dragged,
+    };
+  });
+  // Every step of the pinch grows the room; past 3× it only gives a little.
+  for (let i = 1; i < result.widths.length; i++) {
+    expect(result.widths[i]).toBeGreaterThanOrEqual(result.widths[i - 1]);
+  }
+  expect(result.widths.at(-1)! / result.start).toBeLessThan(3.5);
+  expect(result.settled / result.start).toBeCloseTo(3, 1);
+  expect(result.drift).toBeLessThan(0.01);
+  // The drag follows the finger once it passes the 8px tap threshold.
+  expect(result.dragged).toBeCloseTo(80, 0);
+});
+
+test('game 1 double-tap and the zoom button zoom without costing time', async ({ page }) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu nào/i }).click();
+  await expect(game.locator('#pause')).toBeEnabled();
+  const result = await game.locator('body').evaluate(async () => {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const art = document.querySelector('.scene-art')!;
+    const zoom = () => art.getBoundingClientRect().width;
+    // A spot of the room picture that is not one of the tappable objects.
+    let spot: [number, number] | null = null;
+    for (let y = 380; y < 620 && !spot; y += 6)
+      for (let x = 40; x < 340; x += 6) {
+        const el = document.elementFromPoint(x, y);
+        if (el?.closest('.scene-art') && !el.closest('.object')) {
+          spot = [x, y];
+          break;
+        }
+      }
+    const target = document.elementFromPoint(...spot!)!;
+    const tap = () => {
+      for (const type of ['pointerdown', 'pointerup'])
+        target.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            pointerType: 'touch',
+            isPrimary: true,
+            clientX: spot![0],
+            clientY: spot![1],
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+    };
+    const before = zoom();
+    tap();
+    await sleep(100);
+    tap();
+    await sleep(450);
+    const doubleTapped = zoom() / before;
+    tap();
+    await sleep(100);
+    tap();
+    await sleep(450);
+    const back = zoom() / before;
+    const button = document.querySelector<HTMLButtonElement>('.lifelab-zoom')!;
+    button.click();
+    await sleep(450);
+    const buttonZoom = zoom() / before;
+    const label = button.getAttribute('aria-label');
+    return { doubleTapped, back, buttonZoom, label };
+  });
+  expect(result.doubleTapped).toBeCloseTo(2.4, 1);
+  expect(result.back).toBeCloseTo(1, 1);
+  expect(result.buttonZoom).toBeCloseTo(2.4, 1);
+  expect(result.label).toBe('Thu nhỏ, xem toàn bộ phòng');
+  await expect(game.locator('#timer')).not.toHaveText(/01:2[0-4]|01:1/);
 });

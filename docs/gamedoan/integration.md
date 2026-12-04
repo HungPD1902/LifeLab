@@ -24,6 +24,13 @@ Nút ‹ trong mỗi game quay về bài tương ứng. Thua thì chỉ có nút
 - `lifelab-bridge.js` (mỗi game một file) nối game với app qua `postMessage`
   (`lifelab:game:back`, `lifelab:game:continue`, `lifelab:game:result`):
   - Game 1: nút ‹ về Bài 1 thay vì mở menu tạm dừng; màn Kết quả khi thắng có thêm nút **Tiếp tục Bài 2**.
+    Cầu nối cũng thay cơ chế zoom: `portrait.css` của bản gốc ép phòng về đúng 1.6× (có transition) và
+    khóa cuộn, nên chụm/tách bị giật và không kéo được khi đã zoom. Bản trong LifeLab zoom như xem ảnh:
+    chụm/tách 1×–3× theo điểm giữa hai ngón (quá giới hạn thì co giãn nhẹ rồi bật về), kéo một ngón có
+    trượt theo đà và mép mềm, chạm đúp vào chỗ trống phóng to đúng chỗ chạm (chạm đúp lần nữa để thu nhỏ),
+    nút kính lúp dưới nút gợi ý để phóng to/xem toàn phòng; gợi ý tự zoom tới vùng cần xem.
+    Thao tác zoom không bao giờ tính là chạm nhầm (không bị trừ giờ).
+    Bản độc lập `index.html` (và link Vercel của game 1) vẫn còn lỗi này.
   - Game 2: biểu tượng ‹ thành nút về Bài 2; hộp thoại thắng có thêm nút **Tiếp tục Bài 3**;
     tiêu đề "Bài 2: Nhận biết" của bản gốc đổi thành "Bài 2: Thoát hiểm" cho khớp tên bài trong khóa học.
 - `lifelab.html`: tạo từ `index.html` bằng `node scripts/prepare-gamedoan.mjs`, chỉ thêm script cầu nối.
