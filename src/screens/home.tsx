@@ -1,128 +1,181 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import {
   Avatar,
   Badge,
   Chips,
-  Gap,
   IconButton,
   Button,
   Card,
   Dialog,
   Icon,
-  Placeholder,
   Progress,
   Row,
   Screen,
-  Section,
   T,
 } from '../components/ui';
-import { CategoryGrid, SuggestionsList, TaskCard } from '../components/content';
-import { colors, themeColors } from '../design-system/tokens';
+import { SkillGroupGrid, skillGroups, TaskCard } from '../components/content';
+import { colors, figma } from '../design-system/tokens';
 import { tasks } from '../data/content';
 import { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
+
+const mascots = [
+  { name: 'An toàn', image: require('../../assets/figma/mascot-main.png'), size: 196 },
+  { name: 'Tự lập', image: skillGroups[1].mascot, size: 176 },
+  { name: 'Sức khoẻ', image: skillGroups[2].mascot, size: 176 },
+  { name: 'Xã hội', image: skillGroups[3].mascot, size: 176 },
+];
 
 export function HomeScreen({ empty = false }: { empty?: boolean }) {
   const { name } = useDemo();
   const [mascot, setMascot] = useState(0);
   return (
     <Screen tabs="home">
-      <Row between style={{ marginBottom: 20 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Mở hồ sơ"
-          onPress={() => go('profile', {}, true)}
-          style={{ flex: 1 }}
-        >
-          <Row>
-            <Avatar size={38} />
+      <View style={{ gap: 16 }}>
+        <Row between style={{ gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mở hồ sơ"
+            onPress={() => go('profile', {}, true)}
+            style={{ flex: 1 }}
+          >
+            <Row style={{ gap: 8 }}>
+              {empty ? (
+                <View
+                  style={{
+                    width: 64,
+                    height: 60,
+                    borderTopLeftRadius: 30,
+                    borderTopRightRadius: 34,
+                    borderBottomRightRadius: 26,
+                    borderBottomLeftRadius: 30,
+                    backgroundColor: figma.yellow[200],
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Image source={skillGroups[1].mascot} style={{ width: 50, height: 50 }} />
+                </View>
+              ) : (
+                <Avatar size={40} />
+              )}
+              <View style={{ flex: 1 }}>
+                <T bold size={16}>
+                  Xin chào {empty ? 'bạn' : name}
+                </T>
+                <T muted size={10}>
+                  Sẵn sàng học kỹ năng mới?
+                </T>
+              </View>
+            </Row>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Thông báo"
+            hitSlop={10}
+            onPress={() => go('notifications')}
+          >
+            <Icon name="bell" size={24} />
+          </Pressable>
+        </Row>
+        {empty ? (
+          <>
+            <View
+              style={{
+                height: 275,
+                borderRadius: 21,
+                backgroundColor: '#fff',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={require('../../assets/figma/home-empty.png')}
+                style={{ width: 342, maxWidth: '100%', height: 254 }}
+                resizeMode="contain"
+              />
+            </View>
             <View>
-              <T bold size={16}>
-                Xin chào {empty ? 'bạn' : name}
+              <T center size={16}>
+                Người bạn đồng hành đang chờ bạn
               </T>
-              <T muted size={10}>
-                Sẵn sàng học kỹ năng mới?
+              <T center muted size={12}>
+                Bắt đầu học để khám phá mascot của riêng mình.
               </T>
             </View>
-          </Row>
-        </Pressable>
-        <IconButton name="bell" label="Thông báo" onPress={() => go('notifications')} />
-      </Row>
-      {empty ? (
-        <>
-          <Placeholder height={221} />
-          <Gap />
-          <T center bold size={17}>
-            Người bạn đồng hành đang chờ bạn
-          </T>
-          <Gap size={6} />
-          <T center muted>
-            Bắt đầu học để khám phá mascot của riêng mình.
-          </T>
-          <Gap size={24} />
-          <Section title="Bắt đầu hành trình của bạn" />
-          <CategoryGrid descriptions />
-        </>
-      ) : (
-        <>
-          <Section title="Nhiệm vụ của tôi" action="2 việc cần làm" onPress={() => go('tasks')} />
-          <TaskCard compact onPress={() => go('tasks')} />
-          <Gap />
-          <Row between style={{ alignItems: 'center', marginVertical: 4 }}>
-            <IconButton
-              name="chevron-left"
-              label="Mascot trước"
-              onPress={() => setMascot((mascot + 3) % 4)}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Xem mascot"
-              onPress={() => go('mascot')}
-              style={{ flex: 1, alignItems: 'center' }}
-            >
-              <View
-                style={{
-                  width: '100%',
-                  maxWidth: 220,
-                  height: 196,
-                  borderRadius: 8,
-                  backgroundColor: colors.primary[200],
-                }}
-              />
-            </Pressable>
-            <IconButton
-              name="chevron-right"
-              label="Mascot tiếp theo"
-              onPress={() => setMascot((mascot + 1) % 4)}
-            />
-          </Row>
-          <Row style={{ justifyContent: 'center', gap: 6, marginTop: 4, marginBottom: 12 }}>
-            {[0, 1, 2, 3].map((i) => (
-              <View
-                key={i}
-                style={{
-                  width: i === mascot ? 18 : 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor: i === mascot ? themeColors.primary : themeColors.primaryLight,
-                }}
-              />
-            ))}
-          </Row>
-          <T bold center size={18}>
-            {['An toàn', 'Tự lập', 'Sức khỏe', 'Xã hội'][mascot]}
-          </T>
-          <T size={11} style={{ textAlign: 'right' }}>
-            70/100
-          </T>
-          <Progress value={70} height={6} />
-          <Gap />
-          <Section title="Gợi ý" action="Xem tất cả" onPress={() => go('suggestions')} />
-          <SuggestionsList />
-        </>
-      )}
+            <View style={{ gap: 4 }}>
+              <T bold size={18}>
+                Bắt đầu hành trình của bạn
+              </T>
+              <SkillGroupGrid />
+            </View>
+          </>
+        ) : (
+          <>
+            <SkillGroupGrid />
+            <View style={{ paddingVertical: 8, gap: 8 }}>
+              <Row between style={{ paddingHorizontal: 8 }}>
+                <IconButton
+                  name="chevron-left"
+                  label="Mascot trước"
+                  onPress={() => setMascot((mascot + 3) % 4)}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Xem mascot"
+                  onPress={() => go('mascot')}
+                  style={{ width: 220, height: 196, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Image
+                    source={mascots[mascot].image}
+                    style={{ width: mascots[mascot].size, height: mascots[mascot].size }}
+                  />
+                </Pressable>
+                <IconButton
+                  name="chevron-right"
+                  label="Mascot tiếp theo"
+                  onPress={() => setMascot((mascot + 1) % 4)}
+                />
+              </Row>
+              <Row style={{ justifyContent: 'center', gap: 6 }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View
+                    key={i}
+                    style={{
+                      width: i === mascot ? 18 : 6,
+                      height: 6,
+                      borderRadius: 100,
+                      backgroundColor: i === mascot ? colors.primary[800] : colors.primary[300],
+                    }}
+                  />
+                ))}
+              </Row>
+              <View>
+                <T bold center size={18}>
+                  {mascots[mascot].name}
+                </T>
+                <T num={600} size={14} style={{ textAlign: 'right', color: colors.primary[800] }}>
+                  70/100
+                </T>
+                <Progress value={70} />
+              </View>
+            </View>
+            <View style={{ gap: 4 }}>
+              <Row between>
+                <T bold size={18}>
+                  Nhiệm vụ của tôi
+                </T>
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={() => go('tasks')}>
+                  <T size={12}>2 việc cần làm</T>
+                </Pressable>
+              </Row>
+              <TaskCard compact onPress={() => go('tasks')} />
+            </View>
+          </>
+        )}
+      </View>
     </Screen>
   );
 }
@@ -140,8 +193,15 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
         tasks[0],
       ]
     : tasks;
+  const taskStatus: Record<string, string> = {
+    'Hoàn thành': 'Đã hoàn thành',
+    'Đang học': 'Đang làm',
+    'Chưa học': 'Chưa làm',
+  };
   const visible = available.filter(
-    (task) => filter === 'Tất cả' || (suggestions ? task.category : task.status) === filter,
+    (task) =>
+      filter === 'Tất cả' ||
+      (suggestions ? task.category === filter : task.status === taskStatus[filter]),
   );
   return (
     <Screen
@@ -156,7 +216,7 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
         options={
           suggestions
             ? ['Tất cả', 'Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']
-            : ['Tất cả', 'Đã hoàn thành', 'Đang làm', 'Chưa làm']
+            : ['Tất cả', 'Hoàn thành', 'Đang học', 'Chưa học']
         }
         value={filter}
         onChange={setFilter}

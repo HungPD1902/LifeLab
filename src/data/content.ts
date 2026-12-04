@@ -78,12 +78,9 @@ export const lessons = [
   'Kiểm tra kiến thức',
 ];
 export const members = [
-  { name: 'Nguyễn Văn A', progress: 85 },
-  { name: 'Trần Thị B', progress: 42 },
-  { name: 'Lê Hoàng C', progress: 100 },
-  { name: 'Phạm Minh D', progress: 0 },
-  { name: 'Võ Hồng E', progress: 73 },
-  { name: 'Đặng Quốc F', progress: 90 },
+  { name: 'Nguyễn Văn An', progress: 80, role: 'Lớp trưởng' },
+  { name: 'Lê Bảo Ngọc', progress: 40, role: 'Học viên' },
+  { name: 'Trần Gia Huy', progress: 0, role: 'Học viên' },
 ];
 export const items = [
   { name: 'Ba lô cắm trại', category: 'Tự lập', icon: 'briefcase', unlocked: true },

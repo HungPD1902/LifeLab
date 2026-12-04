@@ -15,11 +15,11 @@ test('every Figma screen frame has a unique route', () => {
 
 test('onboarding, registration and four main tabs navigate', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tiếp theo', exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Tiếp theo', exact: true }).click();
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
   await expect(page).toHaveURL(/onboarding-2/);
-  await page.getByRole('button', { name: 'Tiếp theo', exact: true }).click();
-  await page.getByRole('button', { name: 'Bắt đầu ngay', exact: true }).click();
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+  await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click();
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await page.getByRole('textbox', { name: 'Họ và tên', exact: true }).fill('Ngọc Anh');
   await page.getByRole('checkbox').click();
@@ -39,7 +39,7 @@ test('onboarding, registration and four main tabs navigate', async ({ page }) =>
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   for (const [tab, path] of [
-    ['Thư viện', '/skills'],
+    ['Kỹ năng', '/skills'],
     ['Lớp học', '/classes'],
     ['Hồ sơ', '/profile'],
     ['Trang chủ', '/home'],
@@ -52,7 +52,7 @@ test('onboarding, registration and four main tabs navigate', async ({ page }) =>
 
 test('task filter and lessons open the game before the assessment preview', async ({ page }) => {
   await page.goto('/tasks');
-  await page.getByRole('button', { name: 'Chưa làm', exact: true }).click();
+  await page.getByRole('button', { name: 'Chưa học', exact: true }).click();
   await expect(
     page.getByText('Lập kế hoạch chi tiêu cá nhân', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
@@ -94,7 +94,7 @@ test('task filter and lessons open the game before the assessment preview', asyn
   }
   await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page).toHaveURL(/result/);
-  await expect(page.getByText('80', { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText('80', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Chơi lại để cải thiện điểm', exact: true }).click();
   await expect(page).toHaveURL(/lesson-1/);
 });
@@ -102,12 +102,11 @@ test('task filter and lessons open the game before the assessment preview', asyn
 test('create a class, create a task and reject a pending member', async ({ page }) => {
   await page.goto('/classes');
   await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
-  await expect(
-    page.getByText('Tạo lớp học', { exact: true }).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/class-create/);
+  await expect(page.getByRole('textbox', { name: 'Tên lớp', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
   await expect(page.getByText('Vui lòng nhập tên lớp.').filter({ visible: true })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Tên lớp*', exact: true }).fill('Lớp LifeLab 2026');
+  await page.getByRole('textbox', { name: 'Tên lớp', exact: true }).fill('Lớp LifeLab 2026');
   await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
   await expect(
     page.getByText('Tạo lớp thành công', { exact: true }).filter({ visible: true }),
@@ -116,7 +115,7 @@ test('create a class, create a task and reject a pending member', async ({ page 
   await expect(
     page.getByText('Lớp LifeLab 2026', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Nhiệm vụ', exact: true }).click();
+  await page.getByRole('tab', { name: 'Nhiệm vụ', exact: true }).click();
   await page.getByRole('button', { name: 'Tạo nhiệm vụ', exact: true }).click();
   await page.getByRole('textbox', { name: 'Tên nhiệm vụ', exact: true }).fill('Dọn góc học tập');
   await page.getByRole('button', { name: 'Tạo nhiệm vụ', exact: true }).click();
@@ -143,7 +142,7 @@ test('create a class, create a task and reject a pending member', async ({ page 
   await expect(
     page.getByText('Từ chối thành viên?', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Hủy', exact: true }).click();
+  await page.getByRole('button', { name: 'Huỷ', exact: true }).click();
   await expect(
     page.getByText('Nguyễn Minh Anh', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
@@ -215,7 +214,7 @@ test('capture the four main UI screens at design size', async ({ page }) => {
     await page.goto('/' + name);
     await page
       .getByRole('tab', {
-        name: { home: 'Trang chủ', skills: 'Thư viện', classes: 'Lớp học', profile: 'Hồ sơ' }[
+        name: { home: 'Trang chủ', skills: 'Kỹ năng', classes: 'Lớp học', profile: 'Hồ sơ' }[
           name
         ]!,
         exact: true,
@@ -253,8 +252,8 @@ test('member history opens the member task flow and small screens keep footer us
   page,
 }) => {
   await page.goto('/class-members-view');
-  await page.getByRole('button', { name: 'Nguyễn Văn A', exact: true }).click();
-  await page.getByRole('button', { name: 'Nhiệm vụ 1: Chuẩn bị bữa sáng', exact: true }).click();
+  await page.getByRole('button', { name: 'Nguyễn Văn An', exact: true }).click();
+  await page.getByRole('button', { name: 'Tự sơ cứu vết thương', exact: true }).click();
   await expect(page).toHaveURL(/class-task-member/);
   await expect(page.getByRole('button', { name: 'Chỉnh sửa', exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 568 });

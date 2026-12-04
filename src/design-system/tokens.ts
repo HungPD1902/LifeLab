@@ -2,7 +2,7 @@
 export const colors = {
   neutral: {
     100: '#FFFFFF',
-    200: '#D7D7D8',
+    200: '#E2E2E2',
     300: '#ADAFB1',
     400: '#82878C',
     500: '#5A5F65',
@@ -12,7 +12,7 @@ export const colors = {
     900: '#0B0D10',
   },
   primary: {
-    100: '#F8FCFF',
+    100: '#F5FCFF',
     200: '#DDF2FF',
     300: '#ACDCFB',
     400: '#8DCCF6',
@@ -24,6 +24,25 @@ export const colors = {
   },
   green: { soft: '#E0FDC1', text: '#4A8419' },
   yellow: { soft: '#FBE3B7', text: '#5A5F65' },
+} as const;
+
+// Figma variables (Design System): accent ramps, screen background and card shadow.
+export const figma = {
+  screen: '#F5F7FF',
+  // Caption text: #03355F at 80%.
+  muted: 'rgba(3,53,95,0.8)',
+  red: { 100: '#FFE5E3', 200: '#FF7F74', 300: '#DA463D', 400: '#AB261C', 500: '#8D0A00' },
+  yellow: { 100: '#FFF3DD', 200: '#F7E0B6', 300: '#F8CE81', 400: '#F6B84B', 500: '#ED9E16' },
+  green: { 100: '#F1FEE1', 200: '#D3ECB7', 300: '#94C066', 400: '#6DA13C', 500: '#3F7412' },
+  purple: { 100: '#F7E8FF', 200: '#F1CAFF', 300: '#E3A6F6', 400: '#B969D2', 500: '#9049BC' },
+  // Drop shadow used by Card_Skill / skill_card: 0 1 2.1 #5A62BD @ 23%.
+  cardShadow: {
+    shadowColor: '#5A62BD',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.23,
+    shadowRadius: 2.1,
+    elevation: 2,
+  },
 } as const;
 
 export const typography = {

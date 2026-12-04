@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, themeColors } from '../design-system/tokens';
-import { useDesignFont } from '../design-system/theme';
+import { useNumberFont } from '../design-system/theme';
 
 export function BrandLogo({ width = 200, outline = false }: { width?: number; outline?: boolean }) {
   return (
@@ -50,43 +50,36 @@ export function OtpField({
   error?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
-  const fontFamily = useDesignFont();
+  const numberFont = useNumberFont(600);
   return (
     <View style={{ position: 'relative', height: 48 }}>
       <View
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ flexDirection: 'row', gap: 8, height: 48 }}
+        style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, height: 48 }}
       >
         {Array.from({ length: 6 }, (_, i) => (
           <View
             key={i}
             style={{
-              flex: 1,
-              minWidth: 0,
-              borderWidth: 1.5,
-              borderRadius: 10,
+              // Figma "OTP field": 48×48, 1px border, radius 6, 8 apart and centred.
+              width: 48,
+              borderWidth: 1,
+              borderRadius: 6,
               backgroundColor: '#FFFFFF',
               borderColor: error
                 ? themeColors.errorRed
-                : focused && i === Math.min(value.length, 5)
+                : i === Math.min(value.length, 5) && (focused || !value)
                   ? colors.primary[700]
-                  : value[i]
-                    ? colors.primary[600]
-                    : colors.neutral[300],
+                  : '#5A5F65',
               alignItems: 'center',
               justifyContent: 'center',
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.04,
-              shadowRadius: 4,
-              elevation: 1,
             }}
           >
             <Text
               testID="otp-digit"
-              style={{ fontFamily, fontSize: 20, color: colors.primary[900] }}
+              style={{ fontFamily: numberFont, fontSize: 20, color: colors.primary[900] }}
             >
               {value[i] || ''}
             </Text>
@@ -109,7 +102,7 @@ export function OtpField({
             color: 'transparent',
             backgroundColor: 'transparent',
             fontSize: 20,
-            fontFamily,
+            fontFamily: numberFont,
             padding: 0,
           },
         ]}

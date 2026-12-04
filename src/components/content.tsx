@@ -1,39 +1,104 @@
-import { Pressable, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Image, Pressable, View } from 'react-native';
 import { categories, tasks } from '../data/content';
 import { go } from '../navigation';
 import { useDesign, usePalette } from '../design-system/theme';
-import { colors, radius, themeColors } from '../design-system/tokens';
-import { Avatar, Badge, Button, C, Card, Gap, Icon, Progress, Row, S, T } from './ui';
+import { colors, figma, radius, themeColors } from '../design-system/tokens';
+import { Badge, Button, C, Card, Gap, Icon, Progress, Row, S, T } from './ui';
+
+// Figma skill groups, in the order and colours of the Home/Library grids.
+export const skillGroups = [
+  {
+    name: 'An toàn',
+    count: 12,
+    bg: figma.red[100],
+    mascot: require('../../assets/figma/mascot-an-toan.png'),
+  },
+  {
+    name: 'Tự lập',
+    count: 8,
+    bg: figma.yellow[100],
+    mascot: require('../../assets/figma/mascot-tu-lap.png'),
+  },
+  {
+    name: 'Sức khỏe',
+    label: 'Sức khoẻ',
+    count: 12,
+    bg: 'rgba(221, 242, 255, 0.65)',
+    mascot: require('../../assets/figma/mascot-suc-khoe.png'),
+  },
+  {
+    name: 'Xã hội',
+    count: 9,
+    bg: figma.purple[100],
+    mascot: require('../../assets/figma/mascot-xa-hoi.png'),
+  },
+] as const;
+
+/** Figma "skill-groups-grid": white r14 panel, 2x2 skill_card tiles with mascots. */
+export function SkillGroupGrid({ counts = false }: { counts?: boolean }) {
+  return (
+    <View
+      style={{
+        backgroundColor: '#fff',
+        borderRadius: 14,
+        padding: 8,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+      }}
+    >
+      {skillGroups.map((group) => (
+        <Pressable
+          key={group.name}
+          accessibilityRole="button"
+          accessibilityLabel={group.name}
+          onPress={() => go('skill-category', { category: group.name })}
+          style={({ pressed }) => [
+            {
+              width: '48.5%',
+              flexGrow: 1,
+              height: 80,
+              borderRadius: 10,
+              padding: 8,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              backgroundColor: group.bg,
+              shadowColor: '#3E91FE',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 0.23,
+              shadowRadius: 2.1,
+              elevation: 2,
+            },
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          <Image source={group.mascot} style={{ width: 64, height: 64 }} />
+          <View>
+            <T bold size={16}>
+              {'label' in group ? group.label : group.name}
+            </T>
+            {counts && (
+              <Row style={{ gap: 2 }}>
+                <T num size={14} style={{ lineHeight: 18 }}>
+                  {group.count}
+                </T>
+                <T size={12}>kỹ năng</T>
+              </Row>
+            )}
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 
 export function CategoryGrid({ descriptions = false }: { descriptions?: boolean }) {
   const design = useDesign();
   const palette = usePalette();
-  if (design)
-    return (
-      <View style={[S.grid, { gap: 12 }]}>
-        {categories.map((cat) => (
-          <Card
-            key={cat.name}
-            label={cat.name}
-            onPress={() => go('skill-category', { category: cat.name })}
-            style={{ width: '47%', flexGrow: 1, minHeight: 86, padding: 12, gap: 8 }}
-          >
-            <Row style={{ gap: 8 }}>
-              <View style={{ padding: 6, borderRadius: 20, backgroundColor: colors.primary[200] }}>
-                <Icon name={cat.icon} size={18} color={colors.primary[600]} />
-              </View>
-              <T bold style={{ flex: 1 }} size={14}>
-                {cat.name}
-              </T>
-              <Icon name="chevron-right" size={14} color={colors.primary[600]} />
-            </Row>
-            <T muted size={12}>
-              {descriptions ? cat.description : `${cat.count} kỹ năng`}
-            </T>
-          </Card>
-        ))}
-      </View>
-    );
+  if (design) return <SkillGroupGrid counts={!descriptions} />;
   return (
     <View style={S.grid}>
       {categories.map((cat) => (
@@ -71,21 +136,30 @@ export function TaskCard({
   onPress,
   compact = false,
   suggestion = false,
+  progressLabel,
 }: {
   task?: (typeof tasks)[number];
   onPress?: () => void;
   compact?: boolean;
   suggestion?: boolean;
+  /** Figma shows "2/4 bài đã học" on Home/tasks, "Tiến độ" on Gợi ý and a % in search. */
+  progressLabel?: 'lessons' | 'title' | 'percent';
 }) {
   const done = task.progress === 100;
   const inProgress = task.progress > 0 && !done;
   const design = useDesign();
   if (!design) return <WireframeTaskCard task={task} compact={compact} onPress={onPress} />;
   const open = onPress ?? (() => go('skill-detail', { title: task.title }));
+  const group = skillGroups.find((g) => g.name === task.category);
+  const status = done
+    ? { text: 'Hoàn thành', color: figma.green[500] }
+    : inProgress
+      ? { text: 'Đang học', color: colors.primary[700] }
+      : { text: 'Chưa học', color: colors.neutral[500] };
+  const action = done ? 'Xem lại' : inProgress ? 'Tiếp tục' : 'Bắt đầu';
 
-  const statusText = done ? '✓ Hoàn thành' : inProgress ? '• Đang học' : '• Chưa học';
-  const statusColor = done ? '#16A34A' : inProgress ? colors.primary[700] : colors.neutral[500];
-
+  // Figma Card_task. Home ("compact") shows the white card with the group mascot;
+  // lists use the #F5FCFF card outlined in #0F63A9 with a 3px bottom edge.
   return (
     <Pressable
       accessibilityRole="button"
@@ -93,91 +167,109 @@ export function TaskCard({
       onPress={open}
       style={({ pressed }) => [
         {
-          backgroundColor: colors.primary[100],
-          borderWidth: 1.5,
-          borderColor: colors.primary[800],
           borderRadius: radius.card,
-          padding: 12,
-          gap: 8,
-          shadowColor: '#0F63A9',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.08,
-          shadowRadius: 4,
-          elevation: 3,
+          paddingVertical: 12,
+          paddingHorizontal: 20,
+          gap: 4,
         },
+        compact
+          ? {
+              backgroundColor: '#fff',
+              shadowColor: colors.primary[900],
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 0.25,
+              shadowRadius: 2.3,
+              elevation: 2,
+            }
+          : {
+              backgroundColor: colors.primary[100],
+              borderWidth: 2,
+              borderBottomWidth: 4,
+              borderColor: colors.primary[800],
+            },
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
       ]}
     >
-      <Row between style={{ alignItems: 'center' }}>
+      <Row between style={{ height: 20 }}>
         <Badge>{task.category}</Badge>
-        <T size={12} bold style={{ color: statusColor }}>
-          {statusText}
-        </T>
-      </Row>
-
-      <T bold size={16} style={{ color: colors.primary[900] }}>
-        {task.title}
-      </T>
-
-      {inProgress && (
-        <View style={{ marginVertical: 4 }}>
-          <T size={11} muted style={{ textAlign: 'right', marginBottom: 4 }}>
-            {compact ? '2/4 bài đã học' : 'Tiến độ'}
+        <Row style={{ gap: 2 }}>
+          {done ? (
+            <Icon name="check" size={12} color={status.color} />
+          ) : (
+            <View style={{ width: 12, alignItems: 'center' }}>
+              <View
+                style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: status.color }}
+              />
+            </View>
+          )}
+          <T size={10} style={{ color: status.color }}>
+            {status.text}
           </T>
-          <View
-            style={{
-              height: 6,
-              backgroundColor: colors.primary[200],
-              borderRadius: 3,
-              overflow: 'hidden',
-            }}
-          >
-            <View
-              style={{
-                width: `${task.progress}%`,
-                height: '100%',
-                backgroundColor: colors.primary[700],
-                borderRadius: 3,
-              }}
-            />
-          </View>
+        </Row>
+      </Row>
+      <Row style={{ gap: 8, paddingVertical: compact ? 4 : 0 }}>
+        <View style={{ flex: 1 }}>
+          <T bold size={16}>
+            {task.title}
+          </T>
+          {inProgress &&
+            ((progressLabel ?? (suggestion ? 'title' : 'lessons')) === 'percent' ? (
+              <View style={{ marginTop: 4 }}>
+                <Progress value={task.progress} showValue />
+              </View>
+            ) : (
+              <View>
+                <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
+                  {suggestion || progressLabel === 'title' ? (
+                    <T size={12}>Tiến độ</T>
+                  ) : (
+                    <>
+                      <T num size={14} style={{ lineHeight: 18 }}>
+                        2/4
+                      </T>
+                      <T size={12}>bài đã học</T>
+                    </>
+                  )}
+                </Row>
+                <Progress value={task.progress} />
+              </View>
+            ))}
         </View>
+        {compact && group && <Image source={group.mascot} style={{ width: 64, height: 64 }} />}
+      </Row>
+      {inProgress && !compact && progressLabel !== 'percent' && (
+        <View style={{ height: 1, backgroundColor: colors.primary[400], marginTop: 4 }} />
       )}
-
-      <Row between style={{ alignItems: 'center', marginTop: inProgress ? 4 : 8 }}>
+      <Row between style={{ minHeight: 32 }}>
         {suggestion ? (
           <View style={{ flex: 1 }} />
         ) : (
-          <Row style={{ gap: 6 }}>
-            <Icon name="calendar" size={13} color={colors.neutral[600]} />
-            <T muted size={11}>
-              {done ? `Hoàn thành: ${task.due}` : `Hạn: ${task.due}`}
+          <Row style={{ gap: 4 }}>
+            <Icon name="calendar" size={16} color={colors.primary[900]} />
+            <T size={10} style={{ lineHeight: 15 }}>
+              {done ? 'Hoàn thành:' : 'Hạn:'}
+            </T>
+            <T num size={11}>
+              {task.due}
             </T>
           </Row>
         )}
         <View
           style={{
-            minHeight: 32,
-            paddingHorizontal: 16,
+            height: 32,
+            paddingHorizontal: 20,
             borderRadius: radius.buttonSmall,
-            backgroundColor: inProgress ? colors.primary[600] : '#FFFFFF',
-            borderWidth: 1.5,
-            borderColor: inProgress ? colors.primary[500] : colors.primary[700],
-            borderBottomWidth: 2.5,
-            borderBottomColor: inProgress ? colors.primary[800] : colors.primary[700],
             alignItems: 'center',
             justifyContent: 'center',
+            backgroundColor: inProgress ? colors.primary[600] : '#fff',
+            borderWidth: inProgress ? 0 : 2,
+            borderColor: colors.primary[800],
+            borderBottomWidth: 3,
+            borderBottomColor: colors.primary[800],
           }}
         >
-          <T
-            bold
-            size={12}
-            style={{
-              color: inProgress ? '#FFFFFF' : colors.primary[700],
-              textAlign: 'center',
-            }}
-          >
-            {done ? 'Xem lại' : inProgress ? 'Tiếp tục' : 'Bắt đầu'}
+          <T size={12} style={{ color: inProgress ? '#fff' : colors.primary[800] }}>
+            {action}
           </T>
         </View>
       </Row>
@@ -255,12 +347,59 @@ export function SkillCard({
   description,
   progress = 0,
   onPress,
+  outlined,
 }: {
   title: string;
-  description: string;
+  description?: string;
   progress?: number;
   onPress: () => void;
+  /** Skill list variant: #F5FCFF fill, 1px #ACDCFB outline and a status chip. */
+  outlined?: boolean;
 }) {
+  const design = useDesign();
+  if (design)
+    // Figma Card_Skill: white r8, 12/16 padding, title 16/24, small progress, 20px chevron.
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        onPress={onPress}
+        style={({ pressed }) => [
+          {
+            backgroundColor: '#fff',
+            borderRadius: 8,
+            paddingVertical: 12,
+            paddingHorizontal: 16,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+          },
+          outlined
+            ? {
+                backgroundColor: colors.primary[100],
+                borderWidth: 1,
+                borderColor: colors.primary[300],
+              }
+            : figma.cardShadow,
+          pressed && { opacity: 0.85 },
+        ]}
+      >
+        <View style={{ flex: 1, gap: 12 }}>
+          <T size={16}>{title}</T>
+          <Row between style={{ gap: 16 }}>
+            <View style={{ width: 150 }}>
+              <Progress value={progress} showValue />
+            </View>
+            {outlined && (
+              <Badge tone={progress === 100 ? 'green' : progress ? 'default' : 'disable'}>
+                {progress === 100 ? 'Hoàn thành' : progress ? 'Đang học' : 'Chưa học'}
+              </Badge>
+            )}
+          </Row>
+        </View>
+        <Icon name="chevron-right" size={20} />
+      </Pressable>
+    );
   return (
     <Card label={title} onPress={onPress} style={{ padding: 14, gap: 8 }}>
       <Row>
@@ -293,35 +432,54 @@ export function ClassCard({
   role?: 'owner' | 'member';
   onPress?: () => void;
 }) {
+  // Figma Card_class: #F5FCFF, 1px #ACDCFB, radius 10, padding 8, 72px image, 16px title.
   return (
-    <Card onPress={onPress} label={name} style={{ padding: 8 }}>
-      <Row style={{ gap: 10 }}>
-        <View
-          style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: colors.neutral[200] }}
-        />
-        <View style={{ flex: 1, gap: 6 }}>
-          <T size={14}>{name}</T>
-          <Row between style={{ alignItems: 'flex-end', gap: 4 }}>
-            <View style={{ gap: 2 }}>
-              <Row style={{ gap: 4 }}>
-                <Icon name="users" size={12} />
-                <T muted size={10}>
-                  32 thành viên
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={name}
+      onPress={onPress}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        padding: 8,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: colors.primary[300],
+        backgroundColor: colors.primary[100],
+      }}
+    >
+      <View
+        style={{ width: 72, height: 72, borderRadius: 16, backgroundColor: colors.neutral[200] }}
+      />
+      <View style={{ flex: 1, gap: 4 }}>
+        <T bold size={16} numberOfLines={1}>
+          {name}
+        </T>
+        <Row between style={{ alignItems: 'center', gap: 4 }}>
+          <View>
+            {[
+              ['users', '32', 'thành viên'],
+              ['clipboard', '5', 'nhiệm vụ'],
+            ].map(([icon, n, label]) => (
+              <Row key={label} style={{ gap: 4 }}>
+                <Icon name={icon} size={16} color={colors.primary[900]} />
+                <T size={10}>
+                  <T num={500} size={11}>
+                    {n}
+                  </T>{' '}
+                  {label}
                 </T>
               </Row>
-              <Row style={{ gap: 4 }}>
-                <Icon name="clipboard" size={12} />
-                <T muted size={10}>
-                  5 nhiệm vụ
-                </T>
-              </Row>
-            </View>
-            <Badge>{role === 'owner' ? 'Lớp của tôi' : 'Đã tham gia'}</Badge>
-          </Row>
-        </View>
-        {onPress && <Icon name="chevron-right" color={colors.primary[600]} size={16} />}
-      </Row>
-    </Card>
+            ))}
+          </View>
+          <Badge tone={role === 'owner' ? 'default' : 'green'}>
+            {role === 'owner' ? 'Lớp của tôi' : 'Đã tham gia'}
+          </Badge>
+        </Row>
+      </View>
+      {onPress && <Icon name="chevron-right" color={colors.primary[600]} size={24} />}
+    </Pressable>
   );
 }
 
@@ -330,41 +488,51 @@ export function MemberRow({
   progress,
   onPress,
   subtitle = 'Học viên',
+  right,
 }: {
   name: string;
   progress?: number;
   onPress?: () => void;
   subtitle?: string;
+  right?: ReactNode;
 }) {
-  const palette = usePalette();
+  // Figma "Row_progress+icon": 40px avatar, Medium 14 name, 12 caption, 84px bar + %, "more".
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={name}
       onPress={onPress}
-      style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: palette.line }}
+      style={{
+        padding: 8,
+        gap: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: colors.primary[300],
+      }}
     >
-      <Row>
-        <Avatar name={name} size={38} />
-        <View style={{ flex: 1 }}>
-          <T bold size={12}>
-            {name}
-          </T>
-          <T size={10} muted>
-            {subtitle}
-          </T>
-        </View>
-        {progress !== undefined && (
-          <View style={{ width: 108 }}>
-            <Row>
-              <Progress value={progress} height={4} />
-              <T size={10} muted>
-                {progress}%
-              </T>
-            </Row>
+      <View
+        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[200] }}
+      />
+      <View style={{ flex: 1 }}>
+        <T bold size={14} style={{ lineHeight: 22 }}>
+          {name}
+        </T>
+        <T size={12} style={{ color: figma.muted }}>
+          {subtitle}
+        </T>
+      </View>
+      {progress !== undefined && (
+        <Row style={{ gap: 8, width: 120 }}>
+          <View style={{ flex: 1 }}>
+            <Progress value={progress} height={4} />
           </View>
-        )}
-      </Row>
+          <T num={600} size={14} style={{ color: colors.primary[800], lineHeight: 18 }}>
+            {progress}%
+          </T>
+        </Row>
+      )}
+      {right ?? (progress !== undefined && <Icon name="more-horizontal" size={16} />)}
     </Pressable>
   );
 }
@@ -408,62 +576,121 @@ export function SuggestionsList() {
   );
 }
 export function RankingContent() {
-  const palette = usePalette();
+  // Figma "Xếp hạng": podium on #F5FCFF, then Row_bxh rows; "Bạn" row highlighted.
+  const row = (rank: number, name: string, score: string, me = false) => (
+    <Row
+      key={name}
+      style={[
+        { padding: 8, gap: 10, minHeight: 57 },
+        me
+          ? {
+              marginTop: 8,
+              borderRadius: 12,
+              backgroundColor: colors.primary[100],
+              borderWidth: 2,
+              borderBottomWidth: 4,
+              borderColor: colors.primary[800],
+            }
+          : { borderBottomWidth: 1, borderBottomColor: colors.primary[300] },
+      ]}
+    >
+      <T num={600} size={15} center style={{ width: 22, lineHeight: 22 }}>
+        {rank}
+      </T>
+      <View
+        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[200] }}
+      />
+      <View style={{ flex: 1 }}>
+        <T bold size={14} style={{ lineHeight: 22 }}>
+          {name}
+        </T>
+        {me && (
+          <T size={10} style={{ color: figma.muted }}>
+            Vị trí của bạn
+          </T>
+        )}
+      </View>
+      <Row style={{ gap: 4 }}>
+        <T num={600} size={15} style={{ color: colors.primary[800], lineHeight: 22 }}>
+          {score}
+        </T>
+        <T bold size={14} style={{ color: colors.primary[800], lineHeight: 22 }}>
+          sao
+        </T>
+      </Row>
+    </Row>
+  );
   return (
     <>
-      <Row style={{ justifyContent: 'space-evenly', alignItems: 'flex-end', paddingVertical: 32 }}>
-        {[
-          ['Tuấn', '1.100', 2],
-          ['Hà', '1.250', 1],
-          ['Mai', '980', 3],
-        ].map(([name, score, rank]) => (
-          <View key={name} style={{ alignItems: 'center', gap: 7 }}>
-            <Avatar size={rank === 1 ? 76 : 58} />
-            <Badge dark={rank === 1}>{rank}</Badge>
-            <T bold>{name}</T>
-            <T muted size={12}>
-              {score} sao
-            </T>
-            <Icon name="award" color={palette.muted} size={18} />
-          </View>
-        ))}
+      <Row
+        style={{
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          paddingVertical: 20,
+          paddingHorizontal: 16,
+          marginHorizontal: -20,
+          backgroundColor: colors.primary[100],
+          borderBottomWidth: 1,
+          borderBottomColor: colors.primary[300],
+        }}
+      >
+        {(
+          [
+            ['Tuấn', '1,100', 2],
+            ['Hà', '1,250', 1],
+            ['Mai', '980', 3],
+          ] as const
+        ).map(([name, score, rank]) => {
+          const first = rank === 1;
+          const size = first ? 72 : 56;
+          return (
+            <View key={name} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+              <View style={{ width: size + 4, height: size + 4, alignItems: 'center' }}>
+                <View
+                  style={{
+                    width: size,
+                    height: size,
+                    borderRadius: size / 2,
+                    backgroundColor: first ? colors.primary[300] : colors.primary[200],
+                    borderWidth: 2,
+                    borderColor: first ? colors.primary[800] : '#8DCCF6',
+                  }}
+                />
+                <View
+                  style={{
+                    position: 'absolute',
+                    bottom: -6,
+                    width: first ? 26 : 22,
+                    height: first ? 26 : 22,
+                    borderRadius: 13,
+                    backgroundColor: first ? colors.primary[800] : colors.primary[300],
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <T num={600} size={first ? 14 : 12} style={{ color: '#FFFFFF', lineHeight: 18 }}>
+                    {rank}
+                  </T>
+                </View>
+              </View>
+              <View style={{ alignItems: 'center', gap: 2 }}>
+                <T bold size={first ? 16 : 14}>
+                  {name}
+                </T>
+                <T size={10} style={{ color: colors.primary[700] }}>
+                  {score} sao
+                </T>
+              </View>
+            </View>
+          );
+        })}
       </Row>
-      {[
-        ['Minh', '820'],
-        ['Lan', '790'],
-        ['An', '760'],
-        ['Phúc', '740'],
-      ].map(([name, score], i) => (
-        <Row
-          key={name}
-          style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: palette.line }}
-        >
-          <T muted style={{ width: 18 }}>
-            {i + 4}
-          </T>
-          <Avatar size={32} />
-          <T style={{ flex: 1 }}>{name}</T>
-          <T bold size={12}>
-            {score} sao
-          </T>
-        </Row>
-      ))}
-      <Gap />
-      <Card style={{ backgroundColor: palette.light, padding: 12 }}>
-        <Row>
-          <T bold>8</T>
-          <Avatar size={32} />
-          <View style={{ flex: 1 }}>
-            <T bold>Bạn</T>
-            <T muted size={10}>
-              Vị trí của bạn
-            </T>
-          </View>
-          <T bold size={12}>
-            720 sao
-          </T>
-        </Row>
-      </Card>
+      <Gap size={8} />
+      {row(4, 'An', '820')}
+      {row(5, 'Ngọc', '790')}
+      {row(6, 'Huy', '760')}
+      {row(7, 'Văn', '740')}
+      {row(8, 'Bạn', '720', true)}
     </>
   );
 }
@@ -882,80 +1109,71 @@ export function LessonItem({
         : 'Chưa mở khoá');
 
   const isLocked = normalizedStatus === 'locked';
-
+  const active = normalizedStatus === 'in_progress';
+  const ink = isLocked ? colors.neutral[500] : colors.primary[800];
+  // Figma "Lesson": 44 high, 8/12 padding, r8, 28px step marker with a Baloo number.
   return (
-    <Card
-      onPress={isLocked ? undefined : onPress}
-      label={`${title} - ${statusLabel}`}
-      style={{
-        padding: 14,
-        borderRadius: 14,
-        borderWidth: 1.5,
-        borderColor: normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
-        backgroundColor: normalizedStatus === 'in_progress' ? colors.primary[200] : '#FFFFFF',
-        opacity: isLocked ? 0.75 : 1,
-        shadowColor: '#0F63A9',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-        elevation: 2,
-      }}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title} - ${statusLabel}`}
+      accessibilityState={{ disabled: isLocked }}
+      disabled={isLocked || !onPress}
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          minHeight: 44,
+          paddingVertical: 8,
+          paddingHorizontal: 12,
+          borderRadius: 8,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          borderWidth: 1,
+          borderColor: isLocked
+            ? colors.neutral[400]
+            : active
+              ? colors.primary[800]
+              : colors.primary[300],
+          backgroundColor: isLocked ? '#fff' : active ? colors.primary[200] : colors.primary[100],
+        },
+        active && { borderWidth: 2, borderBottomWidth: 4 },
+        pressed && { opacity: 0.85 },
+      ]}
     >
-      <Row style={{ gap: 12 }}>
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            borderWidth: 1.5,
-            borderColor: normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
-            backgroundColor: normalizedStatus === 'in_progress' ? '#FFFFFF' : 'transparent',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+      <View
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: 999,
+          borderWidth: 1.5,
+          borderColor: ink,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <T num={500} size={17} style={{ color: ink, lineHeight: 24 }}>
+          {index}
+        </T>
+      </View>
+      <View style={{ flex: 1 }}>
+        <T
+          size={14}
+          style={{ color: isLocked ? colors.neutral[500] : colors.primary[900], lineHeight: 22 }}
         >
-          <T
-            bold
-            size={13}
-            style={{
-              color: normalizedStatus === 'locked' ? colors.neutral[400] : colors.primary[700],
-            }}
-          >
-            {index}
+          {title}
+        </T>
+        {subtitle && (
+          <T size={10} muted>
+            {subtitle}
           </T>
-        </View>
-
-        <View style={{ flex: 1, gap: 2 }}>
-          <T
-            bold
-            size={14}
-            style={{
-              color: normalizedStatus === 'locked' ? colors.neutral[500] : colors.primary[900],
-            }}
-          >
-            {title}
-          </T>
-          <T
-            size={11}
-            style={{
-              color: normalizedStatus === 'in_progress' ? colors.primary[700] : colors.neutral[500],
-            }}
-          >
-            {statusLabel}
-          </T>
-        </View>
-
-        <View style={{ width: 28, alignItems: 'center', justifyContent: 'center' }}>
-          {normalizedStatus === 'completed' ? (
-            <Icon name="check" size={18} color={colors.primary[700]} />
-          ) : normalizedStatus === 'in_progress' ? (
-            <Icon name="play" size={18} color={colors.primary[700]} />
-          ) : (
-            <Icon name="lock" size={16} color={colors.neutral[400]} />
-          )}
-        </View>
-      </Row>
-    </Card>
+        )}
+      </View>
+      <Icon
+        name={normalizedStatus === 'completed' ? 'check' : active ? 'play' : 'lock'}
+        size={24}
+        color={isLocked ? colors.neutral[500] : colors.primary[700]}
+      />
+    </Pressable>
   );
 }
 
@@ -1156,9 +1374,9 @@ export function MascotEvolutionRow({
 
 export function LearnResultItem({ text = 'Học được các kỹ năng thoát hiểm' }: { text: string }) {
   return (
-    <Row style={{ gap: 8, paddingVertical: 4 }}>
-      <Icon name="check" size={16} color={themeColors.successText} />
-      <T size={13} style={{ flex: 1, color: themeColors.textPrimary }}>
+    <Row style={{ gap: 5, paddingHorizontal: 4 }}>
+      <Icon name="check" size={16} color={figma.green[500]} />
+      <T size={14} style={{ flex: 1 }}>
         {text}
       </T>
     </Row>

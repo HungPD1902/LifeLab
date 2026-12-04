@@ -1,9 +1,10 @@
 import { createContext, PropsWithChildren, useContext } from 'react';
-import { uiSources } from './coverage';
+import { screenFrames, uiSources } from './coverage';
 import { colors, themeColors } from './tokens';
 import type { ScreenId } from '../data/screens';
 
 const DesignContext = createContext(false);
+const ScreenContext = createContext('');
 export const FontReadyContext = createContext(false);
 const wireframe = {
   ink: '#202020',
@@ -29,7 +30,8 @@ const wireframe = {
 };
 const design = {
   ink: colors.primary[900],
-  muted: colors.neutral[500],
+  // Figma "Text/caption": Text/primary at 80% opacity.
+  muted: 'rgba(3, 53, 95, 0.8)',
   line: colors.primary[200],
   light: colors.primary[100],
   fill: colors.primary[200],
@@ -53,7 +55,7 @@ const design = {
 export function DesignProvider({ screen, children }: PropsWithChildren<{ screen: string }>) {
   return (
     <DesignContext.Provider value={!!uiSources[screen as ScreenId]}>
-      {children}
+      <ScreenContext.Provider value={screen}>{children}</ScreenContext.Provider>
     </DesignContext.Provider>
   );
 }
@@ -63,6 +65,21 @@ export function useDesign() {
 export function usePalette() {
   return useDesign() ? design : wireframe;
 }
+// Figma uses Capriola for text and Baloo 2 for numbers (Design System text styles).
 export function useDesignFont() {
-  return undefined;
+  const design = useDesign();
+  const ready = useContext(FontReadyContext);
+  return design && ready ? 'Capriola' : undefined;
+}
+export function useNumberFont(weight: 400 | 500 | 600 = 400) {
+  const design = useDesign();
+  const ready = useContext(FontReadyContext);
+  if (!design || !ready) return undefined;
+  return weight === 600 ? 'Baloo2_600SemiBold' : weight === 500 ? 'Baloo2_500Medium' : 'Baloo2_400Regular';
+}
+/** Background, header line and body top padding of the current screen's Figma frame. */
+export function useScreenFrame() {
+  const screen = useContext(ScreenContext);
+  const frame = screenFrames[screen as ScreenId] ?? {};
+  return { background: '#FFFFFF', headerLine: false, ...frame };
 }

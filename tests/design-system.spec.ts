@@ -45,7 +45,7 @@ test('a failed custom font download still leaves the UI usable', async ({ page }
   });
   await page.goto('/home');
   await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Thư viện', exact: true }).click();
+  await page.getByRole('tab', { name: 'Kỹ năng', exact: true }).click();
   await expect(page).toHaveURL(/skills$/);
   await expect(page.getByRole('button', { name: 'An toàn', exact: true })).toBeVisible();
   await expect.poll(() => blocked).toBe(true);

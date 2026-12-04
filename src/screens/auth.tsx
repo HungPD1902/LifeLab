@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Button, Checkbox, Field, Gap, Icon, Notice, Row, Screen, T, TextButton } from '../components/ui';
-import { BrandLogo, OtpField, StepProgress } from '../components/brand';
+import { Button, Field, Gap, Icon, Notice, Row, Screen, T, TextButton } from '../components/ui';
+import { OtpField } from '../components/brand';
 import { go } from '../navigation';
 import type { ScreenId } from '../data/screens';
 import { useDemo } from '../state/demo';
 import { DEMO_ACCOUNT, DEMO_OTP } from '../data/demo-account';
-import { colors, themeColors } from '../design-system/tokens';
+import { colors, figma, themeColors } from '../design-system/tokens';
 
 export function SplashScreen() {
   useEffect(() => {
@@ -16,43 +16,108 @@ export function SplashScreen() {
   }, []);
   return (
     <Screen scroll={false}>
-      <View style={{ flex: 1, justifyContent: 'center' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Bắt đầu LifeLab"
           onPress={() => go('onboarding-1', {}, true)}
         >
-          <BrandLogo width={240} />
+          {/* Figma "Splash logo": the outlined LifeLab logo, 310×116, centred. */}
+          <Image
+            source={require('../../assets/figma/splash-logo.png')}
+            accessibilityIgnoresInvertColors
+            style={{ width: 310, height: 116 }}
+          />
         </Pressable>
       </View>
     </Screen>
   );
 }
 
-function SourceArtwork({ size = 318 }: { size?: number }) {
+// Figma auth headers ("Đăng nhập", "Đăng ký", "Xác thực"): lettering on a soft blob, 350×82.
+const authTitles = {
+  login: require('../../assets/figma/auth-login-title.png'),
+  register: require('../../assets/figma/auth-register-title.png'),
+  verify: require('../../assets/figma/auth-verify-title.png'),
+};
+function AuthHeading({ title, kind }: { title: string; kind: keyof typeof authTitles }) {
   return (
     <Image
-      source={require('../../assets/figma/onboarding-image-source.png')}
-      accessibilityLabel="Ảnh minh họa đang chờ thiết kế"
-      resizeMode="cover"
-      style={{
-        width: '100%',
-        maxWidth: size,
-        aspectRatio: 1,
-        alignSelf: 'center',
-        borderRadius: 12,
-      }}
+      source={authTitles[kind]}
+      accessibilityRole="header"
+      accessibilityLabel={title}
+      resizeMode="contain"
+      style={{ width: '100%', height: 82 }}
     />
   );
 }
-function AuthHeading({ title }: { title: string }) {
+const onboardingArt = [
+  { source: require('../../assets/figma/onb1.png'), width: 313, height: 313 },
+  { source: require('../../assets/figma/onb2.png'), width: 353, height: 333 },
+  { source: require('../../assets/figma/onb3.png'), width: 318, height: 282 },
+];
+function OnboardingDots({ step }: { step: number }) {
   return (
-    <View style={{ alignItems: 'center', gap: 12, marginBottom: 24 }}>
-      <T size={28} center>
-        {title}
+    <Row style={{ justifyContent: 'center', gap: 8 }}>
+      {[1, 2, 3].map((i) => (
+        <View
+          key={i}
+          style={{
+            width: i === step ? 10 : 8,
+            height: i === step ? 10 : 8,
+            borderRadius: 5,
+            backgroundColor: i === step ? colors.primary[700] : 'transparent',
+            borderWidth: i === step ? 0 : 1,
+            borderColor: colors.primary[700],
+          }}
+        />
+      ))}
+    </Row>
+  );
+}
+function SocialButton({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: string;
+  onPress: () => void;
+}) {
+  // Figma social buttons reuse the Input box: 48 high, 1.5px #ACDCFB, radius 8, 24px icon.
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        height: 48,
+        borderWidth: 1.5,
+        borderColor: colors.primary[300],
+        borderRadius: 8,
+        paddingHorizontal: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        backgroundColor: pressed ? colors.primary[200] : '#FFFFFF',
+      })}
+    >
+      <Icon name={icon} size={24} />
+      <T size={14}>{label}</T>
+    </Pressable>
+  );
+}
+function AuthSwitch({ register }: { register: boolean }) {
+  return (
+    <Row style={{ justifyContent: 'center', gap: 4 }}>
+      <T size={14} style={{ color: figma.muted }}>
+        {register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
       </T>
-      <BrandLogo />
-    </View>
+      <TextButton
+        label={register ? 'Đăng nhập' : 'Đăng ký'}
+        onPress={() => go(register ? 'login' : 'register', {}, true)}
+      />
+    </Row>
   );
 }
 
@@ -71,80 +136,81 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   if (id.startsWith('onboarding-')) {
     const step = Number(id.split('-')[1]);
+    const art = onboardingArt[step - 1];
+    // Figma "On boarding 1–3": artwork centred, dots, then "Tiếp tục" + "Bỏ qua" (last: "Bắt đầu học").
     return (
       <Screen
         scroll={false}
         footer={
-          <>
-            <Row style={{ justifyContent: 'center', gap: 8, marginBottom: 18 }}>
-              {[1, 2, 3].map((i) => (
-                <View
-                  key={i}
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: i === step ? colors.primary[800] : colors.primary[200],
-                  }}
-                />
-              ))}
-            </Row>
-            <Row>
-              {step < 3 ? (
-                <>
-                  <Button
-                    label="Bỏ qua"
-                    variant="outline"
-                    style={{ flex: 1 }}
-                    onPress={() => go('login', {}, true)}
-                  />
-                  <Button
-                    label="Tiếp theo"
-                    style={{ flex: 1 }}
-                    onPress={() => go(`onboarding-${step + 1}` as ScreenId, {}, true)}
-                  />
-                </>
-              ) : (
-                <Button
-                  label="Bắt đầu ngay"
-                  style={{ flex: 1 }}
-                  onPress={() => go('login', {}, true)}
-                />
-              )}
-            </Row>
-          </>
+          step < 3 ? (
+            <View style={{ gap: 18 }}>
+              <Button
+                label="Tiếp tục"
+                onPress={() => go(`onboarding-${step + 1}` as ScreenId, {}, true)}
+              />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => go('login', {}, true)}
+                style={{ alignSelf: 'center' }}
+              >
+                <T bold size={18} style={{ color: colors.primary[700] }}>
+                  Bỏ qua
+                </T>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ gap: 12 }}>
+              <OnboardingDots step={step} />
+              <Button label="Bắt đầu học" onPress={() => go('login', {}, true)} />
+            </View>
+          )
         }
       >
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <SourceArtwork size={350} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Image
+            source={art.source}
+            accessibilityLabel="Ảnh minh họa giới thiệu LifeLab"
+            resizeMode="contain"
+            style={{ width: '100%', maxWidth: art.width, aspectRatio: art.width / art.height }}
+          />
         </View>
+        {step < 3 && <OnboardingDots step={step} />}
       </Screen>
     );
   }
   if (id === 'signup-success')
     return (
-      <Screen footer={<Button label="Bắt đầu học" onPress={() => go('login', {}, true)} />}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 20 }}>
+      <Screen
+        scroll={false}
+        footer={<Button label="Bắt đầu học" onPress={() => go('login', {}, true)} />}
+      >
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 24 }}>
+          {/* Figma leaves a 318×318 image slot here; the main mascot fills it. */}
           <View
             style={{
-              width: 96,
-              height: 96,
-              borderRadius: 48,
-              backgroundColor: themeColors.successGreen,
-              borderWidth: 3,
-              borderColor: themeColors.successText,
+              width: '100%',
+              maxWidth: 318,
+              aspectRatio: 1,
+              borderRadius: 8,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="check" size={48} color={themeColors.successText} />
+            <Image
+              source={require('../../assets/figma/mascot-main.png')}
+              accessibilityLabel="Mascot LifeLab chúc mừng"
+              resizeMode="contain"
+              style={{ width: '80%', height: '80%' }}
+            />
           </View>
-          <T size={26} bold center style={{ color: themeColors.primaryDark }}>
-            Đăng ký thành công!
-          </T>
-          <T center muted size={14} style={{ maxWidth: 280, lineHeight: 20 }}>
-            Chào mừng bạn đến với LifeLab. Hãy sẵn sàng cùng Mascot học thêm nhiều kỹ năng bổ ích!
-          </T>
+          <View style={{ gap: 10, alignItems: 'center' }}>
+            <T bold size={28} center style={{ lineHeight: 38 }}>
+              Đăng ký thành công!
+            </T>
+            <T center size={16} style={{ color: figma.muted }}>
+              Chào mừng bạn đến với LifeLab!
+            </T>
+          </View>
         </View>
       </Screen>
     );
@@ -181,41 +247,45 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   if (id === 'verify')
     return (
       <Screen>
-        <Gap size={14} />
-        <StepProgress step={2} />
-        <AuthHeading title="Xác thực" />
-        <T center>
-          {mode === 'reset'
-            ? 'Nhập mã xác thực được gửi đến email của bạn'
-            : 'Nhập mã xác thực gồm 6 số được gửi đến số điện thoại của bạn'}
-        </T>
-        <Gap size={8} />
-        <T center>{mode === 'reset' ? demo.email : maskPhoneNumber(demo.registrationPhone)}</T>
-        <Gap size={28} />
-        <OtpField
-          value={otp}
-          error={!!otpError}
-          onChangeText={(value) => {
-            setOtp(value);
-            setOtpError('');
-          }}
-        />
-        {!!otpError && (
-          <>
-            <Gap size={10} />
+        <Gap size={31} />
+        <AuthHeading title="Xác thực" kind="verify" />
+        <Gap size={51} />
+        <View style={{ gap: 16, paddingHorizontal: 4 }}>
+          <View style={{ gap: 8, alignItems: 'center' }}>
+            <T center size={14} style={{ maxWidth: 320 }}>
+              {mode === 'reset'
+                ? 'Vui lòng nhập mã xác thực được gửi đến email của bạn'
+                : 'Vui lòng nhập mã xác thực được gửi đến số điện thoại/email của bạn'}
+            </T>
+            <T num={600} size={15} style={{ lineHeight: 22 }}>
+              {mode === 'reset' ? demo.email : maskPhoneNumber(demo.registrationPhone)}
+            </T>
+          </View>
+          <OtpField
+            value={otp}
+            error={!!otpError}
+            onChangeText={(value) => {
+              setOtp(value);
+              setOtpError('');
+            }}
+          />
+          {!!otpError && (
             <T center size={12} style={{ color: themeColors.errorRed }}>
               {otpError}
             </T>
-          </>
-        )}
-        <Gap size={16} />
-        <Row style={{ justifyContent: 'center' }}>
-          <TextButton label={sent ? 'Đã gửi lại mã' : 'Gửi lại mã'} onPress={() => setSent(true)} />
-          <T muted size={12}>
-            {sent ? '00:59' : '00:30'}
-          </T>
-        </Row>
-        <Gap size={20} />
+          )}
+          <Row style={{ justifyContent: 'center', gap: 8 }}>
+            <Pressable accessibilityRole="button" onPress={() => setSent(true)} hitSlop={8}>
+              <T bold size={14} style={{ lineHeight: 22 }}>
+                {sent ? 'Đã gửi lại mã' : 'Gửi lại mã'}
+              </T>
+            </Pressable>
+            <T num size={14}>
+              00:59
+            </T>
+          </Row>
+        </View>
+        <Gap size={51} />
         <Button
           label="Xác nhận"
           onPress={() => {
@@ -231,12 +301,59 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       </Screen>
     );
   const register = id === 'register';
-  return (
-    <Screen>
-      <Gap size={register ? 14 : 28} />
-      {register && <StepProgress step={1} />}
-      <AuthHeading title={register ? 'Đăng ký' : 'Đăng nhập'} />
-      {register && (
+  const submit = () => {
+    if (register) {
+      demo.setName(name.trim() || DEMO_ACCOUNT.name);
+      demo.setEmail(email.trim() || DEMO_ACCOUNT.email);
+      demo.setRegistrationPhone(phone);
+      go('verify');
+      return;
+    }
+    if (email.trim().toLowerCase() !== DEMO_ACCOUNT.email || password !== DEMO_ACCOUNT.password) {
+      setLoginError('Email hoặc mật khẩu không đúng.');
+      return;
+    }
+    setPassword('');
+    setLoginError('');
+    demo.setName(DEMO_ACCOUNT.name);
+    demo.setEmail(DEMO_ACCOUNT.email);
+    go('home', {}, true);
+  };
+  const emailField = (
+    <Field
+      label={register ? 'Email' : 'Email /Số điện thoại'}
+      accessibilityLabel="Email"
+      placeholder={register ? 'Nhập địa chỉ email' : 'Nhập email/số điện thoại'}
+      keyboardType="email-address"
+      autoCapitalize="none"
+      value={email}
+      onChangeText={(value) => {
+        setEmail(value);
+        setLoginError('');
+      }}
+      autoComplete="email"
+    />
+  );
+  const passwordField = (
+    <Field
+      label="Mật khẩu"
+      placeholder="Nhập mật khẩu"
+      secureTextEntry
+      value={password}
+      onChangeText={(value) => {
+        setPassword(value);
+        setLoginError('');
+      }}
+      autoComplete="off"
+    />
+  );
+  // Figma "Đăng ký": header, five fields 12 apart, agreement, then the button 51 below.
+  if (register)
+    return (
+      <Screen footer={<AuthSwitch register />}>
+        <Gap size={31} />
+        <AuthHeading title="Đăng ký" kind="register" />
+        <Gap size={12} />
         <Field
           label="Số điện thoại"
           placeholder="Nhập số điện thoại"
@@ -244,21 +361,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           value={phone}
           onChangeText={setPhone}
         />
-      )}
-      <Field
-        label={register ? 'Email' : 'Email / Số điện thoại'}
-        accessibilityLabel="Email"
-        placeholder={register ? 'Nhập email của bạn' : 'Nhập email hoặc số điện thoại'}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={(value) => {
-          setEmail(value);
-          setLoginError('');
-        }}
-        autoComplete="email"
-      />
-      {register && (
+        {emailField}
         <Field
           label="Họ và tên"
           placeholder="Nhập họ và tên"
@@ -266,108 +369,93 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           onChangeText={setName}
           autoComplete="name"
         />
-      )}
-      <Field
-        label="Mật khẩu"
-        placeholder="Nhập mật khẩu"
-        secureTextEntry
-        value={password}
-        onChangeText={(value) => {
-          setPassword(value);
-          setLoginError('');
-        }}
-        autoComplete="off"
-      />
-      {register && (
+        {passwordField}
         <Field
           label="Xác nhận mật khẩu"
           placeholder="Nhập lại mật khẩu"
           secureTextEntry
           autoComplete="off"
         />
-      )}
-      {register ? (
-        <View style={{ marginBottom: 16 }}>
-          <Checkbox
-            accessibilityLabel="Đồng ý điều khoản"
-            label="Tôi đồng ý với Điều khoản và Chính sách bảo mật."
-            checked={agreed}
-            onChange={setAgreed}
-          />
-        </View>
-      ) : (
-        <Row style={{ justifyContent: 'flex-end', marginBottom: 16 }}>
-          <TextButton label="Quên mật khẩu?" onPress={() => go('forgot-password')} />
-        </Row>
-      )}
-      {!register && !!loginError && (
-        <>
-          <T style={{ color: themeColors.errorRed }} size={13}>
-            {loginError}
-          </T>
-          <Gap size={12} />
-        </>
-      )}
-      <Button
-        label={register ? 'Đăng ký' : 'Đăng nhập'}
-        onPress={() => {
-          if (register) {
-            demo.setName(name.trim() || DEMO_ACCOUNT.name);
-            demo.setEmail(email.trim() || DEMO_ACCOUNT.email);
-            demo.setRegistrationPhone(phone);
-            go('verify');
-            return;
-          }
-          if (
-            email.trim().toLowerCase() !== DEMO_ACCOUNT.email ||
-            password !== DEMO_ACCOUNT.password
-          ) {
-            setLoginError('Email hoặc mật khẩu không đúng.');
-            return;
-          }
-          setPassword('');
-          setLoginError('');
-          demo.setName(DEMO_ACCOUNT.name);
-          demo.setEmail(DEMO_ACCOUNT.email);
-          go('home', {}, true);
-        }}
-      />
-      {!register && (
-        <>
-          <Gap size={24} />
-          <Row>
-            <View style={{ flex: 1, height: 1, backgroundColor: colors.primary[200] }} />
-            <T muted size={12}>
-              Hoặc tiếp tục với
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="Đồng ý điều khoản"
+          accessibilityState={{ checked: agreed }}
+          onPress={() => setAgreed(!agreed)}
+          hitSlop={8}
+        >
+          <Row style={{ gap: 4 }}>
+            <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+              <View
+                style={{
+                  width: 17,
+                  height: 17,
+                  borderRadius: 3.3,
+                  borderWidth: 1,
+                  borderColor: colors.primary[800],
+                  backgroundColor: agreed ? colors.primary[800] : 'transparent',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {agreed && <Icon name="check" size={12} color="#FFFFFF" />}
+              </View>
+            </View>
+            <T size={10} style={{ flex: 1, lineHeight: 15 }}>
+              Tôi đồng ý với{' '}
+              <T size={10} style={{ lineHeight: 15, color: colors.primary[700] }}>
+                Điều khoản sử dụng
+              </T>{' '}
+              và{' '}
+              <T size={10} style={{ lineHeight: 15, color: colors.primary[700] }}>
+                Chính sách bảo mật
+              </T>
             </T>
-            <View style={{ flex: 1, height: 1, backgroundColor: colors.primary[200] }} />
           </Row>
-          <Gap size={16} />
-          <Button
-            variant="outline"
-            label="Tiếp tục với Google"
-            icon="globe"
-            onPress={() => setSocialProvider('Google')}
-          />
-          <Gap size={12} />
-          <Button
-            variant="outline"
-            label="Tiếp tục với Apple"
-            icon="smartphone"
-            onPress={() => setSocialProvider('Apple')}
-          />
-        </>
-      )}
-      <View style={{ flex: 1, minHeight: 24 }} />
-      <Row style={{ justifyContent: 'center', gap: 6 }}>
-        <T size={12} muted>
-          {register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
-        </T>
-        <TextButton
-          label={register ? 'Đăng nhập' : 'Đăng ký'}
-          onPress={() => go(register ? 'login' : 'register', {}, true)}
-        />
+        </Pressable>
+        <Gap size={51} />
+        <Button label="Đăng ký" onPress={submit} />
+      </Screen>
+    );
+  // Figma "Đăng nhập": header, form, "Hoặc tiếp tục với" divider and social buttons, 32 apart.
+  return (
+    <Screen footer={<AuthSwitch register={false} />}>
+      <Gap size={31} />
+      <AuthHeading title="Đăng nhập" kind="login" />
+      <Gap size={32} />
+      {emailField}
+      {passwordField}
+      <Row style={{ justifyContent: 'flex-end', marginTop: -4, marginBottom: 8 }}>
+        <Pressable accessibilityRole="button" onPress={() => go('forgot-password')} hitSlop={8}>
+          <T bold size={14} style={{ lineHeight: 22, color: colors.primary[700] }}>
+            Quên mật khẩu?
+          </T>
+        </Pressable>
       </Row>
+      {!!loginError && (
+        <T style={{ color: themeColors.errorRed, marginBottom: 8 }} size={12}>
+          {loginError}
+        </T>
+      )}
+      <Button label="Đăng nhập" onPress={submit} />
+      <Gap size={32} />
+      <Row style={{ gap: 12 }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.primary[900] }} />
+        <T size={12}>Hoặc tiếp tục với</T>
+        <View style={{ flex: 1, height: 1, backgroundColor: colors.primary[900] }} />
+      </Row>
+      <Gap size={16} />
+      <View style={{ gap: 12 }}>
+        <SocialButton
+          label="Tiếp tục với Google"
+          icon="Google"
+          onPress={() => setSocialProvider('Google')}
+        />
+        <SocialButton
+          label="Tiếp tục với Apple"
+          icon="Apple"
+          onPress={() => setSocialProvider('Apple')}
+        />
+      </View>
       <Notice
         visible={!!socialProvider}
         title={`Đăng nhập với ${socialProvider}`}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import {
   Avatar,
@@ -14,6 +14,7 @@ import {
   IconButton,
   MenuRow,
   MenuGroup,
+  Toggle,
   Notice,
   Placeholder,
   Progress,
@@ -22,73 +23,106 @@ import {
   Section,
   TabSegments,
   S,
-  Stats,
   T,
   TextButton,
 } from '../components/ui';
-import {
-  ItemDetailCard,
-  MascotEvolutionRow,
-  RankingContent,
-  StreakWeekBadge,
-} from '../components/content';
+import { ItemDetailCard, MascotEvolutionRow, RankingContent } from '../components/content';
 import { categories, items } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
 import { usePalette } from '../design-system/theme';
-import { colors, themeColors } from '../design-system/tokens';
+import { colors, figma } from '../design-system/tokens';
 
 export function ProfileScreen() {
   const { name } = useDemo();
+  // Figma "Profile": avatar + name, "Thành tích học tập" stats card, menu card (r16).
   return (
     <Screen tabs="profile">
-      <Gap size={32} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Chỉnh sửa hồ sơ"
-        onPress={() => go('profile-edit')}
-        style={{ alignItems: 'center', gap: 12 }}
-      >
-        <Avatar size={80} />
-        <Row style={{ gap: 6 }}>
-          <T size={20}>{name}</T>
-          <Icon name="edit-3" size={18} color={colors.primary[600]} />
-        </Row>
-      </Pressable>
-      <Gap size={36} />
-      <Section title="Thành tích học tập" />
-      <Card style={{ padding: 16 }}>
-        <Row between>
-          {[
-            { icon: 'star', value: '245', label: 'Sao', target: 'ranking' },
-            { icon: 'zap', value: '7 ngày', label: 'Học liên tiếp', target: 'streak' },
-            { icon: 'book-open', value: '8/12', label: 'Kỹ năng', target: 'skills' },
-          ].map((stat) => (
-            <Pressable
-              key={stat.label}
-              accessibilityRole="button"
-              accessibilityLabel={stat.label}
-              onPress={() => go(stat.target as ScreenId)}
-              style={{ flex: 1, alignItems: 'center', gap: 8 }}
-            >
-              <Icon name={stat.icon} color={colors.primary[600]} />
-              <T size={20}>{stat.value}</T>
-              <T muted size={10}>
-                {stat.label}
-              </T>
-            </Pressable>
-          ))}
-        </Row>
-      </Card>
-      <Gap size={16} />
-      <MenuGroup>
-        <MenuRow icon="home" label="Mascot của tôi" onPress={() => go('mascot')} />
-        <MenuRow icon="bar-chart-2" label="Bảng xếp hạng" onPress={() => go('ranking')} />
-        <MenuRow icon="gift" label="Bộ sưu tập" onPress={() => go('collection')} />
-        <MenuRow icon="zap" label="Chuỗi ngày học" onPress={() => go('streak')} />
-        <MenuRow icon="settings" label="Cài đặt" onPress={() => go('settings')} />
-      </MenuGroup>
+      <View style={{ gap: 16 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Chỉnh sửa hồ sơ"
+          onPress={() => go('profile-edit')}
+          style={{ alignItems: 'center', gap: 8, paddingVertical: 24 }}
+        >
+          <View
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: 40,
+              backgroundColor: colors.primary[300],
+              borderWidth: 2,
+              borderColor: colors.primary[500],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="user" size={36} color={colors.primary[800]} />
+          </View>
+          <Row style={{ gap: 6 }}>
+            <T bold size={20}>
+              {name}
+            </T>
+            <Icon name="edit" size={24} />
+          </Row>
+        </Pressable>
+        <View style={{ gap: 10 }}>
+          <T bold size={16}>
+            Thành tích học tập
+          </T>
+          <Row
+            style={{
+              padding: 16,
+              gap: 8,
+              borderRadius: 16,
+              backgroundColor: colors.primary[100],
+              borderWidth: 1,
+              borderColor: colors.primary[300],
+            }}
+          >
+            {[
+              { icon: 'star', value: '245', unit: '', label: 'Sao', target: 'ranking' },
+              { icon: 'zap', value: '7', unit: 'ngày', label: 'Học liên tiếp', target: 'streak' },
+              { icon: 'book', value: '8/12', unit: '', label: 'Kỹ năng', target: 'skills' },
+            ].map((stat, i) => (
+              <Row key={stat.label} style={{ flex: 1, gap: 8 }}>
+                {i > 0 && (
+                  <View style={{ width: 1, height: 60, backgroundColor: colors.primary[300] }} />
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={stat.label}
+                  onPress={() => go(stat.target as ScreenId)}
+                  style={{ flex: 1, alignItems: 'center', gap: 6 }}
+                >
+                  <Icon name={stat.icon} size={24} />
+                  <Row style={{ gap: 4 }}>
+                    <T num={600} size={stat.unit ? 22 : 20} style={{ lineHeight: 28 }}>
+                      {stat.value}
+                    </T>
+                    {!!stat.unit && (
+                      <T bold size={20}>
+                        {stat.unit}
+                      </T>
+                    )}
+                  </Row>
+                  <T size={10} style={{ color: figma.muted }}>
+                    {stat.label}
+                  </T>
+                </Pressable>
+              </Row>
+            ))}
+          </Row>
+        </View>
+        <MenuGroup>
+          <MenuRow icon="home" label="Mascot của tôi" onPress={() => go('mascot')} />
+          <MenuRow icon="bar-chart-2" label="Bảng xếp hạng" onPress={() => go('ranking')} />
+          <MenuRow icon="zap" label="Chuỗi ngày học" onPress={() => go('streak')} />
+          <MenuRow icon="gift" label="Bộ sưu tập" onPress={() => go('collection')} />
+          <MenuRow icon="settings" label="Cài đặt" onPress={() => go('settings')} />
+        </MenuGroup>
+      </View>
     </Screen>
   );
 }
@@ -192,105 +226,89 @@ function Settings() {
   const [logout, setLogout] = useState(false);
   const [info, setInfo] = useState<{ title: string; description: string } | null>(null);
   return (
-    <Screen title="Cài đặt" onBack={() => back('profile')}>
-      <T muted bold size={11}>
-        TÀI KHOẢN
-      </T>
-      <MenuGroup>
-        <MenuRow icon="user" label="Chỉnh sửa hồ sơ" onPress={() => go('profile-edit')} />
-        <MenuRow icon="lock" label="Đổi mật khẩu" onPress={() => go('forgot-password')} />
-      </MenuGroup>
-      <Gap size={24} />
-      <T muted bold size={11}>
-        THÔNG BÁO
-      </T>
-      <MenuGroup>
-        <MenuRow icon="bell" label="Thông báo">
-          <Switch
-            accessibilityLabel="Thông báo"
-            value={demo.notifications}
-            onValueChange={demo.setNotifications}
-            trackColor={{ false: colors.neutral[200], true: colors.primary[800] }}
+    <Screen
+      title="Cài đặt"
+      onBack={() => back('profile')}
+      footer={
+        <MenuGroup danger>
+          <MenuRow danger icon="log-out" label="Đăng xuất" onPress={() => setLogout(true)} />
+        </MenuGroup>
+      }
+    >
+      {/* Figma "Cài đặt": titled cards 12 apart; "Đăng xuất" pinned at the bottom in red. */}
+      <View style={{ gap: 12 }}>
+        <MenuGroup title="Tài khoản">
+          <MenuRow icon="edit" label="Chỉnh sửa hồ sơ" onPress={() => go('profile-edit')} />
+          <MenuRow icon="lock" label="Đổi mật khẩu" onPress={() => go('forgot-password')} />
+        </MenuGroup>
+        <MenuGroup title="Thông báo">
+          <MenuRow icon="bell" label="Thông báo nhiệm vụ">
+            <Toggle
+              label="Thông báo"
+              value={demo.notifications}
+              onValueChange={demo.setNotifications}
+            />
+          </MenuRow>
+          <MenuRow icon="clock" label="Nhắc nhở học tập">
+            <Toggle label="Nhắc nhở học tập" value={reminder} onValueChange={setReminder} />
+          </MenuRow>
+        </MenuGroup>
+        <MenuGroup title="Ứng dụng">
+          <MenuRow
+            icon="globe"
+            label="Ngôn ngữ"
+            detail="Tiếng việt"
+            onPress={() =>
+              setInfo({ title: 'Ngôn ngữ', description: 'Ngôn ngữ hiện tại là tiếng Việt.' })
+            }
           />
-        </MenuRow>
-        <MenuRow icon="clock" label="Nhắc nhở học tập">
-          <Switch
-            accessibilityLabel="Nhắc nhở học tập"
-            value={reminder}
-            onValueChange={setReminder}
-            trackColor={{ false: colors.neutral[200], true: colors.primary[800] }}
+          <MenuRow icon="volume-2" label="Âm thanh">
+            <Toggle label="Âm thanh" value={sound} onValueChange={setSound} />
+          </MenuRow>
+          <MenuRow
+            icon="sun"
+            label="Giao diện"
+            detail="Sáng"
+            onPress={() =>
+              setInfo({ title: 'Giao diện', description: 'Ứng dụng đang dùng giao diện sáng.' })
+            }
           />
-        </MenuRow>
-      </MenuGroup>
-      <Gap size={16} />
-      <T muted bold size={11}>
-        ỨNG DỤNG
-      </T>
-      <MenuGroup>
-        <MenuRow
-          icon="globe"
-          label="Ngôn ngữ"
-          detail="Tiếng Việt"
-          onPress={() =>
-            setInfo({
-              title: 'Ngôn ngữ',
-              description: 'Ngôn ngữ hiện tại là tiếng Việt.',
-            })
-          }
-        />
-        <MenuRow icon="volume-2" label="Âm thanh">
-          <Switch
-            accessibilityLabel="Âm thanh"
-            value={sound}
-            onValueChange={setSound}
-            trackColor={{ false: colors.neutral[200], true: colors.primary[800] }}
+        </MenuGroup>
+        <MenuGroup title="Tài khoản">
+          <MenuRow
+            icon="help-circle"
+            label="Trợ giúp"
+            onPress={() =>
+              setInfo({
+                title: 'Trợ giúp',
+                description:
+                  'Dùng 4 tab bên dưới để xem các nhóm màn hình. Các nút trong mỗi màn sẽ đưa bạn qua những bước tương ứng.',
+              })
+            }
           />
-        </MenuRow>
-        <MenuRow icon="info" label="Phiên bản" detail="1.0.0" />
-      </MenuGroup>
-      <Gap size={24} />
-      <T muted bold size={11}>
-        HỖ TRỢ
-      </T>
-      <MenuGroup>
-        <MenuRow
-          icon="help-circle"
-          label="Trợ giúp"
-          onPress={() =>
-            setInfo({
-              title: 'Trợ giúp',
-              description:
-                'Dùng 4 tab bên dưới để xem các nhóm màn hình. Các nút trong mỗi màn sẽ đưa bạn qua những bước tương ứng.',
-            })
-          }
-        />
-        <MenuRow
-          icon="file-text"
-          label="Điều khoản sử dụng"
-          onPress={() =>
-            setInfo({
-              title: 'Điều khoản sử dụng',
-              description:
-                'Đây là màn nội dung mẫu để xem luồng điều hướng. Nội dung điều khoản sẽ được bổ sung ở giai đoạn triển khai.',
-            })
-          }
-        />
-        <MenuRow
-          icon="shield"
-          label="Chính sách bảo mật"
-          onPress={() =>
-            setInfo({
-              title: 'Chính sách bảo mật',
-              description:
-                'Bản giao diện mẫu dùng dữ liệu trong bộ nhớ và không gửi thông tin tài khoản đến máy chủ.',
-            })
-          }
-        />
-      </MenuGroup>
-      <Gap size={20} />
-      <Button label="Đăng xuất" variant="outline" icon="log-out" onPress={() => setLogout(true)} />
-      <Gap size={15} />
-      <TextButton label="Danh sách màn hình" muted onPress={() => go('screens')} />
+          <MenuRow
+            icon="message-circle"
+            label="Liên hệ"
+            onPress={() =>
+              setInfo({
+                title: 'Liên hệ',
+                description: 'Kênh liên hệ sẽ được bổ sung ở giai đoạn triển khai.',
+              })
+            }
+          />
+          <MenuRow
+            icon="info"
+            label="Về LifeLab"
+            detail="1.0.0"
+            onPress={() =>
+              setInfo({
+                title: 'Về LifeLab',
+                description: 'LifeLab 1.0.0 — ứng dụng học kỹ năng sống cùng Mascot.',
+              })
+            }
+          />
+        </MenuGroup>
+      </View>
       <Dialog
         visible={logout}
         title="Đăng xuất?"
@@ -316,125 +334,199 @@ function Settings() {
   );
 }
 function Streak() {
-  const palette = usePalette();
+  const learned = [2, 4, 7, 9];
+  const missed = [1, 3, 5, 6, 8, 10, 11];
+  const today = 18;
+  const cells: (number | null)[] = [
+    null,
+    null,
+    null,
+    ...Array.from({ length: 31 }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+  const card = {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.primary[300],
+    backgroundColor: colors.primary[100],
+  } as const;
+  // Figma "Streak": hero, month calendar, streak stats strip and a tip; 8 apart.
   return (
     <Screen title="Chuỗi ngày học" onBack={() => back('profile')}>
-      <StreakWeekBadge streakDays={7} />
-      <Gap size={14} />
-      <Card style={{ padding: 16 }}>
-        <Row between>
-          <T bold size={16}>
-            Tháng 10, 2026
+      <View style={{ gap: 8 }}>
+        <View
+          style={[
+            card,
+            {
+              backgroundColor: colors.primary[200],
+              alignItems: 'center',
+              gap: 4,
+              paddingVertical: 20,
+              paddingHorizontal: 16,
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 24,
+              backgroundColor: figma.yellow[100],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="zap" size={24} color={figma.yellow[400]} />
+          </View>
+          <T bold size={24} style={{ lineHeight: 32 }}>
+            7 ngày
           </T>
-          <T bold size={12} style={{ color: themeColors.primary }}>
-            Hôm nay: 21/10
+          <T size={14} style={{ color: figma.muted }}>
+            Bạn đã học liên tục 7 ngày.
           </T>
-        </Row>
-        <Gap size={20} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day) => (
-            <View key={day} style={{ width: '14.285%', alignItems: 'center', marginBottom: 14 }}>
-              <T muted size={12}>
-                {day}
+        </View>
+        <View style={[card, { padding: 14, gap: 10 }]}>
+          <Row between>
+            <T bold size={16}>
+              Tháng 10, 2026
+            </T>
+            <T size={10} style={{ color: figma.muted }}>
+              Hôm nay: {today}
+            </T>
+          </Row>
+          <Row between>
+            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
+              <T key={d} bold center size={12} style={{ width: 30, color: figma.muted }}>
+                {d}
+              </T>
+            ))}
+          </Row>
+          <View style={{ gap: 8 }}>
+            {weeks.map((week, w) => (
+              <Row between key={w}>
+                {week.map((day, i) => {
+                  const streak = day !== null && day >= 12 && day < today;
+                  const isToday = day === today;
+                  return (
+                    <View
+                      key={i}
+                      style={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: 15,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: isToday
+                          ? colors.primary[500]
+                          : streak
+                            ? colors.primary[800]
+                            : day && learned.includes(day)
+                              ? colors.primary[300]
+                              : 'transparent',
+                        borderWidth: isToday ? 2 : day && missed.includes(day) ? 1 : 0,
+                        borderColor: isToday ? colors.primary[300] : colors.neutral[400],
+                      }}
+                    >
+                      {day !== null && (
+                        <T
+                          num={600}
+                          size={14}
+                          style={{
+                            lineHeight: 18,
+                            color: streak || isToday ? '#FFFFFF' : colors.primary[900],
+                          }}
+                        >
+                          {day}
+                        </T>
+                      )}
+                    </View>
+                  );
+                })}
+              </Row>
+            ))}
+          </View>
+          <Row between>
+            {[
+              ['Đã học', colors.primary[300], undefined],
+              ['Chuỗi hiện tại', colors.primary[800], undefined],
+              ['Bỏ lỡ', colors.primary[100], colors.neutral[400]],
+            ].map(([label, bg, border]) => (
+              <Row key={label} style={{ gap: 5 }}>
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 5,
+                    backgroundColor: bg,
+                    borderWidth: border ? 1 : 0,
+                    borderColor: border,
+                  }}
+                />
+                <T size={10} style={{ color: figma.muted, lineHeight: 15 }}>
+                  {label}
+                </T>
+              </Row>
+            ))}
+          </Row>
+        </View>
+        <Row style={[card, { paddingVertical: 8, gap: 0 }]}>
+          {[
+            ['7 ngày', 'Chuỗi hiện tại'],
+            ['14 ngày', 'Chuỗi dài nhất'],
+            ['31 ngày', 'Tổng số ngày học'],
+          ].map(([value, label], i) => (
+            <View
+              key={label}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                gap: 5,
+                paddingVertical: 8,
+                borderRightWidth: i < 2 ? 1 : 0,
+                borderRightColor: colors.primary[300],
+              }}
+            >
+              <T bold size={18}>
+                {value}
+              </T>
+              <T center size={10} style={{ color: figma.muted, lineHeight: 15 }}>
+                {label}
               </T>
             </View>
           ))}
-          {Array.from({ length: 3 }, (_, i) => (
-            <View key={`empty${i}`} style={{ width: '14.285%' }} />
-          ))}
-          {Array.from({ length: 31 }, (_, i) => {
-            const day = i + 1;
-            const active = day >= 15 && day <= 21;
-            const isToday = day === 21;
-            return (
-              <View
-                key={day}
-                style={{ width: '14.285%', alignItems: 'center', paddingVertical: 6 }}
-              >
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 16,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    backgroundColor: active
-                      ? isToday
-                        ? themeColors.fireOrange
-                        : themeColors.primary
-                      : palette.light,
-                    borderWidth: isToday ? 2 : 0,
-                    borderColor: themeColors.fireSoft,
-                  }}
-                >
-                  <T bold={active} size={12} style={{ color: active ? '#fff' : palette.ink }}>
-                    {day}
-                  </T>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-        <Gap size={12} />
-        <Row between style={{ borderTopWidth: 1, borderTopColor: palette.line, paddingTop: 12 }}>
-          <Row style={{ gap: 4 }}>
-            <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: themeColors.primary,
-              }}
-            />
-            <T muted size={11}>
-              Đã học
-            </T>
-          </Row>
-          <Row style={{ gap: 4 }}>
-            <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: palette.light,
-              }}
-            />
-            <T muted size={11}>
-              Chưa học
-            </T>
-          </Row>
-          <Row style={{ gap: 4 }}>
-            <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: themeColors.fireOrange,
-              }}
-            />
-            <T bold size={11} style={{ color: themeColors.fireOrange }}>
-              Hôm nay
-            </T>
-          </Row>
         </Row>
-      </Card>
-      <Gap size={22} />
-      <Stats
-        data={[
-          { value: '7 ngày', label: 'Chuỗi hiện tại' },
-          { value: '14 ngày', label: 'Chuỗi dài nhất' },
-          { value: '31 ngày', label: 'Tổng số ngày học' },
-        ]}
-      />
-      <Gap />
-      <Card style={{ backgroundColor: palette.light }}>
-        <Row>
-          <Icon name="zap" color={palette.strong} />
-          <T size={13} style={{ flex: 1 }}>
-            Duy trì thói quen học tập để nối dài chuỗi ngày của bạn!
+        <Row
+          style={{
+            gap: 10,
+            paddingVertical: 12,
+            paddingHorizontal: 14,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.primary[300],
+            backgroundColor: colors.primary[200],
+          }}
+        >
+          <View
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 11,
+              borderWidth: 1,
+              borderColor: colors.primary[700],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <T bold size={12} style={{ color: colors.primary[700], lineHeight: 15 }}>
+              i
+            </T>
+          </View>
+          <T size={12} style={{ flex: 1 }}>
+            Hoàn thành ít nhất một hoạt động học tập mỗi ngày để duy trì chuỗi.
           </T>
         </Row>
-      </Card>
+      </View>
     </Screen>
   );
 }
@@ -442,7 +534,11 @@ function Ranking() {
   const [range, setRange] = useState('Tuần này');
   return (
     <Screen title="Bảng xếp hạng" onBack={() => back('profile')}>
-      <TabSegments options={['Tuần này', 'Tháng này', 'Tất cả']} value={range} onChange={setRange} />
+      <TabSegments
+        options={['Tuần này', 'Tháng này', 'Tất cả']}
+        value={range}
+        onChange={setRange}
+      />
       <RankingContent />
     </Screen>
   );
@@ -516,11 +612,7 @@ function Collection({ detail }: { detail: boolean }) {
             </Card>
           ))}
       </View>
-      <Dialog
-        visible={detail}
-        title=""
-        onClose={() => back('collection')}
-      >
+      <Dialog visible={detail} title="" onClose={() => back('collection')}>
         <ItemDetailCard
           title={item.name}
           category={item.category}

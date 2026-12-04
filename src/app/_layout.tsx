@@ -5,11 +5,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DemoProvider } from '../state/demo';
 import Feather from '@expo/vector-icons/Feather';
 import { useFonts } from 'expo-font';
+import {
+  Baloo2_400Regular,
+  Baloo2_500Medium,
+  Baloo2_600SemiBold,
+} from '@expo-google-fonts/baloo-2';
 import { FontReadyContext } from '../design-system/theme';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Capriola: require('../../assets/fonts/Capriola-Regular.ttf'),
+    Baloo2_400Regular,
+    Baloo2_500Medium,
+    Baloo2_600SemiBold,
     ...Feather.font,
   });
   return (
