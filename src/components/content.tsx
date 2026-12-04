@@ -93,16 +93,16 @@ export function TaskCard({
       onPress={open}
       style={({ pressed }) => [
         {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: colors.primary[100],
           borderWidth: 1.5,
-          borderColor: colors.primary[300],
+          borderColor: colors.primary[800],
           borderRadius: radius.card,
-          padding: 16,
+          padding: 12,
           gap: 8,
           shadowColor: '#0F63A9',
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.08,
-          shadowRadius: 12,
+          shadowRadius: 4,
           elevation: 3,
         },
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
@@ -119,20 +119,11 @@ export function TaskCard({
         {task.title}
       </T>
 
-      <T size={13} style={{ color: colors.neutral[500] }}>
-        {task.className}
-      </T>
-
       {inProgress && (
         <View style={{ marginVertical: 4 }}>
-          <Row between style={{ marginBottom: 4 }}>
-            <T size={13} style={{ color: colors.neutral[500] }}>
-              Tiến độ
-            </T>
-            <T bold size={13} style={{ color: colors.primary[700] }}>
-              {task.progress}%
-            </T>
-          </Row>
+          <T size={11} muted style={{ textAlign: 'right', marginBottom: 4 }}>
+            {compact ? '2/4 bài đã học' : 'Tiến độ'}
+          </T>
           <View
             style={{
               height: 6,
@@ -154,12 +145,16 @@ export function TaskCard({
       )}
 
       <Row between style={{ alignItems: 'center', marginTop: inProgress ? 4 : 8 }}>
-        <Row style={{ gap: 6, alignItems: 'center' }}>
-          <Icon name="calendar" size={14} color={colors.neutral[600]} />
-          <T size={12} style={{ color: colors.neutral[600] }}>
-            {done ? `Hoàn thành: ${task.due}` : `Hạn: ${task.due}`}
-          </T>
-        </Row>
+        {suggestion ? (
+          <View style={{ flex: 1 }} />
+        ) : (
+          <Row style={{ gap: 6 }}>
+            <Icon name="calendar" size={13} color={colors.neutral[600]} />
+            <T muted size={11}>
+              {done ? `Hoàn thành: ${task.due}` : `Hạn: ${task.due}`}
+            </T>
+          </Row>
+        )}
         <View
           style={{
             minHeight: 32,
@@ -376,6 +371,7 @@ export function MemberRow({
 export function SuggestionsList() {
   const suggestions = [
     { title: 'Nhận biết nguy cơ cháy', category: 'An toàn', duration: '3 phút' },
+    { title: 'Sơ cứu vết trầy xước', category: 'Sức khỏe', duration: '2 phút' },
   ];
   return (
     <View style={{ gap: 12 }}>
@@ -595,9 +591,7 @@ export function StreakWeekBadge({
                 width: 34,
                 height: 34,
                 borderRadius: 17,
-                backgroundColor: item.active
-                  ? themeColors.fireSoft
-                  : palette.light,
+                backgroundColor: item.active ? themeColors.fireSoft : palette.light,
                 borderWidth: item.today ? 2 : 1,
                 borderColor: item.today
                   ? themeColors.fireOrange
@@ -897,10 +891,8 @@ export function LessonItem({
         padding: 14,
         borderRadius: 14,
         borderWidth: 1.5,
-        borderColor:
-          normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
-        backgroundColor:
-          normalizedStatus === 'in_progress' ? colors.primary[200] : '#FFFFFF',
+        borderColor: normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
+        backgroundColor: normalizedStatus === 'in_progress' ? colors.primary[200] : '#FFFFFF',
         opacity: isLocked ? 0.75 : 1,
         shadowColor: '#0F63A9',
         shadowOffset: { width: 0, height: 2 },
@@ -916,10 +908,8 @@ export function LessonItem({
             height: 32,
             borderRadius: 16,
             borderWidth: 1.5,
-            borderColor:
-              normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
-            backgroundColor:
-              normalizedStatus === 'in_progress' ? '#FFFFFF' : 'transparent',
+            borderColor: normalizedStatus === 'locked' ? colors.neutral[300] : colors.primary[700],
+            backgroundColor: normalizedStatus === 'in_progress' ? '#FFFFFF' : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -928,8 +918,7 @@ export function LessonItem({
             bold
             size={13}
             style={{
-              color:
-                normalizedStatus === 'locked' ? colors.neutral[400] : colors.primary[700],
+              color: normalizedStatus === 'locked' ? colors.neutral[400] : colors.primary[700],
             }}
           >
             {index}
@@ -941,8 +930,7 @@ export function LessonItem({
             bold
             size={14}
             style={{
-              color:
-                normalizedStatus === 'locked' ? colors.neutral[500] : colors.primary[900],
+              color: normalizedStatus === 'locked' ? colors.neutral[500] : colors.primary[900],
             }}
           >
             {title}
@@ -950,10 +938,7 @@ export function LessonItem({
           <T
             size={11}
             style={{
-              color:
-                normalizedStatus === 'in_progress'
-                  ? colors.primary[700]
-                  : colors.neutral[500],
+              color: normalizedStatus === 'in_progress' ? colors.primary[700] : colors.neutral[500],
             }}
           >
             {statusLabel}
@@ -1169,11 +1154,7 @@ export function MascotEvolutionRow({
   );
 }
 
-export function LearnResultItem({
-  text = 'Học được các kỹ năng thoát hiểm',
-}: {
-  text: string;
-}) {
+export function LearnResultItem({ text = 'Học được các kỹ năng thoát hiểm' }: { text: string }) {
   return (
     <Row style={{ gap: 8, paddingVertical: 4 }}>
       <Icon name="check" size={16} color={themeColors.successText} />
@@ -1184,11 +1165,7 @@ export function LearnResultItem({
   );
 }
 
-export function StarRewardBadge({
-  stars = 8,
-}: {
-  stars?: number;
-}) {
+export function StarRewardBadge({ stars = 8 }: { stars?: number }) {
   return (
     <View
       style={{
@@ -1327,4 +1304,3 @@ export function NotificationRow({
   }
   return content;
 }
-

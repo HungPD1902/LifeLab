@@ -1,63 +1,25 @@
-export const gameDoanSections = [
-  {
-    title: 'Khám phá',
-    screens: [
-      { view: 'home', title: 'Trang đầu', description: 'Biệt đội an toàn và hành trình học.' },
-      { view: 'library', title: 'Thư viện', description: 'Danh mục và gợi ý kỹ năng.' },
-      { view: 'safety', title: 'Danh mục An toàn', description: 'Danh sách và tìm kiếm kỹ năng.' },
-      {
-        view: 'fire',
-        title: 'An toàn khi có cháy',
-        description: 'Chi tiết, lưu kỹ năng và tiến độ 4 bài.',
-      },
-    ],
+// The two HTML games of the "An toàn khi có cháy" course, played in lesson order.
+export const games = {
+  1: {
+    folder: 'gamedoan',
+    route: '/game',
+    lesson: '/lesson-1',
+    next: '/lesson-2',
+    title: 'Truy tìm nguy cơ cháy',
+    frameTitle: 'Game 1 · Truy tìm nguy cơ cháy',
+    description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 01:30.',
+    background: '#fff',
   },
-  {
-    title: 'Học và chơi',
-    screens: [
-      {
-        view: 'lesson-1',
-        title: 'Bài 1 · Nhận biết',
-        description: 'Ba thẻ nhận biết nguy cơ trong phòng.',
-      },
-      {
-        view: 'lesson-2',
-        title: 'Bài 2 · Thoát hiểm',
-        description: 'Ba thẻ kỹ năng thoát hiểm cơ bản.',
-      },
-      {
-        view: 'briefing',
-        title: 'Bài 3 · Hướng dẫn chơi',
-        description: 'Mục tiêu, luật chơi và nút vào game.',
-      },
-      {
-        view: 'play',
-        title: 'Game · Căn phòng an toàn',
-        description: 'Tìm nguy cơ, hoạt cảnh, gợi ý, sổ tay và âm thanh.',
-      },
-      {
-        view: 'quiz',
-        title: 'Bài 4 · Kiểm tra',
-        description: 'Năm câu hỏi và phản hồi từng lựa chọn.',
-      },
-    ],
+  2: {
+    folder: 'escape',
+    route: '/game-2',
+    lesson: '/lesson-2',
+    next: '/lesson-3',
+    title: 'Giải cứu · Thoát hiểm',
+    frameTitle: 'Game 2 · Giải cứu thoát hiểm',
+    description: 'Ba màn mê cung, 30 lượt: kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ.',
+    background: '#c8c4e1',
   },
-  {
-    title: 'Cá nhân',
-    screens: [
-      { view: 'saved', title: 'Kỹ năng đã lưu', description: 'Các kỹ năng đã đánh dấu.' },
-      { view: 'profile', title: 'Hành trình của em', description: 'Bài đã học, EXP và xu cho Tí.' },
-    ],
-  },
-] as const;
+} as const;
 
-export type GameDoanView = (typeof gameDoanSections)[number]['screens'][number]['view'];
-
-export function getGameDoanView(value: string | string[] | undefined): GameDoanView {
-  for (const section of gameDoanSections) {
-    for (const screen of section.screens) {
-      if (screen.view === value) return screen.view;
-    }
-  }
-  return 'library';
-}
+export type GameNumber = keyof typeof games;

@@ -1,18 +1,20 @@
 /* Compact blue HUD and a single pause menu for navigation/audio. */
-.scene .compact-hud{top:max(14px,env(safe-area-inset-top));left:12px;right:12px;gap:10px;height:72px;padding:8px 10px 8px 6px;border:2px solid #80b8df;border-radius:23px;background:linear-gradient(#d9f0ff,#a8d6f6);box-shadow:inset 0 2px 0 #f5fcff,inset 0 -3px 0 #70acd9,0 5px 14px #435f7c20;pointer-events:none}
+#game-screen{font-family:var(--ds-font-ui)}
+.scene .compact-hud{top:max(14px,env(safe-area-inset-top));left:12px;right:12px;gap:7px;height:76px;padding:8px 10px 8px 6px;border:2px solid #80b8df;border-radius:23px;background:linear-gradient(#d9f0ff,#a8d6f6);box-shadow:inset 0 2px 0 #f5fcff,inset 0 -3px 0 #70acd9,0 5px 14px #435f7c20;pointer-events:none}
 .compact-hud .hud-avatar{width:50px;height:50px;flex-shrink:0;border:2px solid #fff3d4;border-radius:50%;background:#f4d7a2;overflow:hidden}
 .compact-hud .hud-avatar .mascot{width:52px;height:52px;margin-top:-3px;filter:none}
-.compact-hud .timer-block{display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
-.compact-hud .hud-room-label{color:#3d729a;font-family:Capriola,Arial,sans-serif;font-size:8px;font-weight:600;text-align:center;letter-spacing:.6px;white-space:nowrap}
-.compact-hud .timer-capsule{display:flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:0 8px;background:#397ead;border:1px solid #6aa5cf;border-radius:20px;box-shadow:inset 0 2px 2px #15517f40}
-.compact-hud .timer-capsule>span{font-size:19px;line-height:1;color:#d5f2ff}
-.compact-hud .timer-capsule strong{font-family:Capriola,Arial,sans-serif;font-size:18px;line-height:1.3;color:#fff9ed;font-variant-numeric:tabular-nums;letter-spacing:0}
-.compact-hud .timer-block.danger strong{color:#ffbcab}
-.compact-hud .progress-block{display:flex;align-items:center;justify-content:center;gap:3px;min-width:67px;height:39px;padding:4px 7px;border:1px solid #87b8da;border-radius:15px;background:#f1faff;box-shadow:inset 0 -2px 0 #c0e0f5;backdrop-filter:none}
-.compact-hud .hazard-emblem{display:block;width:23px;height:29px;object-fit:contain;flex-shrink:0}
-.compact-hud .progress-block strong{display:block;color:#65505b;font-size:15px;line-height:19px;font-family:Capriola,Arial,sans-serif;letter-spacing:0;white-space:nowrap}
-.compact-hud .progress-block strong span{font-size:10px;color:#a28c86}
-.compact-hud .progress-block small{display:block;font-size:7px;color:#9b826b;line-height:9px;margin:0;letter-spacing:0;text-align:center}
+.compact-hud .timer-block{display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+.compact-hud #timer-penalty:empty{display:none}
+.compact-hud .hud-room-label{color:#3d729a;font-family:var(--ds-font-ui);font-size:9px;line-height:12px;font-weight:400;text-align:center;letter-spacing:0;white-space:nowrap}
+.compact-hud .timer-capsule{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;padding:0 6px 0 1px;background:#f5fbff;border:1px solid #8bbfe2;border-radius:18px;box-shadow:inset 0 -2px 0 #b5d9f0}
+.compact-hud .timer-stopwatch{display:block;width:26px;height:30px;object-fit:contain;flex:none}
+.compact-hud .timer-capsule strong{font-family:'Be Vietnam Pro',Arial,sans-serif;font-size:18px;font-weight:700;line-height:26px;color:var(--ds-primary-800);font-variant-numeric:tabular-nums;letter-spacing:0}
+.compact-hud .timer-block.danger strong{color:#b63d46}
+.compact-hud .progress-block{display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:5px;min-width:100px;height:42px;margin-top:14px;padding:1px 7px;border:1px solid #87b8da;border-radius:18px;background:#f1faff;box-shadow:inset 0 -2px 0 #c0e0f5;backdrop-filter:none}
+.compact-hud .hazard-emblem{display:block;width:17px;height:22px;object-fit:contain;flex-shrink:0}
+.compact-hud .progress-block strong{display:block;color:var(--ds-primary-800);font-size:22px;font-weight:700;line-height:23px;font-family:'Be Vietnam Pro',Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;white-space:nowrap}
+.compact-hud .progress-block strong span{font-size:inherit;font-weight:inherit;color:inherit}
+.compact-hud .progress-block small{display:block;font-family:var(--ds-font-ui);font-weight:400;font-size:12px;color:#45779a;line-height:14px;margin:0;letter-spacing:0;text-align:center}
 .app .compact-hud #pause{display:grid;place-items:center;flex:0 0 44px;box-sizing:border-box;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;max-height:44px;margin:0;padding:8px;border-radius:50%;border:2px solid #f2fbff;background:linear-gradient(#8ed5ff,#54aceb);box-shadow:inset 0 -3px 0 #397eae,0 2px 0 #65a2ce}
 .app .compact-hud #pause .ds-icon-image{width:25px;height:25px}
 .app .compact-hud #pause:disabled{background:#bad8eb;box-shadow:inset 0 -3px 0 #8db3cf;opacity:.6}
@@ -24,6 +26,20 @@
 .app .scene #notebook-button .notebook-art{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 1px 1px #35618533)}
 .tool-badge{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 4px;border:2px solid #f4fbff;border-radius:50%;background:#197fc3;color:#fff;font-size:11px;line-height:17px;font-weight:800;box-shadow:0 1px 2px #35618533}
 .tool-badge[hidden]{display:none}
+.overlay .notebook-modal,.overlay .notebook-modal h2,.overlay .notebook-modal p,.app .notebook-modal .ds-button{font-family:'Be Vietnam Pro',Arial,sans-serif;letter-spacing:0}
+.overlay .notebook-modal h2{font-size:21px;line-height:1.4;font-weight:700}
+.overlay .notebook-modal p{font-size:12px;line-height:1.75;font-weight:400}
+.overlay .notebook-modal .eyebrow{font-size:10px;font-weight:700;letter-spacing:1px}
+.app .notebook-modal .notebook-entry{font-size:14px!important;font-weight:600;line-height:1.6}
+.app .notebook-modal #close-notebook{font-size:16px!important;font-weight:700;line-height:1.5}
+.room-navigation{position:absolute;inset:0;z-index:3;pointer-events:none}
+.room-arrow{position:absolute;top:52%;right:8px;display:grid;place-items:center;width:48px;height:44px;padding:3px;border:0;background:none;pointer-events:auto;touch-action:manipulation;filter:drop-shadow(0 2px 1px #2d789040)}
+.room-arrow-left{right:auto;left:8px}
+.room-arrow-left img{transform:scaleX(-1)}
+.room-arrow:disabled{opacity:.25;filter:none;pointer-events:none}
+.room-arrow:not(:disabled):active{transform:translateY(2px)}
+.room-arrow:focus-visible{outline:2px solid #2986bd;outline-offset:1px;border-radius:14px}
+.room-bin{pointer-events:none}
 .scene .hint-region{z-index:6;border:2px solid #c8f0ff;border-radius:24%;background:#b9e6ff14;box-shadow:0 0 0 200vmax #172237bc,0 0 18px 4px #8ed7ff99;animation:none;pointer-events:none}
 .overlay .modal.pause-menu{width:min(390px,100%);padding:20px;border:1px solid #d8e8f2;border-radius:24px;background:#f7fbff;text-align:left;box-shadow:0 16px 50px #334b6c3b;outline:none}
 .pause-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -46,7 +62,7 @@
 .app .pause-actions .ds-button{flex:1;min-width:0;padding:8px;font-size:13px!important}
 .scene-footer{bottom:91px;left:20px;right:20px;justify-content:center;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;pointer-events:none}
 .scene-footer .mascot,.scene-footer strong,.scene-footer .mission-target{display:none}
-.scene-footer .camera-tip{color:#8c8090;font-size:9px;text-align:center}
+.scene-footer .camera-tip{display:none}
 .scene .overlay{background:#3a506e66;backdrop-filter:blur(3px)}
 .overlay .modal.animation-lesson{width:min(460px,100%);max-height:calc(100% - 16px);padding:16px;border:1px solid #d8e8f2;border-radius:24px;background:#f7fbff;text-align:left;box-shadow:0 16px 50px #334b6c3b;outline:none;overflow:auto}
 .animation-lesson .lesson-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
@@ -63,9 +79,9 @@
 .app .animation-lesson .lesson-player-controls .ds-icon{width:36px;min-width:36px;height:38px;min-height:38px;padding:7px 6px;border-radius:10px}
 .app .overlay .animation-lesson .lesson-player-controls .lesson-skip{display:flex;flex:1;width:auto;min-height:40px;margin:0;padding:8px 10px;border-radius:10px;font-size:14px!important;line-height:24px;white-space:nowrap}
 .app .animation-lesson #lesson-voice[aria-pressed=false]{background:#e7edf3;box-shadow:inset 0 -2px 0 #a6bfd4}
-@media(max-width:360px){.scene .compact-hud{left:9px;right:9px;gap:7px;padding-right:8px}.compact-hud .hud-avatar{width:42px;height:42px}.compact-hud .hud-avatar .mascot{width:44px;height:44px}.compact-hud .timer-capsule strong{font-size:16px}.compact-hud .progress-block{min-width:59px;padding:3px}.compact-hud .progress-block strong{font-size:13px}.compact-hud .hazard-emblem{font-size:20px}.overlay .modal.animation-lesson{padding:13px}.app .animation-lesson .lesson-player-controls{gap:5px}.app .animation-lesson .lesson-player-controls .ds-icon{width:32px;min-width:32px;padding:7px 4px}.app .overlay .animation-lesson .lesson-player-controls .lesson-skip{font-size:13px!important;padding-left:7px;padding-right:7px}}
+@media(max-width:360px){.scene .compact-hud{left:9px;right:9px;gap:6px;padding-right:8px}.compact-hud .hud-avatar{width:38px;height:38px}.compact-hud .hud-avatar .mascot{width:40px;height:40px}.compact-hud .timer-capsule{gap:2px;padding-right:4px}.compact-hud .progress-block{min-width:86px;gap:4px;padding:1px 5px}.compact-hud .progress-block strong{font-size:20px}.compact-hud .hazard-emblem{width:15px;height:20px}.app .compact-hud #pause{flex-basis:40px;width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;max-height:40px}.overlay .modal.animation-lesson{padding:13px}.app .animation-lesson .lesson-player-controls{gap:5px}.app .animation-lesson .lesson-player-controls .ds-icon{width:32px;min-width:32px;padding:7px 4px}.app .overlay .animation-lesson .lesson-player-controls .lesson-skip{font-size:13px!important;padding-left:7px;padding-right:7px}}
 @container (aspect-ratio > 1){
- .scene .compact-hud{max-width:400px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);height:63px;top:10px}
+ .scene .compact-hud{max-width:420px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);height:68px;top:10px;padding-top:4px;padding-bottom:4px}
  .app .scene #hint{top:84px}
  .scene .game-tools{top:146px;right:16px;left:auto;bottom:auto}
  .overlay .modal.pause-menu{width:min(560px,100%);padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
@@ -82,3 +98,6 @@
  .app .animation-lesson .lesson-player-controls{grid-column:2;display:flex;flex-wrap:wrap;align-self:start}
  .app .overlay .animation-lesson .lesson-player-controls .lesson-skip{flex-basis:100%;margin-top:6px}
 }
+
+/* Use the popup's Vietnamese typeface for numeric readouts throughout the game. */
+.app .scene #hint small,.tool-badge,.volume-row output,.animation-lesson .lesson-found-pill{font-family:'Be Vietnam Pro',Arial,sans-serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums}

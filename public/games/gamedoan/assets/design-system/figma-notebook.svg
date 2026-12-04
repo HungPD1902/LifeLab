@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Left angled spine -->
+  <path d="M5.6 4.4C4.5 4.8 3.9 5.8 4.2 7.1L6.9 18.2C7.2 19.4 8.2 20.1 9.5 20.1H10.2L9.6 17.6C8.6 17.5 8.0 16.9 7.8 16.0L5.3 5.7L5.6 4.4Z" fill="#0F5B99"/>
+  <!-- Front tilted cover -->
+  <path d="M6.8 4.2H16.6C17.2 4.2 17.7 4.6 17.8 5.2L20.3 15.2C20.5 15.8 20.0 16.4 19.3 16.4H9.3L6.4 4.7C6.3 4.4 6.5 4.2 6.8 4.2Z" fill="#0F5B99"/>
+  <!-- Bottom pages block -->
+  <path d="M9.6 17.7H19.4V20.1H9.8C9.1 20.1 8.6 19.6 8.6 18.9C8.6 18.2 9.0 17.7 9.6 17.7Z" fill="#0F5B99"/>
+  <!-- White 5-pointed star on front cover -->
+  <path d="M13.3 7.1L14.3 9.1L16.5 9.4L14.9 10.9L15.3 13.1L13.3 12.1L11.3 13.1L11.7 10.9L10.1 9.4L12.3 9.1L13.3 7.1Z" fill="#FFFFFF"/>
+</svg>

@@ -15,6 +15,7 @@ const mime = {
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
 };
 const server = createServer(async (req, res) => {
   try {
@@ -31,7 +32,7 @@ const server = createServer(async (req, res) => {
     }
     const body = await readFile(file);
     res.writeHead(200, {
-      'Content-Type': mime[extname(file)] || 'application/octet-stream',
+      'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
     });
     res.end(body);

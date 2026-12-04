@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Image, Platform, Pressable, Switch, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
   Avatar,
@@ -16,6 +17,7 @@ import {
   Icon,
   IconButton,
   MenuRow,
+  MenuGroup,
   Notice,
   Placeholder,
   Progress,
@@ -36,7 +38,7 @@ import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
 import { useDesign, usePalette } from '../design-system/theme';
-import { themeColors } from '../design-system/tokens';
+import { colors, themeColors } from '../design-system/tokens';
 
 export function ClassesScreen() {
   const { currentClass, savedClasses } = useDemo();
@@ -311,30 +313,22 @@ function JoinClass({ id }: { id: ScreenId }) {
   if (id === 'class-join')
     return (
       <Screen title="Tham gia lớp" onBack={() => back('classes')}>
-        <Gap size={65} />
-        <View style={{ alignItems: 'center', gap: 20 }}>
-          <View
-            style={{
-              padding: 28,
-              borderRadius: 36,
-              backgroundColor: themeColors.primaryLight,
-              borderWidth: 1,
-              borderColor: themeColors.border,
-            }}
-          >
-            <Icon name="maximize" size={48} color={themeColors.primary} />
-          </View>
+        <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
           <T bold center size={18}>
             Nhập mã lớp để tham gia
           </T>
           <T size={13} muted center>
-            Mã lớp thường gồm 6 ký tự, do thầy cô hoặc{`\n`}người tạo lớp cung cấp.
+            Mã lớp thường gồm 6 ký tự, do người tạo lớp cung cấp.
           </T>
+          <Gap size={8} />
+          <Button label="Nhập mã lớp" onPress={() => go('class-code')} />
+          <Button
+            label="Quét mã QR"
+            variant="outline"
+            icon="maximize"
+            onPress={() => setQr(true)}
+          />
         </View>
-        <Gap size={75} />
-        <Button label="Nhập mã lớp" onPress={() => go('class-code')} />
-        <Gap size={10} />
-        <Button label="Quét mã QR" variant="outline" icon="maximize" onPress={() => setQr(true)} />
         <Notice
           visible={qr}
           title="Quét mã QR"
@@ -343,23 +337,34 @@ function JoinClass({ id }: { id: ScreenId }) {
         />
       </Screen>
     );
+  const updateCode = (value: string) => {
+    setCode(
+      value
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .slice(0, 6),
+    );
+    setError('');
+  };
   if (id === 'class-code')
     return (
-      <Screen title="Nhập mã lớp" onBack={() => back('class-join')}>
-        <Gap />
+      <Screen
+        title="Nhập mã lớp"
+        onBack={() => back('class-join')}
+        footer={
+          Platform.OS === 'web' ? (
+            <ClassCodeKeypad
+              onKey={(digit) => updateCode(code + digit)}
+              onDelete={() => updateCode(code.slice(0, -1))}
+            />
+          ) : undefined
+        }
+      >
         <Field
-          label="Mã lớp"
+          accessibilityLabel="Mã lớp"
           placeholder="Nhập mã lớp (VD: ABC123)"
           value={code}
-          onChangeText={(v) => {
-            setCode(
-              v
-                .toUpperCase()
-                .replace(/[^A-Z0-9]/g, '')
-                .slice(0, 6),
-            );
-            setError('');
-          }}
+          onChangeText={updateCode}
           autoCapitalize="characters"
           maxLength={6}
         />
@@ -379,15 +384,53 @@ function JoinClass({ id }: { id: ScreenId }) {
       </Screen>
     );
   const name = params.name || 'Kỹ năng sống 8A';
+  if (id === 'class-request-sent')
+    return (
+      <Screen
+        footer={
+          <>
+            <Button label="Về lớp học" onPress={() => go('classes', {}, true)} />
+            <Button
+              label="Xem lớp mẫu đã tham gia"
+              variant="outline"
+              onPress={() => go('class-joined', {}, true)}
+            />
+          </>
+        }
+      >
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 }}>
+          <View
+            style={{
+              width: 140,
+              height: 140,
+              borderRadius: 70,
+              backgroundColor: colors.primary[200],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="check" size={42} />
+          </View>
+          <T bold center size={20}>
+            Gửi yêu cầu thành công
+          </T>
+          <T muted center>
+            Yêu cầu tham gia lớp {name} đã được gửi. Hãy đợi quản trị viên duyệt yêu cầu nhé!
+          </T>
+        </View>
+      </Screen>
+    );
   return (
     <Screen
       title="Thông tin lớp"
       onBack={() => back('class-code')}
       footer={
         <>
+          <T muted size={10}>
+            Bạn cần được quản trị viên chấp nhận trước khi trở thành thành viên.
+          </T>
           <Button
             label="Gửi yêu cầu tham gia"
-            variant="soft"
             onPress={() => go('class-request-sent', { name }, true)}
           />
           <Button label="Quay lại" variant="outline" onPress={() => back('class-code')} />
@@ -397,16 +440,8 @@ function JoinClass({ id }: { id: ScreenId }) {
       <Gap size={24} />
       <View style={{ alignItems: 'center', gap: 10 }}>
         <View
-          style={{
-            padding: 24,
-            backgroundColor: themeColors.primaryLight,
-            borderRadius: 22,
-            borderWidth: 1,
-            borderColor: themeColors.border,
-          }}
-        >
-          <Icon name="users" size={38} color={themeColors.primary} />
-        </View>
+          style={{ width: 76, height: 76, borderRadius: 12, backgroundColor: colors.primary[200] }}
+        />
         <T bold size={19}>
           {name}
         </T>
@@ -427,27 +462,54 @@ function JoinClass({ id }: { id: ScreenId }) {
       <T muted size={13}>
         Lớp cùng học tập và thực hành các kỹ năng sống.
       </T>
-      <Gap size={30} />
-      <T muted size={12}>
-        Bạn cần được quản trị viên chấp nhận trước khi trở thành thành viên.
-      </T>
-      <Dialog
-        visible={id === 'class-request-sent'}
-        title="Gửi yêu cầu thành công"
-        description={`Yêu cầu tham gia lớp ${name} đã được gửi. Hãy đợi quản trị viên duyệt yêu cầu nhé!`}
-        onClose={() => go('classes', {}, true)}
-      >
-        <Placeholder height={170} />
-        <Button label="Về lớp học" onPress={() => go('classes', {}, true)} />
-        <Button
-          label="Xem lớp mẫu đã tham gia"
-          variant="outline"
-          onPress={() => go('class-joined', {}, true)}
-        />
-      </Dialog>
     </Screen>
   );
 }
+function ClassCodeKeypad({
+  onKey,
+  onDelete,
+}: {
+  onKey: (digit: string) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <View style={{ gap: 6, paddingTop: 6, backgroundColor: colors.primary[100] }}>
+      {['123', '456', '789'].map((digits) => (
+        <Row key={digits}>
+          {digits.split('').map((digit) => (
+            <Button
+              key={digit}
+              size="medium"
+              variant="outline"
+              label={digit}
+              style={{ flex: 1 }}
+              onPress={() => onKey(digit)}
+            />
+          ))}
+        </Row>
+      ))}
+      <Row>
+        <View style={{ flex: 1 }} />
+        <Button
+          size="medium"
+          variant="outline"
+          label="0"
+          style={{ flex: 1 }}
+          onPress={() => onKey('0')}
+        />
+        <Button
+          size="medium"
+          variant="text"
+          label="Xóa"
+          icon="delete"
+          style={{ flex: 1 }}
+          onPress={onDelete}
+        />
+      </Row>
+    </View>
+  );
+}
+
 function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
   const { currentClass, removeCurrentClass } = useDemo();
   const [copied, setCopied] = useState(false);
@@ -468,7 +530,7 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
         />
       }
     >
-      {design ? (
+      {design && !member ? (
         <ClassCard name={className} />
       ) : (
         <Card style={{ backgroundColor: design ? palette.light : '#fafafa', gap: 8 }}>
@@ -534,10 +596,10 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
                 Xem chi tiết
               </T>
             </Row>
-            <T size={12}>7/12 nhiệm vụ đã hoàn thành</T>
-            <Progress value={58} label="Tiến độ" />
+            <T size={12}>5/10 nhiệm vụ đã hoàn thành</T>
+            <Progress value={50} label="Tiến độ" />
             <T muted size={10}>
-              7 hoàn thành · 3 đang thực hiện · 2 chưa bắt đầu
+              5 hoàn thành · 3 đang thực hiện · 2 chưa bắt đầu
             </T>
           </Card>
           <Gap size={24} />
@@ -610,14 +672,23 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
         description={`Bạn sẽ rời khỏi lớp ${className}. Bạn có thể tham gia lại bằng mã lớp.`}
         onClose={() => go('class-joined', {}, true)}
       >
-        <Button
-          label="Rời lớp"
-          onPress={() => {
-            removeCurrentClass();
-            go('classes', {}, true);
-          }}
-        />
-        <Button label="Hủy" variant="outline" onPress={() => go('class-joined', {}, true)} />
+        <ClassDialogArtwork />
+        <Row>
+          <Button
+            label="Rời lớp"
+            style={{ flex: 1 }}
+            onPress={() => {
+              removeCurrentClass();
+              go('classes', {}, true);
+            }}
+          />
+          <Button
+            label="Hủy"
+            style={{ flex: 1 }}
+            variant="outline"
+            onPress={() => go('class-joined', {}, true)}
+          />
+        </Row>
       </Dialog>
     </Screen>
   );
@@ -640,11 +711,12 @@ function MembersScreen({ id }: { id: ScreenId }) {
   };
   return (
     <Screen title="Thành viên" onBack={() => back(readOnly ? 'class-joined' : 'class-detail')}>
-      {design ? (
-        <SearchField label="Tìm kiếm thành viên" value={query} onChangeText={setQuery} />
-      ) : (
-        <Field placeholder="Tìm thành viên" value={query} onChangeText={setQuery} />
-      )}
+      {!readOnly &&
+        (design ? (
+          <SearchField label="Tìm kiếm thành viên" value={query} onChangeText={setQuery} />
+        ) : (
+          <Field placeholder="Tìm thành viên" value={query} onChangeText={setQuery} />
+        ))}
       {!readOnly && (
         <Segments
           variant={design ? 'underline' : 'pill'}
@@ -815,56 +887,22 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
           />
         }
       >
-        <Row between>
-          <View>
-            <T muted size={10}>
-              TIẾN ĐỘ LỚP HỌC
-            </T>
-            <T muted size={11}>
-              12/20 hoàn thành
-            </T>
-          </View>
-          <T size={35} bold>
-            60%
-          </T>
-        </Row>
-        <Gap />
-        <Progress value={60} height={9} />
-        <Gap size={24} />
-        <Stats
-          data={[
-            { value: '12', label: 'Đã hoàn thành' },
-            { value: '3', label: 'Đang thực hiện' },
-            { value: '5', label: 'Chưa bắt đầu' },
-          ]}
-        />
-        <Gap />
-        <Chips
-          options={['Tất cả', 'Chưa bắt đầu', 'Đang làm']}
-          value={filter === 'Đang diễn ra' ? 'Tất cả' : filter}
-          onChange={setFilter}
-          small
-        />
-        <Section title="Danh sách thành viên (5)" />
-        {members
-          .slice(0, 5)
-          .filter(
-            (m) =>
-              filter === 'Đang diễn ra' ||
-              filter === 'Tất cả' ||
-              (filter === 'Chưa bắt đầu' ? m.progress === 0 : m.progress > 0 && m.progress < 100),
-          )
-          .map((m) => (
-            <MemberRow
-              key={m.name}
-              name={m.name}
-              progress={m.progress}
-              subtitle={
-                m.progress === 100 ? 'Hoàn thành' : m.progress === 0 ? 'Chưa bắt đầu' : 'Đang làm'
-              }
-              onPress={() => go('class-member-detail', { name: m.name })}
-            />
-          ))}
+        <ClassProgressSummary value={57} description="6/12 thành viên đã hoàn thành" />
+        <Gap size={12} />
+        <StatsRow completed={6} inProgress={1} notStarted={5} />
+        <Gap size={16} />
+        <Section title="Danh sách thành viên" />
+        {members.slice(0, 4).map((m) => (
+          <MemberRow
+            key={m.name}
+            name={m.name}
+            progress={m.progress}
+            subtitle={
+              m.progress === 100 ? 'Hoàn thành' : m.progress === 0 ? 'Chưa bắt đầu' : 'Đang làm'
+            }
+            onPress={() => go('class-member-detail', { name: m.name })}
+          />
+        ))}
         <Notice
           visible={notice}
           title="Đã nhắc nhở"
@@ -902,7 +940,10 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
               />
             </>
           ) : (
-            <Button label="Tiếp tục →" onPress={() => go('skill-detail', { title: task.title })} />
+            <Button
+              label={task.progress === 100 ? 'Xem lại' : task.progress ? 'Tiếp tục' : 'Bắt đầu'}
+              onPress={() => go('skill-detail', { title: task.title })}
+            />
           )
         }
       >
@@ -920,13 +961,13 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
         {owner ? (
           <>
             <T bold muted size={10}>
-              THÔNG TIN CƠ BẢN
+              Thông tin nhiệm vụ
             </T>
             <Gap />
             {[
               ['Giao cho', '20 thành viên'],
               ['Ngày bắt đầu', '01/10/2026'],
-              ['Hạn hoàn thành', '15/10/2026'],
+              ['Hạn hoàn thành', task.due],
               ['Điều kiện hoàn thành', 'Hoàn thành bài học'],
             ].map(([label, value]) => (
               <Row between key={label} style={{ marginBottom: 16 }}>
@@ -940,9 +981,9 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
             ))}
             <Gap />
             <Section title="Tiến độ lớp học" />
-            <Progress value={60} label="60% hoàn thành — 12/20" />
+            <Progress value={20} label="Tiến độ lớp" />
             <Gap />
-            <StatsRow completed={12} inProgress={3} notStarted={5} />
+            <StatsRow completed={6} inProgress={1} notStarted={5} />
           </>
         ) : (
           <>
@@ -969,13 +1010,9 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
               Nhận biết dấu hiệu nguy hiểm và chọn hành động an toàn khi xảy ra cháy.
             </T>
             <Gap size={24} />
-            <Section title="Điều kiện hoàn thành" />
-            <Card onPress={() => go('skill-detail')}>
-              <MenuRow
-                icon="book-open"
-                label="Bài học: Thoát hiểm khi có cháy"
-                detail="Mini-game"
-              />
+            <Card onPress={() => go('skill-detail', { title: task.title })}>
+              <MenuRow icon="book-open" label="Tiến độ hoàn thành" detail="Chi tiết" />
+              <Progress value={task.progress} />
             </Card>
           </>
         )}
@@ -988,7 +1025,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
       ? filter === 'Đã hoàn thành'
         ? t.progress === 100
         : t.progress < 100
-      : filter === 'Đang diễn ra' || filter === 'Tất cả' || t.status === filter,
+      : filter === 'Đang diễn ra' || filter === 'Tất cả' || t.category === filter,
   );
   return (
     <Screen title="Nhiệm vụ lớp" onBack={() => back(owner ? 'class-detail' : 'class-joined')}>
@@ -999,10 +1036,15 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
         </>
       )}
       {owner ? (
-        <Segments options={['Đang diễn ra', 'Đã hoàn thành']} value={filter} onChange={setFilter} />
+        <Segments
+          variant="underline"
+          options={['Đang diễn ra', 'Đã hoàn thành']}
+          value={filter}
+          onChange={setFilter}
+        />
       ) : (
         <Chips
-          options={['Tất cả', 'Đã hoàn thành', 'Đang làm', 'Chưa làm']}
+          options={['Tất cả', 'Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']}
           value={filter === 'Đang diễn ra' ? 'Tất cả' : filter}
           onChange={setFilter}
         />
@@ -1088,7 +1130,7 @@ function CreateTask() {
       />
       {error && <T size={12}>{error}</T>}
       <Field
-        label="Mô tả ngắn"
+        label="Mô tả"
         placeholder="Nhập tóm tắt yêu cầu nhiệm vụ..."
         multiline
         value={description}
@@ -1160,32 +1202,57 @@ function MemberPicker() {
     </Card>
   );
 }
+function ClassProgressSummary({ value, description }: { value: number; description: string }) {
+  const circumference = 2 * Math.PI * 54;
+  return (
+    <Card style={{ alignItems: 'center', padding: 16, gap: 10 }}>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: 100, now: value }}
+        style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <View pointerEvents="none" style={{ position: 'absolute' }}>
+          <Svg width={120} height={120}>
+            <Circle
+              cx={60}
+              cy={60}
+              r={54}
+              fill="none"
+              stroke={colors.primary[200]}
+              strokeWidth={8}
+            />
+            <Circle
+              cx={60}
+              cy={60}
+              r={54}
+              fill="none"
+              stroke={colors.primary[700]}
+              strokeWidth={8}
+              strokeLinecap="round"
+              strokeDasharray={[circumference, circumference]}
+              strokeDashoffset={circumference * (1 - value / 100)}
+              rotation={-90}
+              originX={60}
+              originY={60}
+            />
+          </Svg>
+        </View>
+        <T bold size={28}>
+          {value}%
+        </T>
+      </View>
+      <T bold center>
+        {description}
+      </T>
+    </Card>
+  );
+}
+
 function PersonalProgress() {
   return (
     <Screen title="Tiến độ" onBack={() => back('class-joined')}>
-      <View style={{ alignItems: 'center', paddingVertical: 26, gap: 14 }}>
-        <View
-          style={{
-            width: 130,
-            height: 130,
-            borderRadius: 65,
-            borderWidth: 12,
-            borderColor: '#dedede',
-            borderTopColor: '#555',
-            borderRightColor: '#555',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <T bold size={33}>
-            57%
-          </T>
-        </View>
-        <T bold>4/7 nhiệm vụ hoàn thành</T>
-        <T muted size={12}>
-          Tuyệt vời! Bạn đang đi đúng hướng.
-        </T>
-      </View>
+      <ClassProgressSummary value={57} description="4/7 nhiệm vụ hoàn thành" />
+      <Gap size={12} />
       <Stats
         data={[
           { value: '4', label: 'Hoàn thành' },
@@ -1225,81 +1292,134 @@ function ClassSettings() {
   );
   const [toggles, setToggles] = useState([true, false, true, true, true]);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editing, setEditing] = useState<'name' | 'description' | null>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const permissionRows = ['Mời thành viên mới', 'Xem tiến độ lẫn nhau', 'Rời lớp'];
+  const notificationRows = ['Thông báo nhiệm vụ mới', 'Nhắc nhở hạn hoàn thành'];
+  const toggleRow = (label: string, index: number) => (
+    <MenuRow key={label} label={label}>
+      <Switch
+        accessibilityLabel={label}
+        value={toggles[index]}
+        onValueChange={(value) =>
+          setToggles((previous) => previous.map((item, i) => (i === index ? value : item)))
+        }
+        trackColor={{ false: colors.neutral[300], true: colors.primary[800] }}
+      />
+    </MenuRow>
+  );
   return (
     <Screen
       title="Cài đặt lớp"
       onBack={() => back('class-detail')}
       footer={
         <Button
-          label="Lưu thay đổi"
-          onPress={() => {
-            demo.saveClass({ name, description, role: 'owner' }, demo.currentClass?.name);
-            go('class-detail', {}, true);
-          }}
+          label="Giải tán lớp"
+          variant="outline"
+          style={{ backgroundColor: '#FDE9E6', borderColor: '#BE645B' }}
+          onPress={() => setDeleteOpen(true)}
         />
       }
     >
-      <T muted bold size={11}>
-        THÔNG TIN LỚP
-      </T>
+      <Section title="Thông tin lớp" />
+      <MenuGroup>
+        <MenuRow
+          label="Tên lớp"
+          detail={name}
+          onPress={() => {
+            setDraft(name);
+            setEditing('name');
+          }}
+        />
+        <MenuRow
+          label="Mô tả"
+          detail={description.length > 24 ? description.slice(0, 24) + '…' : description}
+          onPress={() => {
+            setDraft(description);
+            setEditing('description');
+          }}
+        />
+        <MenuRow label="Mã lớp" detail="ABC123" onPress={() => setCodeOpen(true)} />
+      </MenuGroup>
       <Gap />
-      <Field label="Tên lớp" value={name} onChangeText={setName} />
-      <Field label="Mô tả" value={description} onChangeText={setDescription} />
-      <MenuRow label="Mã tham gia lớp" detail="ABC123" />
+      <Section title="Quyền thành viên" />
+      <MenuGroup>{permissionRows.map(toggleRow)}</MenuGroup>
       <Gap />
-      <T muted bold size={11}>
-        QUYỀN THÀNH VIÊN
-      </T>
-      {[
-        'Mời thành viên mới',
-        'Xem tiến độ lẫn nhau',
-        'Rời lớp',
-        'Thông báo nhiệm vụ mới',
-        'Nhắc nhở hạn hoàn thành',
-      ].map((label, i) => (
-        <View key={label}>
-          {i === 3 && (
-            <>
-              <Gap />
-              <T muted bold size={11}>
-                THÔNG BÁO
-              </T>
-            </>
-          )}
-          <MenuRow label={label}>
-            <Switch
-              accessibilityLabel={label}
-              value={toggles[i]}
-              onValueChange={(v) => setToggles(toggles.map((x, index) => (index === i ? v : x)))}
-              trackColor={{ false: '#ddd', true: '#444' }}
-            />
-          </MenuRow>
-        </View>
-      ))}
-      <Gap />
-      <Button label="Giải tán lớp" variant="outline" onPress={() => setDeleteOpen(true)} />
-      <Gap size={8} />
-      <T muted size={10} center>
-        Hành động chỉ thay đổi dữ liệu mẫu trong phiên chạy.
-      </T>
+      <Section title="Thông báo" />
+      <MenuGroup>
+        {notificationRows.map((label, index) => toggleRow(label, index + permissionRows.length))}
+      </MenuGroup>
+      <Notice
+        visible={codeOpen}
+        title="Mã lớp"
+        description="ABC123"
+        onClose={() => setCodeOpen(false)}
+      />
+      <Dialog
+        visible={editing !== null}
+        title={editing === 'name' ? 'Tên lớp' : 'Mô tả'}
+        onClose={() => setEditing(null)}
+      >
+        <Field
+          value={draft}
+          onChangeText={setDraft}
+          accessibilityLabel={editing === 'name' ? 'Tên lớp' : 'Mô tả'}
+          multiline={editing === 'description'}
+        />
+        <Button
+          label="Lưu thay đổi"
+          disabled={editing === 'name' && !draft.trim()}
+          onPress={() => {
+            const nextName = editing === 'name' ? draft.trim() : name;
+            const nextDescription = editing === 'description' ? draft : description;
+            demo.saveClass(
+              { name: nextName, description: nextDescription, role: 'owner' },
+              demo.currentClass?.name,
+            );
+            setName(nextName);
+            setDescription(nextDescription);
+            setEditing(null);
+          }}
+        />
+      </Dialog>
       <Dialog
         visible={deleteOpen}
         title="Giải tán lớp?"
-        description="Lớp mẫu sẽ được xóa khỏi phiên xem hiện tại."
+        description="Bạn có chắc chắn muốn giải tán lớp. Tất cả dữ liệu lớp học sẽ bị xóa."
         onClose={() => setDeleteOpen(false)}
       >
-        <Button
-          label="Giải tán lớp"
-          onPress={() => {
-            demo.removeCurrentClass();
-            go('classes', {}, true);
-          }}
-        />
-        <Button label="Hủy" variant="outline" onPress={() => setDeleteOpen(false)} />
+        <ClassDialogArtwork />
+        <Row>
+          <Button
+            label="Giải tán"
+            style={{ flex: 1 }}
+            onPress={() => {
+              demo.removeCurrentClass();
+              go('classes', {}, true);
+            }}
+          />
+          <Button
+            label="Hủy"
+            style={{ flex: 1 }}
+            variant="outline"
+            onPress={() => setDeleteOpen(false)}
+          />
+        </Row>
       </Dialog>
     </Screen>
   );
 }
+function ClassDialogArtwork() {
+  return (
+    <Image
+      source={require('../../assets/figma/onboarding-image-source.png')}
+      resizeMode="cover"
+      style={{ width: '100%', height: 150, borderRadius: 8 }}
+    />
+  );
+}
+
 function ClassRanking() {
   const [range, setRange] = useState('Tuần này');
   return (

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#acdcfb"><title>Giải cứu · LifeLab</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="design-system.css"></head>
+<body><main id="game">
+<header class="header"><span aria-hidden="true">‹</span><h1>Bài 2: Nhận biết</h1><button id="instructions" aria-label="Xem hướng dẫn">⚙</button></header>
+<section class="toolbar"><nav id="stages" aria-label="Màn chơi"></nav><div class="moves" role="group" aria-label="Lượt di chuyển còn lại"><div class="moves-label">Lượt</div><span id="moves">30</span></div><div class="tools"><button id="hint" aria-label="Gợi ý"><img src="assets/hint.svg" alt=""></button></div></section>
+
+<section class="board-wrap"><svg class="board-frame" viewBox="32 218 905 1304" aria-hidden="true"><image href="assets/IMG_2661.PNG" width="975" height="2110"/></svg><div id="board" role="group" aria-label="Bản đồ thoát hiểm"></div></section>
+<section id="exits" aria-label="Lối ra bên dưới bản đồ"><button id="elevatorExit" aria-label="Chọn thang máy"><svg viewBox="226 64 1269 1230" aria-hidden="true"><image href="assets/elevator.PNG" width="1634" height="1330"/></svg></button><button id="stairExit" aria-label="Chọn thang bộ"><svg viewBox="248 119 1151 1225" aria-hidden="true"><image href="assets/stair.PNG" width="1643" height="1450"/></svg></button></section>
+<div id="status" role="status" aria-live="polite"></div>
+<section class="controls" aria-label="Điều khiển"><button data-dir="up" class="up" aria-label="Lên"><img src="assets/Group 26.svg" alt=""></button><button data-dir="left" class="left" aria-label="Trái"><img src="assets/Group 26-3.svg" alt=""></button><span class="center" aria-hidden="true"></span><button data-dir="right" class="right" aria-label="Phải"><img src="assets/Group 26-1.svg" alt=""></button><button data-dir="down" class="down" aria-label="Xuống"><img src="assets/Group 26-2.svg" alt=""></button></section>
+<p class="control-note">Bấm vào mũi tên để di chuyển</p><div id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalIcon"></div><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalActions"></div></section></div>
+</main><script src="game.js"></script></body></html>

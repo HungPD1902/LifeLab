@@ -3,49 +3,34 @@
 import { useEffect, useRef } from 'react';
 
 type Props = {
-  initialView: string;
-  onNavigate: (view: string) => Promise<void>;
-  gameLesson?: 1;
+  /** Folder under public/games, e.g. "gamedoan" (game 1) or "escape" (game 2). */
+  game: string;
+  title: string;
   onContinue: () => Promise<void>;
   onBack: () => Promise<void>;
   dom?: import('expo/dom').DOMProps;
 };
 
-// Keep the original document isolated: its global CSS, timers and audio own this frame.
-export default function GameDoanEmbed({
-  initialView,
-  onNavigate,
-  gameLesson,
-  onContinue,
-  onBack,
-}: Props) {
+// Keep each original document isolated: its global CSS, timers and audio own this frame.
+export default function GameDoanEmbed({ game, title, onContinue, onBack }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const base = `${process.env.EXPO_BASE_URL ?? '/'}`.replace(/\/?$/, '/');
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
-      if (event.data?.type === 'lifelab:gamedoan:back') {
-        void onBack();
-        return;
-      }
-      if (event.data?.type === 'lifelab:gamedoan:continue') {
-        void onContinue();
-        return;
-      }
-      if (event.data?.type === 'lifelab:gamedoan:screen' && typeof event.data.view === 'string') {
-        void onNavigate(event.data.view);
-      }
+      if (event.data?.type === 'lifelab:game:back') void onBack();
+      else if (event.data?.type === 'lifelab:game:continue') void onContinue();
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [onNavigate, onContinue, onBack]);
+  }, [onContinue, onBack]);
 
   return (
     <iframe
       ref={frame}
-      title="GameDoAn · Nhà an toàn"
-      src={`${base}games/gamedoan/lifelab.html?screen=${encodeURIComponent(initialView)}&lesson=${gameLesson ?? 3}`}
+      title={title}
+      src={`${base}games/${game}/lifelab.html`}
       allow="autoplay"
       style={{
         position: 'absolute',

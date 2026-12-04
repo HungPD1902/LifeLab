@@ -28,3 +28,7 @@ No temporary Figma download URLs are used by the app. Reference screenshots in `
 `flame.svg` is a separate native SVG redrawn from the user's flame reference for the hazard counter; it is not an exported Figma icon. The compact pause button is circular and reuses the blue button colors.
 
 `pause-bold.svg` has the two thicker white bars requested in the updated reference. `notebook-blue.webp` is the user's book recolored with built-in imagegen and exported as a small transparent WebP; the exact prompt and provenance are in `notebook-blue.md`. These two assets are not Figma exports.
+
+`room-arrow.svg` is a native blue arrow based on the user's new navigation reference. The left arrow mirrors the same artwork; these controls navigate the three game rooms and are not Figma exports.
+
+HUD typography rechecked against Figma node `131:6889`: Capriola Bold 650, 18/26 px, letter spacing 0. `--ds-font-ui` applies this family throughout the game screen; the hazard count uses 24/22 px with a larger 12 px label. Timer/counter chips align at 42 px height; the stopwatch graphic is 26 px wide. `stopwatch-blue.webp` is the user's stopwatch recolored with built-in imagegen, with provenance and the exact prompt in `stopwatch-blue.md`.

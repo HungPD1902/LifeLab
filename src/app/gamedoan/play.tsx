@@ -1,8 +1,6 @@
-import { useLocalSearchParams } from 'expo-router';
-import { GameDoanPlayer } from '../../features/gamedoan/GameDoanPlayer';
-import { getGameDoanView } from '../../features/gamedoan/screens';
+import { Redirect } from 'expo-router';
 
-export default function GameDoanRoute() {
-  const { view } = useLocalSearchParams<{ view?: string }>();
-  return <GameDoanPlayer initialView={getGameDoanView(view)} />;
+// Older links opened the imported screen set here; game 1 now opens directly.
+export default function GameDoanPlayRoute() {
+  return <Redirect href="/game" />;
 }

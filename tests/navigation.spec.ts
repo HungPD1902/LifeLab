@@ -71,11 +71,18 @@ test('task filter and lessons open the game before the assessment preview', asyn
   await page.getByRole('button', { name: 'Bắt đầu chơi', exact: true }).click();
   await expect(page).toHaveURL(/\/game(?:\?|$)/);
   await expect(page.frameLocator('iframe').locator('#game-screen')).toBeVisible();
-  await page.frameLocator('iframe').getByRole('button', { name: 'Bắt đầu nào!' }).click();
+  await page
+    .frameLocator('iframe')
+    .getByRole('button', { name: /Bắt đầu nào/i })
+    .click();
   await page.frameLocator('iframe').getByRole('button', { name: 'Về bài 1', exact: true }).click();
   await expect(page).toHaveURL(/lesson-1/);
   await page.goto('/lesson-2');
-  for (const step of [2, 3]) {
+  await expect(page.getByText('Bài 2', { exact: true }).filter({ visible: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Bắt đầu chơi', exact: true }).click();
+  await expect(page).toHaveURL(/game-2/);
+  await page.goto('/lesson-3');
+  for (const step of [3]) {
     await expect(page).toHaveURL(new RegExp(`lesson-${step}`));
     await expect(
       page.getByText(`Bài ${step}`, { exact: true }).filter({ visible: true }),
@@ -181,9 +188,9 @@ test('every route renders without runtime errors or horizontal overflow', async 
   page.on('pageerror', (error) => errors.push(error.message));
   for (const id of Object.keys(screenMeta)) {
     await page.goto(id === 'splash' ? '/' : '/' + id);
-    if (id === 'game') {
+    if (id === 'game' || id === 'game-2') {
       await expect(
-        page.frameLocator('iframe').getByRole('button', { name: 'Bắt đầu nào!' }),
+        page.frameLocator('iframe').getByRole('button', { name: /Bắt đầu nào/i }),
       ).toBeVisible();
     } else {
       await expect(page.getByText('9:41', { exact: true }).filter({ visible: true })).toBeVisible();

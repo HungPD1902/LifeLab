@@ -47,19 +47,15 @@ Tổng **57 frame Figma** được ánh xạ trong `src/data/screens.ts`. Có th
 
 Các thao tác mẫu: đổi tab, lọc nhiệm vụ/danh mục, nhập form, chọn radio/checkbox, bật/tắt cài đặt, tạo/đổi tên lớp và nhiệm vụ trong phiên xem, chấp nhận/từ chối yêu cầu, trang bị vật phẩm, chuyển mascot. Bài học dùng nút Bắt đầu để đi sang màn kế tiếp; khu vực game giữ placeholder như wireframe.
 
-## Bộ màn GameDoAn
+## Hai game An toàn khi có cháy
 
-Đã chuyển nguyên bộ màn **Nhà an toàn · Đội trưởng Tí** từ GameDoAn, gồm
-HTML/CSS/JS, ảnh, âm thanh, bài học, game và kiểm tra. Mở tại **Thư viện →
-Nhà an toàn · GameDoAn** hoặc `/gamedoan`. Danh mục chia thành Khám phá,
-Học và chơi, Cá nhân; kết quả và xem lại xuất hiện sau lượt chơi.
+Kỹ năng **An toàn khi có cháy** chơi xuyên suốt: **Bài 1 → Game 1** (`/game`, tìm 8 nguy cơ trong 3 phòng,
+bản design mới) → thắng thì **Tiếp tục Bài 2** → **Bài 2 → Game 2** (`/game-2`, mê cung thoát hiểm 3 màn)
+→ thắng thì **Tiếp tục Bài 3**. Danh sách hai game: **Thư viện → Game An toàn khi có cháy** (`/gamedoan`).
 
-Chơi ngay tại `/game`, **Thư viện → Chơi game Nhà an toàn** hoặc
-**Bài 1 → Bắt đầu chơi**. Bài 3 giữ phần xử lý tình huống.
-
-Mã gốc nằm tại `public/games/gamedoan/`, hiển thị bằng Expo DOM trên web,
-Android và iOS. Route nằm tại `src/app/gamedoan/`, code tích hợp tại
-`src/features/gamedoan/`. Chi tiết: [docs/gamedoan/integration.md](docs/gamedoan/integration.md).
+Mã game nằm tại `public/games/gamedoan/` và `public/games/escape/`, hiển thị bằng Expo DOM trên web,
+Android và iOS; code tích hợp tại `src/features/gamedoan/`.
+Chi tiết: [docs/gamedoan/integration.md](docs/gamedoan/integration.md).
 
 ## Cấu trúc code
 

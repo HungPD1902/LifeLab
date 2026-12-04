@@ -1,10 +1,10 @@
-# Phạm vi UI Figma — 30/10/2026
+# Phạm vi UI Figma — 15/11/2026
 
 Chỉ đọc file Figma; không sửa trang Wireframe, UI hay Design System. Màu, chữ và các biến thể component được dựng thành React Native để tái sử dụng. Ảnh dùng file local trong `assets/figma/`.
 
 ## Các route đã dùng UI hiện có
 
-42 route dùng bộ component UI. Registry wireframe 57 frame vẫn được giữ; có thêm Quên mật khẩu và Tìm kiếm kỹ năng. Route `/classes` tự hiển thị trạng thái trống hoặc danh sách lớp theo dữ liệu demo.
+Các route dưới đây dùng bộ component UI. Registry wireframe 57 frame vẫn được giữ; có thêm Quên mật khẩu và Tìm kiếm kỹ năng. Route `/classes` tự hiển thị trạng thái trống hoặc danh sách lớp theo dữ liệu demo.
 
 | Route | Node UI nguồn |
 | --- | --- |
@@ -51,11 +51,30 @@ Chỉ đọc file Figma; không sửa trang Wireframe, UI hay Design System. Mà
 | `/mascot` | [505:4521](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=505-4521) |
 | `/mascot-detail` | [505:4554](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=505-4554) |
 
-## Các route giữ wireframe
+## Bổ sung ngày 15/11/2026
 
-`/forgot-password`, `/notifications`, `/class-join`, `/class-code`, `/class-request`, `/class-request-sent`, `/class-joined`, `/class-members-view`, `/class-tasks`, `/class-task-create`, `/class-task-detail`, `/class-task-progress`, `/class-tasks-member`, `/class-task-member`, `/class-progress`, `/class-settings`, `/class-leave`.
+| Route | Node UI nguồn |
+| --- | --- |
+| `/notifications` | [739:7208](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=739-7208) |
+| `/notifications-empty` | [739:7156](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=739-7156) |
+| `/class-join` | [679:8053](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8053) |
+| `/class-code` | [679:7999](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-7999) |
+| `/class-request` | [679:8255](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8255) |
+| `/class-request-sent` | [679:8042](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8042) |
+| `/class-joined` | [679:7931](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-7931) |
+| `/class-members-view` | [679:8066](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8066) |
+| `/class-tasks` | [466:6859](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=466-6859) |
+| `/class-task-create` | [682:9860](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=682-9860) |
+| `/class-task-detail` | [679:7450](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-7450) |
+| `/class-task-progress` | [466:7882](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=466-7882) |
+| `/class-tasks-member` | [679:8108](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8108) |
+| `/class-task-member` | [679:8227](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8227) |
+| `/class-progress` | [679:8149](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8149) |
+| `/class-settings` | [682:9905](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=682-9905) |
 
-Các frame này còn màu xám/wireframe hoặc chưa có UI riêng. Không tự áp màu toàn app. `src/design-system/coverage.ts` là danh sách opt-in: một màn chỉ nhận theme UI khi được thêm vào danh sách sau khi đối chiếu thiết kế.
+Hộp thoại nhiệm vụ trong Thông báo tham chiếu frame `746:9100`. Hộp thoại Rời lớp mở trên màn lớp đã tham gia. Luồng Quên mật khẩu vẫn dùng giao diện demo riêng.
+
+Trang chủ đã cập nhật bố cục thẻ và vùng mascot. Ảnh mascot mới có trên Figma, còn bản Expo dùng ô chờ vì không xuất được file ảnh gốc qua kết nối Figma.
 
 ## Component dùng chung
 
@@ -82,6 +101,6 @@ Các component tương tác dùng code thật, không dùng ảnh chụp compone
 ## Phần thiết kế còn chờ
 
 - Onboarding, đăng ký thành công và ảnh kỹ năng vẫn là ảnh checkerboard trong Figma; giữ đúng ảnh nguồn chờ thiết kế.
-- Home/mascot và vật phẩm còn ô ảnh placeholder; giữ các ô xanh/xám theo thiết kế, không vẽ thêm ảnh mới.
+- Màn Mascot và vật phẩm có các ô ảnh xanh/xám theo thiết kế.
 - Chưa coi đây là bản khớp pixel cuối cùng; dữ liệu/nội dung demo và những hành động đã có vẫn hoạt động.
 - Figma MCP đã hết lượt đọc sau khi lấy logo, ảnh nguồn và metadata. Đối chiếu bố cục còn lại qua trình xem Figma ở chế độ chỉ đọc.

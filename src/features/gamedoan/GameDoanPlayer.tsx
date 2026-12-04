@@ -1,56 +1,35 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '../../components/ui';
 import GameDoanEmbed from './GameDoanEmbed';
-import type { GameDoanView } from './screens';
+import { games, type GameNumber } from './screens';
 
-export function GameDoanPlayer({
-  initialView: requestedView,
-  exitTo = 'gamedoan',
-  gameLesson,
-}: {
-  initialView: GameDoanView;
-  exitTo?: 'gamedoan' | 'lesson-1';
-  gameLesson?: 1;
-}) {
-  const [initialView] = useState(requestedView);
+// Hosts one of the two HTML games inside the LifeLab lesson flow.
+export function GameDoanPlayer({ game }: { game: GameNumber }) {
+  const info = games[game];
   const [active, setActive] = useState(true);
   useFocusEffect(
     useCallback(() => {
       setActive(true);
+      // Unmount the frame on blur so timers, music and narration stop.
       return () => setActive(false);
     }, []),
   );
-  const onNavigate = useCallback(async (next: string) => {
-    router.setParams({ view: next });
-  }, []);
   const onContinue = useCallback(async () => {
-    router.replace('/lesson-2');
-  }, []);
+    router.replace(info.next as Href);
+  }, [info.next]);
   const onBack = useCallback(async () => {
-    router.replace(exitTo === 'lesson-1' ? '/lesson-1' : '/gamedoan');
-  }, [exitTo]);
+    router.replace(info.lesson as Href);
+  }, [info.lesson]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
-      {gameLesson !== 1 && (
-        <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
-          <Button
-            label={exitTo === 'lesson-1' ? 'Về bài 1' : 'Về danh mục GameDoAn'}
-            variant="outline"
-            icon="arrow-left"
-            onPress={onBack}
-          />
-        </View>
-      )}
+    <SafeAreaView style={{ flex: 1, backgroundColor: info.background }}>
       <View style={{ flex: 1, overflow: 'hidden' }}>
         {active && (
           <GameDoanEmbed
-            initialView={initialView}
-            onNavigate={onNavigate}
-            gameLesson={gameLesson}
+            game={info.folder}
+            title={info.frameTitle}
             onContinue={onContinue}
             onBack={onBack}
             dom={{ style: { flex: 1 }, scrollEnabled: false }}

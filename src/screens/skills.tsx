@@ -49,7 +49,7 @@ export function LibraryScreen() {
       <Button label="Chơi game Nhà an toàn" icon="play" onPress={() => router.push('/game')} />
       <Gap size={8} />
       <Button
-        label="Nhà an toàn · GameDoAn"
+        label="Game An toàn khi có cháy"
         variant="outline"
         icon="book-open"
         onPress={() => router.push('/gamedoan')}
@@ -315,20 +315,24 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     );
   const step = Number(id.replace('lesson-', '')) || 1;
   const goals = [
-    'Tìm 3 nguy cơ gây cháy trong căn phòng và quan sát cách người lớn xử lý an toàn.',
-    'Phân biệt được những việc nên làm và không nên làm khi phát hiện đám cháy.',
+    'Tìm đủ 8 nguy cơ gây cháy trong ba căn phòng và quan sát cách người lớn xử lý an toàn.',
+    'Tìm đường thoát hiểm an toàn: kiểm tra cửa, dùng khăn ướt, gọi 114 và chọn thang bộ.',
     'Biết lựa chọn hành động phù hợp và an toàn khi gặp tình huống cháy.',
     'Kiểm tra và củng cố kiến thức về cách nhận biết nguy cơ và xử lý khi xảy ra cháy.',
   ];
   const instructions =
     step === 1
       ? [
-          'Quan sát, kéo hoặc vuốt để khám phá căn phòng.',
-          'Chạm vào đồ vật có nguy cơ gây cháy.',
-          'Xem hoạt cảnh xử lý và tìm đủ 3 nguy cơ.',
+          'Vuốt để quan sát, dùng mũi tên để chuyển giữa ba phòng.',
+          'Chạm vào đồ vật có nguy cơ gây cháy; chạm nhầm trừ 5 giây.',
+          'Xem hoạt cảnh xử lý và tìm đủ 8 nguy cơ trước khi hết giờ.',
         ]
       : step === 2
-        ? ['Đọc từng hành động.', 'Chọn “Nên làm” hoặc “Không nên làm”.']
+        ? [
+            'Dùng mũi tên để di chuyển, mỗi ô tốn 1 lượt.',
+            'Tránh lửa, kiểm tra cửa và nhặt khăn trước khi đi tiếp.',
+            'Gọi 114 khi gặp điện thoại, rồi chọn thang bộ để thoát.',
+          ]
         : [
             'Xem tình huống',
             'Chọn hành động phù hợp',
@@ -342,10 +346,10 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       onBack={() => back('skill-detail')}
       footer={
         <Button
-          label={step === 4 ? 'Kiểm tra' : step === 1 ? 'Bắt đầu chơi' : 'Bắt đầu học'}
+          label={step === 4 ? 'Kiểm tra' : step <= 2 ? 'Bắt đầu chơi' : 'Bắt đầu học'}
           onPress={() =>
-            step === 1
-              ? router.push('/game')
+            step <= 2
+              ? router.push(step === 1 ? '/game' : '/game-2')
               : go(step >= 4 ? 'result' : (`lesson-${step + 1}` as ScreenId), { title })
           }
         />
@@ -357,6 +361,13 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           accessibilityLabel="Căn phòng trong game tìm nguy cơ gây cháy"
           resizeMode="contain"
           style={{ width: '100%', height: 230, borderRadius: 12, backgroundColor: '#eee4f4' }}
+        />
+      ) : step === 2 ? (
+        <Image
+          source={require('../../assets/games/escape-map.png')}
+          accessibilityLabel="Bản đồ mê cung trong game thoát hiểm"
+          resizeMode="contain"
+          style={{ width: '100%', height: 230, borderRadius: 12, backgroundColor: '#c8c4e1' }}
         />
       ) : step === 3 ? (
         <View style={{ gap: 14 }}>
@@ -450,7 +461,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       <Card style={{ padding: 12 }}>
         <Row between>
           {[
-            ['clock', step === 2 ? '1 phút' : step === 1 ? '2 phút' : '5 phút', 'Thời gian'],
+            [
+              'clock',
+              step === 2 ? '30 lượt' : step === 1 ? '01:30' : '5 phút',
+              step === 2 ? 'Lượt đi' : 'Thời gian',
+            ],
             [
               'bar-chart-2',
               step === 4 ? '5–10 câu' : '●●○',
@@ -458,7 +473,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             ],
             [
               'star',
-              step === 1 ? 'Tối đa 20 EXP' : `${[12, 12, 20, 15][step - 1]} mảnh`,
+              step === 1
+                ? 'Tối đa 20 EXP'
+                : step === 2
+                  ? 'Tối đa 3 sao'
+                  : `${[12, 12, 20, 15][step - 1]} mảnh`,
               'Phần thưởng',
             ],
           ].map(([icon, value, label]) => (

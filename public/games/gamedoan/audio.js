@@ -6,17 +6,42 @@ function createGameAudio(){
  for(const name of ['music','effects','voice'])settings[name]=Math.max(0,Math.min(1,Number(settings[name])||0));
  settings.muted=Boolean(settings.muted);
  const music=new Audio('assets/audio/boba-date.mp3');music.loop=true;music.preload='none';
- const clips={pop:new Audio('assets/audio/pop.mp3'),meow:new Audio('assets/audio/meow.mp3')};
+ const clips={pop:new Audio('assets/audio/pop.mp3'),meow:new Audio('assets/audio/meow.mp3'),countdown:new Audio('assets/audio/countdown.mp3')};
  Object.values(clips).forEach(clip=>{clip.preload='auto';});
  let state='hub',hidden=document.hidden,context=null,unlocked=false;
  const buffers=new Map(),playing=new Set(),downloads=new Map(),decoding=new Map(),attempts={pop:0,meow:0};
  let duckUntil=0,duckTimer=0;
+ let clock=Infinity,countdownSource=null,countdownGain=null,countdownOffset=0,countdownStartedAt=0,preparingCountdown=false;
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(settings));}catch{}};
+ function stopCountdown(){
+  if(countdownSource){countdownSource.onended=null;try{countdownSource.stop();}catch{}countdownSource.disconnect();countdownGain.disconnect();countdownSource=null;countdownGain=null;}
+ }
+ function syncCountdown(){
+  if(state!=='search'||clock<=0||clock>30||!unlocked||!allowed()){stopCountdown();return;}
+  const buffer=buffers.get('countdown');
+  if(!buffer){
+   if(context&&!preparingCountdown){preparingCountdown=true;prepare('countdown').then(decoded=>{preparingCountdown=false;if(decoded)syncCountdown();});}
+   return;
+  }
+  const offset=Math.min(buffer.duration-.001,30-clock);
+  if(countdownSource){
+   countdownGain.gain.value=settings.effects;
+   // Keep one source running; seek only after a time penalty or a real drift.
+   if(Math.abs(countdownOffset+context.currentTime-countdownStartedAt-offset)<.4)return;
+   stopCountdown();
+  }
+  const source=context.createBufferSource(),gain=context.createGain();
+  source.buffer=buffer;gain.gain.value=settings.effects;source.connect(gain);gain.connect(context.destination);
+  countdownSource=source;countdownGain=gain;countdownOffset=offset;countdownStartedAt=context.currentTime;
+  source.onended=()=>{if(countdownSource===source){source.disconnect();gain.disconnect();countdownSource=null;countdownGain=null;}};
+  source.start(0,offset);
+ }
  function sync(){
   music.volume=settings.muted?0:settings.music*(state==='lesson'?.22:1)*(performance.now()<duckUntil?.45:1);
   const active=['intro','search','hint','lesson','pause','notebook'].includes(state);
   if(active&&!hidden&&!settings.muted&&settings.music>0&&unlocked){if(music.paused)music.play().catch(()=>{});}else music.pause();
   if(!active||settings.muted||hidden){playing.forEach(sound=>{if(sound.stop){try{sound.stop();}catch{}}else sound.pause();});playing.clear();}
+  syncCountdown();
  }
  function fetchClip(name){
   if(!downloads.has(name))downloads.set(name,fetch(clips[name].src).then(response=>{if(!response.ok)throw Error('Missing sound');return response.arrayBuffer();}).catch(()=>{downloads.delete(name);return null;}));
@@ -28,7 +53,7 @@ function createGameAudio(){
   if(!decoding.has(name))decoding.set(name,fetchClip(name).then(data=>data?context.decodeAudioData(data.slice(0)):null).then(buffer=>{if(buffer)buffers.set(name,buffer);return buffer;}).catch(()=>null).finally(()=>decoding.delete(name)));
   return decoding.get(name);
  }
- // Fetch the two tiny effects early; decoding never waits for resume() to finish.
+ // Fetch effects early; decoding never waits for resume() to finish.
  Object.keys(clips).forEach(fetchClip);
  function unlock(){
   unlocked=true;
@@ -68,5 +93,5 @@ function createGameAudio(){
  document.addEventListener('pointerdown',unlock,{passive:true});
  document.addEventListener('click',unlock,{capture:true,passive:true});
  document.addEventListener('keydown',unlock,{passive:true});
- return {settings,play,unlock,setState(value){state=value;sync();},setHidden(value){hidden=value;sync();},setMuted(value){settings.muted=value;save();sync();},setVolume(name,value){settings[name]=Math.max(0,Math.min(1,Number(value)||0));save();sync();},get music(){return music;}};
+ return {settings,play,unlock,setClock(value){clock=value;syncCountdown();},setState(value,remaining){state=value;if(Number.isFinite(remaining))clock=remaining;sync();},setHidden(value){hidden=value;sync();},setMuted(value){settings.muted=value;save();sync();},setVolume(name,value){settings[name]=Math.max(0,Math.min(1,Number(value)||0));save();sync();},get music(){return music;}};
 }
