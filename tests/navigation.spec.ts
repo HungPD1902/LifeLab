@@ -193,7 +193,7 @@ test('every route renders without runtime errors or horizontal overflow', async 
         page.frameLocator('iframe').getByRole('button', { name: /Bắt đầu nào/i }),
       ).toBeVisible();
     } else {
-      await expect(page.getByText('9:41', { exact: true }).filter({ visible: true })).toBeVisible();
+      await expect(page.locator('#root')).not.toBeEmpty();
     }
     await expect(page.locator('body')).not.toBeEmpty();
     await expect(

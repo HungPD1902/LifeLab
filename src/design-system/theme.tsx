@@ -66,16 +66,45 @@ export function usePalette() {
   return useDesign() ? design : wireframe;
 }
 // Figma uses Capriola for text and Baloo 2 for numbers (Design System text styles).
-export function useDesignFont() {
+// Capriola ships one weight and no Vietnamese, so the app bundles "LifeLab Rounded":
+// Capriola extended with the Vietnamese letters and Light → Bold weights (assets/fonts).
+// Native platforms cannot fake weights for a custom font, so each weight is its own family.
+export type DesignWeight = 300 | 400 | 500 | 600 | 700;
+export const designFonts: Record<DesignWeight, string> = {
+  300: 'LifeLabRounded-Light',
+  400: 'LifeLabRounded-Regular',
+  500: 'LifeLabRounded-Medium',
+  600: 'LifeLabRounded-SemiBold',
+  700: 'LifeLabRounded-Bold',
+};
+/** Snaps a CSS/RN weight (Figma uses 330, 550, 650…) to the nearest bundled weight. */
+export function toDesignWeight(weight: unknown, fallback: DesignWeight = 400): DesignWeight {
+  if (weight === undefined || weight === null) return fallback;
+  const n =
+    weight === 'bold' ? 700 : weight === 'normal' ? 400 : Number.parseInt(String(weight), 10);
+  if (Number.isNaN(n)) return fallback;
+  if (n <= 350) return 300;
+  if (n <= 450) return 400;
+  if (n <= 550) return 500;
+  if (n <= 640) return 600;
+  return 700;
+}
+export function useDesignFont(weight: DesignWeight = 400) {
   const design = useDesign();
   const ready = useContext(FontReadyContext);
-  return design && ready ? 'Capriola' : undefined;
+  return design && ready ? designFonts[weight] : undefined;
 }
-export function useNumberFont(weight: 400 | 500 | 600 = 400) {
+export function useNumberFont(weight: 400 | 500 | 600 | 700 = 400) {
   const design = useDesign();
   const ready = useContext(FontReadyContext);
   if (!design || !ready) return undefined;
-  return weight === 600 ? 'Baloo2_600SemiBold' : weight === 500 ? 'Baloo2_500Medium' : 'Baloo2_400Regular';
+  return weight === 700
+    ? 'Baloo2_700Bold'
+    : weight === 600
+      ? 'Baloo2_600SemiBold'
+      : weight === 500
+        ? 'Baloo2_500Medium'
+        : 'Baloo2_400Regular';
 }
 /** Background, header line and body top padding of the current screen's Figma frame. */
 export function useScreenFrame() {

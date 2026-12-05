@@ -9,15 +9,21 @@ import {
   Baloo2_400Regular,
   Baloo2_500Medium,
   Baloo2_600SemiBold,
+  Baloo2_700Bold,
 } from '@expo-google-fonts/baloo-2';
 import { FontReadyContext } from '../design-system/theme';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    Capriola: require('../../assets/fonts/Capriola-Regular.ttf'),
+    'LifeLabRounded-Light': require('../../assets/fonts/LifeLabRounded-Light.ttf'),
+    'LifeLabRounded-Regular': require('../../assets/fonts/LifeLabRounded-Regular.ttf'),
+    'LifeLabRounded-Medium': require('../../assets/fonts/LifeLabRounded-Medium.ttf'),
+    'LifeLabRounded-SemiBold': require('../../assets/fonts/LifeLabRounded-SemiBold.ttf'),
+    'LifeLabRounded-Bold': require('../../assets/fonts/LifeLabRounded-Bold.ttf'),
     Baloo2_400Regular,
     Baloo2_500Medium,
     Baloo2_600SemiBold,
+    Baloo2_700Bold,
     ...Feather.font,
   });
   return (

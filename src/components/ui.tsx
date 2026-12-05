@@ -29,6 +29,7 @@ import Svg, { Path, Circle, SvgXml } from 'react-native-svg';
 import { figmaIcons } from './figma-icons';
 import { back, go } from '../navigation';
 import {
+  toDesignWeight,
   useDesign,
   useDesignFont,
   useNumberFont,
@@ -179,14 +180,17 @@ export function T({
   muted?: boolean;
   bold?: boolean;
   center?: boolean;
-  /** Numbers use Baloo 2 in the Figma design (400 regular, 500 medium, 600 semibold). */
-  num?: boolean | 400 | 500 | 600;
+  /** Numbers use Baloo 2 in the Figma design (400 regular … 700 bold). */
+  num?: boolean | 400 | 500 | 600 | 700;
   size?: number;
 }>) {
   const palette = usePalette();
   const design = useDesign();
-  const textFont = useDesignFont();
-  const numberFont = useNumberFont(num === true ? 400 : num || 400);
+  // Weight comes from style.fontWeight (Figma Light 300 / Medium 500 …) or `bold` (SemiBold).
+  const requested = StyleSheet.flatten(style)?.fontWeight;
+  const weight = toDesignWeight(requested, bold ? 600 : 400);
+  const textFont = useDesignFont(weight);
+  const numberFont = useNumberFont(typeof num === 'number' ? num : bold ? 600 : 400);
   const fontFamily = num ? numberFont : textFont;
   return (
     <Text
@@ -197,11 +201,13 @@ export function T({
           lineHeight: design ? (lineHeights[size] ?? Math.round(size * 1.5)) : size * 1.45,
           color: muted ? palette.muted : palette.ink,
           fontFamily,
-          // Figma's SemiBold/Bold Capriola styles render heavier than Regular.
-          fontWeight: bold ? (fontFamily ? '600' : '700') : '400',
+          fontWeight: bold ? '700' : '400',
           textAlign: center ? 'center' : undefined,
         },
         style,
+        // Each weight is its own font file; a fontWeight on top would make
+        // Android/web synthesise a second, fake bold.
+        fontFamily ? { fontWeight: 'normal' } : null,
       ]}
     >
       {children}
@@ -354,6 +360,8 @@ export function Button({
             color: fg,
             flexShrink: 1,
             textAlign: 'center',
+            // Figma Button/B18 Bold, B16 SemiBold, B12 Medium.
+            fontWeight: dimension === 'large' ? '700' : dimension === 'medium' ? '600' : '500',
           }}
         >
           {label}
@@ -572,18 +580,6 @@ export function Screen({
       style={[S.safe, design && { backgroundColor: frame.background }]}
       edges={['top', 'left', 'right']}
     >
-      {Platform.OS === 'web' && (
-        <Row between style={[S.webStatus, design && { backgroundColor: frame.background }]}>
-          <T bold size={12}>
-            9:41
-          </T>
-          <Row style={{ gap: 6 }}>
-            <Icon name="bar-chart" size={13} />
-            <Icon name="wifi" size={13} />
-            <Icon name="battery" size={16} />
-          </Row>
-        </Row>
-      )}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -2078,7 +2074,6 @@ export const S = StyleSheet.create({
     paddingVertical: 10,
   },
   iconButton: { minWidth: 28, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
-  webStatus: { height: 32, paddingHorizontal: 24, backgroundColor: '#fff' },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 12,

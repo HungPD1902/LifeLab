@@ -39,7 +39,7 @@ test('library search filters static skills and opens the chosen skill', async ({
 
 test('a failed custom font download still leaves the UI usable', async ({ page }) => {
   let blocked = false;
-  await page.route('**/Capriola-Regular*.ttf', async (route) => {
+  await page.route('**/LifeLabRounded-*.ttf', async (route) => {
     blocked = true;
     await route.abort();
   });
