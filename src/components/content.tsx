@@ -265,7 +265,10 @@ export function TaskCard({
             borderBottomColor: inProgress ? colors.primary[800] : colors.primary[700],
           }}
         >
-          <T size={12} style={{ color: inProgress ? '#fff' : colors.primary[700], fontWeight: '500' }}>
+          <T
+            size={12}
+            style={{ color: inProgress ? '#fff' : colors.primary[700], fontWeight: '500' }}
+          >
             {action}
           </T>
         </View>
@@ -446,8 +449,10 @@ export function ClassCard({
         backgroundColor: colors.primary[100],
       }}
     >
-      <View
-        style={{ width: 72, height: 72, borderRadius: 16, backgroundColor: colors.neutral[200] }}
+      <Image
+        source={require('../../assets/figma/class-cover.png')}
+        style={{ width: 72, height: 72 }}
+        resizeMode="contain"
       />
       <View style={{ flex: 1, gap: 4 }}>
         <T bold size={16} numberOfLines={1}>
@@ -583,10 +588,10 @@ export function RankingContent() {
           ? {
               marginTop: 8,
               borderRadius: 12,
-              backgroundColor: colors.primary[100],
-              borderWidth: 2,
-              borderBottomWidth: 4,
-              borderColor: colors.primary[800],
+              backgroundColor: colors.primary[200],
+              borderWidth: 1,
+              borderBottomWidth: 3,
+              borderColor: colors.primary[700],
             }
           : { borderBottomWidth: 1, borderBottomColor: colors.primary[300] },
       ]}

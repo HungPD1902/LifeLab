@@ -133,14 +133,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   if (id === 'skill-category') {
     const visible = skills.filter((skill) => skill.category === category.name);
     return (
-      <Screen
-        title="Thư viện"
-        tabs="skills"
-        onBack={() => go('skills', {}, true)}
-        right={
-          <IconButton name="search" label="Tìm kiếm kỹ năng" onPress={() => go('skill-search')} />
-        }
-      >
+      <Screen title="Kỹ năng" tabs="skills" onBack={() => go('skills', {}, true)}>
         {/* Figma Card_skill_overview */}
         <View
           style={{

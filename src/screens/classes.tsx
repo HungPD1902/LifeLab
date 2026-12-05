@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Platform, Pressable, Switch, View } from 'react-native';
+import { Image, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
@@ -27,6 +27,7 @@ import {
   Section,
   Segments,
   Stats,
+  Toggle,
   StatsRow,
   T,
 } from '../components/ui';
@@ -369,25 +370,52 @@ function JoinClass({ id }: { id: ScreenId }) {
           </>
         }
       >
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 }}>
+        {/* Figma "Gửi thành công" (1002:5193): 208 white disc with a 140 Primary/200 circle. */}
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 24,
+            paddingBottom: 80,
+          }}
+        >
           <View
             style={{
-              width: 140,
-              height: 140,
-              borderRadius: 70,
-              backgroundColor: colors.primary[200],
+              width: 208,
+              height: 208,
+              borderRadius: 104,
+              backgroundColor: '#FFFFFF',
               alignItems: 'center',
               justifyContent: 'center',
+              shadowColor: '#03355F',
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.08,
+              shadowRadius: 12,
+              elevation: 4,
             }}
           >
-            <Icon name="check" size={42} />
+            <View
+              style={{
+                width: 140,
+                height: 140,
+                borderRadius: 70,
+                backgroundColor: colors.primary[250],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name="check" size={64} color={colors.primary[700]} />
+            </View>
           </View>
-          <T bold center size={20}>
-            Gửi yêu cầu thành công
-          </T>
-          <T muted center>
-            Yêu cầu tham gia lớp {name} đã được gửi. Hãy đợi quản trị viên duyệt yêu cầu nhé!
-          </T>
+          <View style={{ gap: 4 }}>
+            <T bold center size={20} style={{ lineHeight: 28 }}>
+              Gửi yêu cầu thành công
+            </T>
+            <T center style={{ color: figma.muted, lineHeight: 21 }}>
+              Yêu cầu tham gia lớp {name} đã được gửi. Hãy đợi quản trị viên duyệt yêu cầu nhé!
+            </T>
+          </View>
         </View>
       </Screen>
     );
@@ -411,8 +439,10 @@ function JoinClass({ id }: { id: ScreenId }) {
     >
       {/* Figma "Gửi yêu cầu": class identity, general info rows, description. */}
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <View
-          style={{ width: 76, height: 76, borderRadius: 12, backgroundColor: colors.primary[200] }}
+        <Image
+          source={require('../../assets/figma/class-cover.png')}
+          style={{ width: 120, height: 89 }}
+          resizeMode="contain"
         />
         <View style={{ gap: 4 }}>
           <T bold center size={18}>
@@ -1675,13 +1705,12 @@ function ClassSettings() {
   const notificationRows = ['Thông báo nhiệm vụ mới', 'Nhắc nhở hạn hoàn thành'];
   const toggleRow = (label: string, index: number) => (
     <MenuRow key={label} label={label}>
-      <Switch
-        accessibilityLabel={label}
+      <Toggle
+        label={label}
         value={toggles[index]}
         onValueChange={(value) =>
           setToggles((previous) => previous.map((item, i) => (i === index ? value : item)))
         }
-        trackColor={{ false: colors.neutral[300], true: colors.primary[800] }}
       />
     </MenuRow>
   );
@@ -1690,12 +1719,7 @@ function ClassSettings() {
       title="Cài đặt lớp"
       onBack={() => back('class-detail')}
       footer={
-        <Button
-          label="Giải tán lớp"
-          variant="outline"
-          style={{ backgroundColor: '#FDE9E6', borderColor: '#BE645B' }}
-          onPress={() => setDeleteOpen(true)}
-        />
+        <Button label="Giải tán lớp" variant="outline" danger onPress={() => setDeleteOpen(true)} />
       }
     >
       <Section title="Thông tin lớp" />

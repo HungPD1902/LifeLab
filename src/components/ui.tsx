@@ -263,10 +263,13 @@ export function Button({
   icon,
   iconRight,
   disabled,
+  danger,
   style,
 }: {
   label: string;
   onPress: () => void;
+  /** Red destructive outline (Figma "Giải tán lớp"). */
+  danger?: boolean;
   variant?: 'primary' | 'outline' | 'soft' | 'text';
   small?: boolean;
   size?: keyof typeof buttonSizes;
@@ -287,6 +290,13 @@ export function Button({
   const fontSize = dimension === 'large' ? 18 : dimension === 'medium' ? 16 : 12;
   const iconSize = dimension === 'large' ? 24 : dimension === 'medium' ? 20 : 16;
   const btnRadius = dimension === 'small' ? radius.buttonSmall : radius.buttonLarge;
+  const fg = disabled
+    ? colors.neutral[500]
+    : primary
+      ? '#fff'
+      : danger
+        ? figma.red[400]
+        : colors.primary[700];
 
   if (design)
     return (
@@ -329,37 +339,26 @@ export function Button({
             (outline || soft) &&
               !disabled && {
                 borderWidth: 1,
-                borderColor: colors.primary[700],
+                borderColor: danger ? figma.red[400] : colors.primary[700],
                 borderBottomWidth: pressed ? 1 : 3,
+                ...(danger ? { backgroundColor: figma.red[100] } : null),
               },
             style,
           ];
         }}
       >
-        {icon && (
-          <Icon
-            name={icon}
-            size={iconSize}
-            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700]}
-          />
-        )}
+        {icon && <Icon name={icon} size={iconSize} color={fg} />}
         <T
           size={fontSize}
           style={{
-            color: disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700],
+            color: fg,
             flexShrink: 1,
             textAlign: 'center',
           }}
         >
           {label}
         </T>
-        {iconRight && (
-          <Icon
-            name={iconRight}
-            size={iconSize}
-            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700]}
-          />
-        )}
+        {iconRight && <Icon name={iconRight} size={iconSize} color={fg} />}
       </Pressable>
     );
 
