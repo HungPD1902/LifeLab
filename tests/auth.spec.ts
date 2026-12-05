@@ -26,8 +26,9 @@ test('login rejects empty and incorrect credentials before accepting the demo ac
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Hồ sơ', exact: true }).click();
-  await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+  await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
+  await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).last().click();
+  await expect(page).toHaveURL(/\/settings$/);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(
     page.getByText('Đăng xuất?', { exact: true }).filter({ visible: true }),

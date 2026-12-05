@@ -501,14 +501,14 @@ function ClassCodeKeypad({
   );
 }
 
-// Figma class info boxes: #F5FCFF, 1px #ACDCFB, radius 8.
+// Figma class info boxes: #FFFFFF, 1px #A0C2FF, radius 8.
 const box = {
   backgroundColor: colors.primary[100],
   borderWidth: 1,
   borderColor: colors.primary[300],
   borderRadius: 8,
 } as const;
-/** Figma "Tab": underline tabs, Medium 14/22, active #1989E2 with a 1px bar. */
+/** Figma "Tab": underline tabs, Medium 14/22, active #2763CA with a 1px bar. */
 function ClassTabs({ active, member }: { active: string; member: boolean }) {
   const tabs: [string, ScreenId][] = [
     ['Tổng quan', member ? 'class-joined' : 'class-detail'],
@@ -1317,13 +1317,15 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
       : filter === 'Đang diễn ra' || filter === 'Tất cả' || t.category === filter,
   );
   return (
-    <Screen title="Nhiệm vụ lớp" onBack={() => back(owner ? 'class-detail' : 'class-joined')}>
-      {owner && (
-        <>
+    <Screen
+      title="Nhiệm vụ lớp"
+      onBack={() => back(owner ? 'class-detail' : 'class-joined')}
+      footer={
+        owner ? (
           <Button label="Tạo nhiệm vụ" icon="plus" onPress={() => go('class-task-create')} />
-          <Gap size={8} />
-        </>
-      )}
+        ) : undefined
+      }
+    >
       {owner ? (
         <Segments
           variant="underline"
@@ -1346,34 +1348,49 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
               accessibilityRole="button"
               accessibilityLabel={t.title}
               onPress={() => go('class-task-detail', { task: t.id })}
-              style={{
-                gap: 4,
-                paddingVertical: 12,
-                paddingHorizontal: 20,
-                borderRadius: 16,
-                backgroundColor: colors.primary[100],
-                borderWidth: 2,
-                borderBottomWidth: 4,
-                borderColor: colors.primary[800],
-              }}
+              style={[
+                {
+                  gap: 8,
+                  paddingVertical: 12,
+                  paddingHorizontal: 20,
+                  borderRadius: 16,
+                  backgroundColor: '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: colors.primary[300],
+                },
+                figma.cardShadow,
+              ]}
             >
-              {/* Figma Card_task (class): chip, title, "4/10 hoàn thành" bar, divider, due date. */}
+              {/* Figma Card_task (1002:4713): chip, title + progress beside a 48 mascot, due date. */}
               <View style={{ alignItems: 'flex-start' }}>
                 <Badge>{t.category}</Badge>
               </View>
-              <T bold size={16}>
-                {t.title}
-              </T>
-              <View>
-                <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
-                  <T num size={14} style={{ lineHeight: 18 }}>
-                    {`${Math.round(t.progress / 10)}/10`}
+              <Row style={{ gap: 8, alignItems: 'flex-start' }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <T bold size={14} style={{ lineHeight: 22 }}>
+                    {t.title}
                   </T>
-                  <T size={12}>hoàn thành</T>
-                </Row>
-                <Progress value={t.progress} />
-              </View>
-              <View style={{ height: 1, backgroundColor: '#8DCCF6', marginTop: 4 }} />
+                  <View style={{ gap: 8 }}>
+                    <View>
+                      <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
+                        <T num size={11} style={{ lineHeight: 16 }}>
+                          {`${Math.round(t.progress / 10)}/10`}
+                        </T>
+                        <T size={10} style={{ lineHeight: 15 }}>
+                          hoàn thành
+                        </T>
+                      </Row>
+                      <Progress value={t.progress} height={6} />
+                    </View>
+                    <View style={{ height: 1, backgroundColor: colors.primary[300] }} />
+                  </View>
+                </View>
+                <Image
+                  source={require('../../assets/figma/mascot-an-toan.png')}
+                  style={{ width: 48, height: 48 }}
+                  resizeMode="contain"
+                />
+              </Row>
               <Row style={{ gap: 4 }}>
                 <Icon name="calendar" size={16} color={colors.primary[900]} />
                 <T size={10} style={{ lineHeight: 15 }}>
@@ -1527,7 +1544,7 @@ function ClassProgressSummary({
   description: string;
 }) {
   const circumference = 2 * Math.PI * 54;
-  // Figma "hero-section": #F5FCFF box, 120px ring, Baloo 32 percentage, "6/12 …" caption.
+  // Figma "hero-section": #FFFFFF box, 120px ring, Baloo 32 percentage, "6/12 …" caption.
   return (
     <View
       style={{

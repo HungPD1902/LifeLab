@@ -2,45 +2,49 @@
 export const colors = {
   neutral: {
     100: '#FFFFFF',
-    200: '#E2E2E2',
-    300: '#ADAFB1',
+    200: '#D7D7D7',
+    300: '#A6A6A6',
     400: '#82878C',
-    500: '#5A5F65',
+    500: '#7A7A7A',
     600: '#444B52',
     700: '#30363D',
     800: '#1D2127',
-    900: '#0B0D10',
+    900: '#212121',
   },
+  // Figma final (wgVo3Yl58GDdtaiIeDZOAx) Primary ramp. 100 is the white card surface;
+  // 50 is the screen tint and 250 the Primary/200 progress track.
   primary: {
-    100: '#F5FCFF',
-    200: '#DDF2FF',
-    300: '#ACDCFB',
-    400: '#8DCCF6',
-    500: '#70BAF0',
-    600: '#47A5ED',
-    700: '#1989E2',
-    800: '#0F63A9',
-    900: '#03355F',
+    50: '#F5F8FF',
+    100: '#FFFFFF',
+    200: '#DFEBFF',
+    250: '#BED7FF',
+    300: '#A0C2FF',
+    400: '#80ADFF',
+    500: '#6099FF',
+    600: '#4784EA',
+    700: '#2763CA',
+    800: '#0843AB',
+    900: '#002B76',
   },
-  green: { soft: '#E0FDC1', text: '#4A8419' },
-  yellow: { soft: '#FBE3B7', text: '#5A5F65' },
+  green: { soft: '#EFFFDA', text: '#3D6B00' },
+  yellow: { soft: '#FFF3DB', text: '#7A7A7A' },
 } as const;
 
 // Figma variables (Design System): accent ramps, screen background and card shadow.
 export const figma = {
-  screen: '#F5F7FF',
-  // Caption text: #03355F at 80%.
-  muted: 'rgba(3,53,95,0.8)',
-  red: { 100: '#FFE5E3', 200: '#FF7F74', 300: '#DA463D', 400: '#AB261C', 500: '#8D0A00' },
-  yellow: { 100: '#FFF3DD', 200: '#F7E0B6', 300: '#F8CE81', 400: '#F6B84B', 500: '#ED9E16' },
-  green: { 100: '#F1FEE1', 200: '#D3ECB7', 300: '#94C066', 400: '#6DA13C', 500: '#3F7412' },
-  purple: { 100: '#F7E8FF', 200: '#F1CAFF', 300: '#E3A6F6', 400: '#B969D2', 500: '#9049BC' },
-  // Drop shadow used by Card_Skill / skill_card: 0 1 2.1 #5A62BD @ 23%.
+  screen: '#F5F8FF',
+  // Caption text: #002B76 at 80%.
+  muted: 'rgba(0,43,118,0.7)',
+  red: { 100: '#FFE1E0', 200: '#FFBCBC', 300: '#D32929', 400: '#D32929', 500: '#B30000' },
+  yellow: { 100: '#FFF3DB', 200: '#FFEAC5', 300: '#FFD58B', 400: '#FFC054', 500: '#FFAE00' },
+  green: { 100: '#EFFFDA', 200: '#D3ECB7', 300: '#94C066', 400: '#69992A', 500: '#3D6B00' },
+  purple: { 100: '#F2EFFF', 200: '#E5E0FF', 300: '#C8BCFF', 400: '#8E7CE0', 500: '#5341A3' },
+  // Figma effect "card": 0 2 8 -2 Border/effect (#A0C2FF @ 50%).
   cardShadow: {
-    shadowColor: '#5A62BD',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.23,
-    shadowRadius: 2.1,
+    shadowColor: '#A0C2FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 6,
     elevation: 2,
   },
 } as const;
@@ -74,14 +78,14 @@ export const radius = {
 // Semantic color tokens for convenient local and shared usage across components
 export const themeColors = {
   // Primary brand palette (Blue - LifeLab)
-  primary: colors.primary[700], // #1989E2 - màu chủ đạo chính
-  primaryHover: colors.primary[600], // #47A5ED - màu nút bấm chính
-  primaryAccent: colors.primary[500], // #70BAF0
-  primarySoft: colors.primary[100], // #F8FCFF - nền nhẹ
-  primaryLight: colors.primary[200], // #DDF2FF - nền thẻ / badge / placeholder
-  primaryBorder: colors.primary[300], // #ACDCFB - viền thẻ
-  primaryNavy: colors.primary[800], // #0F63A9 - shadow nút / chữ phụ đậm
-  primaryDark: colors.primary[900], // #03355F - tiêu đề đậm
+  primary: colors.primary[700], // #2763CA - màu chủ đạo chính
+  primaryHover: colors.primary[600], // #4784EA - màu nút bấm chính
+  primaryAccent: colors.primary[500], // #6099FF
+  primarySoft: colors.primary[100], // #F5F8FF - nền nhẹ
+  primaryLight: colors.primary[200], // #DFEBFF - nền thẻ / badge / placeholder
+  primaryBorder: colors.primary[300], // #A0C2FF - viền thẻ
+  primaryNavy: colors.primary[800], // #0843AB - shadow nút / chữ phụ đậm
+  primaryDark: colors.primary[900], // #002B76 - tiêu đề đậm
 
   // Gamification & Specs (from Figma)
   starGold: '#F5A623',
@@ -97,7 +101,7 @@ export const themeColors = {
   // Surfaces & Borders
   surface: colors.neutral[100], // #FFFFFF
   background: '#F7FAFC',
-  border: colors.primary[200], // #DDF2FF
+  border: colors.primary[200], // #DFEBFF
   borderNeutral: colors.neutral[200], // #D7D7D8
 
   // Typography
@@ -129,21 +133,21 @@ export const shadows = {
 
   // Elevation drop shadows for cards & containers
   card: {
-    shadowColor: '#0F63A9',
+    shadowColor: '#0843AB',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
     elevation: 3,
   },
   cardSubtle: {
-    shadowColor: '#0F63A9',
+    shadowColor: '#0843AB',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
   },
   search: {
-    shadowColor: '#1989E2',
+    shadowColor: '#2763CA',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
@@ -157,7 +161,7 @@ export const shadows = {
     elevation: 2,
   },
   dialog: {
-    shadowColor: '#03355F',
+    shadowColor: '#002B76',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.15,
     shadowRadius: 24,

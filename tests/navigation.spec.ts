@@ -13,7 +13,7 @@ test('every Figma screen frame has a unique route', () => {
   expect(ids.filter((id) => !mapped.includes(id as (typeof mapped)[number]))).toEqual([]);
 });
 
-test('onboarding, registration and four main tabs navigate', async ({ page }) => {
+test('onboarding, registration, main tabs and profile navigate', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
@@ -41,12 +41,14 @@ test('onboarding, registration and four main tabs navigate', async ({ page }) =>
   for (const [tab, path] of [
     ['Kỹ năng', '/skills'],
     ['Lớp học', '/classes'],
-    ['Hồ sơ', '/profile'],
     ['Trang chủ', '/home'],
   ]) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(path + '$'));
   }
+  await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.goBack();
   await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
 });
 
@@ -169,8 +171,7 @@ test('join code validation, request success, equipment and profile edit', async 
     page.getByText('Gửi yêu cầu thành công', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Về lớp học', exact: true }).click();
-  await page.getByRole('tab', { name: 'Hồ sơ', exact: true }).click();
-  await page.getByRole('button', { name: 'Bộ sưu tập', exact: true }).click();
+  await page.goto('/collection');
   await page.getByRole('button', { name: 'Trang bị', exact: true }).click();
   await expect(
     page.getByText('Đang sử dụng', { exact: true }).filter({ visible: true }),
@@ -212,14 +213,13 @@ test('capture the four main UI screens at design size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const name of ['home', 'skills', 'classes', 'profile']) {
     await page.goto('/' + name);
-    await page
-      .getByRole('tab', {
-        name: { home: 'Trang chủ', skills: 'Kỹ năng', classes: 'Lớp học', profile: 'Hồ sơ' }[
-          name
-        ]!,
-        exact: true,
-      })
-      .waitFor();
+    await (name === 'profile'
+      ? page.getByText('Thành tích học tập').filter({ visible: true })
+      : page.getByRole('tab', {
+          name: { home: 'Trang chủ', skills: 'Kỹ năng', classes: 'Lớp học' }[name]!,
+          exact: true,
+        })
+    ).waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `docs/preview/${name}.png` });
   }

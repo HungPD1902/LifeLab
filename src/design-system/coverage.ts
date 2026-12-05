@@ -65,14 +65,14 @@ export const uiSources: Partial<Record<ScreenId, string>> = {
 };
 
 // Frame settings read from each Figma UI frame: background, whether the Header has its
-// 1px #ACDCFB bottom line, and the top padding of the body under it.
+// 1px #A0C2FF bottom line, and the top padding of the body under it.
 const line = { headerLine: true } as const;
 export const screenFrames: Partial<
   Record<ScreenId, { background?: string; headerLine?: boolean; top?: number }>
 > = {
-  home: { background: '#F5F7FF', top: 20 },
-  'home-empty': { background: '#F5F7FF', top: 20 },
-  skills: { background: '#F5F7FF', top: 0 },
+  home: { background: '#F5F8FF', top: 8 },
+  'home-empty': { background: '#F5F8FF', top: 20 },
+  skills: { background: '#F5F8FF', top: 0 },
   tasks: { ...line, top: 16 },
   suggestions: { ...line, top: 16 },
   'skill-search': { ...line, top: 16 },
@@ -82,7 +82,7 @@ export const screenFrames: Partial<
   'lesson-2': { ...line, top: 20 },
   'lesson-3': { ...line, top: 20 },
   'lesson-4': { ...line, top: 20 },
-  result: { top: 40 },
+  result: { top: 0 },
   classes: { ...line, top: 20 },
   'classes-list': { ...line, top: 20 },
   'class-create': { ...line, top: 16 },
@@ -105,7 +105,7 @@ export const screenFrames: Partial<
   'class-code': { ...line, top: 20 },
   'class-request': { ...line, top: 0 },
   'class-joined': { ...line, top: 16 },
-  'class-tasks-member': { background: '#F5FCFF' },
+  'class-tasks-member': { background: '#FFFFFF' },
   'class-progress': { ...line, top: 16 },
   'class-task-member': { ...line, top: 20 },
   'class-task-create': { ...line, top: 16 },

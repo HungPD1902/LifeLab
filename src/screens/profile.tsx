@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
   Avatar,
@@ -16,58 +17,67 @@ import {
   MenuGroup,
   Toggle,
   Notice,
-  Placeholder,
   Progress,
   Row,
   Screen,
-  Section,
   TabSegments,
   S,
   T,
   TextButton,
 } from '../components/ui';
-import { ItemDetailCard, MascotEvolutionRow, RankingContent } from '../components/content';
+import {
+  ItemDetailCard,
+  MascotEvolutionRow,
+  RankingContent,
+  skillGroups,
+} from '../components/content';
 import { categories, items } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
+import { fireArt, mascotArt, starArt } from '../components/figma-art';
 import { usePalette } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
 
 export function ProfileScreen() {
   const { name } = useDemo();
-  // Figma "Profile": avatar + name, "Thành tích học tập" stats card, menu card (r16).
+  // Figma final "Profile" (1002:5835): name card, "Thành tích học tập" stats and four
+  // separate menu rows. No tab bar: the screen is opened from the home avatar.
+  const rows: { icon?: string; art?: string; label: string; target: ScreenId }[] = [
+    { art: mascotArt, label: 'Mascot của tôi', target: 'mascot' },
+    { icon: 'rank', label: 'Bảng xếp hạng', target: 'ranking' },
+    { icon: 'fire', label: 'Chuỗi ngày học', target: 'streak' },
+    { icon: 'setting', label: 'Chỉnh sửa hồ sơ', target: 'settings' },
+  ];
   return (
-    <Screen tabs="profile">
+    <Screen>
       <View style={{ gap: 16 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Chỉnh sửa hồ sơ"
           onPress={() => go('profile-edit')}
-          style={{ alignItems: 'center', gap: 8, paddingVertical: 24 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            padding: 8,
+            borderRadius: 8,
+            backgroundColor: '#fff',
+            ...figma.cardShadow,
+          }}
         >
-          <View
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              backgroundColor: colors.primary[300],
-              borderWidth: 2,
-              borderColor: colors.primary[500],
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="user" size={36} color={colors.primary[800]} />
-          </View>
+          <Image
+            source={require('../../assets/figma/profile-avatar.png')}
+            style={{ width: 49, height: 50, borderRadius: 25 }}
+          />
           <Row style={{ gap: 6 }}>
-            <T bold size={20}>
+            <T size={20} style={{ lineHeight: 28, fontWeight: '500' }}>
               {name}
             </T>
             <Icon name="edit" size={24} />
           </Row>
         </Pressable>
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 4 }}>
           <T bold size={16}>
             Thành tích học tập
           </T>
@@ -76,14 +86,15 @@ export function ProfileScreen() {
               padding: 16,
               gap: 8,
               borderRadius: 16,
-              backgroundColor: colors.primary[100],
+              backgroundColor: '#fff',
               borderWidth: 1,
               borderColor: colors.primary[300],
+              ...figma.cardShadow,
             }}
           >
             {[
-              { icon: 'star', value: '245', unit: '', label: 'Sao', target: 'ranking' },
-              { icon: 'zap', value: '7', unit: 'ngày', label: 'Học liên tiếp', target: 'streak' },
+              { art: starArt, value: '245', unit: '', label: 'Sao', target: 'ranking' },
+              { art: fireArt, value: '7', unit: 'ngày', label: 'Học liên tiếp', target: 'streak' },
               { icon: 'book', value: '8/12', unit: '', label: 'Kỹ năng', target: 'skills' },
             ].map((stat, i) => (
               <Row key={stat.label} style={{ flex: 1, gap: 8 }}>
@@ -96,18 +107,22 @@ export function ProfileScreen() {
                   onPress={() => go(stat.target as ScreenId)}
                   style={{ flex: 1, alignItems: 'center', gap: 6 }}
                 >
-                  <Icon name={stat.icon} size={24} />
+                  {stat.art ? (
+                    <SvgXml xml={stat.art} width={i === 1 ? 27 : 24} height={i === 1 ? 27 : 24} />
+                  ) : (
+                    <Icon name={stat.icon ?? 'book'} size={24} />
+                  )}
                   <Row style={{ gap: 4 }}>
                     <T num={600} size={stat.unit ? 22 : 20} style={{ lineHeight: 28 }}>
                       {stat.value}
                     </T>
                     {!!stat.unit && (
-                      <T bold size={20}>
+                      <T size={20} style={{ lineHeight: 28, fontWeight: '500' }}>
                         {stat.unit}
                       </T>
                     )}
                   </Row>
-                  <T size={10} style={{ color: figma.muted }}>
+                  <T size={10} style={{ color: figma.muted, lineHeight: 16 }}>
                     {stat.label}
                   </T>
                 </Pressable>
@@ -115,13 +130,42 @@ export function ProfileScreen() {
             ))}
           </Row>
         </View>
-        <MenuGroup>
-          <MenuRow icon="home" label="Mascot của tôi" onPress={() => go('mascot')} />
-          <MenuRow icon="bar-chart-2" label="Bảng xếp hạng" onPress={() => go('ranking')} />
-          <MenuRow icon="zap" label="Chuỗi ngày học" onPress={() => go('streak')} />
-          <MenuRow icon="gift" label="Bộ sưu tập" onPress={() => go('collection')} />
-          <MenuRow icon="settings" label="Cài đặt" onPress={() => go('settings')} />
-        </MenuGroup>
+        <View style={{ gap: 4 }}>
+          {rows.map((row) => (
+            <Pressable
+              key={row.label}
+              accessibilityRole="button"
+              accessibilityLabel={row.label}
+              onPress={() => go(row.target)}
+              style={({ pressed }) => [
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: 8,
+                  borderRadius: 8,
+                  backgroundColor: '#fff',
+                  ...figma.cardShadow,
+                },
+                pressed && { opacity: 0.85 },
+              ]}
+            >
+              <View
+                style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
+              >
+                {row.art ? (
+                  <SvgXml xml={row.art} width={24} height={24} />
+                ) : (
+                  <Icon name={row.icon ?? 'setting'} size={24} color={colors.primary[800]} />
+                )}
+              </View>
+              <T size={14} style={{ flex: 1, lineHeight: 21 }}>
+                {row.label}
+              </T>
+              <Icon name="chevron-right" size={20} color={colors.primary[800]} />
+            </Pressable>
+          ))}
+        </View>
       </View>
     </Screen>
   );
@@ -163,13 +207,42 @@ function EditProfile() {
         />
       }
     >
-      <Gap size={18} />
+      <Gap size={10} />
       <View style={{ alignItems: 'center' }}>
-        <Avatar size={96} name={initials ? name : undefined} />
-        <Gap size={12} />
+        <View style={{ width: 100, height: 100, marginVertical: 10 }}>
+          {initials ? (
+            <Avatar size={100} name={name} />
+          ) : (
+            <View
+              style={{
+                width: 100,
+                height: 100,
+                borderRadius: 50,
+                borderWidth: 2,
+                borderColor: colors.primary[500],
+                backgroundColor: colors.primary[300],
+              }}
+            />
+          )}
+          <View
+            style={{
+              position: 'absolute',
+              left: 72,
+              bottom: 0,
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              backgroundColor: colors.primary[400],
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="camera" size={16} color={colors.primary[800]} />
+          </View>
+        </View>
         <TextButton label="Thay đổi ảnh" onPress={() => setPhoto(true)} />
       </View>
-      <Gap size={30} />
+      <Gap size={6} />
       <Field
         label="Họ và tên"
         value={name}
@@ -221,8 +294,8 @@ function EditProfile() {
 }
 function Settings() {
   const demo = useDemo();
-  const [sound, setSound] = useState(true);
-  const [reminder, setReminder] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [reminder, setReminder] = useState(true);
   const [logout, setLogout] = useState(false);
   const [info, setInfo] = useState<{ title: string; description: string } | null>(null);
   return (
@@ -242,7 +315,7 @@ function Settings() {
           <MenuRow icon="lock" label="Đổi mật khẩu" onPress={() => go('forgot-password')} />
         </MenuGroup>
         <MenuGroup title="Thông báo">
-          <MenuRow icon="bell" label="Thông báo nhiệm vụ">
+          <MenuRow icon="task" label="Thông báo nhiệm vụ">
             <Toggle
               label="Thông báo"
               value={demo.notifications}
@@ -255,7 +328,7 @@ function Settings() {
         </MenuGroup>
         <MenuGroup title="Ứng dụng">
           <MenuRow
-            icon="globe"
+            icon="language"
             label="Ngôn ngữ"
             detail="Tiếng việt"
             onPress={() =>
@@ -299,7 +372,6 @@ function Settings() {
           <MenuRow
             icon="info"
             label="Về LifeLab"
-            detail="1.0.0"
             onPress={() =>
               setInfo({
                 title: 'Về LifeLab',
@@ -355,38 +427,18 @@ function Streak() {
   return (
     <Screen title="Chuỗi ngày học" onBack={() => back('profile')}>
       <View style={{ gap: 8 }}>
-        <View
-          style={[
-            card,
-            {
-              backgroundColor: colors.primary[200],
-              alignItems: 'center',
-              gap: 4,
-              paddingVertical: 20,
-              paddingHorizontal: 16,
-            },
-          ]}
-        >
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: figma.yellow[100],
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="zap" size={24} color={figma.yellow[400]} />
-          </View>
-          <T bold size={24} style={{ lineHeight: 32 }}>
-            7 ngày
-          </T>
-          <T size={14} style={{ color: figma.muted }}>
+        <View style={{ alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 16 }}>
+          <Row style={{ gap: 4 }}>
+            <SvgXml xml={fireArt} width={29} height={29} />
+            <T bold size={24} style={{ lineHeight: 32 }}>
+              7 ngày
+            </T>
+          </Row>
+          <T size={14} style={{ color: figma.muted, lineHeight: 21 }}>
             Bạn đã học liên tục 7 ngày.
           </T>
         </View>
-        <View style={[card, { padding: 14, gap: 10 }]}>
+        <View style={[card, figma.cardShadow, { padding: 14, gap: 10 }]}>
           <Row between>
             <T bold size={16}>
               Tháng 10, 2026
@@ -425,7 +477,8 @@ function Streak() {
                               ? colors.primary[300]
                               : 'transparent',
                         borderWidth: isToday ? 2 : day && missed.includes(day) ? 1 : 0,
-                        borderColor: isToday ? colors.primary[300] : colors.neutral[400],
+                        borderStyle: isToday ? 'solid' : 'dashed',
+                        borderColor: isToday ? colors.primary[300] : '#909090',
                       }}
                     >
                       {day !== null && (
@@ -434,7 +487,12 @@ function Streak() {
                           size={14}
                           style={{
                             lineHeight: 18,
-                            color: streak || isToday ? '#FFFFFF' : colors.primary[900],
+                            color:
+                              streak || isToday
+                                ? '#FFFFFF'
+                                : day > today
+                                  ? colors.neutral[500]
+                                  : colors.primary[900],
                           }}
                         >
                           {day}
@@ -450,7 +508,7 @@ function Streak() {
             {[
               ['Đã học', colors.primary[300], undefined],
               ['Chuỗi hiện tại', colors.primary[800], undefined],
-              ['Bỏ lỡ', colors.primary[100], colors.neutral[400]],
+              ['Bỏ lỡ', 'transparent', '#909090'],
             ].map(([label, bg, border]) => (
               <Row key={label} style={{ gap: 5 }}>
                 <View
@@ -460,6 +518,7 @@ function Streak() {
                     borderRadius: 5,
                     backgroundColor: bg,
                     borderWidth: border ? 1 : 0,
+                    borderStyle: 'dashed',
                     borderColor: border,
                   }}
                 />
@@ -504,7 +563,7 @@ function Streak() {
             borderRadius: 12,
             borderWidth: 1,
             borderColor: colors.primary[300],
-            backgroundColor: colors.primary[200],
+            backgroundColor: colors.primary[250],
           }}
         >
           <View
@@ -522,7 +581,7 @@ function Streak() {
               i
             </T>
           </View>
-          <T size={12} style={{ flex: 1 }}>
+          <T size={12} style={{ flex: 1, lineHeight: 18 }}>
             Hoàn thành ít nhất một hoạt động học tập mỗi ngày để duy trì chuỗi.
           </T>
         </Row>
@@ -634,8 +693,14 @@ function Collection({ detail }: { detail: boolean }) {
     </Screen>
   );
 }
+const mascotArtwork = [
+  skillGroups[1].mascot,
+  require('../../assets/figma/mascot-baby-an-toan.png'),
+  skillGroups[2].mascot,
+  skillGroups[3].mascot,
+];
 function Mascot({ detail }: { detail: boolean }) {
-  const { equipped } = useDemo();
+  const { equipped, setEquipped } = useDemo();
   const { mascot } = useLocalSearchParams<{ mascot?: string }>();
   const initial = Number(mascot);
   const [selected, setSelected] = useState(
@@ -643,8 +708,7 @@ function Mascot({ detail }: { detail: boolean }) {
   );
   const [tab, setTab] = useState('Tất cả');
   const [notice, setNotice] = useState(false);
-  const names = ['Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội'];
-  const palette = usePalette();
+  const names = ['Tự lập', 'An toàn', 'Sức khoẻ', 'Xã hội'];
   return (
     <Screen
       title={detail ? names[selected] : 'Mascot'}
@@ -658,104 +722,168 @@ function Mascot({ detail }: { detail: boolean }) {
         ) : undefined
       }
     >
-      <Gap size={25} />
-      <Row between>
+      {/* Figma final "Mascot" (1002:6084): 184px mascot between 28px arrows, dots,
+          18/26 name, 70/100 progress, a divider and "Tiến trình phát triển". */}
+      <View style={{ gap: 8, paddingTop: 16 }}>
+        <Row between style={{ paddingHorizontal: 8 }}>
+          {!detail ? (
+            <IconButton
+              name="chevron-left"
+              label="Mascot trước"
+              onPress={() => setSelected((selected + 3) % 4)}
+            />
+          ) : (
+            <View style={{ width: 28 }} />
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Chi tiết mascot"
+            onPress={() => !detail && go('mascot-detail', { mascot: String(selected) })}
+          >
+            <Image source={mascotArtwork[selected]} style={{ width: 184, height: 184 }} />
+          </Pressable>
+          {!detail ? (
+            <IconButton
+              name="chevron-right"
+              label="Mascot tiếp theo"
+              onPress={() => setSelected((selected + 1) % 4)}
+            />
+          ) : (
+            <View style={{ width: 28 }} />
+          )}
+        </Row>
         {!detail && (
-          <IconButton
-            name="chevron-left"
-            label="Mascot trước"
-            onPress={() => setSelected((selected + 3) % 4)}
-          />
+          <>
+            <Row style={{ justifyContent: 'center', gap: 6 }}>
+              {names.map((name, i) => (
+                <Pressable
+                  key={name}
+                  accessibilityRole="button"
+                  accessibilityLabel={name}
+                  onPress={() => setSelected(i)}
+                  style={{
+                    width: i === selected ? 18 : 6,
+                    height: 6,
+                    borderRadius: 100,
+                    backgroundColor: selected === i ? colors.primary[800] : colors.primary[300],
+                  }}
+                />
+              ))}
+            </Row>
+            <View>
+              <T center bold size={18} style={{ lineHeight: 26 }}>
+                {names[selected]}
+              </T>
+              <T
+                num={600}
+                size={14}
+                style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[600] }}
+              >
+                70/100
+              </T>
+              <Progress value={70} height={6} />
+            </View>
+          </>
         )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Chi tiết mascot"
-          onPress={() => !detail && go('mascot-detail', { mascot: String(selected) })}
-          style={{ flex: 1 }}
-        >
-          <Placeholder height={204} icon={categories[selected].icon} label="Mascot" />
-        </Pressable>
-        {!detail && (
-          <IconButton
-            name="chevron-right"
-            label="Mascot tiếp theo"
-            onPress={() => setSelected((selected + 1) % 4)}
-          />
-        )}
-      </Row>
-      {!detail && (
-        <>
-          <Gap size={12} />
-          <Row style={{ justifyContent: 'center', gap: 6 }}>
-            {names.map((name, i) => (
-              <Pressable
-                key={name}
-                accessibilityRole="button"
-                accessibilityLabel={name}
-                onPress={() => setSelected(i)}
-                style={{
-                  width: i === selected ? 18 : 6,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: selected === i ? palette.strong : '#ccc',
-                }}
-              />
-            ))}
-          </Row>
-          <Gap />
-          <T center bold size={21}>
-            {names[selected]}
-          </T>
-
-          <Gap size={7} />
-          <Row>
-            <Progress value={70} height={6} />
-            <T size={10}>70/100</T>
-          </Row>
-          <Gap size={6} />
-          <T muted center size={12}>
-            Thu thập thêm 20 mảnh để mở khóa giai đoạn 3
-          </T>
-        </>
-      )}
-      <Gap size={40} />
+      </View>
+      <View
+        style={{
+          height: 1,
+          backgroundColor: colors.primary[300],
+          marginVertical: detail ? 24 : 16,
+        }}
+      />
       {detail ? (
         <>
-          <Chips
-            options={['Tất cả', 'Trang phục', 'Phụ kiện', 'Vật phẩm']}
-            value={tab}
-            onChange={setTab}
-          />
-          <View style={S.grid}>
-            {items
-              .filter(
-                (i) =>
-                  tab === 'Tất cả' ||
-                  (tab === 'Trang phục'
-                    ? i.name.includes('Trang phục')
-                    : tab === 'Phụ kiện'
-                      ? i.name.includes('Phụ kiện') || i.name.includes('Mũ')
-                      : i.name.includes('Ba lô')),
-              )
-              .map((i) => (
-                <Card
-                  key={i.name}
-                  label={i.name}
-                  onPress={() => go('item-detail', { item: i.name })}
-                  style={{ width: '48%', flexGrow: 1, padding: 10, gap: 10 }}
-                >
-                  <Placeholder label="" height={85} icon={i.icon} />
-                  <T size={12} bold>
-                    {i.name}
-                  </T>
-                  {equipped === i.name && <Badge>Đang sử dụng</Badge>}
-                </Card>
-              ))}
+          <View style={{ gap: 12 }}>
+            <Chips
+              options={['Tất cả', 'Trang phục', 'Phụ kiện', 'Đồ dùng']}
+              value={tab}
+              onChange={setTab}
+            />
+            {/* Figma final Card_Vật phẩm: 170x240, 100px thumbnail, 14/22 name, category
+                row, "Đã mở" chip; the equipped card is #DFEBFF outlined 1.5px #2763CA. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              {items
+                .filter((i) => i.unlocked)
+                .filter(
+                  (i) =>
+                    tab === 'Tất cả' ||
+                    (tab === 'Trang phục'
+                      ? i.name.includes('Trang phục')
+                      : tab === 'Phụ kiện'
+                        ? i.name.includes('Phụ kiện') || i.name.includes('Mũ')
+                        : i.name.includes('Ba lô')),
+                )
+                .map((i) => {
+                  const on = equipped === i.name;
+                  return (
+                    <Pressable
+                      key={i.name}
+                      accessibilityRole="button"
+                      accessibilityLabel={i.name}
+                      onPress={() => go('item-detail', { item: i.name })}
+                      style={{
+                        width: '48.5%',
+                        height: 240,
+                        gap: 8,
+                        padding: 12,
+                        paddingBottom: on ? 12 : 8,
+                        borderRadius: 8,
+                        borderWidth: on ? 1.5 : 1,
+                        borderColor: on ? colors.primary[700] : colors.primary[300],
+                        backgroundColor: on ? colors.primary[200] : colors.primary[50],
+                        ...figma.cardShadow,
+                      }}
+                    >
+                      <View
+                        style={{
+                          height: 100,
+                          borderRadius: 8,
+                          backgroundColor: colors.primary[300],
+                        }}
+                      />
+                      <View style={{ gap: 4, flex: 1 }}>
+                        <T
+                          size={14}
+                          numberOfLines={1}
+                          style={{ lineHeight: 22, fontWeight: '500' }}
+                        >
+                          {i.name}
+                        </T>
+                        <Row style={{ gap: 4 }}>
+                          <View
+                            style={{
+                              width: 16,
+                              height: 16,
+                              borderRadius: 2,
+                              backgroundColor: colors.primary[300],
+                            }}
+                          />
+                          <T size={10} style={{ lineHeight: 16 }}>
+                            {i.category}
+                          </T>
+                        </Row>
+                        <Badge dark={on}>Đã mở</Badge>
+                      </View>
+                      {!on && (
+                        <Button
+                          label="Trang bị"
+                          size="medium"
+                          onPress={() => setEquipped(i.name)}
+                        />
+                      )}
+                    </Pressable>
+                  );
+                })}
+            </View>
           </View>
         </>
       ) : (
         <>
-          <Section title="Tiến trình phát triển" />
+          <T bold size={18} style={{ lineHeight: 26, marginBottom: 8 }}>
+            Tiến trình phát triển
+          </T>
           <MascotEvolutionRow
             currentStage={2}
             onSelectStage={(stage) =>

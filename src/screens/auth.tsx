@@ -84,7 +84,7 @@ function SocialButton({
   icon: string;
   onPress: () => void;
 }) {
-  // Figma social buttons reuse the Input box: 48 high, 1.5px #ACDCFB, radius 8, 24px icon.
+  // Figma social buttons reuse the Input box: 48 high, 1.5px #A0C2FF, radius 8, 24px icon.
   return (
     <Pressable
       accessibilityRole="button"
@@ -322,6 +322,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const emailField = (
     <Field
       label={register ? 'Email' : 'Email /Số điện thoại'}
+      required={!register}
       accessibilityLabel="Email"
       placeholder={register ? 'Nhập địa chỉ email' : 'Nhập email/số điện thoại'}
       keyboardType="email-address"

@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
+  Image,
   Pressable,
   ScrollView,
   StyleProp,
@@ -45,7 +46,7 @@ export const C = {
   white: '#fff',
 };
 const ButtonSizeContext = createContext<keyof typeof buttonSizes>('large');
-// Header icons are #03355F in Figma; elsewhere icons default to #1989E2.
+// Header icons are #002B76 in Figma; elsewhere icons default to #2763CA.
 const IconColorContext = createContext<string | undefined>(undefined);
 
 export type IconName = ComponentProps<typeof Feather>['name'];
@@ -306,18 +307,16 @@ export function Button({
               // Inner shadow 0,-3 of the Figma buttons, drawn as a bottom edge.
               borderBottomWidth: textVariant ? 0 : pressed && !disabled ? 1 : 3,
               borderBottomColor: disabled
-                ? colors.neutral[400]
+                ? colors.neutral[500]
                 : primary
-                  ? pressed
-                    ? colors.primary[900]
-                    : colors.primary[800]
+                  ? colors.primary[800]
                   : colors.primary[800],
               backgroundColor: disabled
                 ? colors.neutral[200]
                 : primary
                   ? pressed
-                    ? colors.primary[800]
-                    : colors.primary[600]
+                    ? colors.primary[500]
+                    : colors.primary[400]
                   : textVariant
                     ? 'transparent'
                     : soft
@@ -329,9 +328,9 @@ export function Button({
             },
             (outline || soft) &&
               !disabled && {
-                borderWidth: 2,
-                borderColor: colors.primary[800],
-                borderBottomWidth: pressed ? 2 : 4,
+                borderWidth: 1,
+                borderColor: colors.primary[700],
+                borderBottomWidth: pressed ? 1 : 3,
               },
             style,
           ];
@@ -341,13 +340,13 @@ export function Button({
           <Icon
             name={icon}
             size={iconSize}
-            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[800]}
+            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700]}
           />
         )}
         <T
           size={fontSize}
           style={{
-            color: disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[800],
+            color: disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700],
             flexShrink: 1,
             textAlign: 'center',
           }}
@@ -358,7 +357,7 @@ export function Button({
           <Icon
             name={iconRight}
             size={iconSize}
-            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[800]}
+            color={disabled ? colors.neutral[500] : primary ? '#fff' : colors.primary[700]}
           />
         )}
       </Pressable>
@@ -419,7 +418,15 @@ export function TextButton({
       hitSlop={8}
       style={{ paddingVertical: 5 }}
     >
-      <T bold muted={muted} style={design && !muted ? { color: colors.primary[700] } : undefined}>
+      <T
+        bold
+        muted={muted}
+        style={
+          design && !muted
+            ? { color: colors.primary[700], textDecorationLine: 'underline' }
+            : undefined
+        }
+      >
         {label}
       </T>
     </Pressable>
@@ -582,7 +589,7 @@ export function Screen({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {title && (
+        {title !== undefined && (
           <Header
             title={title}
             right={right}
@@ -631,28 +638,33 @@ export function Screen({
 export function BottomTabs({ active }: { active: string }) {
   const design = useDesign();
   if (design)
-    // Figma Navigation Bar: #F5FCFF, 1px #ACDCFB top line, four 64x64 items,
-    // 28px icons (filled #0F63A9 when active, line #47A5ED otherwise), 10/16 labels.
+    // Figma final Navigation Bar: white, radius 28, navi shadow 0 -2 4 #4388F0 @ 22%,
+    // 32px side padding, three 64x64 items, 28px icons, 10/16 labels
+    // (#002B76 active, #6099FF otherwise). Profile opens from the home avatar.
     return (
       <SafeAreaView
         edges={['bottom']}
         style={{
-          backgroundColor: colors.primary[100],
-          borderTopWidth: 1,
-          borderTopColor: colors.primary[300],
+          backgroundColor: '#fff',
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          shadowColor: '#4388F0',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.22,
+          shadowRadius: 4,
+          elevation: 6,
         }}
       >
-        <Row between style={{ height: 64, paddingHorizontal: 16, gap: 20 }}>
+        <Row between style={{ height: 64, paddingHorizontal: 32 }}>
           {(
             [
               ['home', 'Trang chủ', 'home'],
               ['skills', 'Kỹ năng', 'book'],
               ['classes', 'Lớp học', 'multi-user'],
-              ['profile', 'Hồ sơ', 'user-circle'],
             ] as const
           ).map(([id, label, icon]) => {
             const selected = active === id;
-            const color = selected ? colors.primary[800] : colors.primary[600];
+            const color = selected ? colors.primary[900] : colors.primary[500];
             return (
               <Pressable
                 key={id}
@@ -886,7 +898,7 @@ export function Progress({
         flex: showValue ? 1 : undefined,
         height: barHeight,
         borderRadius: 18,
-        backgroundColor: design ? colors.primary[200] : '#e8e8e8',
+        backgroundColor: design ? colors.primary[250] : '#e8e8e8',
         overflow: 'hidden',
       }}
     >
@@ -894,7 +906,7 @@ export function Progress({
         style={{
           height: '100%',
           width: `${safe}%`,
-          backgroundColor: design ? colors.primary[800] : '#343434',
+          backgroundColor: design ? colors.primary[600] : '#343434',
           borderRadius: 28,
         }}
       />
@@ -935,16 +947,18 @@ const chipStyles: Record<string, { bg: string; color: string; border?: string }>
   default: { bg: colors.primary[200], color: colors.primary[700] },
   focus: { bg: colors.primary[700], color: '#fff' },
   yellow: { bg: figma.yellow[100], color: figma.yellow[500] },
-  green: { bg: figma.green[200], color: figma.green[500] },
+  green: { bg: figma.green[100], color: figma.green[500] },
   red: { bg: figma.red[100], color: figma.red[300] },
   purple: { bg: figma.purple[100], color: figma.purple[500] },
   disable: { bg: 'transparent', color: colors.neutral[500], border: colors.neutral[400] },
 };
 export function chipTone(text: string) {
   const t = text.toLowerCase();
-  if (/an toàn/.test(t)) return 'yellow';
-  if (/tự lập|hoàn thành|đã tham gia|mở khóa/.test(t) && !/chưa/.test(t)) return 'green';
-  if (/sức khỏe|sức khoẻ/.test(t)) return 'red';
+  // Figma final chip colours: An toàn red, Tự lập yellow, Sức khoẻ blue, Xã hội purple.
+  if (/an toàn/.test(t)) return 'red';
+  if (/tự lập/.test(t)) return 'yellow';
+  if (/hoàn thành|đã tham gia|mở khóa/.test(t) && !/chưa/.test(t)) return 'green';
+  if (/sức khỏe|sức khoẻ/.test(t)) return 'default';
   if (/xã hội/.test(t)) return 'purple';
   return 'default';
 }
@@ -1042,12 +1056,19 @@ export function Avatar({ name, size = 42 }: { name?: string; size?: number }) {
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: design ? colors.primary[600] : '#e6e6e6',
+        backgroundColor: design ? colors.primary[300] : '#e6e6e6',
         justifyContent: 'center',
         alignItems: 'center',
+        overflow: 'hidden',
       }}
     >
-      {design && !name ? null : name ? (
+      {design && !name ? (
+        // Figma "Avatar" (1147:6126): bear face on Primary/300.
+        <Image
+          source={require('../../assets/figma/avatar.png')}
+          style={{ width: size, height: size }}
+        />
+      ) : name ? (
         <T size={size / 4} muted bold>
           {name
             .split(' ')
@@ -1127,7 +1148,7 @@ export function Field({
         style={[
           S.inputWrap,
           design && props.multiline && { alignItems: 'flex-start' },
-          // Figma Input-Text: 48 high, 1.5px #ACDCFB, radius 8; focus fills #DDF2FF.
+          // Figma Input-Text: 48 high, 1.5px #A0C2FF, radius 8; focus fills #DFEBFF.
           design && {
             minHeight: 48,
             borderWidth: 1.5,
@@ -1150,7 +1171,7 @@ export function Field({
         )}
         <TextInput
           accessibilityLabel={label ?? props.placeholder}
-          placeholderTextColor={design ? 'rgba(3, 53, 95, 0.5)' : colors.neutral[400]}
+          placeholderTextColor={design ? 'rgba(0,43,118,0.5)' : colors.neutral[400]}
           onFocus={(event) => {
             setFocused(true);
             props.onFocus?.(event);
@@ -1317,7 +1338,7 @@ export function SearchField({
   const fontFamily = useDesignFont();
   return (
     <Row
-      // Figma Search: 40 high, 1.5px #03355F outline, fully rounded, 20px icon.
+      // Figma Search: 40 high, 1.5px #002B76 outline, fully rounded, 20px icon.
       style={{
         height: 40,
         paddingHorizontal: 12,
@@ -1336,7 +1357,7 @@ export function SearchField({
         onChangeText={onChangeText}
         autoCapitalize="none"
         returnKeyType="search"
-        placeholderTextColor="rgba(15, 99, 169, 0.5)"
+        placeholderTextColor="rgba(160,194,255,0.5)"
         style={{
           flex: 1,
           minWidth: 0,
@@ -1377,36 +1398,40 @@ export function MenuRow({
   danger?: boolean;
 }>) {
   const design = useDesign();
-  const red = figma.red[300];
-  // Figma settings Row: padding 8, gap 8, 16px icon in a 32px #DDF2FF circle, 14/21 label,
-  // 12/18 muted value and a 20px chevron.
+  const red = figma.red[400];
+  // Figma final settings Row: white card (radius 8, "card" shadow), padding 8, gap 8,
+  // 24px filled icon in a 32px slot, 14/21 label, 12/18 caption value, 20px chevron.
   const content = design ? (
-    <Row style={{ minHeight: 48, padding: 8, gap: 8 }}>
+    <Row
+      style={{
+        minHeight: 48,
+        padding: 8,
+        gap: 8,
+        borderRadius: 8,
+        backgroundColor: '#fff',
+        ...figma.cardShadow,
+      }}
+    >
       {icon && (
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: danger ? figma.red[100] : colors.primary[200],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name={icon} size={16} color={danger ? red : undefined} />
+        <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} filled={!danger} size={24} color={danger ? red : colors.primary[700]} />
         </View>
       )}
-      <T size={14} style={[{ flex: 1 }, danger && { color: red }]}>
+      <T size={14} style={[{ flex: 1, lineHeight: 21 }, danger && { color: red }]}>
         {label}
       </T>
       {detail && (
-        <T size={12} numberOfLines={1} style={{ color: figma.muted, maxWidth: 180 }}>
+        <T
+          size={12}
+          numberOfLines={1}
+          style={{ color: figma.muted, maxWidth: 180, lineHeight: 18, fontWeight: '300' }}
+        >
           {detail}
         </T>
       )}
       {children ??
         (onPress && (
-          <Icon name="chevron-right" size={20} color={danger ? red : colors.primary[600]} />
+          <Icon name="chevron-right" size={20} color={danger ? red : colors.primary[700]} />
         ))}
     </Row>
   ) : (
@@ -1437,13 +1462,29 @@ export function MenuGroup({
   const palette = usePalette();
   const design = useDesign();
   const line = design ? (danger ? figma.red[200] : colors.primary[300]) : palette.line;
-  const group = (
+  // Figma final "Settings card": rows are separate white cards 4px apart; the logout card
+  // is #FFE1E0 outlined in #FFBCBC.
+  const group = design ? (
+    <View
+      style={[
+        { gap: 4, borderRadius: 8 },
+        danger && {
+          borderWidth: 1,
+          borderColor: line,
+          backgroundColor: figma.red[100],
+          overflow: 'hidden',
+        },
+      ]}
+    >
+      {children}
+    </View>
+  ) : (
     <View
       style={{
         borderWidth: 1,
         borderColor: line,
-        backgroundColor: design ? (danger ? figma.red[100] : colors.primary[100]) : palette.light,
-        borderRadius: design ? 8 : radius.card,
+        backgroundColor: palette.light,
+        borderRadius: radius.card,
         overflow: 'hidden',
       }}
     >
@@ -1462,15 +1503,15 @@ export function MenuGroup({
   );
   if (!title) return group;
   return (
-    <View>
-      <T bold={design} size={14} style={{ lineHeight: 22 }}>
+    <View style={{ gap: 4 }}>
+      <T bold={design} size={design ? 16 : 14} style={{ lineHeight: design ? 24 : 22 }}>
         {title}
       </T>
       {group}
     </View>
   );
 }
-/** Figma Toggle: 44×24, 20px track (#0F63A9 on, #ADAFB1 off), 24px #F5FCFF knob, 2px ring. */
+/** Figma Toggle: 44×24, 20px track (#0843AB on, #ADAFB1 off), 24px #FFFFFF knob, 2px ring. */
 export function Toggle({
   value,
   onValueChange,
@@ -1480,7 +1521,7 @@ export function Toggle({
   onValueChange: (value: boolean) => void;
   label: string;
 }) {
-  const track = value ? colors.primary[800] : '#ADAFB1';
+  const track = value ? colors.primary[800] : colors.primary[250];
   return (
     <Pressable
       accessibilityRole="switch"
@@ -1498,7 +1539,7 @@ export function Toggle({
           width: 24,
           height: 24,
           borderRadius: 12,
-          backgroundColor: colors.primary[100],
+          backgroundColor: colors.primary[50],
           borderWidth: 2,
           borderColor: track,
           shadowColor: '#000',
@@ -1510,7 +1551,7 @@ export function Toggle({
     </Pressable>
   );
 }
-// Figma "stat_box": #F5FCFF, 1px #ACDCFB, radius 8, padding 8/12, Baloo 500 20/28 + 12/18 label.
+// Figma "stat_box": #FFFFFF, 1px #A0C2FF, radius 8, padding 8/12, Baloo 500 20/28 + 12/18 label.
 function StatBox({
   value,
   label,
@@ -1689,9 +1730,9 @@ export function NotificationBanner({
 }) {
   const configs = {
     info: {
-      bg: '#DDF2FF',
-      border: '#8DCCF6',
-      text: '#0F63A9',
+      bg: '#DFEBFF',
+      border: '#80ADFF',
+      text: '#0843AB',
       defaultIcon: 'info',
     },
     success: {
@@ -1785,7 +1826,7 @@ export function Empty({
 }) {
   const palette = usePalette();
   const design = useDesign();
-  // Figma empty state: 64px #DDF2FF circle with a 28px icon, 18/26 title, 14/21 muted text.
+  // Figma empty state: 64px #DFEBFF circle with a 28px icon, 18/26 title, 14/21 muted text.
   if (design)
     return (
       <View
@@ -1859,7 +1900,7 @@ export function Dialog({
           accessibilityViewIsModal
           style={[
             S.dialog,
-            // Figma dialog Card: #F5FCFF, 1px #ACDCFB, radius 16, padding 20, gap 12, 320 wide.
+            // Figma dialog Card: #FFFFFF, 1px #A0C2FF, radius 16, padding 20, gap 12, 320 wide.
             design && {
               padding: 20,
               gap: 12,
@@ -1924,7 +1965,7 @@ export function Radio({
 }) {
   const palette = usePalette();
   const design = useDesign();
-  // Figma "Radius - text": 24px radio (18px ring, 1.5 #0F63A9), Medium 12/18 label, 10/15 note.
+  // Figma "Radius - text": 24px radio (18px ring, 1.5 #0843AB), Medium 12/18 label, 10/15 note.
   const ring = design ? colors.primary[800] : selected ? themeColors.primary : palette.ink;
   return (
     <Pressable

@@ -2,15 +2,15 @@ import { expect, test } from '@playwright/test';
 
 test('notification read filter and task preview follow the new flow', async ({ page }) => {
   await page.goto('/notifications');
-  await expect(page.getByText('4 thông báo chưa đọc')).toBeVisible();
+  await expect(page.getByText('3 thông báo chưa đọc')).toBeVisible();
   await page.getByRole('button', { name: 'Đã đọc', exact: true }).click();
   await expect(page.getByText('Bạn có nhiệm vụ mới')).toHaveCount(0);
   await page.getByRole('button', { name: 'Tất cả', exact: true }).click();
-  await page.getByText('Bạn có nhiệm vụ mới').click();
+  await page.getByText('Bạn có nhiệm vụ mới').filter({ visible: true }).last().click();
   await page.getByRole('button', { name: 'Quay lại thông báo', exact: true }).click();
-  await expect(page.getByText('3 thông báo chưa đọc')).toBeVisible();
+  await expect(page.getByText('2 thông báo chưa đọc')).toBeVisible();
   await page.getByRole('button', { name: 'Đã đọc', exact: true }).click();
-  await page.getByText('Bạn có nhiệm vụ mới').click();
+  await page.getByText('Bạn có nhiệm vụ mới').filter({ visible: true }).last().click();
   await page.getByRole('button', { name: 'Xem nhiệm vụ', exact: true }).click();
   await expect(page).toHaveURL(/class-task-member\?task=0/);
 });

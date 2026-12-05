@@ -31,7 +31,7 @@ const wireframe = {
 const design = {
   ink: colors.primary[900],
   // Figma "Text/caption": Text/primary at 80% opacity.
-  muted: 'rgba(3, 53, 95, 0.8)',
+  muted: 'rgba(0,43,118,0.7)',
   line: colors.primary[200],
   light: colors.primary[100],
   fill: colors.primary[200],

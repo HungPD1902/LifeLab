@@ -250,6 +250,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   if (id === 'result')
     return (
       <Screen
+        title=""
+        onBack={() => back('skill-detail')}
         footer={
           <>
             <Button
@@ -272,7 +274,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
               <T bold size={16}>
                 Điểm của bạn
               </T>
-              <T num={600} size={64} style={{ lineHeight: 77, color: colors.primary[700] }}>
+              <T num={600} size={64} style={{ lineHeight: 77, color: figma.yellow[500] }}>
                 80
               </T>
               <Row style={{ gap: 5 }}>
@@ -346,13 +348,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                     style={{
                       width: 24,
                       height: 24,
-                      borderRadius: 4,
-                      backgroundColor: colors.primary[200],
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    <Icon name={icon} size={16} color={colors.primary[700]} />
+                    <Icon name={icon} size={20} color={colors.primary[700]} />
                   </View>
                   <T bold size={12}>
                     +{' '}
@@ -648,7 +648,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     </Screen>
   );
 }
-// Figma info boxes: #F5FCFF fill, 1px #ACDCFB border, radius 8, padding 8/12.
+// Figma info boxes: #FFFFFF fill, 1px #A0C2FF border, radius 8, padding 8/12.
 const L = StyleSheet.create({
   box: {
     backgroundColor: colors.primary[100],
