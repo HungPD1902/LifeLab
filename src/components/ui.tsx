@@ -1098,12 +1098,18 @@ export function Field({
   error,
   caption,
   onInfoPress,
+  strong,
+  spacing,
   secureTextEntry,
   style,
   value,
   onChangeText,
   ...props
 }: TextInputProps & {
+  /** Figma Input-Text with the Border/stronger (#002B76) outline on a white fill. */
+  strong?: boolean;
+  /** Space under the field (default 12 in design mode). */
+  spacing?: number;
   label?: string;
   required?: boolean;
   iconLeft?: string;
@@ -1123,7 +1129,7 @@ export function Field({
   const showClear = clearable && !!value && !props.editable === false;
 
   return (
-    <View style={{ gap: design ? 0 : 6, marginBottom: design ? 12 : 16 }}>
+    <View style={{ gap: design ? 0 : 6, marginBottom: spacing ?? (design ? 12 : 16) }}>
       {label && (
         <Row style={{ gap: 4 }}>
           <T
@@ -1158,9 +1164,13 @@ export function Field({
           design && {
             minHeight: 48,
             borderWidth: 1.5,
-            borderColor: hasError ? figma.red[400] : colors.primary[300],
+            borderColor: hasError
+              ? figma.red[400]
+              : strong
+                ? colors.primary[900]
+                : colors.primary[300],
             borderRadius: 8,
-            backgroundColor: focused ? colors.primary[100] : 'transparent',
+            backgroundColor: focused ? colors.primary[100] : strong ? '#FFFFFF' : 'transparent',
             paddingHorizontal: 12,
             gap: 10,
           },

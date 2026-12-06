@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
   Badge,
@@ -332,9 +332,12 @@ function JoinClass({ id }: { id: ScreenId }) {
           ) : undefined
         }
       >
+        {/* Figma "Nhập mã" (1002:5168): #002B76 outlined input, 8px above "Tìm lớp". */}
         <Field
+          strong
+          spacing={8}
           accessibilityLabel="Mã lớp"
-          placeholder="Nhập mã lớp (VD: ABC123)"
+          placeholder="Nhập mã lớp ( VD: ABC689)"
           value={code}
           onChangeText={updateCode}
           autoCapitalize="characters"
@@ -486,6 +489,65 @@ function JoinClass({ id }: { id: ScreenId }) {
     </Screen>
   );
 }
+// Figma "Keyboard" (1002:5174): rows 8 apart, keys 6 apart. Each key is white, r6,
+// 1px #2763CA outline with a 3px bottom edge; Baloo 2 digit 22/20 over Capriola 8/10 letters.
+const keypadRows = [
+  [
+    ['1', ''],
+    ['2', 'ABC'],
+    ['3', 'DEF'],
+  ],
+  [
+    ['4', 'GHI'],
+    ['5', 'JKL'],
+    ['6', 'MNO'],
+  ],
+  [
+    ['7', 'PQRS'],
+    ['8', 'TUV'],
+    ['9', 'WXYZ'],
+  ],
+] as const;
+function KeypadKey({
+  digit,
+  letters,
+  onPress,
+}: {
+  digit: string;
+  letters: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={digit}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 46,
+        alignItems: 'center',
+        justifyContent: 'center',
+        // 8px above and below the label, counting the 1px top / 3px bottom edge.
+        paddingTop: 7,
+        paddingBottom: 5,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderBottomWidth: 3,
+        borderColor: colors.primary[700],
+        backgroundColor: pressed ? colors.primary[100] : '#FFFFFF',
+      })}
+    >
+      <T num={600} size={22} style={{ lineHeight: 20 }}>
+        {digit}
+      </T>
+      {letters ? (
+        <T size={8} style={{ lineHeight: 10, color: figma.muted }}>
+          {letters}
+        </T>
+      ) : null}
+    </Pressable>
+  );
+}
 function ClassCodeKeypad({
   onKey,
   onDelete,
@@ -494,38 +556,39 @@ function ClassCodeKeypad({
   onDelete: () => void;
 }) {
   return (
-    <View style={{ gap: 6, paddingTop: 6, backgroundColor: colors.neutral[50] }}>
-      {['123', '456', '789'].map((digits) => (
-        <Row key={digits}>
-          {digits.split('').map((digit) => (
-            <Button
-              key={digit}
-              size="medium"
-              variant="outline"
-              label={digit}
-              style={{ flex: 1 }}
-              onPress={() => onKey(digit)}
-            />
+    <View style={{ gap: 8, marginTop: 8, marginBottom: -2 }}>
+      {keypadRows.map((row) => (
+        <Row key={row[0][0]} style={{ gap: 6, alignItems: 'stretch' }}>
+          {row.map(([digit, letters]) => (
+            <KeypadKey key={digit} digit={digit} letters={letters} onPress={() => onKey(digit)} />
           ))}
         </Row>
       ))}
-      <Row>
-        <View style={{ flex: 1 }} />
-        <Button
-          size="medium"
-          variant="outline"
-          label="0"
-          style={{ flex: 1 }}
-          onPress={() => onKey('0')}
-        />
-        <Button
-          size="medium"
-          variant="text"
-          label="Xóa"
-          icon="delete"
-          style={{ flex: 1 }}
+      <Row style={{ gap: 6, alignItems: 'stretch' }}>
+        <View style={{ flex: 1, height: 46 }} />
+        <KeypadKey digit="0" letters="" onPress={() => onKey('0')} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Xóa"
           onPress={onDelete}
-        />
+          style={({ pressed }) => ({
+            flex: 1,
+            height: 46,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 6,
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Svg width={23.11} height={17} viewBox="0 0 23.1094 17" fill="none">
+            <Path
+              d="M11.1094 5.71429L17.1094 11.2857M17.1094 5.71429L11.1094 11.2857M9.10934 2C8.61242 2.00003 8.13331 2.17183 7.76534 2.48193L2.32794 7.81193C2.22466 7.89897 2.14213 8.00511 2.08565 8.12353C2.02918 8.24194 2 8.37002 2 8.49954C2 8.62905 2.02918 8.75713 2.08565 8.87555C2.14213 8.99396 2.22466 9.1001 2.32794 9.18714L7.76534 14.5181C8.13331 14.8282 8.61242 15 9.10934 15H19.1094C19.6398 15 20.1485 14.8043 20.5236 14.4561C20.8987 14.1078 21.1094 13.6354 21.1094 13.1429V3.85714C21.1094 3.3646 20.8987 2.89223 20.5236 2.54394C20.1485 2.19566 19.6398 2 19.1094 2H9.10934Z"
+              stroke={colors.primary[900]}
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+          </Svg>
+        </Pressable>
       </Row>
     </View>
   );
