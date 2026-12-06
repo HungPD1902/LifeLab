@@ -3,7 +3,6 @@
 (() => {
   'use strict';
   const app = window.LearningApp;
-  const root = document.getElementById('learning-app');
   const post = (type, data = {}) => window.parent.postMessage({ type: `lifelab:game:${type}`, game: 1, ...data }, '*');
 
   // The header back button leaves the game instead of opening the pause menu.
@@ -23,33 +22,17 @@
   fitSafeArea();
   setupSmoothZoom();
 
-  // Report each finished run, then offer the next lesson on a win.
-  let last = null;
-  const showResult = app.showGameResult;
+  // Report each finished run; the app opens its own "Kết quả" page for it (with the next
+  // lesson / replay buttons), so the game's built-in result screen is not shown — otherwise it
+  // flashes up and the app's page slides in over it.
   app.showGameResult = (result) => {
-    last = result;
     post('result', {
       won: Boolean(result.won),
       stars: result.stars,
       mistakes: result.mistakes,
       elapsed: Math.round(result.elapsed),
     });
-    showResult(result);
   };
-  const addContinue = () => {
-    if (root.hidden || root.dataset.screen !== 'results' || !last?.won) return;
-    const actions = root.querySelector('.learn-actions');
-    if (!actions || actions.querySelector('[data-action="lifelab-next"]')) return;
-    actions.insertAdjacentHTML(
-      'afterbegin',
-      '<button class="learn-primary ds-button ds-primary" data-action="lifelab-next">Tiếp tục Bài 2 →</button>',
-    );
-    actions.querySelector('[data-action="result-replay"]')?.classList.replace('ds-primary', 'ds-secondary');
-  };
-  new MutationObserver(addContinue).observe(root, { childList: true, attributes: true });
-  root.addEventListener('click', (event) => {
-    if (event.target.closest('button')?.dataset.action === 'lifelab-next') post('continue');
-  });
 
   // portrait.css pins the zoomed room to a fixed 1.6× scale with a transition and
   // hides the camera's overflow, so pinch values above that are ignored and a
