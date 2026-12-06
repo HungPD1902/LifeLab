@@ -3,9 +3,9 @@ import type { ScreenId } from '../data/screens';
 // Explicit opt-in: the presence of a frame on the UI page does not mean its UI is finished.
 export const uiSources: Partial<Record<ScreenId, string>> = {
   splash: '466:6818',
-  'onboarding-1': '466:6845',
-  'onboarding-2': '1028:6486',
-  'onboarding-3': '473:11409',
+  'onboarding-1': '1048:9323',
+  'onboarding-2': '1048:9357',
+  'onboarding-3': '1048:9370',
   login: '475:11441',
   // No Figma frame of its own: styled with the login screen's design.
   'forgot-password': '475:11441',

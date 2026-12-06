@@ -19,7 +19,8 @@ test('onboarding, registration, main tabs and profile navigate', async ({ page }
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
   await expect(page).toHaveURL(/onboarding-2/);
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
-  await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click();
+  await expect(page).toHaveURL(/onboarding-3/);
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await page.getByRole('textbox', { name: 'Họ và tên', exact: true }).fill('Ngọc Anh');
   await page.getByRole('checkbox').click();

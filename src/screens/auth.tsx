@@ -52,9 +52,10 @@ function AuthHeading({ title, kind }: { title: string; kind: keyof typeof authTi
   );
 }
 const onboardingArt = [
-  { source: require('../../assets/figma/onb1.png'), width: 313, height: 313 },
-  { source: require('../../assets/figma/onb2.png'), width: 353, height: 333 },
-  { source: require('../../assets/figma/onb3.png'), width: 318, height: 282 },
+  // Figma "On boarding 1–3" (1048:9323, 1048:9357, 1048:9370): art 350 wide, exported at 3x.
+  { source: require('../../assets/figma/onb1.png'), width: 350, height: 332.5 },
+  { source: require('../../assets/figma/onb2.png'), width: 350, height: 330.4 },
+  { source: require('../../assets/figma/onb3.png'), width: 350, height: 302.1 },
 ];
 function OnboardingDots({ step }: { step: number }) {
   return (
@@ -137,33 +138,33 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   if (id.startsWith('onboarding-')) {
     const step = Number(id.split('-')[1]);
     const art = onboardingArt[step - 1];
-    // Figma "On boarding 1–3": artwork centred, dots, then "Tiếp tục" + "Bỏ qua" (last: "Bắt đầu học").
+    // Figma "On boarding 1–3": artwork centred, progress dots 16 above the 48px "Tiếp tục"
+    // button, then a 48px "Bỏ qua" row (kept empty on the last step so the button stays put).
     return (
       <Screen
         scroll={false}
         footer={
-          step < 3 ? (
-            <View style={{ gap: 18 }}>
-              <Button
-                label="Tiếp tục"
-                onPress={() => go(`onboarding-${step + 1}` as ScreenId, {}, true)}
-              />
+          <View>
+            <Button
+              label="Tiếp tục"
+              onPress={() =>
+                go(step < 3 ? (`onboarding-${step + 1}` as ScreenId) : 'login', {}, true)
+              }
+            />
+            {step < 3 ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => go('login', {}, true)}
-                style={{ alignSelf: 'center' }}
+                style={{ height: 48, justifyContent: 'center', alignSelf: 'center' }}
               >
-                <T bold size={18} style={{ color: colors.primary[700] }}>
+                <T bold size={18} style={{ color: colors.primary[700], lineHeight: 26 }}>
                   Bỏ qua
                 </T>
               </Pressable>
-            </View>
-          ) : (
-            <View style={{ gap: 12 }}>
-              <OnboardingDots step={step} />
-              <Button label="Bắt đầu học" onPress={() => go('login', {}, true)} />
-            </View>
-          )
+            ) : (
+              <View style={{ height: 48 }} />
+            )}
+          </View>
         }
       >
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -174,7 +175,10 @@ export function AuthScreen({ id }: { id: ScreenId }) {
             style={{ width: '100%', maxWidth: art.width, aspectRatio: art.width / art.height }}
           />
         </View>
-        {step < 3 && <OnboardingDots step={step} />}
+        {/* 16 above the button: cancels the body's 20 and the footer's 12 padding. */}
+        <View style={{ marginBottom: -16 }}>
+          <OnboardingDots step={step} />
+        </View>
       </Screen>
     );
   }
