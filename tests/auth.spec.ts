@@ -5,9 +5,10 @@ test('login rejects empty and incorrect credentials before accepting the demo ac
 }) => {
   for (const [email, password] of [
     ['', ''],
-    ['other@example.com', 'DoAn2026@123'],
-    ['duchung@example.com', 'wrong-password'],
-    ['duchung@example.com', ' DoAn2026@123 '],
+    ['duchung@example.com', '123456'],
+    ['other', '123456'],
+    ['doan2026', 'wrong-password'],
+    ['doan2026', ' 123456 '],
   ]) {
     await page.goto('/login');
     await page.getByLabel('Email', { exact: true }).fill(email);
@@ -18,11 +19,11 @@ test('login rejects empty and incorrect credentials before accepting the demo ac
       page.getByText('Email hoặc mật khẩu không đúng.', { exact: true }).filter({ visible: true }),
     ).toBeVisible();
   }
-  await page.getByLabel('Email', { exact: true }).fill(' DUCHUNG@EXAMPLE.COM ');
+  await page.getByLabel('Email', { exact: true }).fill(' DOAN2026 ');
   await expect(
     page.getByText('Email hoặc mật khẩu không đúng.', { exact: true }).filter({ visible: true }),
   ).toHaveCount(0);
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('DoAn2026@123');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();

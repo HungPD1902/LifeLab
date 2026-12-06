@@ -35,8 +35,8 @@ test('onboarding, registration, main tabs and profile navigate', async ({ page }
   await page
     .getByLabel('Email', { exact: true })
     .filter({ visible: true })
-    .fill('duchung@example.com');
-  await page.getByLabel('Mật khẩu', { exact: true }).filter({ visible: true }).fill('DoAn2026@123');
+    .fill('doan2026');
+  await page.getByLabel('Mật khẩu', { exact: true }).filter({ visible: true }).fill('123456');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   for (const [tab, path] of [

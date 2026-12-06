@@ -335,7 +335,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       go('verify');
       return;
     }
-    if (email.trim().toLowerCase() !== DEMO_ACCOUNT.email || password !== DEMO_ACCOUNT.password) {
+    if (email.trim().toLowerCase() !== DEMO_ACCOUNT.username || password !== DEMO_ACCOUNT.password) {
       setLoginError('Email hoặc mật khẩu không đúng.');
       return;
     }

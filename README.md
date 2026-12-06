@@ -22,11 +22,11 @@ npm run web
 
 App bắt đầu từ splash → 3 màn onboarding → đăng nhập. Tài khoản demo cố định:
 
-| Email | Mật khẩu |
+| Tài khoản | Mật khẩu |
 | --- | --- |
-| `duchung@example.com` | `DoAn2026@123` |
+| `doan2026` | `123456` |
 
-Đăng nhập chỉ chuyển vào trang chủ khi khớp email/mật khẩu. Email bỏ qua khoảng trắng đầu/cuối và không phân biệt chữ hoa/thường; mật khẩu phải khớp chính xác. Đổi tài khoản mẫu tại `src/data/demo-account.ts`.
+Đăng nhập chỉ chuyển vào trang chủ khi khớp tài khoản/mật khẩu. Tài khoản bỏ qua khoảng trắng đầu/cuối và không phân biệt chữ hoa/thường; mật khẩu phải khớp chính xác. Đổi tài khoản mẫu tại `src/data/demo-account.ts`.
 
 Luồng đăng ký/OTP vẫn để xem wireframe, không tạo tài khoản mới; sau thành công quay về đăng nhập bằng tài khoản cố định. Quên mật khẩu không thay đổi mật khẩu mẫu. Google/Apple chỉ mở thông báo, không tự đăng nhập. Đây là kiểm tra ở frontend cho demo, không phải cơ chế bảo vệ dữ liệu hay xác thực trên server. Mã lớp mẫu: **ABC123**.
 
