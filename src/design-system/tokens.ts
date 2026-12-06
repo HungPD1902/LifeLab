@@ -167,3 +167,17 @@ export const shadows = {
     elevation: 8,
   },
 } as const;
+
+// Updated Figma palette of the "Đăng nhập/Đăng ký" frames: Text/primary, Text/secondary,
+// Border/light, Button primary/600 with its primary/800 bottom edge.
+export const authColors = {
+  text: '#03355F',
+  caption: 'rgba(3,53,95,0.8)',
+  placeholder: 'rgba(3,53,95,0.5)',
+  link: '#1989E2',
+  border: '#ACDCFB',
+  icon: '#1063A9',
+  button: '#47A5ED',
+  buttonPressed: '#6BB7F1',
+  buttonEdge: '#0F63A9',
+} as const;

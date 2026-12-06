@@ -35,7 +35,14 @@ import {
   usePalette,
   useScreenFrame,
 } from '../design-system/theme';
-import { buttonSizes, colors, figma, radius, themeColors } from '../design-system/tokens';
+import {
+  authColors,
+  buttonSizes,
+  colors,
+  figma,
+  radius,
+  themeColors,
+} from '../design-system/tokens';
 
 export const C = {
   ink: '#202020',
@@ -266,12 +273,15 @@ export function Button({
   iconRight,
   disabled,
   danger,
+  tint,
   style,
 }: {
   label: string;
   onPress: () => void;
   /** Red destructive outline (Figma "Giải tán lớp"). */
   danger?: boolean;
+  /** Overrides the primary fill and bottom edge (the auth screens' updated palette). */
+  tint?: { fill: string; pressed: string; edge: string };
   variant?: 'primary' | 'outline' | 'soft' | 'text';
   small?: boolean;
   size?: keyof typeof buttonSizes;
@@ -321,14 +331,14 @@ export function Button({
               borderBottomColor: disabled
                 ? colors.neutral[500]
                 : primary
-                  ? colors.primary[800]
+                  ? (tint?.edge ?? colors.primary[800])
                   : colors.primary[800],
               backgroundColor: disabled
                 ? colors.neutral[200]
                 : primary
                   ? pressed
-                    ? colors.primary[500]
-                    : colors.primary[400]
+                    ? (tint?.pressed ?? colors.primary[500])
+                    : (tint?.fill ?? colors.primary[400])
                   : textVariant
                     ? 'transparent'
                     : soft
@@ -1100,12 +1110,15 @@ export function Field({
   onInfoPress,
   strong,
   spacing,
+  tone,
   secureTextEntry,
   style,
   value,
   onChangeText,
   ...props
 }: TextInputProps & {
+  /** "auth": the updated Figma palette of the "Đăng nhập/Đăng ký" frames. */
+  tone?: 'auth';
   /** Figma Input-Text with the Border/stronger (#002B76) outline on a white fill. */
   strong?: boolean;
   /** Space under the field (default 12 in design mode). */
@@ -1139,7 +1152,7 @@ export function Field({
               hasError
                 ? { color: design ? figma.red[400] : themeColors.errorRed }
                 : design
-                  ? { lineHeight: 22 }
+                  ? { lineHeight: 22, ...(tone ? { color: authColors.text } : null) }
                   : undefined
             }
           >
@@ -1168,7 +1181,9 @@ export function Field({
               ? figma.red[400]
               : strong
                 ? colors.primary[900]
-                : colors.primary[300],
+                : tone
+                  ? authColors.border
+                  : colors.primary[300],
             borderRadius: 8,
             // Figma Input-Text fill is Bgr/default (white); focus fills #DFEBFF.
             backgroundColor: focused ? colors.primary[100] : '#FFFFFF',
@@ -1188,7 +1203,9 @@ export function Field({
         )}
         <TextInput
           accessibilityLabel={label ?? props.placeholder}
-          placeholderTextColor={design ? 'rgba(0,43,118,0.5)' : colors.neutral[400]}
+          placeholderTextColor={
+            design ? (tone ? authColors.placeholder : 'rgba(0,43,118,0.5)') : colors.neutral[400]
+          }
           onFocus={(event) => {
             setFocused(true);
             props.onFocus?.(event);
@@ -1239,7 +1256,7 @@ export function Field({
             <Icon
               name={visible ? 'eye-off' : 'eye'}
               size={design ? 24 : 18}
-              color={design ? colors.primary[700] : '#888'}
+              color={design ? (tone ? authColors.icon : colors.primary[700]) : '#888'}
             />
           </Pressable>
         )}

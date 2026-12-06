@@ -73,10 +73,10 @@ export const screenFrames: Partial<
   Record<ScreenId, { background?: string; headerLine?: boolean; top?: number }>
 > = {
   home: { background: '#F5F8FF', top: 8 },
-  // Figma "Đăng nhập/Đăng ký" frames sit on Bgr/surface.
-  login: { background: '#F5F8FF' },
+  // The updated Figma "Đăng nhập/Đăng ký" frames sit on Bgr/default (white).
+  login: { background: '#FFFFFF' },
   'forgot-password': { background: '#F5F8FF' },
-  register: { background: '#F5F8FF' },
+  register: { background: '#FFFFFF' },
   verify: { background: '#F5F8FF' },
   'home-empty': { background: '#F5F8FF', top: 20 },
   skills: { background: '#F5F8FF', top: 0 },
