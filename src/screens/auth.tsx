@@ -59,7 +59,12 @@ function AuthHeading({ title, kind }: { title: string; kind: keyof typeof authTi
       accessibilityRole="header"
       accessibilityLabel={title}
       resizeMode="contain"
-      style={{ width: '100%', height: 82 }}
+      // The login header (Figma 1081:4669) has stars past its 82pt frame: artwork 86.8pt from y -1.8.
+      style={
+        kind === 'login'
+          ? { width: '100%', height: 86, marginVertical: -2 }
+          : { width: '100%', height: 82 }
+      }
     />
   );
 }
@@ -335,7 +340,10 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       go('verify');
       return;
     }
-    if (email.trim().toLowerCase() !== DEMO_ACCOUNT.username || password !== DEMO_ACCOUNT.password) {
+    if (
+      email.trim().toLowerCase() !== DEMO_ACCOUNT.username ||
+      password !== DEMO_ACCOUNT.password
+    ) {
       setLoginError('Email hoặc mật khẩu không đúng.');
       return;
     }
