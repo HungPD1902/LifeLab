@@ -30,6 +30,7 @@ import { figmaIcons } from './figma-icons';
 import { back, go } from '../navigation';
 import {
   toDesignWeight,
+  figmaTextWeight,
   useDesign,
   useDesignFont,
   useNumberFont,
@@ -186,9 +187,10 @@ export function T({
 }>) {
   const palette = usePalette();
   const design = useDesign();
-  // Weight comes from style.fontWeight (Figma Light 300 / Medium 500 …) or `bold` (SemiBold).
-  const requested = StyleSheet.flatten(style)?.fontWeight;
-  const weight = toDesignWeight(requested, bold ? 600 : 400);
+  // Weight comes from style.fontWeight when set, otherwise from the Figma text style
+  // that matches the size (see figmaTextWeight).
+  const flat = StyleSheet.flatten(style);
+  const weight = toDesignWeight(flat?.fontWeight, figmaTextWeight(flat?.fontSize ?? size, !!bold));
   const textFont = useDesignFont(weight);
   const numberFont = useNumberFont(typeof num === 'number' ? num : bold ? 600 : 400);
   const fontFamily = num ? numberFont : textFont;
@@ -670,7 +672,7 @@ export function BottomTabs({ active }: { active: string }) {
                 style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name={icon} filled={selected} size={28} color={color} />
-                <T size={10} style={{ color }} numberOfLines={1}>
+                <T size={10} style={{ color, fontWeight: '400', lineHeight: 16 }} numberOfLines={1}>
                   {label}
                 </T>
               </Pressable>
@@ -851,17 +853,32 @@ export function Segments({
         ))}
       </Row>
     );
+  // Figma Tab (ranking): #DFEBFF track, 4px padding, 32px r16 segments,
+  // active #0843AB with Note/Label white text, others Body/B14.
   return (
-    <Row style={[S.segments, design && { backgroundColor: palette.fill }]}>
+    <Row style={[S.segments, design && { backgroundColor: colors.primary[100], borderRadius: 20 }]}>
       {options.map((option) => (
         <Pressable
           key={option}
           accessibilityRole="button"
           accessibilityState={{ selected: value === option }}
           onPress={() => onChange(option)}
-          style={[S.segment, value === option && { backgroundColor: palette.strong }]}
+          style={[
+            S.segment,
+            design && {
+              height: 32,
+              paddingVertical: 0,
+              borderRadius: 16,
+              justifyContent: 'center',
+            },
+            value === option && { backgroundColor: palette.strong },
+          ]}
         >
-          <T size={12} style={{ color: value === option ? palette.white : palette.ink }}>
+          <T
+            size={design ? 14 : 12}
+            bold={design && value === option}
+            style={{ color: value === option ? palette.white : palette.ink }}
+          >
             {option}
           </T>
         </Pressable>
@@ -979,7 +996,7 @@ export function Badge({
           alignSelf: 'flex-start',
         }}
       >
-        <T size={10} style={{ color: c.color }}>
+        <T size={10} style={{ color: c.color, fontWeight: '400', lineHeight: 16 }}>
           {children}
         </T>
       </View>
@@ -1663,12 +1680,12 @@ export function TabSegments({
     <Row
       style={[
         {
-          backgroundColor: themeColors.primarySoft,
+          // Figma Tab: #DFEBFF track, 4px padding, r20, 32px r16 segments.
+          backgroundColor: colors.primary[100],
           padding: 4,
-          borderRadius: 24,
-          borderWidth: 1,
-          borderColor: themeColors.primaryLight,
+          borderRadius: 20,
           gap: 4,
+          marginTop: 4,
           marginBottom: 14,
         },
         style,
@@ -1685,16 +1702,16 @@ export function TabSegments({
             onPress={() => onChange(option)}
             style={{
               flex: 1,
-              borderRadius: 20,
-              paddingVertical: 8,
+              height: 32,
+              borderRadius: 16,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: isSelected ? themeColors.primary : 'transparent',
+              backgroundColor: isSelected ? colors.primary[800] : 'transparent',
             }}
           >
             <T
               bold={isSelected}
-              size={12}
+              size={14}
               style={{
                 color: isSelected ? '#fff' : themeColors.primaryNavy,
               }}

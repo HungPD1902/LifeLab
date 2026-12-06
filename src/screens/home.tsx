@@ -186,7 +186,12 @@ export function HomeScreen({ empty = false }: { empty?: boolean }) {
                   accessibilityRole="button"
                   accessibilityLabel="Xem mascot"
                   onPress={() => go('mascot')}
-                  style={{ width: 196, height: 196, alignItems: 'center', justifyContent: 'center' }}
+                  style={{
+                    width: 196,
+                    height: 196,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
                 >
                   <Image source={mascots[mascot].image} style={{ width: 174, height: 174 }} />
                 </Pressable>
@@ -213,7 +218,11 @@ export function HomeScreen({ empty = false }: { empty?: boolean }) {
                 <T bold center size={18} style={{ lineHeight: 26 }}>
                   {mascots[mascot].name}
                 </T>
-                <T num={600} size={14} style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[600] }}>
+                <T
+                  num={600}
+                  size={14}
+                  style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[600] }}
+                >
                   70/100
                 </T>
                 <Progress value={70} height={6} />
@@ -484,7 +493,7 @@ function Notifications({ empty }: { empty: boolean }) {
           <T bold center size={18}>
             {empty ? 'Chưa có thông báo nào' : 'Chưa có thông báo đã đọc'}
           </T>
-          <T muted center size={13}>
+          <T muted center size={12}>
             Lời nhắc học tập, phần thưởng và tin từ lớp sẽ xuất hiện ở đây nhé.
           </T>
         </View>

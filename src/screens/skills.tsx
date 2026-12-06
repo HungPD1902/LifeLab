@@ -49,13 +49,16 @@ export function LibraryScreen() {
         onPress={() => go('suggestions')}
       />
       <View style={{ gap: 8, marginTop: 4 }}>
-        {[skills[0]].map((skill) => (
-          <SkillCard
-            key={skill.title}
-            {...skill}
-            onPress={() => go('skill-detail', { title: skill.title })}
-          />
-        ))}
+        {skills
+          .filter((skill) => ['An toàn khi có cháy', 'An toàn giao thông'].includes(skill.title))
+          .map((skill) => (
+            <SkillCard
+              key={skill.title}
+              {...skill}
+              outlined
+              onPress={() => go('skill-detail', { title: skill.title })}
+            />
+          ))}
       </View>
     </Screen>
   );
@@ -137,7 +140,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         {/* Figma Card_skill_overview */}
         <View
           style={{
-            backgroundColor: themeColors.primarySoft,
+            backgroundColor: '#fff',
             borderWidth: 1,
             borderColor: themeColors.primaryBorder,
             borderRadius: 12,
@@ -148,7 +151,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           <Row style={{ gap: 8 }}>
             <Image
               source={(skillGroups.find((g) => g.name === category.name) ?? skillGroups[0]).mascot}
-              style={{ width: 82, height: 82 }}
+              style={{ width: 62, height: 62 }}
             />
             <View style={{ flex: 1 }}>
               <T bold size={18}>
@@ -161,12 +164,12 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           </Row>
           <View>
             <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
-              <T num size={14} style={{ lineHeight: 18 }}>
+              <T num size={11} style={{ lineHeight: 16, letterSpacing: 0.33 }}>
                 {category.done}/{category.count}
               </T>
-              <T size={12}>kỹ năng đã học</T>
+              <T size={10}>kỹ năng đã học</T>
             </Row>
-            <Progress value={(category.done / category.count) * 100} />
+            <Progress value={(category.done / category.count) * 100} height={6} />
           </View>
         </View>
         <Gap size={20} />
@@ -551,33 +554,40 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             <T size={12}>{goals[step - 1]}</T>
           </View>
           {step < 4 && (
-            <View style={[L.box, { padding: 12, gap: 8, borderRadius: 10 }]}>
+            <View
+              style={[
+                L.box,
+                { paddingHorizontal: 12, paddingVertical: 8, gap: 4, borderRadius: 10 },
+              ]}
+            >
+              {/* Figma "How to play": Note/Label title, 20px step markers, Body/B12 Light copy. */}
               <T bold size={14} style={{ lineHeight: 22 }}>
                 Cách chơi
               </T>
-              {instructions.map((text, i) => (
-                <Row key={text + i} style={{ gap: 8 }}>
-                  <View
-                    style={{
-                      width: 21,
-                      height: 21,
-                      borderRadius: 11,
-                      borderWidth: 1,
-                      borderColor: colors.primary[900],
-                      backgroundColor: colors.primary[100],
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <T num={500} size={11}>
-                      {i + 1}
+              <View style={{ gap: 8 }}>
+                {instructions.map((text, i) => (
+                  <Row key={text + i} style={{ gap: 8 }}>
+                    <View
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: colors.primary[900],
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <T num={600} size={12.5} style={{ lineHeight: 18 }}>
+                        {i + 1}
+                      </T>
+                    </View>
+                    <T size={12} style={{ flex: 1, lineHeight: 18 }}>
+                      {text}
                     </T>
-                  </View>
-                  <T size={14} style={{ flex: 1 }}>
-                    {text}
-                  </T>
-                </Row>
-              ))}
+                  </Row>
+                ))}
+              </View>
             </View>
           )}
           <View style={{ gap: 8 }}>

@@ -204,10 +204,10 @@ export function AuthScreen({ id }: { id: ScreenId }) {
             />
           </View>
           <View style={{ gap: 10, alignItems: 'center' }}>
-            <T bold size={28} center style={{ lineHeight: 38 }}>
+            <T bold size={24} center style={{ lineHeight: 32 }}>
               Đăng ký thành công!
             </T>
-            <T center size={16} style={{ color: figma.muted }}>
+            <T center size={14} style={{ color: figma.muted }}>
               Chào mừng bạn đến với LifeLab!
             </T>
           </View>

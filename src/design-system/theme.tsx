@@ -89,6 +89,16 @@ export function toDesignWeight(weight: unknown, fallback: DesignWeight = 400): D
   if (n <= 640) return 600;
   return 700;
 }
+// Figma text styles (Design System): Note/Caption 10 Light, Note/Chip 10 Regular,
+// Body/B12 12 Light, Button/B12 12 Medium, Body/B14 14 Regular, Note/Label 14 Medium,
+// Button/B16 16 SemiBold, Heading/Title 18 SemiBold, Heading/H20 20 Medium.
+// Plain text up to 12px is Light; `bold` picks the emphasised style for the size.
+export function figmaTextWeight(size: number, bold: boolean): DesignWeight {
+  if (!bold) return size <= 12 ? 300 : 400;
+  if (size <= 10) return 400;
+  if (size <= 14 || size === 20) return 500;
+  return 600;
+}
 export function useDesignFont(weight: DesignWeight = 400) {
   const design = useDesign();
   const ready = useContext(FontReadyContext);

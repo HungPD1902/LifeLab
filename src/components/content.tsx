@@ -375,19 +375,27 @@ export function SkillCard({
             gap: 8,
           },
           outlined
-            ? {
-                backgroundColor: colors.primary[100],
-                borderWidth: 1,
-                borderColor: colors.primary[300],
-              }
+            ? [
+                // Skill-list Card_Skill: white, 1px #A0C2FF, 12/8 padding, card shadow.
+                figma.cardShadow,
+                {
+                  backgroundColor: '#fff',
+                  borderWidth: 1,
+                  borderColor: colors.primary[300],
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                },
+              ]
             : figma.cardShadow,
           pressed && { opacity: 0.85 },
         ]}
       >
-        <View style={{ flex: 1, gap: 12 }}>
-          <T size={16}>{title}</T>
+        <View style={{ flex: 1, gap: outlined ? 4 : 12 }}>
+          <T size={outlined ? 14 : 16} numberOfLines={outlined ? 1 : undefined}>
+            {title}
+          </T>
           <Row between style={{ gap: 16 }}>
-            <View style={{ width: 150 }}>
+            <View style={outlined ? { flex: 1 } : { width: 150 }}>
               <Progress value={progress} showValue />
             </View>
             {outlined && (
@@ -679,7 +687,10 @@ export function RankingContent() {
                 <T bold size={first ? 16 : 14}>
                   {name}
                 </T>
-                <T size={10} style={{ color: colors.primary[700] }}>
+                <T
+                  size={10}
+                  style={{ color: colors.primary[700], fontWeight: '400', lineHeight: 16 }}
+                >
                   {score} sao
                 </T>
               </View>

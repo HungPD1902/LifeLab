@@ -7,6 +7,8 @@ export const uiSources: Partial<Record<ScreenId, string>> = {
   'onboarding-2': '1028:6486',
   'onboarding-3': '473:11409',
   login: '475:11441',
+  // No Figma frame of its own: styled with the login screen's design.
+  'forgot-password': '475:11441',
   register: '475:11479',
   verify: '481:11952',
   'signup-success': '481:12224',

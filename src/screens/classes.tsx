@@ -454,7 +454,7 @@ function JoinClass({ id }: { id: ScreenId }) {
         </View>
       </View>
       <View style={{ gap: 8 }}>
-        <T bold size={15} style={{ lineHeight: 20 }}>
+        <T bold size={16} style={{ lineHeight: 24 }}>
           Thông tin chung
         </T>
         {[
@@ -475,10 +475,10 @@ function JoinClass({ id }: { id: ScreenId }) {
           </Row>
         ))}
         <View style={{ gap: 4 }}>
-          <T size={13} style={{ color: colors.primary[700], lineHeight: 18 }}>
+          <T size={12} style={{ color: colors.primary[700], lineHeight: 18 }}>
             Mô tả
           </T>
-          <T size={14} style={{ lineHeight: 20 }}>
+          <T size={14} style={{ lineHeight: 21 }}>
             Lớp cùng học tập và thực hành các kỹ năng sống.
           </T>
         </View>
@@ -1507,7 +1507,7 @@ function CreateTask() {
       <Section title="Nội dung:" />
       <Card style={{ padding: 12 }} onPress={() => go('skill-category', { category })}>
         <Row between>
-          <T size={13}>Kỹ năng xử lý khi có cháy</T>
+          <T size={14}>Kỹ năng xử lý khi có cháy</T>
           <Icon name="chevron-down" size={16} />
         </Row>
       </Card>
