@@ -26,29 +26,46 @@
     document.head.append(style);
   }
 
-  // The layout is drawn for a 390×844 screen. On shorter screens (an iPhone web view under
-  // the status bar, mobile browsers with toolbars) scale the whole game down to fit instead
-  // of cutting off the D-pad. The dimmed overlay moves to the page so it still covers it all.
+  // The layout is drawn for a 390×844 screen. On shorter screens (an iPhone web view, mobile
+  // browsers with toolbars) scale the whole game down to fit instead of cutting off the D-pad.
+  // In a full-screen web view (viewport-fit=cover) the game also stays clear of the status bar
+  // and home indicator while its background fills the screen edge to edge. The dimmed overlay
+  // moves to the page so it still covers everything.
   const game = document.getElementById('game');
   const overlay = document.getElementById('overlay');
   if (game) {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;' +
+      'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+    document.body.append(probe);
     const fit = () => {
       game.style.transform = '';
-      const scale = Math.min(1, window.innerHeight / game.getBoundingClientRect().height);
+      // The iOS app passes its insets in (its web view reports 0 to CSS env()).
+      const inset = getComputedStyle(probe);
+      const app = window.lifelabSafeArea || {};
+      const top = app.top ?? (parseFloat(inset.paddingTop) || 0);
+      const bottom = app.bottom ?? (parseFloat(inset.paddingBottom) || 0);
+      const room = window.innerHeight - top - bottom;
+      const scale = Math.min(1, room / game.getBoundingClientRect().height);
       const shrink = scale < 0.995;
+      const adjust = shrink || top > 0 || bottom > 0;
       game.style.transformOrigin = 'top center';
-      game.style.transform = shrink ? `scale(${scale})` : '';
+      game.style.transform = adjust
+        ? `translateY(${top}px)${shrink ? ` scale(${scale})` : ''}`
+        : '';
       const look = getComputedStyle(game);
-      document.body.style.background = shrink
+      document.body.style.background = adjust
         ? look.backgroundImage !== 'none'
           ? look.backgroundImage
           : look.backgroundColor
         : '';
-      document.documentElement.style.overflow = shrink ? 'hidden' : '';
+      document.body.style.minHeight = adjust ? '100vh' : '';
+      document.documentElement.style.overflow = adjust ? 'hidden' : '';
       if (overlay) {
-        if (shrink && overlay.parentElement === game) document.body.append(overlay);
-        if (!shrink && overlay.parentElement !== game) game.append(overlay);
-        overlay.style.position = shrink ? 'fixed' : '';
+        if (adjust && overlay.parentElement === game) document.body.append(overlay);
+        if (!adjust && overlay.parentElement !== game) game.append(overlay);
+        overlay.style.position = adjust ? 'fixed' : '';
       }
     };
     window.addEventListener('resize', fit);
