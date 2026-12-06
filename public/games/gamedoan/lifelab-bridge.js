@@ -20,6 +20,10 @@
   }
 
   fitSafeArea();
+  keepObjectLiftSize();
+  tapThroughHint();
+  labelLastLesson();
+  labelBelowObject();
   setupSmoothZoom();
 
   // Report each finished run; the app opens its own "Kết quả" page for it (with the next
@@ -153,7 +157,7 @@
     const tools = document.querySelector('.game-tools') ?? scene;
     tools.parentElement.insertBefore(button, tools.nextSibling);
     const style = document.createElement('style');
-    style.textContent = `body .app .scene .lifelab-zoom{position:absolute;left:16px;top:252px;z-index:4;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;border:1.8px solid #0f5b99;box-shadow:0 2px 0 #0f5b99;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    style.textContent = `body .app .scene .lifelab-zoom{position:absolute;left:16px;top:calc(252px + var(--lifelab-safe-top, 0px));z-index:4;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;border:1.8px solid #0f5b99;box-shadow:0 2px 0 #0f5b99;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body .app .scene .lifelab-zoom:active{transform:translateY(2px);box-shadow:none}
 body .app .scene .lifelab-zoom:disabled{opacity:.45;cursor:default}
 body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b99;stroke-width:2.2;stroke-linecap:round}`;
@@ -332,6 +336,8 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
     if (!insets || !(insets.top || insets.bottom)) return;
     const top = `${insets.top}px`;
     const bottom = `${insets.bottom}px`;
+    // The zoom button (setupSmoothZoom) sits under the hint button, so it moves down with it.
+    document.documentElement.style.setProperty('--lifelab-safe-top', top);
     const rules = {
       'mobile.css':
         '.hud{top:max(18px,TOP)}.game-tools{bottom:max(24px,BOTTOM)}' +
@@ -360,5 +366,83 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
       if (link) link.after(style);
       else document.head.append(style);
     }
+  }
+  // Tapping a harmless object lifts its sprite at the object's size (inline %), but
+  // portrait.css forces every image directly in .scene-art to the full room width with
+  // !important, so the sprite flew up huge. Re-apply its own size with priority.
+  function keepObjectLiftSize() {
+    const art = document.querySelector('.scene-art');
+    if (!art) return;
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLImageElement) || !node.classList.contains('normal-object-lift')) continue;
+          for (const prop of ['width', 'height']) node.style.setProperty(prop, node.style[prop], 'important');
+        }
+    }).observe(art, { childList: true });
+  }
+  // While a hint spotlight is showing (3 s) the game ignored every tap, and the hinted object
+  // can be as thin as a cable, so a child tapping the highlighted spot got no response. Any
+  // tap inside the spotlight now ends the hint and finds the hinted hazard.
+  function tapThroughHint() {
+    const scene = document.getElementById('scene');
+    const region = document.getElementById('hint-region');
+    if (!scene || !region) return;
+    scene.addEventListener('click', (event) => {
+      if (state !== 'hint' || region.hidden) return;
+      const box = region.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right &&
+        event.clientY >= box.top && event.clientY <= box.bottom;
+      if (!inside) return;
+      const hazard = roomHazards().find((item) => !found.has(item.id));
+      const target = hazard && document.querySelector(`#objects .object[data-id="${hazard.id}"]`);
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setState('search');
+      target.click();
+    }, true);
+  }
+  // The lesson card after the last hazard still said "Tiếp tục tìm" (keep searching) although
+  // there is nothing left to find and the button ends the game; say where it goes.
+  function labelLastLesson() {
+    const overlay = document.getElementById('overlay');
+    if (!overlay) return;
+    new MutationObserver(() => {
+      const button = document.getElementById('skip-lesson');
+      if (!button || found.size < CONFIG.hazards.length) return;
+      const label = button.querySelector('.lesson-skip-label') ?? button;
+      if (label.textContent === 'Xem kết quả') return;
+      label.textContent = 'Xem kết quả';
+      button.setAttribute('aria-label', 'Xem kết quả');
+    }).observe(overlay, { childList: true, subtree: true });
+  }
+  // A wrong tap floats "−5s" up from the object, right where the game puts its
+  // "… · Chưa phải nguy cơ" label, so the penalty was hidden. Show the label under the object.
+  function labelBelowObject() {
+    const show = showObjectFeedback;
+    showObjectFeedback = (item) => {
+      show(item);
+      const label = activeObjectFeedback?.nodes?.[2];
+      const object = document.querySelector(`#objects [data-id="${item.id}"]`);
+      if (!label || !object) return;
+      const scene = document.getElementById('scene').getBoundingClientRect();
+      const target = object.getBoundingClientRect();
+      const below = target.bottom - scene.top + 12;
+      label.style.top = `${Math.max(82, Math.min(scene.height - label.offsetHeight - 20, below))}px`;
+    };
+    // The lifted sprite is drawn above the objects layer, so it covered the "−5s" too; move the
+    // marker into the room art (same box as the objects layer) above the sprite.
+    const objects = document.getElementById('objects');
+    const art = document.querySelector('.scene-art');
+    if (!objects || !art) return;
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof HTMLElement && node.classList.contains('penalty')) {
+            node.style.zIndex = '6';
+            art.append(node);
+          }
+    }).observe(objects, { childList: true });
   }
 })();
