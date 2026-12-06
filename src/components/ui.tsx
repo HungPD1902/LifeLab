@@ -29,8 +29,6 @@ import Svg, { Path, Circle, SvgXml } from 'react-native-svg';
 import { figmaIcons } from './figma-icons';
 import { back, go } from '../navigation';
 import {
-  toDesignWeight,
-  figmaTextWeight,
   useDesign,
   useDesignFont,
   useNumberFont,
@@ -187,11 +185,7 @@ export function T({
 }>) {
   const palette = usePalette();
   const design = useDesign();
-  // Weight comes from style.fontWeight when set, otherwise from the Figma text style
-  // that matches the size (see figmaTextWeight).
-  const flat = StyleSheet.flatten(style);
-  const weight = toDesignWeight(flat?.fontWeight, figmaTextWeight(flat?.fontSize ?? size, !!bold));
-  const textFont = useDesignFont(weight);
+  const textFont = useDesignFont();
   const numberFont = useNumberFont(typeof num === 'number' ? num : bold ? 600 : 400);
   const fontFamily = num ? numberFont : textFont;
   return (
@@ -207,8 +201,8 @@ export function T({
           textAlign: center ? 'center' : undefined,
         },
         style,
-        // Each weight is its own font file; a fontWeight on top would make
-        // Android/web synthesise a second, fake bold.
+        // Capriola has one weight, as drawn in Figma: never synthesise a fake bold.
+        // Baloo 2 numbers pick their weight by family name.
         fontFamily ? { fontWeight: 'normal' } : null,
       ]}
     >

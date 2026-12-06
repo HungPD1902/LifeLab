@@ -66,43 +66,15 @@ export function usePalette() {
   return useDesign() ? design : wireframe;
 }
 // Figma uses Capriola for text and Baloo 2 for numbers (Design System text styles).
-// Capriola ships one weight and no Vietnamese, so the app bundles "LifeLab Rounded":
-// Capriola extended with the Vietnamese letters and Light → Bold weights (assets/fonts).
-// Native platforms cannot fake weights for a custom font, so each weight is its own family.
-export type DesignWeight = 300 | 400 | 500 | 600 | 700;
-export const designFonts: Record<DesignWeight, string> = {
-  300: 'LifeLabRounded-Light',
-  400: 'LifeLabRounded-Regular',
-  500: 'LifeLabRounded-Medium',
-  600: 'LifeLabRounded-SemiBold',
-  700: 'LifeLabRounded-Bold',
-};
-/** Snaps a CSS/RN weight (Figma uses 330, 550, 650…) to the nearest bundled weight. */
-export function toDesignWeight(weight: unknown, fallback: DesignWeight = 400): DesignWeight {
-  if (weight === undefined || weight === null) return fallback;
-  const n =
-    weight === 'bold' ? 700 : weight === 'normal' ? 400 : Number.parseInt(String(weight), 10);
-  if (Number.isNaN(n)) return fallback;
-  if (n <= 350) return 300;
-  if (n <= 450) return 400;
-  if (n <= 550) return 500;
-  if (n <= 640) return 600;
-  return 700;
-}
-// Figma text styles (Design System): Note/Caption 10 Light, Note/Chip 10 Regular,
-// Body/B12 12 Light, Button/B12 12 Medium, Body/B14 14 Regular, Note/Label 14 Medium,
-// Button/B16 16 SemiBold, Heading/Title 18 SemiBold, Heading/H20 20 Medium.
-// Plain text up to 12px is Light; `bold` picks the emphasised style for the size.
-export function figmaTextWeight(size: number, bold: boolean): DesignWeight {
-  if (!bold) return size <= 12 ? 300 : 400;
-  if (size <= 10) return 400;
-  if (size <= 14 || size === 20) return 500;
-  return 600;
-}
-export function useDesignFont(weight: DesignWeight = 400) {
+// Capriola has a single weight (Regular), so Figma draws every Capriola style, from
+// Caption to Heading, with that one weight: only the size changes. The app does the same.
+// Capriola has no Vietnamese letters, so the bundled file is Capriola Regular with the
+// Vietnamese letters added (assets/fonts/OFL.txt). Its Latin letters are Capriola's own.
+export const designFont = 'LifeLabRounded-Regular';
+export function useDesignFont() {
   const design = useDesign();
   const ready = useContext(FontReadyContext);
-  return design && ready ? designFonts[weight] : undefined;
+  return design && ready ? designFont : undefined;
 }
 export function useNumberFont(weight: 400 | 500 | 600 | 700 = 400) {
   const design = useDesign();
