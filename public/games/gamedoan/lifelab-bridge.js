@@ -20,6 +20,7 @@
     }, true);
   }
 
+  fitSafeArea();
   setupSmoothZoom();
 
   // Report each finished run, then offer the next lesson on a win.
@@ -338,5 +339,43 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
     }
     // Wheel and trackpad pinch: game.js zooms at the cursor through setRoomZoom.
     apply(false);
+  }
+  // On iOS the app shows the game full screen; its web view reports 0 to CSS
+  // env(safe-area-inset-*), so the app passes the insets in (window.lifelabSafeArea). Each rule
+  // of the game that keeps clear of the status bar / home indicator is repeated right after its
+  // stylesheet with those numbers, so the cascade stays the same.
+  function fitSafeArea() {
+    const insets = window.lifelabSafeArea;
+    if (!insets || !(insets.top || insets.bottom)) return;
+    const top = `${insets.top}px`;
+    const bottom = `${insets.bottom}px`;
+    const rules = {
+      'mobile.css':
+        '.hud{top:max(18px,TOP)}.game-tools{bottom:max(24px,BOTTOM)}' +
+        '.scene .hint-button{bottom:max(24px,BOTTOM)}' +
+        '.scene-footer{bottom:max(112px,calc(BOTTOM + 90px))}' +
+        '.scene-toast{bottom:max(195px,calc(BOTTOM + 180px))}',
+      'screens.css':
+        '.learn-header{padding-top:max(12px,TOP)}' +
+        '.learn-bottom{padding-bottom:max(10px,BOTTOM)}' +
+        '.learn-actions{padding-bottom:max(22px,BOTTOM)}',
+      'game-polish.css':
+        '.scene .compact-hud{top:max(14px,TOP)}' +
+        '.app .scene #hint{top:max(103px,calc(TOP + 92px))}' +
+        '.scene .game-tools{top:max(165px,calc(TOP + 154px))}',
+      // The portrait layout pins the HUD and tools to the very top and the footer to the bottom.
+      'portrait.css':
+        'body .app .scene .compact-hud{top:TOP!important}' +
+        'body .app .scene .game-tools{top:calc(140px + TOP)!important}' +
+        'body .app .scene #hint{top:calc(196px + TOP)!important}' +
+        'body .app .scene .scene-footer{bottom:calc(22px + BOTTOM)!important}',
+    };
+    for (const [href, css] of Object.entries(rules)) {
+      const style = document.createElement('style');
+      style.textContent = css.replaceAll('TOP', top).replaceAll('BOTTOM', bottom);
+      const link = document.querySelector(`link[href="${href}"]`);
+      if (link) link.after(style);
+      else document.head.append(style);
+    }
   }
 })();
