@@ -385,7 +385,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                       borderRadius: 14,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: i <= 3 ? colors.primary[700] : colors.primary[100],
+                      backgroundColor: i <= 3 ? colors.primary[700] : colors.neutral[50],
                       borderWidth: i <= 3 ? 0 : 1,
                       borderColor: colors.primary[700],
                     }}
@@ -393,7 +393,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                     <Icon
                       name={i <= 3 ? 'check' : 'lock'}
                       size={18}
-                      color={i <= 3 ? colors.primary[200] : colors.primary[600]}
+                      color={i <= 3 ? colors.primary[100] : colors.primary[600]}
                     />
                   </View>
                   <T size={10} style={i <= 3 ? undefined : { color: figma.muted }}>
@@ -654,7 +654,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
 // Figma info boxes: #FFFFFF fill, 1px #A0C2FF border, radius 8, padding 8/12.
 const L = StyleSheet.create({
   box: {
-    backgroundColor: colors.primary[100],
+    backgroundColor: colors.neutral[50],
     borderWidth: 1,
     borderColor: colors.primary[300],
     borderRadius: 8,

@@ -1,23 +1,21 @@
-// Read from Figma Design System 107:3169, 242:2148 and 131:7080.
+// Exactly the Figma variables (Design System page, Color 107:3168): same names, same values.
 export const colors = {
   neutral: {
-    100: '#FFFFFF',
+    50: '#FFFFFF',
+    100: '#F4F4F4',
     200: '#D7D7D7',
     300: '#A6A6A6',
-    400: '#82878C',
+    400: '#909090',
     500: '#7A7A7A',
-    600: '#444B52',
-    700: '#30363D',
-    800: '#1D2127',
+    600: '#646464',
+    700: '#4E4E4E',
+    800: '#373737',
     900: '#212121',
   },
-  // Figma final (wgVo3Yl58GDdtaiIeDZOAx) Primary ramp. 100 is the white card surface;
-  // 50 is the screen tint and 250 the Primary/200 progress track.
   primary: {
     50: '#F5F8FF',
-    100: '#FFFFFF',
-    200: '#DFEBFF',
-    250: '#BED7FF',
+    100: '#DFEBFF',
+    200: '#BED7FF',
     300: '#A0C2FF',
     400: '#80ADFF',
     500: '#6099FF',
@@ -35,10 +33,10 @@ export const figma = {
   screen: '#F5F8FF',
   // Caption text: #002B76 at 80%.
   muted: 'rgba(0,43,118,0.7)',
-  red: { 100: '#FFE1E0', 200: '#FFBCBC', 300: '#D32929', 400: '#D32929', 500: '#B30000' },
+  red: { 100: '#FFE1E0', 200: '#FFBCBC', 300: '#FF9898', 400: '#D32929', 500: '#B30000' },
   yellow: { 100: '#FFF3DB', 200: '#FFEAC5', 300: '#FFD58B', 400: '#FFC054', 500: '#FFAE00' },
-  green: { 100: '#EFFFDA', 200: '#D3ECB7', 300: '#94C066', 400: '#69992A', 500: '#3D6B00' },
-  purple: { 100: '#F2EFFF', 200: '#E5E0FF', 300: '#C8BCFF', 400: '#8E7CE0', 500: '#5341A3' },
+  green: { 100: '#EFFFDA', 200: '#D0FF93', 300: '#8CBC4D', 400: '#69992A', 500: '#3D6B00' },
+  purple: { 100: '#F2EFFF', 200: '#E5E0FF', 300: '#C8BCFF', 400: '#816FD1', 500: '#5341A3' },
   // Figma effect "card": 0 2 8 -2 Border/effect (#A0C2FF @ 50%).
   cardShadow: {
     shadowColor: '#A0C2FF',
@@ -59,16 +57,17 @@ export const typography = {
   body: 14,
   bodySmall: 12,
   label: 14,
-  caption: 12,
+  caption: 10,
   buttonLarge: 18,
-  buttonMedium: 15,
+  buttonMedium: 16,
   buttonSmall: 12,
 } as const;
 
 export const buttonSizes = { large: 48, medium: 40, small: 32 } as const;
 export const radius = {
-  input: 10,
-  buttonLarge: 12,
+  // Figma variables Radius/input 8, Radius/button 48 = 10, Radius/button 32 = 8, Radius/Frame 30.
+  input: 8,
+  buttonLarge: 10,
   buttonMedium: 10,
   buttonSmall: 8,
   card: 16,
@@ -81,8 +80,8 @@ export const themeColors = {
   primary: colors.primary[700], // #2763CA - màu chủ đạo chính
   primaryHover: colors.primary[600], // #4784EA - màu nút bấm chính
   primaryAccent: colors.primary[500], // #6099FF
-  primarySoft: colors.primary[100], // #F5F8FF - nền nhẹ
-  primaryLight: colors.primary[200], // #DFEBFF - nền thẻ / badge / placeholder
+  primarySoft: colors.neutral[50], // #FFFFFF - nền thẻ trắng
+  primaryLight: colors.primary[100], // #DFEBFF - nền thẻ / badge / placeholder
   primaryBorder: colors.primary[300], // #A0C2FF - viền thẻ
   primaryNavy: colors.primary[800], // #0843AB - shadow nút / chữ phụ đậm
   primaryDark: colors.primary[900], // #002B76 - tiêu đề đậm
@@ -99,15 +98,15 @@ export const themeColors = {
   errorSoft: '#FFECEB',
 
   // Surfaces & Borders
-  surface: colors.neutral[100], // #FFFFFF
+  surface: colors.neutral[50], // #FFFFFF
   background: '#F7FAFC',
-  border: colors.primary[200], // #DFEBFF
+  border: colors.primary[100], // #DFEBFF
   borderNeutral: colors.neutral[200], // #D7D7D8
 
   // Typography
   textPrimary: colors.neutral[900], // #0B0D10
-  textSecondary: colors.neutral[600], // #444B52
-  textMuted: colors.neutral[500], // #5A5F65
+  textSecondary: colors.neutral[600], // #646464
+  textMuted: colors.neutral[500], // #7A7A7A
   textDisabled: colors.neutral[300], // #ADAFB1
 } as const;
 

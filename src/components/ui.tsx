@@ -338,9 +338,9 @@ export function Button({
                   : textVariant
                     ? 'transparent'
                     : soft
-                      ? colors.primary[200]
+                      ? colors.primary[100]
                       : pressed
-                        ? colors.primary[200]
+                        ? colors.primary[100]
                         : '#fff',
               transform: pressed && !disabled && !textVariant ? [{ translateY: 2 }] : undefined,
             },
@@ -821,7 +821,7 @@ export function Segments({
           paddingTop: 8,
           alignItems: 'flex-end',
           borderBottomWidth: 1,
-          borderBottomColor: colors.primary[200],
+          borderBottomColor: colors.primary[100],
         }}
       >
         {options.map((option) => (
@@ -910,7 +910,7 @@ export function Progress({
         flex: showValue ? 1 : undefined,
         height: barHeight,
         borderRadius: 18,
-        backgroundColor: design ? colors.primary[250] : '#e8e8e8',
+        backgroundColor: design ? colors.primary[200] : '#e8e8e8',
         overflow: 'hidden',
       }}
     >
@@ -956,11 +956,11 @@ export function Progress({
 }
 // Figma "chip" (Radius=4): 2/8 padding, Capriola 10/16, colour by skill group.
 const chipStyles: Record<string, { bg: string; color: string; border?: string }> = {
-  default: { bg: colors.primary[200], color: colors.primary[700] },
+  default: { bg: colors.primary[100], color: colors.primary[700] },
   focus: { bg: colors.primary[700], color: '#fff' },
   yellow: { bg: figma.yellow[100], color: figma.yellow[500] },
   green: { bg: figma.green[100], color: figma.green[500] },
-  red: { bg: figma.red[100], color: figma.red[300] },
+  red: { bg: figma.red[100], color: figma.red[400] },
   purple: { bg: figma.purple[100], color: figma.purple[500] },
   disable: { bg: 'transparent', color: colors.neutral[500], border: colors.neutral[400] },
 };
@@ -1137,7 +1137,7 @@ export function Field({
             bold={!design}
             style={
               hasError
-                ? { color: design ? figma.red[300] : themeColors.errorRed }
+                ? { color: design ? figma.red[400] : themeColors.errorRed }
                 : design
                   ? { lineHeight: 22 }
                   : undefined
@@ -1149,7 +1149,7 @@ export function Field({
             <T
               size={design ? 14 : 13}
               bold
-              style={{ color: design ? figma.red[300] : themeColors.errorRed }}
+              style={{ color: design ? figma.red[400] : themeColors.errorRed }}
             >
               *
             </T>
@@ -1164,9 +1164,9 @@ export function Field({
           design && {
             minHeight: 48,
             borderWidth: 1.5,
-            borderColor: hasError ? figma.red[300] : colors.primary[300],
+            borderColor: hasError ? figma.red[400] : colors.primary[300],
             borderRadius: 8,
-            backgroundColor: focused ? colors.primary[200] : 'transparent',
+            backgroundColor: focused ? colors.primary[100] : 'transparent',
             paddingHorizontal: 12,
             gap: 10,
           },
@@ -1177,7 +1177,7 @@ export function Field({
             <Icon
               name={iconLeft}
               size={design ? 24 : 18}
-              color={hasError ? figma.red[300] : design ? colors.primary[700] : colors.neutral[400]}
+              color={hasError ? figma.red[400] : design ? colors.primary[700] : colors.neutral[400]}
             />
           </View>
         )}
@@ -1259,7 +1259,7 @@ export function Field({
         <T
           size={11}
           num={design ? 500 : undefined}
-          style={{ color: design ? figma.red[300] : themeColors.errorRed, marginTop: 2 }}
+          style={{ color: design ? figma.red[400] : themeColors.errorRed, marginTop: 2 }}
         >
           {error}
         </T>
@@ -1533,7 +1533,7 @@ export function Toggle({
   onValueChange: (value: boolean) => void;
   label: string;
 }) {
-  const track = value ? colors.primary[800] : colors.primary[250];
+  const track = value ? colors.primary[800] : colors.primary[200];
   return (
     <Pressable
       accessibilityRole="switch"
@@ -1584,7 +1584,7 @@ function StatBox({
         alignItems: 'center',
         paddingVertical: 8,
         paddingHorizontal: 4,
-        backgroundColor: colors.primary[100],
+        backgroundColor: colors.neutral[50],
         borderWidth: 1,
         borderColor: colors.primary[300],
         borderRadius: 8,
@@ -1849,7 +1849,7 @@ export function Empty({
             width: 64,
             height: 64,
             borderRadius: 32,
-            backgroundColor: colors.primary[200],
+            backgroundColor: colors.primary[100],
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -1917,7 +1917,7 @@ export function Dialog({
               padding: 20,
               gap: 12,
               borderRadius: 16,
-              backgroundColor: colors.primary[100],
+              backgroundColor: colors.neutral[50],
               borderWidth: 1,
               borderColor: colors.primary[300],
               maxWidth: 320,

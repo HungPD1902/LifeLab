@@ -454,7 +454,7 @@ export function ClassCard({
         borderRadius: 10,
         borderWidth: 1,
         borderColor: colors.primary[300],
-        backgroundColor: colors.primary[100],
+        backgroundColor: colors.neutral[50],
       }}
     >
       <Image
@@ -522,7 +522,7 @@ export function MemberRow({
       }}
     >
       <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[200] }}
+        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
       />
       <View style={{ flex: 1 }}>
         <T bold size={14} style={{ lineHeight: 22 }}>
@@ -596,7 +596,7 @@ export function RankingContent() {
           ? {
               marginTop: 8,
               borderRadius: 12,
-              backgroundColor: colors.primary[200],
+              backgroundColor: colors.primary[100],
               borderWidth: 1,
               borderBottomWidth: 3,
               borderColor: colors.primary[700],
@@ -608,7 +608,7 @@ export function RankingContent() {
         {rank}
       </T>
       <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[200] }}
+        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
       />
       <View style={{ flex: 1 }}>
         <T bold size={14} style={{ lineHeight: 22 }}>
@@ -639,7 +639,7 @@ export function RankingContent() {
           paddingVertical: 20,
           paddingHorizontal: 16,
           marginHorizontal: -20,
-          backgroundColor: colors.primary[100],
+          backgroundColor: colors.neutral[50],
           borderBottomWidth: 1,
           borderBottomColor: colors.primary[300],
         }}
@@ -661,7 +661,7 @@ export function RankingContent() {
                     width: size,
                     height: size,
                     borderRadius: size / 2,
-                    backgroundColor: first ? colors.primary[300] : colors.primary[200],
+                    backgroundColor: first ? colors.primary[300] : colors.primary[100],
                     borderWidth: 2,
                     borderColor: first ? colors.primary[800] : '#80ADFF',
                   }}
@@ -1147,7 +1147,7 @@ export function LessonItem({
             : active
               ? colors.primary[800]
               : colors.primary[300],
-          backgroundColor: isLocked ? '#fff' : active ? colors.primary[200] : colors.primary[100],
+          backgroundColor: isLocked ? '#fff' : active ? colors.primary[100] : colors.neutral[50],
         },
         active && { borderWidth: 2, borderBottomWidth: 4 },
         pressed && { opacity: 0.85 },
@@ -1231,7 +1231,7 @@ export function ItemDetailCard({
         style={{
           height: 120,
           borderRadius: 12,
-          backgroundColor: isUnlocked ? colors.primary[200] : colors.neutral[200],
+          backgroundColor: isUnlocked ? colors.primary[100] : colors.neutral[200],
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -1256,7 +1256,7 @@ export function ItemDetailCard({
               paddingHorizontal: 8,
               paddingVertical: 2,
               borderRadius: 4,
-              backgroundColor: colors.primary[200],
+              backgroundColor: colors.primary[100],
             }}
           >
             <T size={10} bold style={{ color: colors.primary[800] }}>
@@ -1314,7 +1314,7 @@ export function MascotEvolutionRow({
               borderWidth: 1,
               alignItems: 'center',
               borderColor: locked ? '#909090' : current ? colors.primary[700] : colors.primary[300],
-              backgroundColor: locked ? colors.primary[50] : current ? colors.primary[200] : '#fff',
+              backgroundColor: locked ? colors.primary[50] : current ? colors.primary[100] : '#fff',
               ...figma.cardShadow,
             }}
           >
@@ -1340,7 +1340,7 @@ export function MascotEvolutionRow({
                     ? '#D7D7D7'
                     : current
                       ? colors.primary[700]
-                      : colors.primary[200],
+                      : colors.primary[100],
                 }}
               >
                 <T

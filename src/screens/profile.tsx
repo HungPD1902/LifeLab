@@ -421,7 +421,7 @@ function Streak() {
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.primary[300],
-    backgroundColor: colors.primary[100],
+    backgroundColor: colors.neutral[50],
   } as const;
   // Figma "Streak": hero, month calendar, streak stats strip and a tip; 8 apart.
   return (
@@ -563,7 +563,7 @@ function Streak() {
             borderRadius: 12,
             borderWidth: 1,
             borderColor: colors.primary[300],
-            backgroundColor: colors.primary[250],
+            backgroundColor: colors.primary[200],
           }}
         >
           <View
@@ -832,7 +832,7 @@ function Mascot({ detail }: { detail: boolean }) {
                         borderRadius: 8,
                         borderWidth: on ? 1.5 : 1,
                         borderColor: on ? colors.primary[700] : colors.primary[300],
-                        backgroundColor: on ? colors.primary[200] : colors.primary[50],
+                        backgroundColor: on ? colors.primary[100] : colors.primary[50],
                         ...figma.cardShadow,
                       }}
                     >

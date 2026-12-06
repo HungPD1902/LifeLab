@@ -400,7 +400,7 @@ function JoinClass({ id }: { id: ScreenId }) {
                 width: 140,
                 height: 140,
                 borderRadius: 70,
-                backgroundColor: colors.primary[250],
+                backgroundColor: colors.primary[200],
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -494,7 +494,7 @@ function ClassCodeKeypad({
   onDelete: () => void;
 }) {
   return (
-    <View style={{ gap: 6, paddingTop: 6, backgroundColor: colors.primary[100] }}>
+    <View style={{ gap: 6, paddingTop: 6, backgroundColor: colors.neutral[50] }}>
       {['123', '456', '789'].map((digits) => (
         <Row key={digits}>
           {digits.split('').map((digit) => (
@@ -533,7 +533,7 @@ function ClassCodeKeypad({
 
 // Figma class info boxes: #FFFFFF, 1px #A0C2FF, radius 8.
 const box = {
-  backgroundColor: colors.primary[100],
+  backgroundColor: colors.neutral[50],
   borderWidth: 1,
   borderColor: colors.primary[300],
   borderRadius: 8,
@@ -552,7 +552,7 @@ function ClassTabs({ active, member }: { active: string; member: boolean }) {
         gap: 0,
         paddingTop: 8,
         borderBottomWidth: 1,
-        borderBottomColor: colors.primary[200],
+        borderBottomColor: colors.primary[100],
         alignItems: 'flex-end',
       }}
     >
@@ -588,7 +588,7 @@ function ActivityRow({ text, time }: { text: string; time: string }) {
   return (
     <Row style={{ gap: 8 }}>
       <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[200] }}
+        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
       />
       <View style={{ flex: 1 }}>
         <T bold size={14} style={{ lineHeight: 22 }}>
@@ -627,7 +627,7 @@ function ClassTaskRow({
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderRadius: 8,
-        backgroundColor: colors.primary[100],
+        backgroundColor: colors.neutral[50],
         borderWidth: 1,
         borderBottomWidth: 3,
         borderColor: colors.primary[800],
@@ -857,7 +857,7 @@ function MembersScreen({ id }: { id: ScreenId }) {
                         width: 40,
                         height: 40,
                         borderRadius: 20,
-                        backgroundColor: colors.primary[200],
+                        backgroundColor: colors.primary[100],
                       }}
                     />
                     <View style={{ flex: 1 }}>
@@ -1025,7 +1025,7 @@ function MemberDetail() {
             paddingHorizontal: 16,
             minHeight: 88,
             borderRadius: 12,
-            backgroundColor: colors.primary[100],
+            backgroundColor: colors.neutral[50],
             borderWidth: 2,
             borderBottomWidth: 4,
             borderColor: colors.primary[800],
@@ -1036,7 +1036,7 @@ function MemberDetail() {
               width: 56,
               height: 56,
               borderRadius: 28,
-              backgroundColor: colors.primary[200],
+              backgroundColor: colors.primary[100],
             }}
           />
           <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
@@ -1583,7 +1583,7 @@ function ClassProgressSummary({
         paddingHorizontal: 24,
         gap: 8,
         borderRadius: 16,
-        backgroundColor: colors.primary[100],
+        backgroundColor: colors.neutral[50],
         borderWidth: 1,
         borderColor: colors.primary[300],
       }}
@@ -1600,7 +1600,7 @@ function ClassProgressSummary({
               cy={60}
               r={54}
               fill="none"
-              stroke={colors.primary[200]}
+              stroke={colors.primary[100]}
               strokeWidth={10}
             />
             <Circle

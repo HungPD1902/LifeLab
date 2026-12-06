@@ -31,7 +31,7 @@ export function StepProgress({ step }: { step: 1 | 2 }) {
             height: 8,
             borderRadius: 4,
             flex: 1,
-            backgroundColor: value <= step ? colors.primary[500] : colors.primary[200],
+            backgroundColor: value <= step ? colors.primary[500] : colors.primary[100],
           }}
         />
       ))}

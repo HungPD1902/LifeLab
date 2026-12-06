@@ -30,26 +30,26 @@ const wireframe = {
 };
 const design = {
   ink: colors.primary[900],
-  // Figma "Text/caption": Text/primary at 80% opacity.
+  // Figma "Text/caption": Text/primary at 70% opacity (#002B76B2).
   muted: 'rgba(0,43,118,0.7)',
-  line: colors.primary[200],
-  light: colors.primary[100],
-  fill: colors.primary[200],
-  white: colors.neutral[100],
+  line: colors.primary[100],
+  light: colors.neutral[50],
+  fill: colors.primary[100],
+  white: colors.neutral[50],
   accent: colors.primary[500],
   strong: colors.primary[800],
   primary: themeColors.primary,
   primaryHover: themeColors.primaryHover,
   primaryLight: themeColors.primaryLight,
   primarySoft: themeColors.primarySoft,
-  cardBg: colors.neutral[100],
+  cardBg: colors.neutral[50],
   star: themeColors.starGold,
   starBg: themeColors.starSoft,
   success: themeColors.successText,
   successBg: themeColors.successGreen,
   fire: themeColors.fireOrange,
   fireBg: themeColors.fireSoft,
-  border: colors.primary[200],
+  border: colors.primary[100],
 };
 
 export function DesignProvider({ screen, children }: PropsWithChildren<{ screen: string }>) {

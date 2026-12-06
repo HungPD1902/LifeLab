@@ -436,7 +436,7 @@ function Notifications({ empty }: { empty: boolean }) {
                     borderRadius: 8,
                     borderWidth: 1,
                     borderColor: colors.primary[300],
-                    backgroundColor: item.id === 'task' && isUnread ? colors.primary[200] : '#fff',
+                    backgroundColor: item.id === 'task' && isUnread ? colors.primary[100] : '#fff',
                     ...(isUnread ? figma.cardShadow : null),
                   }}
                 >
@@ -487,7 +487,7 @@ function Notifications({ empty }: { empty: boolean }) {
               width: 64,
               height: 64,
               borderRadius: 32,
-              backgroundColor: colors.primary[200],
+              backgroundColor: colors.primary[100],
             }}
           />
           <T bold center size={18}>

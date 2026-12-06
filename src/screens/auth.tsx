@@ -99,7 +99,7 @@ function SocialButton({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        backgroundColor: pressed ? colors.primary[200] : '#FFFFFF',
+        backgroundColor: pressed ? colors.primary[100] : '#FFFFFF',
       })}
     >
       <Icon name={icon} size={24} />
