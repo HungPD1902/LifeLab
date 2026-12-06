@@ -29,6 +29,8 @@ import {
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
+import { games } from '../features/gamedoan/screens';
+import { parseRun, runTexts } from '../features/gamedoan/result';
 
 export function LibraryScreen() {
   return (
@@ -128,7 +130,7 @@ function SkillArtwork({ height }: { height: number }) {
   );
 }
 export function SkillScreen({ id }: { id: ScreenId }) {
-  const params = useLocalSearchParams<{ category?: string; title?: string }>();
+  const params = useLocalSearchParams<{ category?: string; title?: string; run?: string }>();
   const category = categories.find((c) => c.name === params.category) ?? categories[1];
   const title = params.title || 'An toàn khi có cháy';
   const [quizChoice, setQuizChoice] = useState<number | null>(null);
@@ -243,7 +245,17 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         </View>
       </Screen>
     );
-  if (id === 'result')
+  if (id === 'result') {
+    // A finished game run (from the game player), else the Figma sample values.
+    const run = parseRun(params.run);
+    const texts = run ? runTexts[run.game] : runTexts[2];
+    const score = run?.score ?? 80;
+    const done = run ? (run.won ? run.game : run.game - 1) : 3;
+    const summary = run
+      ? run.won
+        ? `Bạn đã hoàn thành ${texts.lesson}`
+        : `Bạn chưa hoàn thành ${texts.lesson}. Thử lại nhé!`
+      : 'Bạn đã hoàn thành Bài 3: Xử lý tình huống';
     return (
       <Screen
         title=""
@@ -252,13 +264,17 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           <>
             <Button
               label="Tiếp tục bài tiếp theo"
-              onPress={() => go('skill-detail', { title }, true)}
+              onPress={() =>
+                run ? router.replace(games[run.game].next) : go('skill-detail', { title }, true)
+              }
             />
             <Button
               label="Chơi lại để cải thiện điểm"
               variant="outline"
               icon="rotate-ccw"
-              onPress={() => go('lesson-1', { title }, true)}
+              onPress={() =>
+                run ? router.replace(games[run.game].route) : go('lesson-1', { title }, true)
+              }
             />
           </>
         }
@@ -271,28 +287,30 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                 Điểm của bạn
               </T>
               <T num={600} size={64} style={{ lineHeight: 77, color: figma.yellow[500] }}>
-                80
+                {score}
               </T>
               <Row style={{ gap: 5 }}>
                 <Icon name="trophy" size={16} color={figma.muted} />
                 <T size={10} style={{ color: figma.muted }}>
                   Điểm tốt nhất:{' '}
                   <T num={500} size={11} style={{ color: figma.muted }}>
-                    80/100
+                    {run?.best ?? 80}/100
                   </T>
                 </T>
               </Row>
             </View>
             <T center size={12}>
-              Bạn đã hoàn thành Bài 3: Xử lý tình huống
+              {summary}
             </T>
           </View>
           <Row style={{ gap: 8 }}>
-            {[
-              ['8/10', 'Câu đúng'],
-              ['2', 'Câu chưa đúng'],
-              ['04:30', 'Thời gian'],
-            ].map(([value, label]) => (
+            {(
+              run?.stats ?? [
+                ['8/10', 'Câu đúng'],
+                ['2', 'Câu chưa đúng'],
+                ['04:30', 'Thời gian'],
+              ]
+            ).map(([value, label]) => (
               <View
                 key={label}
                 style={[L.box, { flex: 1, alignItems: 'center', paddingHorizontal: 4 }]}
@@ -312,10 +330,9 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             </T>
             <View style={[L.box, { padding: 12, gap: 10 }]}>
               {[
-                ['check', 'Học được các kỹ năng thoát hiểm'],
-                ['check', 'Lựa chọn hành động an toàn trong tình huống cháy.'],
+                ...texts.learned.map((text) => ['check', text]),
                 ['', ''],
-                ['rotate-ccw', 'Bạn có thể xem lại các tình huống chưa chọn đúng.'],
+                ['rotate-ccw', texts.review],
               ].map(([icon, text], i) =>
                 icon ? (
                   <Row key={text} style={{ gap: 5, paddingHorizontal: 4 }}>
@@ -336,8 +353,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             </T>
             <Row style={{ gap: 16 }}>
               {[
-                ['star', '80', 'sao'],
-                ['bar-chart-2', '20', 'mảnh'],
+                ['star', String(score), 'sao'],
+                ['bar-chart-2', run && !run.won ? '5' : '20', 'mảnh'],
               ].map(([icon, value, unit]) => (
                 <View key={unit} style={[L.box, { flex: 1, alignItems: 'center', gap: 4 }]}>
                   <View
@@ -385,18 +402,18 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                       borderRadius: 14,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: i <= 3 ? colors.primary[700] : colors.neutral[50],
-                      borderWidth: i <= 3 ? 0 : 1,
+                      backgroundColor: i <= done ? colors.primary[700] : colors.neutral[50],
+                      borderWidth: i <= done ? 0 : 1,
                       borderColor: colors.primary[700],
                     }}
                   >
                     <Icon
-                      name={i <= 3 ? 'check' : 'lock'}
+                      name={i <= done ? 'check' : 'lock'}
                       size={18}
-                      color={i <= 3 ? colors.primary[100] : colors.primary[600]}
+                      color={i <= done ? colors.primary[100] : colors.primary[600]}
                     />
                   </View>
-                  <T size={10} style={i <= 3 ? undefined : { color: figma.muted }}>
+                  <T size={10} style={i <= done ? undefined : { color: figma.muted }}>
                     Bài {i}
                   </T>
                 </View>
@@ -406,6 +423,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         </View>
       </Screen>
     );
+  }
   const step = Number(id.replace('lesson-', '')) || 1;
   // Texts of the Figma "Bài 1–4" frames. Game facts (timer, moves) follow the real games.
   const goals = [

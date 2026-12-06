@@ -22,7 +22,9 @@ test('game 1 opens with the new design and its back button returns to lesson 1',
   expect(errors).toEqual([]);
 });
 
-test('winning game 1 continues to lesson 2, which opens game 2', async ({ page }) => {
+test('winning game 1 opens the result screen, which continues to lesson 2 and game 2', async ({
+  page,
+}) => {
   await page.goto('/game');
   const game = page.frameLocator(game1);
   await expect(game.locator('#game-screen')).toBeVisible();
@@ -32,14 +34,18 @@ test('winning game 1 continues to lesson 2, which opens game 2', async ({ page }
       .LearningApp;
     app.showGameResult({ won: true, mistakes: 0, elapsed: 40, added: 20, coin: true, stars: 3 });
   });
-  await game.getByRole('button', { name: 'Tiếp tục Bài 2 →', exact: true }).click();
+  await expect(page).toHaveURL(/\/result/);
+  await expect(page.getByText('Bạn đã hoàn thành Bài 1: Nhận biết')).toBeVisible();
+  await expect(page.getByText('Nguy cơ tìm thấy')).toBeVisible();
+  await expect(page.getByText('00:40')).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp tục bài tiếp theo', exact: true }).click();
   await expect(page).toHaveURL(/lesson-2/);
   await page.getByRole('button', { name: 'Bắt đầu chơi', exact: true }).click();
   await expect(page).toHaveURL(/game-2/);
   await expect(page.frameLocator(game2).locator('.header h1')).toHaveText('Bài 2: Thoát hiểm');
 });
 
-test('a lost game 1 run only offers a replay', async ({ page }) => {
+test('a lost game 1 run also opens the result screen and replays game 1', async ({ page }) => {
   await page.goto('/game');
   const game = page.frameLocator(game1);
   await expect(game.locator('#game-screen')).toBeVisible();
@@ -49,8 +55,12 @@ test('a lost game 1 run only offers a replay', async ({ page }) => {
       .LearningApp;
     app.showGameResult({ won: false, mistakes: 2, elapsed: 90, added: 0, coin: false, stars: 0 });
   });
-  await expect(game.getByRole('button', { name: /Chơi lại/ })).toBeVisible();
   await expect(game.getByRole('button', { name: 'Tiếp tục Bài 2 →' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/result/);
+  await expect(page.getByText('Bạn chưa hoàn thành Bài 1: Nhận biết. Thử lại nhé!')).toBeVisible();
+  await expect(page.getByText('01:30')).toBeVisible();
+  await page.getByRole('button', { name: 'Chơi lại để cải thiện điểm', exact: true }).click();
+  await expect(page).toHaveURL(/\/game(?:\?|$)/);
 });
 
 async function clearModals(game: FrameLocator) {
@@ -66,7 +76,7 @@ async function clearModals(game: FrameLocator) {
   }
 }
 
-test('playing all three game 2 stages continues to lesson 3; back returns to lesson 2', async ({
+test('playing all three game 2 stages opens the result screen; back returns to lesson 2', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -89,7 +99,10 @@ test('playing all three game 2 stages continues to lesson 3; back returns to les
     .locator('body')
     .evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src));
   expect(broken).toEqual([]);
-  await game.getByRole('button', { name: 'Tiếp tục Bài 3 →', exact: true }).click();
+  await expect(page).toHaveURL(/\/result/);
+  await expect(page.getByText('Bạn đã hoàn thành Bài 2: Kỹ năng thoát hiểm cơ bản')).toBeVisible();
+  await expect(page.getByText('Điểm kỹ năng')).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp tục bài tiếp theo', exact: true }).click();
   await expect(page).toHaveURL(/lesson-3/);
 
   await page.goto('/game-2');
