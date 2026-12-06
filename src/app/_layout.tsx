@@ -42,7 +42,12 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: '#fff' },
                   animation: Platform.OS === 'web' ? 'none' : 'slide_from_right',
                 }}
-              />
+              >
+                {/* Tab screens animate only their content when switching tabs (Screen in ui.tsx). */}
+                <Stack.Screen name="home" options={{ animation: 'none' }} />
+                <Stack.Screen name="skills" options={{ animation: 'none' }} />
+                <Stack.Screen name="classes" options={{ animation: 'none' }} />
+              </Stack>
             </View>
           </View>
         </DemoProvider>

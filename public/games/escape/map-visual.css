@@ -222,3 +222,29 @@
 .control-note {
   color: var(--g2-ink);
 }
+
+/* The player sprite slides between cells (placeHero() in game.js) with a small hop. */
+.hero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.3, 0.7, 0.4, 1);
+  will-change: transform;
+}
+.hero img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+.hero img.hop {
+  animation: hero-hop 0.24s ease-out;
+}
+@keyframes hero-hop {
+  45% {
+    transform: translateY(-14%) scale(1.04, 0.97);
+  }
+}

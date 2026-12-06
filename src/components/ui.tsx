@@ -6,9 +6,12 @@ import {
   PropsWithChildren,
   ReactNode,
   useContext,
+  useEffect,
   useState,
 } from 'react';
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -27,7 +30,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle, SvgXml } from 'react-native-svg';
 import { figmaIcons } from './figma-icons';
-import { back, go } from '../navigation';
+import { back, clearTabSlide, peekTabSlide, switchTab } from '../navigation';
 import {
   useDesign,
   useDesignFont,
@@ -556,6 +559,28 @@ export function Header({
     </View>
   );
 }
+/** Slides a tab screen's content in from the side of the pressed tab, fading it up. */
+function useTabSlide(isTab: boolean) {
+  const [dir] = useState(() => (isTab ? peekTabSlide() : 0));
+  const [progress] = useState(() => new Animated.Value(dir ? 0 : 1));
+  useEffect(() => {
+    clearTabSlide();
+    if (!dir) return;
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [dir, progress]);
+  if (!dir) return undefined;
+  return {
+    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }),
+    transform: [
+      { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [dir * 48, 0] }) },
+    ],
+  };
+}
 export function Screen({
   children,
   title,
@@ -581,6 +606,7 @@ export function Screen({
   const design = useDesign();
   const frame = useScreenFrame();
   const top = frame.top ?? (title ? 16 : 20);
+  const slide = useTabSlide(Boolean(tabs));
   return (
     <SafeAreaView
       style={[S.safe, design && { backgroundColor: frame.background }]}
@@ -590,47 +616,49 @@ export function Screen({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {title !== undefined && (
-          <Header
-            title={title}
-            right={right}
-            onBack={onBack}
-            hideBack={hideBack}
-            subtitle={subtitle}
-          />
-        )}
-        {scroll ? (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[
-              S.content,
-              design && { paddingTop: top, paddingBottom: 20 },
-              noPadding && { padding: 0 },
-            ]}
-            showsVerticalScrollIndicator={false}
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          <View
-            style={[
-              S.content,
-              { flex: 1 },
-              design && { paddingTop: top, paddingBottom: 20 },
-              noPadding && { padding: 0 },
-            ]}
-          >
-            {children}
-          </View>
-        )}
-        {footer && (
-          <SafeAreaView
-            edges={tabs ? [] : ['bottom']}
-            style={[S.footer, design && { backgroundColor: frame.background }]}
-          >
-            {footer}
-          </SafeAreaView>
-        )}
+        <Animated.View style={[{ flex: 1 }, slide]}>
+          {title !== undefined && (
+            <Header
+              title={title}
+              right={right}
+              onBack={onBack}
+              hideBack={hideBack}
+              subtitle={subtitle}
+            />
+          )}
+          {scroll ? (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[
+                S.content,
+                design && { paddingTop: top, paddingBottom: 20 },
+                noPadding && { padding: 0 },
+              ]}
+              showsVerticalScrollIndicator={false}
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View
+              style={[
+                S.content,
+                { flex: 1 },
+                design && { paddingTop: top, paddingBottom: 20 },
+                noPadding && { padding: 0 },
+              ]}
+            >
+              {children}
+            </View>
+          )}
+          {footer && (
+            <SafeAreaView
+              edges={tabs ? [] : ['bottom']}
+              style={[S.footer, design && { backgroundColor: frame.background }]}
+            >
+              {footer}
+            </SafeAreaView>
+          )}
+        </Animated.View>
       </KeyboardAvoidingView>
       {tabs ? <BottomTabs active={tabs} /> : !footer && <SafeAreaView edges={['bottom']} />}
     </SafeAreaView>
@@ -672,7 +700,7 @@ export function BottomTabs({ active }: { active: string }) {
                 accessibilityRole="tab"
                 accessibilityLabel={label}
                 accessibilityState={{ selected }}
-                onPress={() => go(id, {}, true)}
+                onPress={() => switchTab(active, id)}
                 style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name={icon} filled={selected} size={28} color={color} />
@@ -701,7 +729,7 @@ export function BottomTabs({ active }: { active: string }) {
             accessibilityRole="tab"
             accessibilityLabel={label}
             accessibilityState={{ selected: active === id }}
-            onPress={() => go(id, {}, true)}
+            onPress={() => switchTab(active, id)}
             style={S.tabTouch}
           >
             <View style={[S.tabCircle, { backgroundColor: active === id ? '#080808' : '#888' }]}>
