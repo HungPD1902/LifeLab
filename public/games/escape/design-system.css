@@ -1,4 +1,5 @@
-@font-face{font-family:Capriola;src:url('assets/fonts/Capriola-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+/* Capriola Regular with the Vietnamese letters added (same file as the app, see LifeLabRounded-OFL.txt). */
+@font-face{font-family:Capriola;src:url('assets/fonts/LifeLabRounded-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:'Baloo 2';src:url('assets/fonts/Baloo2-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 /* Source: Figma Design System, Typography 86:9158 and Primary 107:2787. */
 :root{--font-ui:Capriola,sans-serif;--font-number:'Baloo 2',sans-serif;--primary-100:#f5fcff;--primary-200:#ddf2ff;--primary-300:#acdcfb;--primary-400:#8dccf6;--primary-500:#70baf0;--primary-600:#47a5ed;--primary-700:#1989e2;--primary-800:#0f63a9;--primary-900:#03355f;--text-primary:var(--primary-900);--text-secondary:var(--primary-700);--text-caption:#03355fcc;--text-inverse:#fff;--surface:var(--primary-100);--border-light:var(--primary-300)}

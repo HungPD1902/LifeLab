@@ -6,11 +6,11 @@ export const uiSources: Partial<Record<ScreenId, string>> = {
   'onboarding-1': '1048:9323',
   'onboarding-2': '1048:9357',
   'onboarding-3': '1048:9370',
-  login: '475:11441',
+  login: '1048:9556',
   // No Figma frame of its own: styled with the login screen's design.
-  'forgot-password': '475:11441',
-  register: '475:11479',
-  verify: '481:11952',
+  'forgot-password': '1048:9556',
+  register: '1048:9583',
+  verify: '1048:9637',
   'signup-success': '481:12224',
   home: '582:3667',
   'home-empty': '582:3481',
@@ -73,6 +73,11 @@ export const screenFrames: Partial<
   Record<ScreenId, { background?: string; headerLine?: boolean; top?: number }>
 > = {
   home: { background: '#F5F8FF', top: 8 },
+  // Figma "Đăng nhập/Đăng ký" frames sit on Bgr/surface.
+  login: { background: '#F5F8FF' },
+  'forgot-password': { background: '#F5F8FF' },
+  register: { background: '#F5F8FF' },
+  verify: { background: '#F5F8FF' },
   'home-empty': { background: '#F5F8FF', top: 20 },
   skills: { background: '#F5F8FF', top: 0 },
   tasks: { ...line, top: 16 },

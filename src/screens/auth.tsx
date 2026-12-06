@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Button, Field, Gap, Icon, Notice, Row, Screen, T, TextButton } from '../components/ui';
+import { Button, Field, Gap, Icon, Notice, Row, Screen, T } from '../components/ui';
 import { OtpField } from '../components/brand';
 import { go } from '../navigation';
 import type { ScreenId } from '../data/screens';
@@ -126,20 +126,28 @@ function AuthSwitch({ register }: { register: boolean }) {
       <T size={14} style={{ color: figma.muted }}>
         {register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
       </T>
-      <TextButton
-        label={register ? 'Đăng nhập' : 'Đăng ký'}
+      {/* Figma: Note/Label #2763CA link, no underline. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={register ? 'Đăng nhập' : 'Đăng ký'}
         onPress={() => go(register ? 'login' : 'register', {}, true)}
-      />
+        hitSlop={8}
+      >
+        <T bold size={14} style={{ lineHeight: 22, color: colors.primary[700] }}>
+          {register ? 'Đăng nhập' : 'Đăng ký'}
+        </T>
+      </Pressable>
     </Row>
   );
 }
 
 export function AuthScreen({ id }: { id: ScreenId }) {
   const demo = useDemo();
-  const [name, setName] = useState(demo.name);
-  const [email, setEmail] = useState(id === 'login' ? '' : demo.email);
+  // Figma shows every auth form empty, with its placeholders.
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState(demo.registrationPhone);
+  const [phone, setPhone] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
@@ -270,8 +278,8 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           <View style={{ gap: 8, alignItems: 'center' }}>
             <T center size={14} style={{ maxWidth: 320 }}>
               {mode === 'reset'
-                ? 'Vui lòng nhập mã xác thực được gửi đến email của bạn'
-                : 'Vui lòng nhập mã xác thực được gửi đến số điện thoại/email của bạn'}
+                ? 'Vui lòng nhập mã xác thực được gửi đến email của bạn.'
+                : 'Vui lòng nhập mã xác thực được gửi đến số điện thoại/email của bạn.'}
             </T>
             <T num={600} size={15} style={{ lineHeight: 22 }}>
               {mode === 'reset' ? demo.email : maskPhoneNumber(demo.registrationPhone)}
@@ -296,14 +304,16 @@ export function AuthScreen({ id }: { id: ScreenId }) {
                 {sent ? 'Đã gửi lại mã' : 'Gửi lại mã'}
               </T>
             </Pressable>
-            <T num size={14}>
+            <T num size={14} style={{ lineHeight: 18, letterSpacing: 0.28 }}>
               00:59
             </T>
           </Row>
         </View>
         <Gap size={51} />
+        {/* Figma: grey disabled "Xác nhận" until all six digits are in. */}
         <Button
           label="Xác nhận"
+          disabled={otp.length < 6}
           onPress={() => {
             if (otp !== DEMO_OTP) {
               setOtpError('Mã xác thực không đúng.');

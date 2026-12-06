@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { colors, themeColors } from '../design-system/tokens';
 import { useNumberFont } from '../design-system/theme';
 
@@ -49,7 +48,6 @@ export function OtpField({
   onChangeText: (value: string) => void;
   error?: boolean;
 }) {
-  const [focused, setFocused] = useState(false);
   const numberFont = useNumberFont(600);
   return (
     <View style={{ position: 'relative', height: 48 }}>
@@ -68,18 +66,15 @@ export function OtpField({
               borderWidth: 1,
               borderRadius: 6,
               backgroundColor: '#FFFFFF',
-              borderColor: error
-                ? themeColors.errorRed
-                : i === Math.min(value.length, 5) && (focused || !value)
-                  ? colors.primary[700]
-                  : '#5A5F65',
+              // Figma Border/medium (#2763CA) on every box, empty or filled.
+              borderColor: error ? themeColors.errorRed : colors.primary[700],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
             <Text
               testID="otp-digit"
-              style={{ fontFamily: numberFont, fontSize: 20, color: colors.primary[900] }}
+              style={{ fontFamily: numberFont, fontSize: 24, color: colors.primary[700] }}
             >
               {value[i] || ''}
             </Text>
@@ -94,8 +89,6 @@ export function OtpField({
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
         maxLength={6}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
         style={[
           StyleSheet.absoluteFill,
           {
@@ -105,6 +98,8 @@ export function OtpField({
             fontFamily: numberFont,
             padding: 0,
           },
+          // The real input is invisible: no browser focus ring around the six boxes.
+          Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null,
         ]}
         caretHidden
       />

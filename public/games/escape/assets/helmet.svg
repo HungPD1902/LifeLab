@@ -1,0 +1,11 @@
+<svg width="160" height="76" viewBox="0 0 160 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Firefighter helmet on top of the board (Game 2 map 2 reference). -->
+  <path d="M8 60C8 55.6 11.6 52 16 52H144C148.4 52 152 55.6 152 60C152 66.6 146.6 72 140 72H20C13.4 72 8 66.6 8 60Z" fill="#FFB21E" stroke="#E36F0E" stroke-width="3.5"/>
+  <path d="M24 56C24 27.3 48 6 80 6C112 6 136 27.3 136 56H24Z" fill="#FFC928" stroke="#E36F0E" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M63 56V12.5C68.4 8.5 74 6.5 80 6.5C86 6.5 91.6 8.5 97 12.5V56H63Z" fill="#FFD84D" stroke="#E36F0E" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M34 40C37 27 47.5 17.5 60 14" stroke="#FFF3C4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M110 18C118 22 123.5 28 126.5 35" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 23C80 23 70 32.5 70 40.5C70 46.4 74.5 51 80 51C85.5 51 90 46.4 90 40.5C90 35.8 87.4 32 85.2 29.6C85 33.2 83.5 35.6 81.4 36.4C82.2 31.2 80 23 80 23Z" fill="#FFFFFF"/>
+  <path d="M80 41.5C78 43.6 77.4 45 77.4 46.4C77.4 47.9 78.6 49 80 49C81.4 49 82.6 47.9 82.6 46.4C82.6 44.6 81.4 43 80 41.5Z" fill="#FFC928"/>
+  <path d="M16 57H144" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"/>
+</svg>

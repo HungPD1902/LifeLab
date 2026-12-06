@@ -65,7 +65,11 @@ test('registration accepts arbitrary fields and verifies only OTP 123456 for its
   await expect(
     page.getByText('email-demo-bat-ky', { exact: true }).filter({ visible: true }),
   ).toHaveCount(0);
-  for (const code of ['', '12345', '654321']) {
+  for (const code of ['', '12345']) {
+    await page.getByLabel('Mã xác thực', { exact: true }).fill(code);
+    await expect(page.getByRole('button', { name: 'Xác nhận', exact: true })).toBeDisabled();
+  }
+  for (const code of ['654321']) {
     await page.getByLabel('Mã xác thực', { exact: true }).fill(code);
     await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
     await expect(page).toHaveURL(/\/verify$/);

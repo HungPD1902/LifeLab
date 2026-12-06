@@ -11,8 +11,7 @@ test('six-box OTP supports paste and deletion on a small screen', async ({ page 
   await expect(page.getByTestId('otp-digit')).toHaveText(['1', '2', '3', '4', '5', '6']);
   await otp.press('Backspace');
   await expect(otp).toHaveValue('12345');
-  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
-  await expect(page.getByText('Mã xác thực không đúng.').filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xác nhận', exact: true })).toBeDisabled();
   await otp.fill('123456');
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
   await expect(page).toHaveURL(/signup-success$/);

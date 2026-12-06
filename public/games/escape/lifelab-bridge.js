@@ -16,12 +16,13 @@
     back.id = 'lifelab-back';
     back.className = 'lifelab-back';
     back.type = 'button';
-    back.textContent = '‹';
+    back.innerHTML = chevron.innerHTML;
     back.setAttribute('aria-label', 'Về bài 2');
     back.onclick = () => post('back');
     chevron.replaceWith(back);
     const style = document.createElement('style');
-    style.textContent = '.header .lifelab-back{font-size:34px;line-height:1;cursor:pointer}';
+    style.textContent =
+      '.header .lifelab-back{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:inherit;cursor:pointer}';
     document.head.append(style);
   }
 

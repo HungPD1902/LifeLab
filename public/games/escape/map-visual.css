@@ -1,0 +1,197 @@
+/* Game 2 "map" visual (reference: Figma "Game 2 map2"), loaded after style.css and
+   design-system.css so it overrides their layered rules. */
+:root {
+  --g2-navy: #0f4c8a;
+  --g2-ink: #0a3a6e;
+  --g2-blue: #1f5fa8;
+  --g2-face: #f5fbff;
+}
+
+/* Header: thin back chevron, centred title, outline gear. */
+.header {
+  color: var(--g2-ink);
+}
+.header > span,
+.header .lifelab-back {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.header button#instructions {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+/* HUD: two rounded pills with a thick bottom edge. */
+.toolbar {
+  position: relative;
+  height: 80px;
+}
+#stages {
+  position: absolute;
+  left: 18px;
+  top: 4px;
+  width: 119px;
+  height: 70px;
+  display: block;
+}
+#stages button.active {
+  width: 119px;
+  height: 64px;
+  padding: 0;
+  border: 3px solid var(--g2-navy);
+  border-radius: 32px;
+  background: var(--g2-face);
+  box-shadow: 0 6px var(--g2-navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: var(--g2-blue);
+  font-size: 13px;
+  line-height: 16px;
+}
+#stages .stage-number {
+  font-size: 36px;
+  line-height: 34px;
+  color: var(--g2-ink);
+}
+.moves {
+  position: absolute;
+  left: auto;
+  right: 18px;
+  top: 4px;
+  transform: none;
+  width: 200px;
+  height: 64px;
+  padding: 0 14px 0 16px;
+  border: 3px solid var(--g2-navy);
+  border-radius: 32px;
+  background: var(--g2-face);
+  box-shadow: 0 6px var(--g2-navy);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+/* The check disc is the hint button. */
+.moves #hint {
+  position: static;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g2-blue);
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+.moves #hint:active {
+  transform: translateY(1px);
+}
+.moves > span.moves-divider {
+  flex: none;
+  width: 3px;
+  min-width: 3px;
+  height: 36px;
+  margin: 0;
+  border-radius: 2px;
+  background: var(--g2-navy);
+}
+.moves-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.moves .moves-text .moves-label {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--g2-blue);
+}
+.moves .moves-text #moves {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  display: block;
+  background: none;
+  border-radius: 0;
+  font-family: var(--font-number);
+  font-size: 32px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--g2-ink);
+  white-space: nowrap;
+}
+
+/* Firefighter helmet sits on the top rim of the board frame; the frame art's striped
+   top panel (its top 7.5%) is clipped away. */
+.board-wrap {
+  position: relative;
+}
+.board-wrap .board-frame {
+  clip-path: inset(7.4% 0 0 0);
+}
+.board-helmet {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 154px;
+  height: 73px;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* The player's tile keeps the plain tile look (no orange ring). */
+.cell.player:not(.visited) {
+  background: #dedede;
+  box-shadow:
+    0 5px #b9bfc8,
+    inset 0 1px #f1f1f1;
+}
+
+/* D-pad: navy rim with darker arrows. */
+.controls button {
+  border-color: var(--g2-navy);
+  box-shadow: 0 4px var(--g2-navy);
+}
+.controls .up::after {
+  border-bottom-color: var(--g2-blue);
+}
+.controls .down::after {
+  border-top-color: var(--g2-blue);
+}
+.controls .left::after {
+  border-right-color: var(--g2-blue);
+}
+.controls .right::after {
+  border-left-color: var(--g2-blue);
+}
+.control-note {
+  color: var(--g2-ink);
+}
+
+@media (max-width: 389px) {
+  #stages {
+    left: 12px;
+    width: 104px;
+  }
+  #stages button.active {
+    width: 104px;
+  }
+  .moves {
+    right: 12px;
+    width: calc(100% - 140px);
+    gap: 10px;
+    padding: 0 10px 0 12px;
+  }
+}

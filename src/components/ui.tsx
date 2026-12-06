@@ -1170,7 +1170,8 @@ export function Field({
                 ? colors.primary[900]
                 : colors.primary[300],
             borderRadius: 8,
-            backgroundColor: focused ? colors.primary[100] : strong ? '#FFFFFF' : 'transparent',
+            // Figma Input-Text fill is Bgr/default (white); focus fills #DFEBFF.
+            backgroundColor: focused ? colors.primary[100] : '#FFFFFF',
             paddingHorizontal: 12,
             gap: 10,
           },
