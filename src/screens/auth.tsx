@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Button, Field, Gap, Icon, Notice, Row, Screen, T, TextButton } from '../components/ui';
 import { OtpField } from '../components/brand';
@@ -10,10 +10,22 @@ import { DEMO_ACCOUNT, DEMO_OTP } from '../data/demo-account';
 import { colors, figma, themeColors } from '../design-system/tokens';
 
 export function SplashScreen() {
+  // The logo fades in, holds for a moment, then the app moves on to onboarding.
+  const [opacity] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    const timer = setTimeout(() => go('onboarding-1', {}, true), 1200);
-    return () => clearTimeout(timer);
-  }, []);
+    const fade = Animated.timing(opacity, {
+      toValue: 1,
+      duration: 800,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    fade.start();
+    const timer = setTimeout(() => go('onboarding-1', {}, true), 2000);
+    return () => {
+      fade.stop();
+      clearTimeout(timer);
+    };
+  }, [opacity]);
   return (
     <Screen scroll={false}>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -23,10 +35,10 @@ export function SplashScreen() {
           onPress={() => go('onboarding-1', {}, true)}
         >
           {/* Figma "Splash logo": the outlined LifeLab logo, 310×116, centred. */}
-          <Image
+          <Animated.Image
             source={require('../../assets/figma/splash-logo.png')}
             accessibilityIgnoresInvertColors
-            style={{ width: 310, height: 116 }}
+            style={{ width: 310, height: 116, opacity }}
           />
         </Pressable>
       </View>
