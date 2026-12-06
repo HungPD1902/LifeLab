@@ -26,6 +26,35 @@
     document.head.append(style);
   }
 
+  // The layout is drawn for a 390×844 screen. On shorter screens (an iPhone web view under
+  // the status bar, mobile browsers with toolbars) scale the whole game down to fit instead
+  // of cutting off the D-pad. The dimmed overlay moves to the page so it still covers it all.
+  const game = document.getElementById('game');
+  const overlay = document.getElementById('overlay');
+  if (game) {
+    const fit = () => {
+      game.style.transform = '';
+      const scale = Math.min(1, window.innerHeight / game.getBoundingClientRect().height);
+      const shrink = scale < 0.995;
+      game.style.transformOrigin = 'top center';
+      game.style.transform = shrink ? `scale(${scale})` : '';
+      const look = getComputedStyle(game);
+      document.body.style.background = shrink
+        ? look.backgroundImage !== 'none'
+          ? look.backgroundImage
+          : look.backgroundColor
+        : '';
+      document.documentElement.style.overflow = shrink ? 'hidden' : '';
+      if (overlay) {
+        if (shrink && overlay.parentElement === game) document.body.append(overlay);
+        if (!shrink && overlay.parentElement !== game) game.append(overlay);
+        overlay.style.position = shrink ? 'fixed' : '';
+      }
+    };
+    window.addEventListener('resize', fit);
+    fit();
+  }
+
   const showModal = window.modal;
   window.modal = (heading, body, buttons, icon) => {
     if (heading === 'Giải cứu thành công!') {
