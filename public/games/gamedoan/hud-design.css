@@ -38,3 +38,23 @@ body .app .scene #hint small,body .app .scene .lifelab-zoom{display:none!importa
 body .app .scene .scene-art{width:calc(100% - 40px)!important;top:calc(50% + 9px)!important}
 body .app .scene .scene-footer strong{font:700 14px/20px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
 body .app .scene .scene-footer .camera-tip{font:500 12px/16px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+
+/* A wrong tap shows no "… · Chưa phải nguy cơ" note on screen, only the lifted object and the
+   −5s; the note stays for screen readers. */
+body .app .scene .normal-object-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;animation:none!important}
+
+/* Wrong tap ("lỗi" design): a red round "−5s" badge pops up on the object and floats away. */
+body .app .scene .penalty{width:44px;height:44px;padding:0!important;margin:-22px 0 0 -22px;border-radius:50%!important;background:url(assets/design-system/penalty-5s.svg) center/100% 100% no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:0 4px 10px rgba(130,20,20,.3)!important;animation:penaltyPop 1.15s ease-out forwards!important}
+@keyframes penaltyPop{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}70%{transform:translateY(-14px);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+
+/* Pause menu in the Figma font (Quicksand). */
+@font-face{font-family:LLQuicksand;font-weight:500;src:url(assets/fonts/Quicksand_500Medium.ttf)}
+@font-face{font-family:LLQuicksand;font-weight:600;src:url(assets/fonts/Quicksand_600SemiBold.ttf)}
+@font-face{font-family:LLQuicksand;font-weight:700;src:url(assets/fonts/Quicksand_700Bold.ttf)}
+body .app .overlay .modal.pause-menu,body .app .overlay .modal.pause-menu *{font-family:LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;letter-spacing:0!important}
+body .app .overlay .pause-menu .pause-heading h2{font-size:18px!important;line-height:26px!important;font-weight:700!important;color:#03355F!important}
+body .app .overlay .pause-menu .pause-heading p{font-size:12px!important;line-height:18px!important;font-weight:500!important;color:#0F63A9!important}
+body .app .overlay .pause-menu .volume-row{font-size:14px!important;line-height:20px!important;font-weight:700!important;color:#03355F!important}
+body .app .overlay .pause-menu .volume-row output{font-size:12px!important;font-weight:600!important;color:#0F63A9!important}
+body .app .overlay .pause-menu #resume{font-size:16px!important;font-weight:700!important}
+body .app .overlay .pause-menu #restart{font-size:14px!important;font-weight:700!important}

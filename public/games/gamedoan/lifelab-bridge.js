@@ -196,8 +196,6 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
         panY = 0;
         roomZoom = OPEN_ZOOM;
         apply(true, '1.1s cubic-bezier(.45,0,.2,1)');
-        if (typeof showToast === 'function')
-          showToast('Dùng hai ngón tay để phóng to, thu nhỏ căn phòng nhé!', 3000);
       }, 1400);
     };
 
@@ -462,6 +460,11 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
         for (const node of record.addedNodes)
           if (node instanceof HTMLElement && node.classList.contains('penalty')) {
             node.style.zIndex = '6';
+            // The room art is scaled by the zoom; keep the red "−5s" badge (hud-design.css) 44px.
+            const size = 44 / Math.max(1, roomZoom);
+            for (const [prop, value] of [['width', `${size}px`], ['height', `${size}px`],
+              ['margin', `${-size / 2}px 0 0 ${-size / 2}px`]])
+              node.style.setProperty(prop, value, 'important');
             art.append(node);
           }
     }).observe(objects, { childList: true });
