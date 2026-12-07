@@ -32,6 +32,11 @@
       font:700 30px/1 LLQuicksand,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
     .ll-pop.ready .ll-load{display:none}
     .ll-pop button:disabled{cursor:default;background:rgba(255,255,255,.35)}
+    .scr.intro .ll-room{position:absolute;inset:0;background-size:cover;background-position:center;
+      opacity:0;animation:llRoomIn .45s ease forwards}
+    .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.7)}
+    @keyframes llRoomIn{to{opacity:1}}
+    .scr.intro .tap-hint{display:none}
     .ll-pop{position:absolute;left:50%;top:50%;width:1186px;height:444px;margin:-222px 0 0 -593px;
       background:url(lifelab/popup.svg) center/100% 100% no-repeat;
       filter:drop-shadow(0 12px 32px rgba(0,48,78,.35));
@@ -208,6 +213,17 @@
         event.stopPropagation();
         start.querySelector('.go-row .btn')?.click();
       });
+    }
+    // Reddy's greeting ("Giới thiệu mascot" design): the room behind a 70% black veil instead of
+    // the dark smoke, and no "Ấn để tiếp tục" line. Tapping anywhere still goes on, as before.
+    const intro = ui.querySelector('.scr.intro:not(.ll)');
+    const room = window.ASSETS?.intro?.bg;
+    if (intro && room) {
+      intro.classList.add('ll');
+      const bg = document.createElement('div');
+      bg.className = 'll-room';
+      bg.style.backgroundImage = `url('${room}')`;
+      intro.prepend(bg);
     }
   };
   new MutationObserver(swapScreens).observe(ui, { childList: true });
