@@ -50,7 +50,7 @@
     const scene = document.getElementById('scene');
     const art = document.querySelector('.scene-art');
     if (!camera || !art) return;
-    const MIN = 1, MAX = 3, TAP_ZOOM = 2.4, EDGE = 24;
+    const MIN = 1, MAX = 3, TAP_ZOOM = 2.4, OPEN_ZOOM = 1.8, EDGE = 24;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let panX = 0, panY = 0, applied = roomZoom, glide = 0, lastPinchCenter = null;
     camera.style.setProperty('touch-action', 'none', 'important');
@@ -80,11 +80,11 @@
       value > MAX ? MAX + 0.6 * (1 - MAX / value)
         : value < MIN ? MIN - 0.3 * (1 - value / MIN)
           : value;
-    const render = (animate) => {
+    const render = (animate, ease = '.3s cubic-bezier(.2,.8,.2,1)') => {
       scene.classList.toggle('zoomed', roomZoom > MIN);
       art.style.setProperty(
         'transition',
-        animate && !reduced.matches ? 'transform .3s cubic-bezier(.2,.8,.2,1)' : 'none',
+        animate && !reduced.matches ? `transform ${ease}` : 'none',
         'important',
       );
       art.style.setProperty('transform', `translate(-50%,-50%) translate(${panX}px,${panY}px) scale(${roomZoom})`, 'important');
@@ -93,7 +93,7 @@
       camera.scrollTop = 0;
       updateButton();
     };
-    const apply = (animate) => {
+    const apply = (animate, ease) => {
       const target = Math.max(MIN, Math.min(MAX, roomZoom));
       if (target !== roomZoom) {
         // Spring back from an overshooting pinch around where the fingers were.
@@ -103,7 +103,7 @@
         roomZoom = target;
       }
       clampPan();
-      render(animate);
+      render(animate, ease);
     };
     const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
     // Keep the point under (x, y) fixed while the scale changes.
@@ -180,6 +180,26 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
       const c = center();
       toggleAt(c.x, c.y);
     });
+
+    // Opening ("Game 2" design): the room first shows whole, with the arrows to the other rooms,
+    // then slowly zooms in by itself, so the player sees that the room can be zoomed in and out.
+    let opened = false;
+    const setState0 = window.setState;
+    window.setState = (next) => {
+      setState0(next);
+      if (next !== 'search' || opened) return;
+      opened = true;
+      setTimeout(() => {
+        if (state !== 'search' || roomZoom > MIN + 0.05) return;
+        stopGlide();
+        panX = 0;
+        panY = 0;
+        roomZoom = OPEN_ZOOM;
+        apply(true, '1.1s cubic-bezier(.45,0,.2,1)');
+        if (typeof showToast === 'function')
+          showToast('Dùng hai ngón tay để phóng to, thu nhỏ căn phòng nhé!', 3000);
+      }, 1400);
+    };
 
     // Momentum after a drag, then spring back inside the edges.
     const coast = (vx, vy) => {
@@ -352,11 +372,12 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
         '.scene .compact-hud{top:max(14px,TOP)}' +
         '.app .scene #hint{top:max(103px,calc(TOP + 92px))}' +
         '.scene .game-tools{top:max(165px,calc(TOP + 154px))}',
-      // The portrait layout pins the HUD and tools to the very top and the footer to the bottom.
-      'portrait.css':
+      // The portrait layout pins the HUD and tools to the very top and the footer to the bottom
+      // (positions from hud-design.css, which comes after portrait.css).
+      'hud-design.css':
         'body .app .scene .compact-hud{top:TOP!important}' +
-        'body .app .scene .game-tools{top:calc(140px + TOP)!important}' +
-        'body .app .scene #hint{top:calc(196px + TOP)!important}' +
+        'body .app .scene .game-tools{top:calc(130px + TOP)!important}' +
+        'body .app .scene #hint{top:calc(170px + TOP)!important}' +
         'body .app .scene .scene-footer{bottom:calc(22px + BOTTOM)!important}',
     };
     for (const [href, css] of Object.entries(rules)) {

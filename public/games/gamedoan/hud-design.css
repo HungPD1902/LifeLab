@@ -1,0 +1,40 @@
+/* LifeLab "Game 2" HUD design (390 × 844 frame, status bar left out): header with a 1px divider,
+   two soft stat cards, two 36px round tools on the left and the room at full width. Loaded after
+   portrait.css, so its !important rules are matched with the same selectors and win by order. */
+body .app .scene{background:linear-gradient(180deg,#ACDCFB 0%,#B8D8FC 25%,#C4D3FD 50%,#D8D6FF 75%,#E9DDFF 100%)!important}
+
+/* Header: back chevron, title, settings; divider under it. */
+body .app .scene .compact-hud{height:172px!important}
+body .app .scene .compact-hud::after{content:'';position:absolute;left:0;right:0;top:55px;height:1px;background:#ACDCFB;pointer-events:none}
+body .app .scene #house-back,body .app .scene .compact-hud #pause{top:8px!important}
+body .app .scene #house-back{left:12px!important}
+body .app .scene .compact-hud #pause{right:12px!important}
+body .app .scene .compact-hud #pause img{width:24px!important;height:24px!important}
+body .app .scene .hud-title{top:10px!important;font:600 18px/36px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+
+/* Stat cards: #F5FCFF, 2px inner ring and a 4px inner ledge at the bottom in #0F63A9. */
+body .app .scene .compact-hud .progress-block,body .app .scene .compact-hud .timer-block{top:56px!important;width:calc(50% - 24px)!important;height:60px!important;padding:4px 8px 8px!important;gap:3px!important;row-gap:3px!important;background:#F5FCFF!important;border:0!important;border-radius:20px!important;box-shadow:inset 0 0 0 2px #0F63A9,inset 0 -4px 0 #0F63A9!important}
+body .app .scene .compact-hud .progress-block{left:20px!important;column-gap:8px!important}
+body .app .scene .compact-hud .timer-block{right:20px!important}
+body .app .scene .compact-hud .hazard-emblem{width:21px!important;height:26px!important}
+body .app .scene .compact-hud .timer-stopwatch{width:24px!important;height:24px!important}
+body .app .scene .compact-hud .timer-capsule{gap:12px!important}
+body .app .scene .compact-hud #progress,body .app .scene .compact-hud #timer{font:700 20px/26px 'Be Vietnam Pro',Arial,sans-serif!important;color:#0F63A9!important;letter-spacing:0}
+body .app .scene .compact-hud .progress-block small,body .app .scene .compact-hud .timer-caption{font:600 11px/14px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+
+/* Round tools: notebook (with its count) and hint, 36px, 4px apart. The hint costs 30 s; that
+   stays in its label, the design shows no price tag. Zoom is taught by the opening zoom-in and
+   done with two fingers or a double tap, so its button is not shown. */
+body .app .scene .game-tools{left:20px!important;top:130px!important}
+body .app .scene #hint{left:20px!important;top:170px!important}
+body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;background:#F5FCFF!important;border:1.35px solid #0F63A9!important;box-shadow:inset 0 -3.6px 0 #0F63A9!important}
+body .app .scene .game-tools #notebook-button:active,body .app .scene #hint:active{transform:translateY(1px)}
+body .app .scene .game-tools .notebook-art{width:22px!important;height:22px!important}
+body .app .scene #hint img{width:25px!important;height:25px!important}
+body .app .scene .tool-badge{top:-2px!important;right:-2px!important;width:13px!important;height:13px!important;min-width:13px!important;background:#F5FCFF!important;border:.9px solid #0F63A9!important;color:#0F63A9!important;font:700 8px/1 'Be Vietnam Pro',Arial,sans-serif!important}
+body .app .scene #hint small,body .app .scene .lifelab-zoom{display:none!important}
+
+/* The room in its overview fills the width less 20px each side; the side arrows stay. */
+body .app .scene .scene-art{width:calc(100% - 40px)!important;top:calc(50% + 9px)!important}
+body .app .scene .scene-footer strong{font:700 14px/20px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+body .app .scene .scene-footer .camera-tip{font:500 12px/16px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
