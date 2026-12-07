@@ -23,7 +23,34 @@
     .lifelab-exit{height:118px;padding:0 48px;border-radius:999px;border:6px solid #fff;
       background:#FFEDE8;color:#C2381E;font:800 44px/1 var(--font-title);box-shadow:0 8px 0 #E8A99B;
       transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
-    .lifelab-exit:active{transform:scale(.94)}`;
+    .lifelab-exit:active{transform:scale(.94)}
+    @font-face{font-family:LLQuicksand;font-weight:700;src:url(lifelab/Quicksand_700Bold.ttf)}
+    @font-face{font-family:LLQuicksand;font-weight:500;src:url(lifelab/Quicksand_500Medium.ttf)}
+    .scr.intro.ll{cursor:default!important}
+    .ll-pop{position:absolute;left:50%;top:50%;width:1186px;height:444px;margin:-222px 0 0 -593px;
+      background:url(lifelab/popup.svg) center/100% 100% no-repeat;
+      filter:drop-shadow(0 12px 32px rgba(0,48,78,.35));
+      animation:llPop .45s cubic-bezier(.3,1.5,.5,1) both}
+    .ll-pop button{position:absolute;left:40px;top:306px;width:1106px;height:96px;padding:0;border:0;
+      border-radius:16px;background:transparent;cursor:pointer;transition:background .12s,transform .12s}
+    .ll-pop button:active{background:rgba(0,48,78,.14);transform:translateY(3px)}
+    @keyframes llPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+    #ll-rotate{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+      font-family:LLQuicksand,'Nunito',sans-serif;color:#00304E;
+      background:linear-gradient(#ACDCFB,#B8D8FC 25%,#C4D3FD 50%,#D8D6FF 75%,#E9DDFF);
+      padding:var(--ll-top,env(safe-area-inset-top)) 0 var(--ll-bottom,env(safe-area-inset-bottom));
+      transition:opacity .3s;-webkit-tap-highlight-color:transparent;user-select:none}
+    #ll-rotate.out{opacity:0;pointer-events:none}
+    #ll-rotate header{display:flex;align-items:center;gap:12px;height:48px;padding:0 20px;flex:none}
+    #ll-rotate .back{width:28px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
+    #ll-rotate h1{margin:0;font-size:18px;line-height:26px;font-weight:700}
+    #ll-rotate .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 15px}
+    #ll-rotate .art img{width:100%;max-width:360px;max-height:100%;object-fit:contain;
+      animation:llFloat 2.6s ease-in-out infinite}
+    #ll-rotate .hint{margin:0 0 24px;text-align:center;font-size:14px;line-height:21px;font-weight:500;
+      color:#0075B5;animation:llBlink 1.6s ease-in-out infinite}
+    @keyframes llFloat{50%{transform:translateY(-6px)}}
+    @keyframes llBlink{50%{opacity:.45}}`;
   document.head.append(style);
 
   // Safe-area insets: the iOS app passes its own (its web view reports 0 to CSS env()).
@@ -42,6 +69,8 @@
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const portrait = vh > vw;
+    document.documentElement.style.setProperty('--ll-top', `${top}px`);
+    document.documentElement.style.setProperty('--ll-bottom', `${bottom}px`);
     if (portrait) {
       // Rotated a quarter turn clockwise: the viewport's width runs down the screen.
       Object.assign(viewport.style, {
@@ -85,6 +114,68 @@
     exit.addEventListener('click', () => post('back'));
     row.append(exit);
   }
+
+  // Rotate reminder ("Game 3" design): shown over the game's loading screen when the phone is
+  // held upright. It goes away when the phone is turned sideways (motion sensor, where the web
+  // view allows it), when the window itself turns landscape, or on a tap anywhere.
+  if (window.innerHeight > window.innerWidth) {
+    const remind = document.createElement('div');
+    remind.id = 'll-rotate';
+    remind.setAttribute('role', 'dialog');
+    remind.setAttribute('aria-label', 'Hãy xoay ngang điện thoại để trải nghiệm game ngay nhé!');
+    remind.innerHTML = `
+      <header>
+        <button class="back" type="button" aria-label="Quay lại bài 3">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M17 7l-7 7 7 7"
+            stroke="#00304E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1>Bài 3: Xử lý tình huống</h1>
+      </header>
+      <div class="art"><img src="lifelab/rotate-art.svg" alt="" draggable="false"></div>
+      <p class="hint">Chạm vào màn hình để bắt đầu</p>`;
+    document.body.append(remind);
+    let sideways = 0;
+    const close = () => {
+      if (remind.classList.contains('out')) return;
+      remind.classList.add('out');
+      window.removeEventListener('devicemotion', motion);
+      window.removeEventListener('resize', turned);
+      setTimeout(() => remind.remove(), 320);
+    };
+    const motion = (event) => {
+      const g = event.accelerationIncludingGravity;
+      if (!g || g.x == null || g.y == null) return;
+      // Held sideways: gravity mostly along the phone's x axis, for about half a second.
+      sideways = Math.abs(g.x) > 7 && Math.abs(g.y) < 4 ? sideways + 1 : 0;
+      if (sideways > 8) close();
+    };
+    const turned = () => window.innerWidth > window.innerHeight && close();
+    window.addEventListener('devicemotion', motion);
+    window.addEventListener('resize', turned);
+    remind.addEventListener('click', (event) => {
+      if (event.target.closest('.back')) post('back');
+      else close();
+    });
+  }
+
+  // Explanation popup ("Explanation popup" design) in place of the game's own mascot greeting
+  // after the intro film. The game waits for a tap anywhere on that screen; only the
+  // "Bắt đầu nào!" button lets the tap through.
+  new MutationObserver(() => {
+    const screen = ui.querySelector('.scr.intro:not(.ll)');
+    if (!screen) return;
+    screen.classList.add('ll');
+    screen.innerHTML = `<div class="ll-pop" role="dialog" aria-label="Xử lý tình huống. Hãy quan sát kỹ
+      từng tình huống và đưa ra lựa chọn đúng để giúp Nam thoát khỏi đám cháy an toàn nhé!">
+      <button type="button" aria-label="Bắt đầu nào!"></button></div>`;
+    screen.addEventListener(
+      'click',
+      (event) => {
+        if (!event.target.closest('.ll-pop button')) event.stopImmediatePropagation();
+      },
+      true,
+    );
+  }).observe(ui, { childList: true });
 
   // The result screen appears once the five situations and the outro are over. Its score line
   // reads "Chọn sai N lần" (or "Không chọn sai lần nào").
