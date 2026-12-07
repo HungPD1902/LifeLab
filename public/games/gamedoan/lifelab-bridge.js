@@ -455,6 +455,20 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
     const objects = document.getElementById('objects');
     const art = document.querySelector('.scene-art');
     if (!objects || !art) return;
+    // game.js puts the "−5s" at the object's top-left corner, so the red badge covered the
+    // object. Centre it over the object instead (the observer below sets its offset).
+    const penalize0 = window.penalize;
+    window.penalize = (event, item) => {
+      penalize0(event, item);
+      const marker = [...objects.querySelectorAll('.penalty')].at(-1);
+      if (!marker) return;
+      const [x, y, w, h] = item.bounds;
+      marker.style.left = `${x + w / 2}%`;
+      if (y < 12) {
+        marker.style.top = `${y + h}%`;
+        marker.dataset.below = '1';
+      }
+    };
     new MutationObserver((records) => {
       for (const record of records)
         for (const node of record.addedNodes)
@@ -462,8 +476,11 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
             node.style.zIndex = '6';
             // The room art is scaled by the zoom; keep the red "−5s" badge (hud-design.css) 44px.
             const size = 44 / Math.max(1, roomZoom);
+            const gap = 6 / Math.max(1, roomZoom);
+            // Above the object (penalize() below), or under it when the object is at the top.
+            const top = node.dataset.below ? gap : -size - gap;
             for (const [prop, value] of [['width', `${size}px`], ['height', `${size}px`],
-              ['margin', `${-size / 2}px 0 0 ${-size / 2}px`]])
+              ['margin', `${top}px 0 0 ${-size / 2}px`]])
               node.style.setProperty(prop, value, 'important');
             art.append(node);
           }
