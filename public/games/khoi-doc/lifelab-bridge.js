@@ -26,7 +26,12 @@
     .lifelab-exit:active{transform:scale(.94)}
     @font-face{font-family:LLQuicksand;font-weight:700;src:url(lifelab/Quicksand_700Bold.ttf)}
     @font-face{font-family:LLQuicksand;font-weight:500;src:url(lifelab/Quicksand_500Medium.ttf)}
-    .scr.intro.ll{cursor:default!important}
+    .scr.start.ll>:not(.st-bg):not(.ll-pop){display:none!important}
+    .scr.start.ll .st-bg{filter:blur(6px) brightness(.72)}
+    .ll-pop .ll-load{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;
+      font:700 30px/1 LLQuicksand,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+    .ll-pop.ready .ll-load{display:none}
+    .ll-pop button:disabled{cursor:default;background:rgba(255,255,255,.35)}
     .ll-pop{position:absolute;left:50%;top:50%;width:1186px;height:444px;margin:-222px 0 0 -593px;
       background:url(lifelab/popup.svg) center/100% 100% no-repeat;
       filter:drop-shadow(0 12px 32px rgba(0,48,78,.35));
@@ -166,24 +171,47 @@
     });
   }
 
-  // Explanation popup ("Explanation popup" design) in place of the game's own mascot greeting
-  // after the intro film. The game waits for a tap anywhere on that screen; only the
-  // "Bắt đầu nào!" button lets the tap through.
-  new MutationObserver(() => {
-    const screen = ui.querySelector('.scr.intro:not(.ll)');
-    if (!screen) return;
-    screen.classList.add('ll');
-    screen.innerHTML = `<div class="ll-pop" role="dialog" aria-label="Xử lý tình huống. Hãy quan sát kỹ
-      từng tình huống và đưa ra lựa chọn đúng để giúp Nam thoát khỏi đám cháy an toàn nhé!">
-      <button type="button" aria-label="Bắt đầu nào!"></button></div>`;
-    screen.addEventListener(
-      'click',
-      (event) => {
-        if (!event.target.closest('.ll-pop button')) event.stopImmediatePropagation();
-      },
-      true,
-    );
-  }).observe(ui, { childList: true });
+  // Explanation popup ("Explanation popup" design) in place of the game's start page: the
+  // page's own text, mascot and "BẮT ĐẦU" button are hidden behind the blurred room, and the
+  // popup's "Bắt đầu nào!" presses that button (inside the tap, so sound and video unlock).
+  // Until the game has loaded the button waits and the popup shows the progress. Everything
+  // after it (intro film, Reddy's greeting, the situations) is the game's own.
+  // main.js builds the start page before this file runs, so it is handled once right away too.
+  const swapScreens = () => {
+    const start = ui.querySelector('.scr.start:not(.ll)');
+    if (start) {
+      start.classList.add('ll');
+      const pop = document.createElement('div');
+      pop.className = 'll-pop';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Xử lý tình huống. Hãy quan sát kỹ từng tình huống và đưa ra ' +
+        'lựa chọn đúng để giúp Nam thoát khỏi đám cháy an toàn nhé!');
+      pop.innerHTML = '<button type="button" aria-label="Bắt đầu nào!" disabled></button>' +
+        '<span class="ll-load">Đang tải…</span>';
+      start.append(pop);
+      const go = pop.querySelector('button');
+      const note = pop.querySelector('.ll-load');
+      const ready = () => {
+        const real = start.querySelector('.go-row .btn');
+        if (!real) {
+          note.textContent = start.querySelector('.load-t')?.textContent || 'Đang tải…';
+          return false;
+        }
+        go.disabled = false;
+        pop.classList.add('ready');
+        return true;
+      };
+      if (!ready()) {
+        const wait = setInterval(() => ready() && clearInterval(wait), 150);
+      }
+      go.addEventListener('click', (event) => {
+        event.stopPropagation();
+        start.querySelector('.go-row .btn')?.click();
+      });
+    }
+  };
+  new MutationObserver(swapScreens).observe(ui, { childList: true });
+  swapScreens();
 
   // The result screen appears once the five situations and the outro are over. Its score line
   // reads "Chọn sai N lần" (or "Không chọn sai lần nào").
