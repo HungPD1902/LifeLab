@@ -461,11 +461,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       onBack={() => back('skill-detail')}
       footer={
         <Button
-          label={step === 4 ? 'Kiểm tra' : step <= 2 ? 'Bắt đầu chơi' : 'Bắt đầu học'}
+          label={step === 4 ? 'Kiểm tra' : 'Bắt đầu chơi'}
           onPress={() =>
-            step <= 2
-              ? router.push(step === 1 ? '/game' : '/game-2')
-              : go(step >= 4 ? 'result' : (`lesson-${step + 1}` as ScreenId), { title })
+            step <= 3
+              ? router.push(games[step as 1 | 2 | 3].route)
+              : go('result', { title })
           }
         />
       }

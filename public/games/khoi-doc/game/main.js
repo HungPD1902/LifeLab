@@ -1,0 +1,840 @@
+/* =========================================================
+   Thoát hiểm khỏi khói độc — game flow (Section 1)
+   Pop up bắt đầu → Intro → Pop giới thiệu mascot →
+   [Choice → video đúng/sai → mascot reaction → pop up giải thích] × 5 → Outro → Kết quả
+   ========================================================= */
+(() => {
+'use strict';
+
+const W = 1688, H = 780, U = 2;            // stage size; 1 SVG unit (844-wide design) = 2px
+const LETTERS = ['A', 'B', 'C'];
+const INTRO = 'video/intro.mp4';
+const OUTRO = 'video/outro.mp4';
+const SITS = [
+  { lead: INTRO, ok: 'B', v: { A: 'video/th1-a.mp4', B: 'video/th1-b.mp4', C: 'video/th1-c.mp4' } },
+  { lead: 'video/lead-1.mp4', ok: 'A', v: { A: 'video/th2-a.mp4', B: 'video/th2-b.mp4', C: 'video/th2-c.mp4' } },
+  { lead: 'video/lead-2.mp4', ok: 'B', v: { A: 'video/th3-a.mp4', B: 'video/th3-b.mp4', C: 'video/th3-c.mp4' } },
+  { lead: 'video/lead-3.mp4', ok: 'A', v: { A: 'video/th4-a.mp4', B: 'video/th4-b.mp4', C: 'video/th4-c.mp4' } },
+  { lead: 'video/lead-4.mp4', ok: 'B', v: { A: 'video/th5-a.mp4', B: 'video/th5-b.mp4', C: 'video/th5-c.mp4' } },
+];
+const LESSONS = [
+  'Giữ cửa đóng khi lối bên ngoài có khói nguy hiểm.',
+  'Gọi 114, báo rõ địa chỉ và vị trí mắc kẹt.',
+  'Chặn khói lọt qua khe cửa bằng khăn ẩm có sẵn.',
+  'Cúi thấp người khi di chuyển theo lối còn đi được.',
+  'Đóng cửa phía sau, báo vị trí và ra hiệu từ phía trong lan can.',
+];
+const LESSON_SHORT = [
+  'Giữ cửa đóng khi ngoài có khói',
+  'Gọi 114, báo rõ địa chỉ',
+  'Chặn khe cửa bằng khăn ẩm',
+  'Cúi thấp người khi di chuyển',
+  'Đóng cửa, ra hiệu trong lan can',
+];
+const LESSON_COL = ['#47A5ED', '#36CF86', '#5DB4F0', '#FFB23E', '#FF6B4A'];
+const LESSON_ICON = [
+  '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#fff"/><circle cx="15.5" cy="12.5" r="1.6" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M6.6 2.8l2.8-.6 1.8 4.6-2.1 1.5a11 11 0 0 0 6.6 6.6l1.5-2.1 4.6 1.8-.6 2.8c-.3 1.3-1.5 2.1-2.8 1.9C10.6 18.4 5.6 13.4 4.7 5.6c-.2-1.3.6-2.5 1.9-2.8z" fill="#fff"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" fill="#fff"/><path d="M9 15a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 12l6 6 6-6" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M5 2.5v19" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3.5c4-2 7 2 13 0v9c-6 2-9-2-13 0z" fill="#fff"/></svg>',
+];
+const CARD_K = 0.9, CARD_TOP = 156;        // choice cards sit under the HUD
+const TRIM ={ [INTRO]: 1.15 };            // seconds of black tail to cut from a video
+const A = window.ASSETS;
+
+/* ---------------------------------------------------- helpers */
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const raf = () => new Promise(r => requestAnimationFrame(() => r()));
+const stage = $('#stage'), ui = $('#ui'), media = $('#media'), dim = $('#dim');
+const vA = $('#vA'), vB = $('#vB'), backdrop = $('#backdrop'), skipBtn = $('#skip');
+const ICON = {
+  next: '<svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  retry: '<svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M4 3.5v4.8h4.8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FF5A4A"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+  flame: '<svg viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.4.2 1.6 1 2.6 2 2.9C10.7 8 11.2 4.8 12 2z" fill="#FF6B4A"/><path d="M12 12.5c.6 1.6 2.2 2.3 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1.3.9-2 2.2-4.2z" fill="#FFD45C"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.6" fill="none"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
+  cards: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="2" fill="currentColor"/><rect x="14" y="5" width="7" height="14" rx="2" fill="currentColor" opacity=".6"/></svg>',
+  kid: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="#FFC21A"/><rect x="8.5" y="18" width="7" height="2.2" rx="1" fill="#8A6A00"/><rect x="9.5" y="21" width="5" height="1.6" rx=".8" fill="#8A6A00"/><path d="M10 9.5l2 2 2-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+};
+const STAR = (fill, stroke) => `<svg class="st" viewBox="0 0 64 64"><path d="M32 4l8.6 17.6 19.4 2.8-14 13.6 3.3 19.3L32 48.2 14.7 57.3 18 38 4 24.4l19.4-2.8z" fill="${fill}" stroke="${stroke}" stroke-width="4"/><path d="M24 22l8-14 5 10" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+
+function layerEl(L, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'layer ' + cls;
+  d.style.cssText = `left:${L.x * U}px;top:${L.y * U}px;width:${L.w * U}px;height:${L.h * U}px`;
+  d.innerHTML = L.svg;
+  return d;
+}
+function makeScreen(cls) {
+  const s = document.createElement('div');
+  s.className = 'scr ' + cls;
+  ui.appendChild(s);
+  return s;
+}
+function clearUI() {
+  for (const s of [...ui.children]) {
+    if (s.classList.contains('out')) continue;
+    s.classList.add('out');
+    setTimeout(() => s.remove(), 340);
+  }
+}
+function setDim(on, heavy = false) {
+  dim.classList.toggle('on', on);
+  dim.classList.toggle('heavy', heavy);
+  media.classList.toggle('soft', on);
+}
+
+/* ---------------------------------------------------- stage scaling */
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(${-W * s / 2}px,${-H * s / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 250));
+fit();
+
+/* ---------------------------------------------------- input routing */
+let keyHandler = null;
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.key === 'Escape' && !HUD.paused && HUD.root.classList.contains('show')) { HUD.pause(); return; }   // Esc = pause menu
+  if (keyHandler) keyHandler(e);
+});
+const isTouch = matchMedia('(pointer:coarse)').matches;
+
+function wireButton(btn) {
+  btn.addEventListener('pointerenter', e => { btn.classList.add('hot'); if (e.pointerType === 'mouse') SFX.play('tick'); });
+  btn.addEventListener('pointerleave', () => btn.classList.remove('hot', 'press'));
+  btn.addEventListener('pointerdown', () => btn.classList.add('press'));
+  btn.addEventListener('pointerup', () => btn.classList.remove('press'));
+}
+/** resolves when the button is pressed (or Enter/Space, or a tap anywhere on the screen after `anywhereAfter` ms) */
+function waitTap(btn, scr, anywhereAfter = 0, before) {
+  return new Promise(res => {
+    let done = false;
+    const go = () => {
+      if (done) return; done = true;
+      keyHandler = null;
+      if (before) before();
+      SFX.play('tap');
+      res();
+    };
+    wireButton(btn);
+    btn.addEventListener('click', e => { e.stopPropagation(); go(); });
+    keyHandler = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    if (anywhereAfter && scr) setTimeout(() => scr.addEventListener('click', go), anywhereAfter);
+  });
+}
+
+/* ---------------------------------------------------- sound (synthesised, no files) */
+const SFX = {
+  ctx: null, out: null, noise: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    this.ctx = new C();
+    this.out = this.ctx.createGain();
+    this.out.gain.value = 0.3;
+    this.out.connect(this.ctx.destination);
+    const b = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.6, this.ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = b;
+  },
+  tone(f, t, dur, type = 'sine', vol = 0.5, f2) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.out);
+    o.start(t); o.stop(t + dur + 0.03);
+  },
+  whoosh(t, dur = 0.35, vol = 0.25) {
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur + 0.05);
+  },
+  play(name, n = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + 0.005;
+    switch (name) {
+      case 'tick': this.tone(1500, t, 0.045, 'sine', 0.08); break;
+      case 'tap': this.tone(480, t, 0.1, 'sine', 0.4, 900); break;
+      case 'pick': this.tone(660, t, 0.08, 'triangle', 0.35, 990); this.tone(990, t + 0.07, 0.12, 'triangle', 0.3, 1320); break;
+      case 'nope': this.tone(220, t, 0.12, 'square', 0.06, 180); break;
+      case 'good':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + i * 0.085, 0.38, 'triangle', 0.42));
+        this.tone(2093, t + 0.34, 0.5, 'sine', 0.1); this.tone(2637, t + 0.42, 0.45, 'sine', 0.07);
+        break;
+      case 'bad':
+        this.tone(392, t, 0.2, 'triangle', 0.4, 370); this.tone(330, t + 0.2, 0.22, 'triangle', 0.38, 311);
+        this.tone(262, t + 0.42, 0.45, 'triangle', 0.36, 233);
+        break;
+      case 'whoosh': this.whoosh(t); break;
+      case 'pop': this.tone(260, t, 0.14, 'sine', 0.35, 720); break;
+      case 'star': this.tone(880 * Math.pow(1.26, n), t, 0.3, 'triangle', 0.35); this.tone(1760 * Math.pow(1.26, n), t + 0.05, 0.4, 'sine', 0.12); break;
+      case 'fanfare':
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => this.tone(f, t + [0, .12, .24, .36, .56, .68][i], i > 3 ? 0.5 : 0.2, 'triangle', 0.38));
+        break;
+    }
+  },
+};
+
+/* ---------------------------------------------------- confetti */
+const FX = {
+  c: $('#fx').getContext('2d'), parts: [], on: false,
+  colors: ['#FFD45C', '#47A5ED', '#FF6B4A', '#36CF86', '#FFFFFF', '#B98BFF', '#FF9CC8'],
+  burst(x, y, n = 80, power = 1) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3, v = (9 + Math.random() * 15) * power;
+      this.parts.push(this.mk(x, y, Math.cos(a) * v, Math.sin(a) * v));
+    }
+    this.run();
+  },
+  rain(n = 120) {
+    for (let i = 0; i < n; i++) this.parts.push(this.mk(Math.random() * W, -20 - Math.random() * 400, (Math.random() - 0.5) * 3, 2 + Math.random() * 3));
+    this.run();
+  },
+  mk(x, y, vx, vy) {
+    return { x, y, vx, vy, w: 10 + Math.random() * 12, h: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35,
+      c: this.colors[(Math.random() * this.colors.length) | 0], life: 0, max: 150 + Math.random() * 90, round: Math.random() < 0.3 };
+  },
+  run() {
+    if (this.on) return;
+    this.on = true;
+    const step = () => {
+      const c = this.c;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, W, H);
+      this.parts = this.parts.filter(p => p.life < p.max && p.y < H + 40);
+      for (const p of this.parts) {
+        p.life++; p.vy += 0.38; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        const a = Math.min(1, (p.max - p.life) / 30);
+        c.globalAlpha = a;
+        c.setTransform(Math.cos(p.r), Math.sin(p.r), -Math.sin(p.r) * Math.abs(Math.cos(p.life * 0.12)), Math.cos(p.r) * Math.abs(Math.cos(p.life * 0.12)), p.x, p.y);
+        c.fillStyle = p.c;
+        if (p.round) { c.beginPath(); c.arc(0, 0, p.h * 0.7, 0, 7); c.fill(); } else c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      c.globalAlpha = 1;
+      if (this.parts.length) requestAnimationFrame(step);
+      else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); this.on = false; }
+    };
+    requestAnimationFrame(step);
+  },
+};
+
+/* ---------------------------------------------------- video (double buffered) */
+const seen = new Set();
+let zc = 1;
+const V = {
+  els: [vA, vB], cur: null, resume: false,
+  free() { return this.els.find(e => e !== this.cur); },
+  prep(src) {
+    let el = this.els.find(e => e.dataset.src === src && e !== this.cur);
+    if (el) return el;
+    el = this.free();
+    el.dataset.src = src;
+    el.src = encodeURI(src);
+    el.preload = 'auto';
+    try { el.load(); } catch (e) { /* ignore */ }
+    return el;
+  },
+  async play(src) {
+    const el = this.prep(src);
+    const prev = this.cur;
+    this.cur = el;
+    el.muted = MUTE;
+    try { if (el.readyState > 0) el.currentTime = 0; } catch (e) { /* ignore */ }
+    el.style.zIndex = ++zc;
+    const trim = TRIM[src] || 0.15;      // a few exports end on a black frame
+    const ended = new Promise(res => {
+      let fin = false;
+      const done = () => {
+        if (fin) return; fin = true;
+        el.onended = el.onerror = el.ontimeupdate = null;
+        const safe = el.duration - trim - 0.08;
+        if (trim && isFinite(safe) && el.currentTime > safe) {
+          // landed inside the black tail (late callback / skip): step back to a good frame
+          el.pause();
+          el.addEventListener('seeked', () => res(el), { once: true });
+          setTimeout(() => res(el), 900);
+          el.currentTime = safe;
+        } else res(el);
+      };
+      el.onended = done;
+      el.onerror = done;
+      if (trim) {
+        const check = () => {
+          if (fin) return false;
+          if (isFinite(el.duration) && el.currentTime >= el.duration - trim) { el.pause(); done(); return false; }
+          return true;
+        };
+        const vfc = el.requestVideoFrameCallback ? f => el.requestVideoFrameCallback(f) : f => requestAnimationFrame(f);
+        const watch = () => { if (check()) vfc(watch); };
+        vfc(watch);
+        el.ontimeupdate = check;
+      }
+    });
+    try { await el.play(); }
+    catch (e) {
+      if (e && e.name === 'NotAllowedError') await tapToPlay(el);
+      else if (el.error) return el;            // broken file: never block the story
+      else { try { await el.play(); } catch (e2) { await tapToPlay(el); } }
+    }
+    el.classList.add('on');
+    backdrop.classList.remove('on');
+    setTimeout(() => {
+      if (prev && prev !== this.cur) { prev.classList.remove('on'); prev.pause(); }
+    }, 420);
+    if (seen.has(src)) setTimeout(() => { if (this.cur === el && !el.ended) skipBtn.classList.add('show'); }, 700);
+    await ended;
+    skipBtn.classList.remove('show');
+    seen.add(src);
+    return el;
+  },
+};
+skipBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const el = V.cur;
+  if (el && isFinite(el.duration)) el.currentTime = Math.max(0, el.duration - (TRIM[el.dataset.src] || 0.15) - 0.06);
+  skipBtn.classList.remove('show');
+});
+function tapToPlay(el) {
+  const ov = $('#tapplay');
+  ov.hidden = false;
+  return new Promise(res => {
+    ov.onclick = () => {
+      ov.hidden = true; ov.onclick = null;
+      el.play().catch(() => {});
+      res();
+    };
+  });
+}
+document.addEventListener('visibilitychange', () => {
+  const el = V.cur;
+  if (!el) return;
+  if (document.hidden) { if (!el.paused && !el.ended) { el.pause(); V.resume = true; } }
+  else if (V.resume && !HUD.paused) { V.resume = false; el.play().catch(() => tapToPlay(el)); }
+});
+/* ---------------------------------------------------- mascot reaction videos
+   1280x720 clips on a flat light-grey background: the background is keyed out
+   on a canvas every frame so the mascot floats over the scene. */
+const MV = {
+  el: { good: $('#vMh'), bad: $('#vMs') },
+  crop: { x: 340, y: 80, w: 600, h: 560 },   // area of the clip the mascot moves in
+  keyable: true,
+  unlock() {                                  // call inside a user gesture
+    for (const v of Object.values(this.el)) {
+      v.muted = false;
+      const p = v.play();
+      if (p) p.catch(() => {});
+      v.pause();
+    }
+  },
+  hasAudio(v) {
+    if (typeof v.mozHasAudio === 'boolean') return v.mozHasAudio;
+    if (v.audioTracks) return v.audioTracks.length > 0;
+    return (v.webkitAudioDecodedByteCount || 0) > 0;
+  },
+  draw(v, g) {
+    const c = this.crop;
+    g.clearRect(0, 0, c.w, c.h);
+    g.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+    if (!this.keyable) return;
+    let im;
+    try { im = g.getImageData(0, 0, c.w, c.h); }
+    catch (e) { this.keyable = false; g.canvas.classList.add('raw'); return; }   // file:// → no pixel access
+    const w = c.w, h = c.h, n = w * h, d = im.data, o = (4 * w + 4) * 4;
+    const br = d[o], bg = d[o + 1], bb = d[o + 2];   // background colour sampled near the corner
+    const LO = 16, HI = 52;
+    if (!this.buf || this.buf.n !== n) this.buf = { n, dist: new Uint8Array(n), seen: new Uint8Array(n), stack: new Int32Array(n) };
+    const { dist, seen, stack } = this.buf;
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      const v = Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb);
+      dist[p] = v > 255 ? 255 : v;
+    }
+    // flood fill from the edges: only background connected to the border is removed,
+    // so light areas inside the mascot (face, highlights) stay solid
+    seen.fill(0);
+    let sp = 0;
+    const seed = p => { if (!seen[p] && dist[p] < HI) { seen[p] = 1; stack[sp++] = p; } };
+    for (let x = 0; x < w; x++) { seed(x); seed(n - w + x); }
+    for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+    while (sp) {
+      const p = stack[--sp], x = p % w;
+      if (dist[p] > LO + 8) continue;           // soft edge: keep but do not spread further
+      if (x > 0) seed(p - 1);
+      if (x < w - 1) seed(p + 1);
+      if (p >= w) seed(p - w);
+      if (p < n - w) seed(p + w);
+    }
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      if (!seen[p]) continue;
+      const v = dist[p];
+      if (v <= LO) { d[i + 3] = 0; continue; }
+      const a = (v - LO) / (HI - LO);
+      d[i + 3] = a * 255;
+      d[i] = (d[i] - br * (1 - a)) / a;          // remove the grey fringe
+      d[i + 1] = (d[i + 1] - bg * (1 - a)) / a;
+      d[i + 2] = (d[i + 2] - bb * (1 - a)) / a;
+    }
+    g.putImageData(im, 0, 0);
+  },
+  async play(kind, cv) {
+    const v = this.el[kind];
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    try { v.currentTime = 0; } catch (e) { /* ignore */ }
+    v.muted = MUTE;
+    let ok = true;
+    try { await v.play(); }
+    catch (e) { v.muted = true; try { await v.play(); } catch (e2) { ok = false; } }
+    if (!ok) { SFX.play(kind); await sleep(1500); return; }
+    // the clip's own sound is used; fall back to a jingle only if the file has no audio track
+    setTimeout(() => { if (v.muted || !this.hasAudio(v)) SFX.play(kind); }, 220);
+    let fin = false;
+    const sched = v.requestVideoFrameCallback ? f => v.requestVideoFrameCallback(f) : f => requestAnimationFrame(f);
+    const step = () => { if (fin) return; this.draw(v, g); sched(step); };
+    this.draw(v, g);
+    sched(step);
+    await new Promise(res => {
+      const end = () => { v.onended = null; res(); };
+      v.onended = end;
+      const fb = () => { if (HUD.paused) setTimeout(fb, 500); else end(); };
+      setTimeout(fb, ((isFinite(v.duration) ? v.duration : 3) + 1.5) * 1000);
+    });
+    fin = true;
+    this.draw(v, g);
+    v.pause();
+  },
+};
+
+/** freeze the current frame of a video onto the backdrop canvas (cover-fit) */
+function snap(el) {
+  const c = backdrop.getContext('2d');
+  const vw = el.videoWidth, vh = el.videoHeight;
+  if (!vw) return;
+  const s = Math.max(W / vw, H / vh), w = vw * s, h = vh * s;
+  try { c.drawImage(el, (W - w) / 2, (H - h) / 2, w, h); } catch (e) { /* ignore */ }
+}
+function showBackdrop() {
+  backdrop.style.zIndex = ++zc;
+  backdrop.classList.add('on');
+}
+
+/* ---------------------------------------------------- HUD (from Asset/HUD/HUD game 3.svg) */
+let MUTE = false;
+const HUD = {
+  root: $('#hud'), pz: $('#pause'), paused: false, held: [], key: null,
+  build() {
+    const H = A.hud;
+    const mk = (L, cls, label) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'hb ' + cls; b.setAttribute('aria-label', label);
+      b.style.cssText = `left:${L.x * U}px;top:${L.y * U}px;width:${L.w * U}px;height:${L.h * U}px`;
+      b.innerHTML = L.svg;
+      return b;
+    };
+    const back = mk(H.back, 'h-back', 'Quay lại');
+    const title = layerEl(H.title, 'h-title');
+    const cnt = layerEl(H.counter, 'h-count');
+    const t = H.countText;
+    this.num = document.createElement('b');
+    this.num.className = 'h-num';
+    this.num.style.cssText = `left:${(t.x + t.w / 2) * U}px;top:${(t.y + t.h / 2) * U}px`;
+    const set = mk(H.settings, 'h-set', 'Cài đặt');
+    this.root.append(back, title, cnt, this.num, set);
+    for (const b of [back, set]) {
+      wireButton(b);
+      b.addEventListener('click', e => { e.stopPropagation(); SFX.play('tap'); this.pause(b === set); });
+    }
+    // pause / settings menu with the two buttons of the design
+    this.pz.innerHTML = `<div class="pz-t">Tạm dừng</div>
+      <button type="button" class="pz-snd"></button>
+      <div class="pz-row"></div>`;
+    const row = $('.pz-row', this.pz);
+    const go = mk({ ...H.btnPrimary, x: 0, y: 0 }, 'pz-b', 'Tiếp tục');
+    const again = mk({ ...H.btnSecondary, x: 0, y: 0 }, 'pz-b', 'Chơi lại');
+    for (const b of [go, again]) { b.style.width = parseFloat(b.style.width) * 1.5 + "px"; b.style.height = parseFloat(b.style.height) * 1.5 + "px"; }
+    row.append(go, again);
+    this.snd = $('.pz-snd', this.pz);
+    this.paintSound();
+    for (const b of [go, again, this.snd]) wireButton(b);
+    go.addEventListener('click', () => { SFX.play('tap'); this.resume(); });
+    again.addEventListener('click', () => { SFX.play('tap'); $('#fader').classList.add('on'); setTimeout(() => location.reload(), 380); });
+    this.snd.addEventListener('click', () => { MUTE = !MUTE; this.applySound(); this.paintSound(); SFX.play('tap'); });
+    this.pz.addEventListener('click', e => { if (e.target === this.pz) this.resume(); });
+  },
+  show(on) { this.root.classList.toggle('show', on); },
+  count(n, bump = true) {
+    this.num.textContent = n;
+    if (bump) { this.num.classList.remove('bump'); void this.num.offsetWidth; this.num.classList.add('bump'); }
+  },
+  paintSound() {
+    this.snd.classList.toggle('off', MUTE);
+    this.snd.innerHTML = (MUTE
+      ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Âm thanh: Tắt'
+      : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Âm thanh: Bật');
+  },
+  applySound() {
+    if (SFX.out) SFX.out.gain.value = MUTE ? 0 : 0.3;
+    for (const v of [vA, vB, ...Object.values(MV.el)]) v.muted = MUTE;
+  },
+  pause(settings) {
+    if (this.paused) return;
+    this.paused = true;
+    this.held = [vA, vB, ...Object.values(MV.el)].filter(v => !v.paused && !v.ended);
+    this.held.forEach(v => v.pause());
+    this.key = keyHandler;
+    keyHandler = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.resume(); } };
+    this.pz.classList.toggle('settings', !!settings);
+    this.pz.hidden = false;
+    void this.pz.offsetWidth;
+    this.pz.classList.add('on');
+  },
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    keyHandler = this.key; this.key = null;
+    this.pz.classList.remove('on');
+    setTimeout(() => { if (!this.paused) this.pz.hidden = true; }, 260);
+    this.held.forEach(v => v.play().catch(() => {}));
+    this.held = [];
+  },
+};
+
+/* ---------------------------------------------------- screens */
+async function startScreen() {
+  const s = makeScreen('start');
+  const embers = Array.from({ length: 18 }, () =>
+    `<i style="left:${(Math.random() * 100).toFixed(1)}%;--s:${(8 + Math.random() * 16) | 0}px;--t:${(7 + Math.random() * 7).toFixed(1)}s;--d:${(-Math.random() * 12).toFixed(1)}s;--x:${((Math.random() - 0.5) * 240) | 0}px"></i>`).join('');
+  s.innerHTML = `
+    <div class="st-bg" style="background-image:url('${A.c1.bg}')"></div>
+    <div class="st-shade"></div>
+    <div class="embers">${embers}</div>
+    <div class="st-mascot"><div class="halo"></div></div>
+    <div class="st-hi">Chào bạn! Mình là Reddy</div>
+    <div class="st-left">
+      <div class="chip">${ICON.flame}Phòng cháy chữa cháy</div>
+      <h1>Thoát hiểm<span>khỏi khói độc</span></h1>
+      <p>Cùng Reddy giúp Nam chọn cách xử lý an toàn khi có cháy trong chung cư.</p>
+      <div class="meta"><span>${ICON.cards}5 tình huống</span><span>${ICON.clock}5–10 phút</span><span>${ICON.kid}7–12 tuổi</span></div>
+      <div class="go-row"><div class="load"><i></i></div><span class="load-t">Đang tải…</span></div>
+    </div>`;
+  const m = A.intro.mascot;
+  const ml = layerEl({ x: 0, y: 0, w: m.w, h: m.h, svg: m.svg });
+  const sc = 560 / (m.h * U);
+  ml.style.cssText = `left:${(520 - m.w * U * sc) / 2}px;top:0;width:${m.w * U * sc}px;height:560px`;
+  $('.st-mascot', s).appendChild(ml);
+
+  await preload(p => {
+    $('.load i', s).style.width = (p * 100).toFixed(0) + '%';
+    $('.load-t', s).textContent = 'Đang tải… ' + (p * 100).toFixed(0) + '%';
+  });
+  const row = $('.go-row', s);
+  row.innerHTML = `<button class="btn fire pulse" type="button">${ICON.play}BẮT ĐẦU</button>`;
+  const btn = $('.btn', row);
+  btn.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  await waitTap(btn, null, 0, () => {
+    // everything here runs inside the user gesture: unlock audio, video and fullscreen
+    SFX.init();
+    if (isTouch) {
+      const de = document.documentElement;
+      const fs = de.requestFullscreen || de.webkitRequestFullscreen;
+      if (fs) Promise.resolve(fs.call(de, { navigationUI: 'hide' })).then(() => window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock('landscape')).catch(() => {});
+    }
+    const other = vB;                    // unlock the second video element too
+    other.dataset.src = SITS[0].v.B;
+    other.src = encodeURI(SITS[0].v.B);
+    other.muted = true;
+    other.play().then(() => { other.pause(); other.currentTime = 0; other.muted = false; }).catch(() => { other.muted = false; });
+    V.cur = other;                       // so the intro loads into the first element
+    MV.unlock();
+  });
+}
+
+function preload(onP) {
+  const urls = new Set();
+  for (const k in A) {
+    const o = A[k];
+    if (o.bg) urls.add(o.bg);
+    JSON.stringify(o).replace(/game\/assets\/img\/[\w-]+\.webp/g, u => urls.add(u));
+  }
+  const jobs = [...urls].map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }));
+  jobs.push(Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), sleep(2500)]));
+  jobs.push(new Promise(r => {        // first seconds of the intro
+    const v = vA; v.dataset.src = INTRO; v.src = encodeURI(INTRO); v.preload = 'auto';
+    v.addEventListener('canplay', r, { once: true }); v.addEventListener('error', r, { once: true });
+    setTimeout(r, 7000);
+  }));
+  for (const v of Object.values(MV.el)) {
+    jobs.push(new Promise(r => {
+      if (v.readyState >= 3) return r();
+      v.addEventListener('canplaythrough', r, { once: true }); v.addEventListener('error', r, { once: true });
+      setTimeout(r, 6000);
+    }));
+  }
+  let n = 0;
+  jobs.forEach(j => j.then(() => onP(++n / jobs.length)));
+  return Promise.all([Promise.all(jobs), sleep(700)]);
+}
+
+/** Pop giới thiệu mascot */
+async function mascotIntro() {
+  setDim(true);
+  const s = makeScreen('intro');
+  const m = layerEl(A.intro.mascot, 'm-in');
+  const mi = document.createElement('div');
+  mi.className = 'idle'; mi.style.cssText = 'position:absolute;inset:0';
+  mi.innerHTML = A.intro.mascot.svg;
+  m.innerHTML = ''; m.appendChild(mi);
+  s.appendChild(m);
+  s.appendChild(layerEl(A.intro.bubble, 'b-in'));
+  const hint = document.createElement('div');
+  hint.className = 'tap-hint';
+  hint.textContent = 'Ấn để tiếp tục';
+  s.appendChild(hint);
+  dim.classList.add('black');                 // same look as the đúng/sai popups
+  s.style.cursor = 'pointer';
+  SFX.play('whoosh');
+  setTimeout(() => SFX.play('pop'), 150);
+  await sleep(650);
+  hint.classList.add('show');
+  await waitAnywhere(s);
+  dim.classList.remove('black');
+}
+
+/** Pop up choice — resolves with the picked letter */
+function choice(i, off) {
+  return new Promise(resolve => {
+    const C = A['c' + (i + 1)], sit = SITS[i];
+    const s = makeScreen('choice locked');
+    const cards = C.cards.map((L, k) => {
+      const c = document.createElement('div');
+      const letter = LETTERS[k];
+      c.className = 'card' + (off.has(letter) ? ' off' : '');
+      const k2 = CARD_K, cw = L.w * U * k2, ch = L.h * U * k2;   // slightly smaller and lower: clears the HUD title
+      c.style.cssText = `left:${(L.x + L.w / 2) * U - cw / 2}px;top:${CARD_TOP}px;width:${cw}px;height:${ch}px;--d:${80 + k * 90}ms;--r:${(k - 1) * 5}deg`;
+      c.innerHTML = `<div class="ci">${L.svg}</div><span class="no">${ICON.x}</span>`;
+      c.tabIndex = 0;
+      c.setAttribute('role', 'button');
+      c.setAttribute('aria-label', 'Lựa chọn ' + (k + 1));
+      s.appendChild(c);
+      c.addEventListener('pointerenter', e => {
+        if (c.classList.contains('off') || s.classList.contains('locked')) return;
+        hot(k);
+        if (e.pointerType === 'mouse') SFX.play('tick');
+      });
+      c.addEventListener('pointerleave', () => { c.classList.remove('hot', 'press'); if (focus === k) focus = -1; });
+      c.addEventListener('pointerdown', () => { if (!c.classList.contains('off')) { hot(k); c.classList.add('press'); } });
+      c.addEventListener('pointerup', () => c.classList.remove('press'));
+      c.addEventListener('click', () => pick(k));
+      return c;
+    });
+    const mw = layerEl(C.mascot, 'm-in');
+    mw.innerHTML = `<div class="idle" style="position:absolute;inset:0">${C.mascot.svg}</div>`;
+    s.appendChild(mw);
+    s.appendChild(layerEl(C.bubble, 'b-in'));
+
+    let focus = -1, done = false;
+    function hot(k) {
+      cards.forEach((c, j) => c.classList.toggle('hot', j === k));
+      focus = k;
+      V.prep(sit.v[LETTERS[k]]);          // warm up the video for the hovered answer
+    }
+    function pick(k) {
+      if (done || s.classList.contains('locked')) return;
+      const c = cards[k];
+      if (c.classList.contains('off')) {
+        c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope');
+        SFX.play('nope');
+        return;
+      }
+      done = true;
+      keyHandler = null;
+      s.classList.add('locked');
+      cards.forEach((o, j) => { o.classList.remove('press'); o.classList.toggle('pick', j === k); o.classList.toggle('fade', j !== k); o.classList.toggle('hot', j === k); });
+      SFX.play('pick');
+      resolve(LETTERS[k]);
+    }
+    keyHandler = e => {
+      const k = '123'.indexOf(e.key);
+      if (k >= 0 && e.key.length === 1) { hot(k); pick(k); return; }
+      const avail = cards.map((c, j) => c.classList.contains('off') ? -1 : j).filter(j => j >= 0);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const d = e.key === 'ArrowRight' ? 1 : -1;
+        let p = avail.indexOf(focus);
+        p = p < 0 ? (d > 0 ? 0 : avail.length - 1) : (p + d + avail.length) % avail.length;
+        hot(avail[p]); SFX.play('tick');
+      } else if ((e.key === 'Enter' || e.key === ' ') && focus >= 0) { e.preventDefault(); pick(focus); }
+    };
+    SFX.play('whoosh');
+    setTimeout(() => SFX.play('pop'), 120);
+    setTimeout(() => s.classList.remove('locked'), 640);
+  });
+}
+
+/** Mascot chúc mừng / buồn → Pop up giải thích. Resolves when the player taps the CTA. */
+async function feedback(i, letter, ok) {
+  const F = A['f' + (i + 1) + letter];
+  setDim(true, true);
+  const s = makeScreen('fb ' + (ok ? 'good' : 'bad'));
+  const C = MV.crop, MY = 300;              // animated mascot is centred at (W/2, MY)
+  s.innerHTML = `<div class="burst"></div><div class="title">${ok ? 'Lựa chọn an toàn!' : 'Ôi! Chưa an toàn rồi'}</div>
+    <canvas class="mv" width="${C.w}" height="${C.h}" style="left:${W / 2 - C.w / 2}px;top:${MY - C.h / 2}px"></canvas>`;
+  const cv = $('.mv', s);
+  const M = F.mascot;
+  const mw = document.createElement('div');
+  mw.className = 'mw';
+  const mx = M.x * U, my = M.y * U, mwid = M.w * U, mh = M.h * U;
+  mw.style.cssText = `left:${mx}px;top:${my}px;width:${mwid}px;height:${mh}px`;
+  mw.innerHTML = `<div class="mj"><div class="layer" style="inset:0">${M.svg}</div></div>`;
+  s.appendChild(mw);
+  const bub = layerEl(F.bubble, 'bubble-l');
+  s.appendChild(bub);
+  const hint = document.createElement('div');
+  hint.className = 'tap-hint';
+  hint.textContent = 'Ấn để tiếp tục';
+  s.appendChild(hint);
+
+  await raf(); await raf();
+  s.classList.add('react');
+  if (ok) { setTimeout(() => FX.burst(W / 2, 330, 110), 250); }
+  await MV.play(ok ? 'good' : 'bad', cv);     // "Mascot chúc mừng / buồn" animation with its own sound
+  s.classList.remove('react');
+  s.classList.add('settled');
+  // the animated mascot shrinks into the corner where the explaining mascot appears
+  cv.style.transform = `translate(${mx + mwid / 2 - W / 2}px,${my + mh / 2 - MY}px) scale(.5)`;
+  SFX.play('whoosh');
+  dim.classList.add('black');                 // popup đúng/sai: dark screen + "Ấn để tiếp tục"
+  await sleep(450);
+  hint.classList.add('show');
+  await waitAnywhere(s);
+  dim.classList.remove('black');
+}
+
+/** resolves on a tap anywhere on the screen (or Enter / Space) */
+function waitAnywhere(scr) {
+  return new Promise(res => {
+    const go = e => {
+      if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e && e.preventDefault) e.preventDefault();
+      scr.removeEventListener('click', go);
+      keyHandler = null;
+      SFX.play('tap');
+      res();
+    };
+    scr.addEventListener('click', go);
+    keyHandler = go;
+  });
+}
+
+/** Màn hình kết quả */
+async function result(mistakes) {
+  const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : mistakes <= 5 ? 1 : 0;
+  const title = ['CẦN CẢI THIỆN', 'HOÀN THÀNH!', 'TỐT LẮM!', 'XUẤT SẮC!'][stars];
+  const safety = Math.max(0, 100 - 10 * mistakes);
+  setDim(true, true);
+  const s = makeScreen('res');
+  s.innerHTML = `
+    <div class="card-r">
+      <div class="ribbon${stars ? '' : ' warn'}">${title}</div>
+      <div class="rstars">${[0, 1, 2].map(k => k < stars ? STAR('#FFD45C', '#E89A00') : STAR('#DCE7F2', '#B7C7D8')).join('')}</div>
+      <div class="rscore">Chỉ số an toàn <b>${safety}%</b><span class="sep"></span>${mistakes === 0 ? 'Không chọn sai lần nào' : 'Chọn sai ' + mistakes + ' lần'}</div>
+      <div class="rlearn"><h3>Kỹ năng em đã thực hành</h3>
+        <ul>${LESSONS.map((t, k) => `<li title="${t}"><i style="--c:${LESSON_COL[k]}">${LESSON_ICON[k]}<b>${k + 1}</b></i><span>${LESSON_SHORT[k]}</span></li>`).join('')}</ul></div>
+      <div class="rnote">${ICON.bulb}<span>Nếu có lối thoát an toàn, hãy thoát ra bằng cầu thang bộ, không dùng thang máy. Khi lối ra bị khói chặn: tìm nơi tạm trú, báo vị trí và làm theo lực lượng cứu hộ.</span></div>
+      <div class="rbtns"><button class="btn retry" type="button">${ICON.retry}Chơi lại</button></div>
+    </div>
+    <div class="rm"><div class="layer m-in idle">${A.c1.mascot.svg}</div></div>
+    <div class="rbub">Nam an toàn rồi! Cảm ơn bạn nhé!</div>`;
+  SFX.play('whoosh');
+  await sleep(550);
+  const st = [...s.querySelectorAll('.rstars .st')];
+  for (let k = 0; k < 3; k++) {
+    st[k].classList.add('show');
+    if (k < stars) SFX.play('star', k);
+    await sleep(260);
+  }
+  if (stars >= 2) { SFX.play('fanfare'); FX.rain(160); FX.burst(W / 2, 200, 70); }
+  const lis = [...s.querySelectorAll('.rlearn li')];
+  for (const li of lis) { li.classList.add('show'); await sleep(110); }
+  await waitTap($('.rbtns .btn', s), null);
+}
+
+/* ---------------------------------------------------- story */
+async function situation(i, state) {
+  const sit = SITS[i];
+  const off = new Set();
+  for (;;) {
+    setDim(true);
+    const letter = await choice(i, off);
+    const ok = letter === sit.ok;
+    const playing = V.play(sit.v[letter]);      // start right away (inside the tap) while the cards fade
+    await sleep(260);
+    clearUI(); setDim(false);
+    await playing;
+    await feedback(i, letter, ok);
+    clearUI();
+    if (ok) return;
+    off.add(letter);
+    state.mistakes++;
+    showBackdrop();                              // back to the scene before the decision
+  }
+}
+
+async function run() {
+  const state = { mistakes: 0 };
+  clearUI(); setDim(false);
+  HUD.count(SITS.length, false);
+  HUD.show(true);
+  let el = await V.play(INTRO);
+  snap(el);
+  await mascotIntro();
+  clearUI();
+  showBackdrop();
+  for (let i = 0; i < SITS.length; i++) {
+    if (i > 0) {
+      const p = V.play(SITS[i].lead);
+      setDim(false);
+      el = await p;
+      snap(el);
+      showBackdrop();
+    }
+    await situation(i, state);
+    HUD.count(SITS.length - i - 1);
+  }
+  const p = V.play(OUTRO);
+  setDim(false);
+  await p;
+  HUD.show(false);
+  await result(state.mistakes);
+  clearUI();
+  const f = $('#fader');
+  f.classList.add('on');
+  await sleep(420);
+  setDim(false);
+  backdrop.classList.remove('on');
+  f.classList.remove('on');
+  return run();
+}
+
+(async () => {
+  HUD.build();
+  const q = new URLSearchParams(location.search);
+  if (q.get('dev') === 'result') { SFX.init(); await result(+q.get('m') || 0); }   // quick preview of the result screen
+  await startScreen();
+  clearUI();
+  run();
+})();
+
+})();

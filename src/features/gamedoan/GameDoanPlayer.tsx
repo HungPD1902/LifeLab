@@ -6,7 +6,7 @@ import { go } from '../../navigation';
 import GameDoanEmbed from './GameDoanEmbed';
 import { games, type GameNumber } from './screens';
 
-// Hosts one of the two HTML games inside the LifeLab lesson flow.
+// Hosts one of the three HTML games inside the LifeLab lesson flow.
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
   const [active, setActive] = useState(true);

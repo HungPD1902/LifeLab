@@ -1,7 +1,7 @@
 // One finished game run, shown on the "Kết quả" screen. Every finished run (win or loss)
 // opens that screen; the run travels as a JSON route param.
 export type GameRun = {
-  game: 1 | 2;
+  game: 1 | 2 | 3;
   won: boolean;
   /** Score out of 100. */
   score: number;
@@ -19,7 +19,7 @@ const clock = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 /** Builds the run from a `lifelab:game:result` message; `best` is the best score before it. */
-export function makeRun(game: 1 | 2, data: Payload, seconds: number, best: number): GameRun {
+export function makeRun(game: 1 | 2 | 3, data: Payload, seconds: number, best: number): GameRun {
   const won = Boolean(data.won);
   const time = clock(Math.max(0, Math.round(num(data, 'elapsed') ?? seconds)));
   if (game === 1) {
@@ -36,6 +36,23 @@ export function makeRun(game: 1 | 2, data: Payload, seconds: number, best: numbe
       stats: [
         [`${found}/${total}`, 'Nguy cơ tìm thấy'],
         [String(mistakes), 'Lần chạm nhầm'],
+        [time, 'Thời gian'],
+      ],
+    };
+  }
+  if (game === 3) {
+    // Same as the game's own "Chỉ số an toàn": 100, −10 per wrong choice.
+    const mistakes = num(data, 'mistakes') ?? 0;
+    const total = num(data, 'total') ?? 5;
+    const score = Math.max(0, 100 - mistakes * 10);
+    return {
+      game,
+      won,
+      score,
+      best: Math.max(best, score),
+      stats: [
+        [`${total}/${total}`, 'Tình huống'],
+        [String(mistakes), 'Lần chọn sai'],
         [time, 'Thời gian'],
       ],
     };
@@ -60,7 +77,7 @@ export function parseRun(value: string | undefined): GameRun | null {
   if (!value) return null;
   try {
     const run = JSON.parse(value) as GameRun;
-    return run.game === 1 || run.game === 2 ? run : null;
+    return run.game === 1 || run.game === 2 || run.game === 3 ? run : null;
   } catch {
     return null;
   }
@@ -80,5 +97,13 @@ export const runTexts = {
       'Lựa chọn hành động an toàn trong tình huống cháy.',
     ],
     review: 'Bạn có thể xem lại các tình huống chưa chọn đúng.',
+  },
+  3: {
+    lesson: 'Bài 3: Xử lý tình huống',
+    learned: [
+      'Giữ cửa đóng, chặn khe cửa bằng khăn ẩm khi ngoài có khói.',
+      'Gọi 114, báo rõ địa chỉ và cúi thấp người khi di chuyển.',
+    ],
+    review: 'Bạn có thể chơi lại để chọn đúng ngay từ lần đầu.',
   },
 } as const;

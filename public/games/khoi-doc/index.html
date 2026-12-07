@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#071426">
+<title>Thoát hiểm khỏi khói độc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="game/style.css?v=11">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="media">
+      <video id="vA" playsinline webkit-playsinline preload="auto"></video>
+      <video id="vB" playsinline webkit-playsinline preload="auto"></video>
+      <canvas id="backdrop" width="1688" height="780"></canvas>
+    </div>
+    <video id="vMh" class="mvsrc" playsinline webkit-playsinline preload="auto" src="game/assets/video/mascot_happy.mp4"></video>
+    <video id="vMs" class="mvsrc" playsinline webkit-playsinline preload="auto" src="game/assets/video/mascot_sad.mp4"></video>
+    <div id="dim"></div>
+    <div id="ui"></div>
+    <canvas id="fx" width="1688" height="780"></canvas>
+    <div id="hud" aria-label="HUD"></div>
+    <div id="pause" hidden></div>
+    <button id="skip" type="button" aria-label="Bỏ qua đoạn phim">Bỏ qua
+      <svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM15 5h3v14h-3z" fill="currentColor"/></svg>
+    </button>
+    <div id="tapplay" hidden><button type="button" aria-label="Phát">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+    <div id="fader"></div>
+  </div>
+</div>
+<div id="rotate">
+  <div class="phone"><i></i></div>
+  <p>Xoay ngang điện thoại để chơi nhé!</p>
+</div>
+<script src="game/assets/data.js?v=11"></script>
+<script src="game/main.js?v=11"></script>
+</body>
+</html>
