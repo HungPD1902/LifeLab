@@ -8,9 +8,9 @@ export default function GameDoanGallery() {
   return (
     <DesignProvider screen="skills">
       <Screen title="Game An toàn khi có cháy" onBack={() => back('skills')}>
-        <T muted>Ba game nối tiếp trong kỹ năng An toàn khi có cháy.</T>
+        <T muted>Bốn game nối tiếp trong kỹ năng An toàn khi có cháy.</T>
         <Gap />
-        {([1, 2, 3] as const).map((n) => (
+        {([1, 2, 3, 4] as const).map((n) => (
           <Card
             key={n}
             label={`Game ${n} · ${games[n].title}`}

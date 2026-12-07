@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react';
 import { makeRun } from './result';
 
 type Props = {
-  /** Folder under public/games: "gamedoan" (game 1), "escape" (game 2) or "khoi-doc" (game 3). */
+  /** Folder under public/games: "gamedoan" (game 1), "escape" (game 2), "khoi-doc" (game 3) or "kiem-tra" (game 4). */
   game: string;
-  /** Game number: 1 (gamedoan), 2 (escape) or 3 (khoi-doc). */
-  number: 1 | 2 | 3;
+  /** Game number: 1 (gamedoan), 2 (escape), 3 (khoi-doc) or 4 (kiem-tra). */
+  number: 1 | 2 | 3 | 4;
   title: string;
   onContinue: () => Promise<void>;
   /** Called after every finished run with the run as JSON (see result.ts). */

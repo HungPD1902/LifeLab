@@ -1,7 +1,7 @@
 // One finished game run, shown on the "Kết quả" screen. Every finished run (win or loss)
 // opens that screen; the run travels as a JSON route param.
 export type GameRun = {
-  game: 1 | 2 | 3;
+  game: 1 | 2 | 3 | 4;
   won: boolean;
   /** Score out of 100. */
   score: number;
@@ -19,7 +19,7 @@ const clock = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 /** Builds the run from a `lifelab:game:result` message; `best` is the best score before it. */
-export function makeRun(game: 1 | 2 | 3, data: Payload, seconds: number, best: number): GameRun {
+export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, best: number): GameRun {
   const won = Boolean(data.won);
   const time = clock(Math.max(0, Math.round(num(data, 'elapsed') ?? seconds)));
   if (game === 1) {
@@ -36,6 +36,23 @@ export function makeRun(game: 1 | 2 | 3, data: Payload, seconds: number, best: n
       stats: [
         [`${found}/${total}`, 'Nguy cơ tìm thấy'],
         [String(mistakes), 'Lần chạm nhầm'],
+        [time, 'Thời gian'],
+      ],
+    };
+  }
+  if (game === 4) {
+    // Same as the quiz's own score: 10 points per correct answer.
+    const total = num(data, 'total') ?? 10;
+    const correct = num(data, 'correct') ?? 0;
+    const score = Math.round((correct / Math.max(1, total)) * 100);
+    return {
+      game,
+      won,
+      score,
+      best: Math.max(best, score),
+      stats: [
+        [`${correct}/${total}`, 'Câu đúng'],
+        [String(total - correct), 'Câu chưa đúng'],
         [time, 'Thời gian'],
       ],
     };
@@ -77,7 +94,7 @@ export function parseRun(value: string | undefined): GameRun | null {
   if (!value) return null;
   try {
     const run = JSON.parse(value) as GameRun;
-    return run.game === 1 || run.game === 2 || run.game === 3 ? run : null;
+    return [1, 2, 3, 4].includes(run.game) ? run : null;
   } catch {
     return null;
   }
@@ -105,5 +122,13 @@ export const runTexts = {
       'Gọi 114, báo rõ địa chỉ và cúi thấp người khi di chuyển.',
     ],
     review: 'Bạn có thể chơi lại để chọn đúng ngay từ lần đầu.',
+  },
+  4: {
+    lesson: 'Bài 4: Kiểm tra kiến thức',
+    learned: [
+      'Nhận diện nguy cơ gây cháy, chọn đường thoát hiểm và gọi 114 đúng cách.',
+      'Xử lý an toàn khi có khói trong căn hộ.',
+    ],
+    review: 'Bạn có thể chơi lại để xem lại các câu chưa đúng.',
   },
 } as const;

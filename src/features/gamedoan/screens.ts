@@ -1,4 +1,4 @@
-// The three HTML games of the "An toàn khi có cháy" course, played in lesson order.
+// The four HTML games of the "An toàn khi có cháy" course, played in lesson order.
 export const games = {
   1: {
     folder: 'gamedoan',
@@ -29,6 +29,16 @@ export const games = {
     frameTitle: 'Game 3 · Thoát hiểm khỏi khói độc',
     description: 'Năm tình huống có khói trong chung cư: chọn cách xử lý an toàn cùng Reddy.',
     background: '#050c18',
+  },
+  4: {
+    folder: 'kiem-tra',
+    route: '/game-4',
+    lesson: '/lesson-4',
+    next: '/skill-detail',
+    title: 'Kiểm tra kiến thức',
+    frameTitle: 'Game 4 · Kiểm tra kiến thức',
+    description: 'Mười câu hỏi ôn lại cả ba bài: nguy cơ cháy, thoát hiểm và xử lý khói.',
+    background: '#EAF2FF',
   },
 } as const;
 

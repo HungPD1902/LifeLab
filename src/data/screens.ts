@@ -35,6 +35,7 @@ export const screenMeta = {
   game: { title: 'Game 1 — Truy tìm nguy cơ cháy', node: '', group: 'skills' },
   'game-2': { title: 'Game 2 — Giải cứu thoát hiểm', node: '', group: 'skills' },
   'game-3': { title: 'Game 3 — Thoát hiểm khỏi khói độc', node: '', group: 'skills' },
+  'game-4': { title: 'Game 4 — Kiểm tra kiến thức', node: '', group: 'skills' },
   'lesson-4': { title: 'bài 4', node: '315:1446', group: 'skills' },
   result: { title: 'Kết quả', node: '317:1988', group: 'skills' },
   classes: { title: 'Chưa có lớp', node: '287:7204', group: 'classes' },

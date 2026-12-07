@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#EAF2FF">
+<title>Bài 4: Kiểm tra kiến thức</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 1. GIỚI THIỆU (Figma: Bài 4 – node 511:8023) ============ -->
+  <section id="scr-intro" class="screen active b4">
+    <header class="b4-head">
+      <button class="b4-back" data-act="exit" aria-label="Quay lại"><img src="img/ic_left.svg" alt=""></button>
+      <h1>Bài 4: Kiểm tra kiến thức</h1>
+      <span class="b4-back" aria-hidden="true"></span>
+    </header>
+    <div class="b4-body">
+      <img class="b4-hero" src="img/intro_hero.webp" alt="Các bạn mascot cùng đọc sách">
+      <div class="b4-block">
+        <h2>Mục tiêu</h2>
+        <p class="b4-desc">Kiểm tra và củng cố kiến thức về cách nhận biết nguy cơ và xử lý khi xảy ra cháy.</p>
+      </div>
+      <div class="b4-block b4-info">
+        <h2>Thông tin trò chơi</h2>
+        <div class="b4-strip">
+          <div class="b4-cell">
+            <div class="b4-val"><img src="img/ic_clock.svg" alt=""><b>5</b><span>phút</span></div>
+            <small>Thời gian</small>
+          </div>
+          <i class="b4-div"></i>
+          <div class="b4-cell">
+            <div class="b4-val"><img src="img/ic_quiz.svg" alt=""><b>10</b><span>câu</span></div>
+            <small>Số câu</small>
+          </div>
+          <i class="b4-div"></i>
+          <div class="b4-cell">
+            <div class="b4-val"><b>20</b><span>mảnh</span></div>
+            <small>Phần thưởng</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="b4-foot">
+      <button class="b4-btn" data-act="start">Kiểm tra</button>
+    </footer>
+  </section>
+
+  <!-- ============ 2. CÂU HỎI (Figma: Game 4 · Câu hỏi) ============ -->
+  <section id="scr-quiz" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-act="pause" aria-label="Tạm dừng"><img src="img/ic_left.svg" alt=""></button>
+      <h1>Bài 4: Kiểm tra kiến thức</h1>
+      <button class="icon-btn" data-act="pause" aria-label="Cài đặt"><img src="img/ic_setting.svg" alt=""></button>
+    </header>
+
+    <div class="hud">
+      <div class="stat"><b><img class="ico" src="img/hud_check.svg" alt=""><span><span id="hud-correct">0</span>/10</span></b><span>Câu đúng</span></div>
+      <div class="stat"><b><img class="ico" src="img/hud_clock.svg" alt=""><span id="hud-time">00:00</span></b><span>Thời gian</span></div>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="scroll quiz-body">
+      <div class="ask" id="qcard">
+        <img class="ask-mascot" src="img/mascot_new.png" alt="">
+        <canvas class="win-cv ask-win" id="ask-win" width="560" height="520" hidden></canvas>
+        <canvas class="win-cv ask-sad" id="ask-sad" width="440" height="432" hidden></canvas>
+        <div class="bubble"><p class="qtext" id="qtext"></p></div>
+      </div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <footer class="quiz-foot" id="qfoot">
+      <div class="fb" id="fb" hidden>
+        <h3 class="fb-title"><i class="fb-ico" id="fb-ico"></i><span id="fb-title"></span></h3>
+        <p class="fb-why" id="fb-why"></p>
+      </div>
+      <button class="btn check" id="btn-check" data-act="check" disabled>Kiểm tra</button>
+    </footer>
+  </section>
+
+  <!-- ============ 3. KẾT QUẢ (Figma: Kết quả) ============ -->
+  <section id="scr-result" class="screen">
+    <div class="scroll result">
+      <div class="res-hero">
+        <img class="res-mascot" id="res-mascot" src="img/mascot_new.png" alt="">
+        <canvas class="win-cv" id="res-win" width="560" height="520" hidden></canvas>
+      </div>
+      <p class="res-label" id="res-title">Điểm của bạn</p>
+      <div class="res-score" id="res-score">0</div>
+      <div class="stars" id="res-stars"></div>
+      <p class="res-badge" id="res-badge"></p>
+      <p class="res-best" id="res-best">🏆 Điểm tốt nhất: 0/100</p>
+      <p class="res-sub">Bạn đã hoàn thành Bài 4: Kiểm tra kiến thức</p>
+
+      <div class="res-stats">
+        <div><b id="rs-ok">0/10</b><span>Câu đúng</span></div>
+        <div><b id="rs-bad">0</b><span>Câu chưa đúng</span></div>
+        <div><b id="rs-time">00:00</b><span>Thời gian</span></div>
+      </div>
+
+      <h2 class="sec">Kết quả học tập</h2>
+      <div class="panel">
+        <div class="chk" id="lr-1"><i></i>Nhận diện nguy cơ gây cháy trong nhà</div>
+        <div class="chk" id="lr-2"><i></i>Chọn đường thoát hiểm và gọi 114 đúng cách</div>
+        <div class="chk" id="lr-3"><i></i>Xử lý an toàn khi có khói trong căn hộ</div>
+        <button class="review-link" data-act="review">
+          <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>
+          <span id="review-text">Xem lại các câu chưa đúng</span>
+        </button>
+      </div>
+
+      <h2 class="sec">Phần thưởng nhận được</h2>
+      <div class="rewards">
+        <div><i>⭐</i><b id="rw-star">+0 sao</b></div>
+        <div><i>🧩</i><b id="rw-exp">+0 mảnh</b></div>
+      </div>
+    </div>
+    <footer class="bottom">
+      <button class="btn primary" data-act="exit">Tiếp tục bài tiếp theo</button>
+      <button class="btn outline" data-act="restart">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>
+        Chơi lại để cải thiện điểm
+      </button>
+    </footer>
+  </section>
+
+  <!-- ============ POPUP TẠM DỪNG (Figma: Game/Pause popup) ============ -->
+  <div class="modal-wrap" id="pause" hidden>
+    <div class="modal">
+      <span class="chip">Tạm dừng</span>
+      <h3>Nghỉ một chút nhé!</h3>
+      <p>Tiến độ của bạn vẫn được giữ trong lượt chơi này.</p>
+      <label class="toggle"><input type="checkbox" id="sound-on" checked><span></span>Âm thanh</label>
+      <button class="btn primary" data-act="resume">Tiếp tục</button>
+      <button class="btn outline" data-act="restart">Chơi lại</button>
+      <button class="btn link" data-act="exit">Thoát trò chơi</button>
+    </div>
+  </div>
+
+  <!-- ============ XEM LẠI KIẾN THỨC ============ -->
+  <div class="modal-wrap" id="review" hidden>
+    <div class="modal tall">
+      <span class="chip">Xem lại kiến thức</span>
+      <h3 id="rv-title">Các câu chưa đúng</h3>
+      <div class="rv-list" id="rv-list"></div>
+      <button class="btn primary" data-act="close-review">Đã hiểu</button>
+    </div>
+  </div>
+
+  <canvas id="fx"></canvas>
+  <!-- Anim mascot chúc mừng (nền xám được xóa trên canvas) -->
+  <video id="vWin" src="video/mascot_win.mp4" muted playsinline webkit-playsinline preload="auto" hidden></video>
+  <video id="vSad" src="video/mascot_sad.mp4" muted playsinline webkit-playsinline preload="auto" hidden></video>
+</div>
+
+<script src="questions.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

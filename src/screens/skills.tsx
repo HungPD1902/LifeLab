@@ -29,7 +29,7 @@ import {
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
-import { games } from '../features/gamedoan/screens';
+import { games, type GameNumber } from '../features/gamedoan/screens';
 import { parseRun, runTexts } from '../features/gamedoan/result';
 
 export function LibraryScreen() {
@@ -449,7 +449,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         ? { icon: 'clock', value: '30', unit: 'lượt', label: 'Lượt đi' }
         : { icon: 'clock', value: '5', unit: 'phút', label: 'Thời gian' },
     step === 4
-      ? { icon: 'help-circle', value: '5-10', unit: 'câu', label: 'Số câu hỏi' }
+      ? { icon: 'help-circle', value: '10', unit: 'câu', label: 'Số câu hỏi' }
       : { label: 'Độ khó: Vừa' },
     { value: String([8, 12, 20, 15][step - 1]), unit: 'mảnh', label: 'Phần thưởng' },
   ];
@@ -462,11 +462,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       footer={
         <Button
           label={step === 4 ? 'Kiểm tra' : 'Bắt đầu chơi'}
-          onPress={() =>
-            step <= 3
-              ? router.push(games[step as 1 | 2 | 3].route)
-              : go('result', { title })
-          }
+          onPress={() => router.push(games[Math.min(4, Math.max(1, step)) as GameNumber].route)}
         />
       }
     >

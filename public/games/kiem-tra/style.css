@@ -1,0 +1,249 @@
+:root{
+  --blue:#4B86EA; --blue-d:#2D5FC0; --blue-l:#7FB2F2;
+  --navy:#0E2A66; --text:#33456E; --muted:#6B7CA3;
+  --line:#B9CDF5; --panel:#F3F7FF; --bg:#FFFFFF;
+  --ok:#2FB86A; --ok-l:#E3F8EC; --ok-d:#1E8A4D;
+  --bad:#EF5350; --bad-l:#FFE9E8; --bad-d:#C23431;
+  --gold:#FFC531;
+  --r:14px;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Quicksand",system-ui,sans-serif;color:var(--text);
+  background:linear-gradient(180deg,#DCE9FF,#EFE9FF);
+  display:flex;justify-content:center;overflow:hidden;
+  -webkit-user-select:none;user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+#app{
+  position:relative;width:100%;max-width:440px;height:100%;
+  background:var(--bg);overflow:hidden;
+  box-shadow:0 0 40px rgba(30,60,140,.15);
+}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding-top:var(--sat);opacity:0;visibility:hidden;transform:translateX(24px);
+  transition:opacity .3s,transform .3s,visibility 0s .3s}
+.screen.active{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
+.scroll{flex:1;overflow-y:auto;padding:4px 20px 16px}
+
+/* Header theo khung game trong Figma: cao 56, icon 28, viền dưới Primary/300 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;padding:0 20px;border-bottom:1px solid #ACDCFB}
+.topbar h1{flex:1;min-width:0;text-align:center;font:700 18px/26px "Quicksand",system-ui,sans-serif;color:#03355F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .icon-btn{width:28px;height:28px;border-radius:8px;flex:none}
+.topbar .icon-btn img{width:28px;height:28px;display:block}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--navy)}
+.icon-btn:active{background:var(--panel)}
+.icon-btn.ghost{visibility:hidden}
+
+.sec{font:700 18px/26px "Quicksand",system-ui,sans-serif;color:var(--navy);margin:18px 0 8px}
+.lead{font-size:15px;line-height:1.5}
+
+/* ---------- buttons ---------- */
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:54px;border-radius:var(--r);font:700 18px/24px "Quicksand",system-ui,sans-serif;
+  transition:transform .08s, box-shadow .08s}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
+.btn.outline{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:0 3px 0 var(--navy)}
+.btn.outline:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.btn.link{color:var(--blue-d);min-height:44px}
+.bottom{padding:12px 20px calc(16px + var(--sab));display:flex;flex-direction:column;gap:12px}
+
+
+/* ---------- quiz HUD ---------- */
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 0}
+/* Ô HUD theo Figma (Time.svg / Button.svg): nền #F5F8FF, viền 2px + gờ đáy #0F63A9 */
+.stat{height:60px;border-radius:20px;background:#F5F8FF;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-bottom:3px;
+  box-shadow:inset 0 0 0 2px #0F63A9,inset 0 -5px 0 #0F63A9}
+.stat b{display:flex;align-items:center;justify-content:center;gap:8px;
+  font:700 26px/1 "Baloo 2",sans-serif;color:#0843AB}
+.stat b>span{padding-top:3px}
+.stat>span{font:600 13px/18px "Quicksand",system-ui,sans-serif;color:#002B76}
+.ico{width:auto;height:26px;display:block}
+.stat.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.08)}}
+
+.dots{display:flex;gap:5px;padding:12px 16px 4px}
+.dots i{flex:1;height:8px;border-radius:8px;background:#E3EAF7;transition:background .3s}
+.dots i.cur{background:var(--blue-l);box-shadow:0 0 0 2px #CFE0FB}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--bad)}
+
+.quiz-body{padding:14px 10px 16px}
+
+/* Mascot + bóng thoại câu hỏi */
+.ask{display:flex;align-items:center;gap:12px;margin:8px 0 30px}
+.ask.enter .bubble{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.ask{--mw:90px}
+.ask-mascot{flex:none;width:var(--mw);align-self:flex-end;filter:drop-shadow(0 3px 3px rgba(0,0,0,.1))}
+.ask-mascot.happy{animation:jump .6s}.ask-mascot.sad{animation:shake .5s}
+.bubble{position:relative;flex:1;background:#fff;border:2px solid #E1E7F2;border-radius:16px;padding:14px 16px}
+.bubble::before,.bubble::after{content:"";position:absolute;top:50%;width:0;height:0;border-style:solid;transform:translateY(-50%)}
+.bubble::before{left:-12px;border-width:10px 12px 10px 0;border-color:transparent #E1E7F2 transparent transparent}
+.bubble::after{left:-8px;border-width:8px 10px 8px 0;border-color:transparent #fff transparent transparent}
+.qtext{margin:0;font:700 18px/26px "Quicksand",system-ui,sans-serif;color:var(--navy)}
+
+/* Thẻ đáp án */
+.answers{display:flex;flex-direction:column;gap:12px}
+.ask{padding:0 6px 0 16px}
+.ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  min-height:66px;padding:14px 18px;border-radius:16px;
+  background:#fff;border:2px solid #E1E7F2;box-shadow:0 3px 0 #E1E7F2;
+  font-size:16px;font-weight:600;color:#00304E;line-height:22px;
+  transition:transform .08s,box-shadow .08s,background .15s,border-color .15s,color .15s,opacity .2s}
+.ans .t{flex:1}
+.ans .m{flex:none;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:#fff;font-weight:700}
+@media (hover:hover){.ans:not(:disabled):not(.sel):hover{background:#F7F9FD}}
+.ans:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #E1E7F2}
+.ans:disabled{cursor:default}
+.ans.sel{background:#EAF3FF;border-color:#84B4F5;box-shadow:0 3px 0 #84B4F5;color:var(--blue-d)}
+
+.ans.ok{background:var(--ok-l);border-color:var(--ok);box-shadow:0 3px 0 var(--ok-d);color:var(--ok-d)}
+.ans.ok .m{display:grid;background:var(--ok)}
+.ans.bad{background:var(--bad-l);border-color:var(--bad);box-shadow:0 3px 0 var(--bad-d);color:var(--bad-d);animation:shake .45s}
+.ans.bad .m{display:grid;background:var(--bad)}
+.ans.dim{opacity:.4}
+
+/* Nút Kiểm tra */
+.quiz-foot{flex:none;padding:10px 10px calc(16px + var(--sab));border-top:2px solid #EEF2F8}
+.btn.check{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn.check:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
+.btn.check:disabled{background:#E5E9F0;color:#A9B3C4;box-shadow:0 4px 0 #D3D9E3;cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes jump{30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+
+/* ---------- modals (tạm dừng, xem lại) ---------- */
+.modal-wrap{position:absolute;inset:0;z-index:10;background:rgba(14,42,102,.5);
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.modal-wrap[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue-d);
+  background:#E3EEFF;padding:4px 10px;border-radius:8px}
+.modal h3{font:700 22px/30px "Quicksand",system-ui,sans-serif;color:var(--navy)}
+
+/* ---------- modals ---------- */
+.modal{width:100%;max-width:340px;background:var(--panel);border-radius:20px;padding:20px;
+  display:flex;flex-direction:column;gap:12px;animation:pop .25s}
+.modal h3{padding:0;margin:0}
+.modal p{font-size:15.5px;line-height:1.45;color:var(--muted)}
+.modal .chip{align-self:flex-start}
+.modal.tall{max-height:88%}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);cursor:pointer}
+.toggle input{display:none}
+.toggle span{width:44px;height:26px;border-radius:20px;background:#C9D5EC;position:relative;transition:.2s}
+.toggle span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked+span{background:var(--ok)}
+.toggle input:checked+span::after{left:21px}
+
+.rv-list{overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.rv{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.rv h4{font-size:15px;color:var(--navy);margin-bottom:6px;line-height:1.35}
+.rv p{font-size:14px;color:var(--text);line-height:1.4;margin-top:4px}
+.rv .y{color:var(--bad-d);font-weight:700}
+.rv .c{color:var(--ok-d);font-weight:700}
+
+/* ---------- result ---------- */
+.result{text-align:center;padding-top:18px}
+.res-mascot{width:110px;display:block;margin:0 auto;animation:float 2.6s ease-in-out infinite}
+.res-label{font:700 18px/24px "Quicksand",system-ui,sans-serif;color:var(--navy);margin-top:6px}
+.res-score{font:800 76px/1 "Baloo 2",sans-serif;color:var(--blue-d);margin-top:4px}
+.stars{display:flex;justify-content:center;gap:6px;margin-top:2px}
+.stars i{font-style:normal;font-size:34px;filter:grayscale(1) opacity(.3);transform:scale(.6);transition:all .35s cubic-bezier(.2,.9,.3,1.6)}
+.stars i.on{filter:none;transform:scale(1)}
+.res-badge{display:inline-block;margin-top:6px;font:700 14px/1 "Quicksand",system-ui,sans-serif;
+  padding:7px 14px;border-radius:20px;background:var(--ok-l);color:var(--ok-d)}
+.res-badge.low{background:var(--bad-l);color:var(--bad-d)}
+.res-best{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.res-sub{font-size:14.5px;margin-top:6px}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.res-stats div{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;gap:2px}
+.res-stats b{font:800 22px/1.1 "Baloo 2",sans-serif;color:var(--navy)}
+.res-stats span{font-size:13px}
+.result .sec{text-align:left}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;font-weight:700;padding:4px 0}
+.chk i{flex:none;width:20px;height:20px;border-radius:50%;margin-top:1px;background:#D5DEEF;position:relative}
+.chk.on i{background:var(--ok)}
+.chk.on i::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;font-style:normal}
+.chk:not(.on){color:var(--muted)}
+.review-link{display:flex;gap:8px;align-items:center;width:100%;margin-top:8px;padding-top:10px;
+  border-top:1.5px solid var(--line);font-size:14.5px;font-weight:700;color:var(--blue-d);text-align:left}
+.review-link svg{width:20px;height:20px;flex:none}
+.rewards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rewards div{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel)}
+.rewards i{font-style:normal;font-size:24px}
+.rewards b{font:800 17px/1 "Baloo 2",sans-serif;color:var(--navy)}
+
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+@media (max-height:700px){
+  .res-score{font-size:60px}.qtext{font-size:16.5px}.ans{min-height:52px;font-size:16px}.answers{gap:10px}.ask{--mw:68px}
+  }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 1. GIỚI THIỆU – theo Figma "Bài 4" ---------- */
+@keyframes float{50%{transform:translateY(-6px)}}
+.b4{font-family:"Quicksand",system-ui,sans-serif;color:#002B76;background:#fff}
+.b4 h1,.b4 h2{font-family:inherit;font-weight:700}
+.b4-head{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 20px;border-bottom:1px solid #A0C2FF}
+.b4-head h1{flex:1;font-size:16px;line-height:24px;color:#002B76}
+.b4-back{flex:none;width:28px;height:28px;display:grid;place-items:center}
+.b4-back img{width:28px;height:28px;display:block}
+.b4-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px}
+.b4-hero{flex:none;width:100%;max-width:342px;aspect-ratio:342/254;object-fit:contain;display:block}
+.b4-block{width:100%;display:flex;flex-direction:column;gap:4px}
+.b4-block h2{font-size:16px;line-height:24px;color:#002B76}
+.b4-desc{font-size:14px;line-height:20px;font-weight:500;color:#002B76}
+.b4-info{gap:8px}
+.b4-strip{display:flex;align-items:center;padding:12px 0;background:#F5F8FF;border:1px solid #A0C2FF;border-radius:10px}
+.b4-cell{flex:1 0 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.b4-val{height:22px;display:flex;align-items:center;gap:4px;color:#0843AB}
+.b4-val img{width:16px;height:16px;display:block}
+.b4-val b{font:600 15px/22px "Baloo 2",sans-serif}
+.b4-val span{font-size:14px;line-height:22px}
+.b4-cell small{font-size:10px;line-height:15px;color:rgba(0,43,118,.7)}
+.b4-div{flex:none;width:1px;height:30px;background:#A0C2FF}
+.b4-foot{flex:none;padding:0 20px calc(36px + var(--sab))}
+.b4-btn{width:100%;height:48px;border-radius:10px;background:#4784EA;color:#fff;
+  font:700 16px/24px "Quicksand",system-ui,sans-serif;box-shadow:inset 0 -3px 0 #0F63A9;transition:transform .08s,filter .15s}
+.b4-btn:active{transform:translateY(1px);filter:brightness(.95)}
+
+/* ---------- anim mascot chúc mừng ---------- */
+.win-cv{display:block}
+.win-cv[hidden]{display:none}
+.win-cv.raw{mix-blend-mode:multiply}   /* mở bằng file:// thì nền xám không xóa được */
+.res-hero{position:relative;height:170px;display:flex;justify-content:center;align-items:flex-end}
+.res-hero .res-mascot{width:120px;animation:none}
+.res-hero .win-cv{width:204px;height:190px;margin-bottom:-6px}
+.res-mascot[hidden]{display:none}
+
+/* ---------- thanh phản hồi ở đáy (thay popup giải thích) ---------- */
+.ask{position:relative}
+/* mascot trong video (lúc đứng yên) rộng 316px, chân ở y=568 → khớp với ảnh mascot tĩnh 90px */
+/* kích thước anim tính theo --mw để mascot trong video to bằng mascot tĩnh (đo theo bề ngang mũ) */
+.ask-win{position:absolute;left:calc(16px - var(--mw)*.438);bottom:calc(var(--mw)*-.138);width:calc(var(--mw)*1.7);height:calc(var(--mw)*1.583);pointer-events:none;z-index:2}
+.ask-sad{position:absolute;left:calc(16px - var(--mw)*.158);bottom:calc(var(--mw)*-.041);width:calc(var(--mw)*1.116);height:calc(var(--mw)*1.094);pointer-events:none;z-index:2}
+.ask.celebrate .ask-mascot{visibility:hidden}
+.quiz-foot{transition:background .2s,border-color .2s}
+.quiz-foot.good{background:var(--ok-l);border-top-color:#BDEBCF}
+.quiz-foot.wrong{background:var(--bad-l);border-top-color:#F8C9C7}
+.fb{padding:4px 4px 12px;animation:fbup .25s ease-out}
+.fb[hidden]{display:none}
+@keyframes fbup{from{opacity:0;transform:translateY(12px)}}
+.fb-title{display:flex;align-items:center;gap:10px;font:700 20px/28px "Quicksand",system-ui,sans-serif;margin-bottom:6px}
+.fb-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:16px;font-weight:700;color:#fff}
+.good .fb-title{color:var(--ok-d)} .good .fb-ico{background:var(--ok)}
+.wrong .fb-title{color:var(--bad-d)} .wrong .fb-ico{background:var(--bad)}
+.fb-answer:empty{display:none}
+.fb-why{font-size:15px;line-height:22px;font-weight:500;color:var(--text)}
+.quiz-foot.good .btn.check{background:var(--ok);box-shadow:0 4px 0 var(--ok-d)}
+.quiz-foot.wrong .btn.check{background:var(--bad);box-shadow:0 4px 0 var(--bad-d)}
