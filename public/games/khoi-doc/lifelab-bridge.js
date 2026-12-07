@@ -49,6 +49,14 @@
       animation:llFloat 2.6s ease-in-out infinite}
     #ll-rotate .hint{margin:0 0 24px;text-align:center;font-size:14px;line-height:21px;font-weight:500;
       color:#0075B5;animation:llBlink 1.6s ease-in-out infinite}
+    /* HUD ("HUD game 4"): back, counter and settings only, no title pill. The scene videos
+       take ever higher z-indexes (main.js), so after an answer they covered the HUD; it now
+       stays on top through the choices, the answer films and the feedback until the result
+       screen. The pause menu, the tap-to-play layer and the fader stay above it. */
+    #hud .h-title{display:none!important}
+    #hud{z-index:1000}
+    #pause,#tapplay{z-index:1001}
+    #fader{z-index:1002}
     @keyframes llFloat{50%{transform:translateY(-6px)}}
     @keyframes llBlink{50%{opacity:.45}}`;
   document.head.append(style);
