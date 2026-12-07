@@ -30,14 +30,15 @@ const wireframe = {
 };
 const design = {
   ink: colors.primary[900],
-  // Figma "Text/caption": Text/primary at 70% opacity (#002B76B2).
-  muted: 'rgba(0,43,118,0.7)',
+  // Figma "Text/caption": Text/primary at 70% opacity (#00304EB2).
+  muted: 'rgba(0,48,78,0.7)',
   line: colors.primary[100],
   light: colors.neutral[50],
   fill: colors.primary[100],
   white: colors.neutral[50],
-  accent: colors.primary[500],
-  strong: colors.primary[800],
+  accent: colors.primary[400],
+  // Selected chips and tabs: Primary/700 (#005890).
+  strong: colors.primary[700],
   primary: themeColors.primary,
   primaryHover: themeColors.primaryHover,
   primaryLight: themeColors.primaryLight,
@@ -65,16 +66,30 @@ export function useDesign() {
 export function usePalette() {
   return useDesign() ? design : wireframe;
 }
-// Figma uses Capriola for text and Baloo 2 for numbers (Design System text styles).
-// Capriola has a single weight (Regular), so Figma draws every Capriola style, from
-// Caption to Heading, with that one weight: only the size changes. The app does the same.
-// Capriola has no Vietnamese letters, so the bundled file is Capriola Regular with the
-// Vietnamese letters added (assets/fonts/OFL.txt). Its Latin letters are Capriola's own.
-export const designFont = 'LifeLabRounded-Regular';
-export function useDesignFont() {
+// Figma (Design System 2026-12) draws all text in Quicksand: Caption Light, Body Regular 400, Chip Medium 500,
+// Label SemiBold 600, Heading and Button Bold 700. Numbers stay in Baloo 2. Each weight is its
+// own bundled file (assets/fonts/quicksand, SIL OFL), picked by family name so phones never
+// synthesise a fake bold.
+export type FontWeight = 300 | 400 | 500 | 600 | 700;
+export const designFonts: Record<FontWeight, string> = {
+  300: 'Quicksand_300Light',
+  400: 'Quicksand_400Regular',
+  500: 'Quicksand_500Medium',
+  600: 'Quicksand_600SemiBold',
+  700: 'Quicksand_700Bold',
+};
+export const designFont = designFonts[400];
+/** Nearest bundled Quicksand weight for a style's fontWeight ('bold', '650', 700…). */
+export function fontWeightOf(value: unknown, fallback: FontWeight = 400): FontWeight {
+  const n = value === 'bold' ? 700 : value === 'normal' ? 400 : Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  // Figma's Note/Caption is Quicksand Light at weight 350.
+  return n >= 650 ? 700 : n >= 550 ? 600 : n >= 450 ? 500 : n >= 375 ? 400 : 300;
+}
+export function useDesignFont(weight: FontWeight = 400) {
   const design = useDesign();
   const ready = useContext(FontReadyContext);
-  return design && ready ? designFont : undefined;
+  return design && ready ? designFonts[weight] : undefined;
 }
 export function useNumberFont(weight: 400 | 500 | 600 | 700 = 400) {
   const design = useDesign();
@@ -92,5 +107,6 @@ export function useNumberFont(weight: 400 | 500 | 600 | 700 = 400) {
 export function useScreenFrame() {
   const screen = useContext(ScreenContext);
   const frame = screenFrames[screen as ScreenId] ?? {};
-  return { background: '#FFFFFF', headerLine: false, ...frame };
+  // Every 2026-12 UI frame sits on Bgr/surface (#F7FCFF) unless coverage.ts says otherwise.
+  return { background: '#F7FCFF', headerLine: false, ...frame };
 }

@@ -1,6 +1,24 @@
-import { createContext, PropsWithChildren, useContext, useState } from 'react';
+import { createContext, PropsWithChildren, useCallback, useContext, useState } from 'react';
 import { Task, tasks } from '../data/content';
 import { DEMO_ACCOUNT } from '../data/demo-account';
+
+// Lessons of "An toàn khi có cháy" unlock in order: winning game N finishes lesson N and opens
+// lesson N + 1. Kept in localStorage where there is one (web); on a phone it lasts the session.
+const LESSONS_KEY = 'lifelab.lessonsDone';
+const LESSON_COUNT = 4;
+function loadLessonsDone() {
+  try {
+    const saved = Number(globalThis.localStorage?.getItem(LESSONS_KEY));
+    return Math.min(LESSON_COUNT, Math.max(0, Math.floor(saved) || 0));
+  } catch {
+    return 0;
+  }
+}
+function saveLessonsDone(value: number) {
+  try {
+    globalThis.localStorage?.setItem(LESSONS_KEY, String(value));
+  } catch {}
+}
 
 type ClassData = { name: string; description: string; role: 'owner' | 'member' };
 type DemoState = {
@@ -23,6 +41,10 @@ type DemoState = {
   setNotifications: (value: boolean) => void;
   pendingMembers: string[];
   setPendingMembers: (value: string[]) => void;
+  /** How many lessons are finished (0–4); lesson `lessonsDone + 1` is the one to play next. */
+  lessonsDone: number;
+  /** Marks lesson `lesson` finished (never lowers the progress). */
+  completeLesson: (lesson: number) => void;
   reset: () => void;
 };
 const DemoContext = createContext<DemoState | null>(null);
@@ -54,6 +76,14 @@ export function DemoProvider({ children }: PropsWithChildren) {
     'Trần Gia Huy',
     'Lê Bảo Ngọc',
   ]);
+  const [lessonsDone, setLessonsDone] = useState(loadLessonsDone);
+  const completeLesson = useCallback((lesson: number) => {
+    setLessonsDone((done) => {
+      const next = Math.min(LESSON_COUNT, Math.max(done, lesson));
+      if (next !== done) saveLessonsDone(next);
+      return next;
+    });
+  }, []);
   const reset = () => {
     setName(DEMO_ACCOUNT.name);
     setEmail(DEMO_ACCOUNT.email);
@@ -64,6 +94,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setEquipped('Ba lô cắm trại');
     setNotifications(true);
     setPendingMembers(['Nguyễn Minh Anh', 'Trần Gia Huy', 'Lê Bảo Ngọc']);
+    setLessonsDone(0);
+    saveLessonsDone(0);
   };
   return (
     <DemoContext.Provider
@@ -87,6 +119,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
         setNotifications,
         pendingMembers,
         setPendingMembers,
+        lessonsDone,
+        completeLesson,
         reset,
       }}
     >

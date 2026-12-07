@@ -4,7 +4,7 @@ import { categories, tasks } from '../data/content';
 import { go } from '../navigation';
 import { useDesign, usePalette } from '../design-system/theme';
 import { colors, figma, radius, themeColors } from '../design-system/tokens';
-import { Badge, Button, C, Card, Gap, Icon, Progress, Row, S, T } from './ui';
+import { Avatar, Badge, Button, C, Card, Gap, Icon, Progress, Row, S, T } from './ui';
 
 // Figma skill groups, in the order and colours of the Home/Library grids.
 export const skillGroups = [
@@ -151,11 +151,6 @@ export function TaskCard({
   if (!design) return <WireframeTaskCard task={task} compact={compact} onPress={onPress} />;
   const open = onPress ?? (() => go('skill-detail', { title: task.title }));
   const group = skillGroups.find((g) => g.name === task.category);
-  const status = done
-    ? { text: 'Hoàn thành', color: figma.green[400] }
-    : inProgress
-      ? { text: 'Đang học', color: colors.primary[700] }
-      : { text: 'Chưa học', color: colors.neutral[500] };
   const action = done ? 'Xem lại' : inProgress ? 'Tiếp tục' : 'Bắt đầu';
   const label = progressLabel ?? (suggestion ? 'title' : 'lessons');
 
@@ -172,36 +167,21 @@ export function TaskCard({
           paddingVertical: 12,
           paddingHorizontal: 20,
           gap: 8,
+          // Figma Card_task (2026-12): white r16, 1px Border/Light, "card" shadow.
           backgroundColor: '#fff',
           borderWidth: 1,
-          borderColor: colors.primary[300],
+          borderColor: colors.primary[200],
           ...figma.cardShadow,
         },
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
       ]}
     >
-      <Row between style={{ height: 20 }}>
+      <Row style={{ height: 20 }}>
         <Badge>{task.category === 'Sức khỏe' ? 'Sức khoẻ' : task.category}</Badge>
-        {!compact && (
-          <Row style={{ gap: 2 }}>
-            {done ? (
-              <Icon name="check" size={12} color={status.color} />
-            ) : (
-              <View style={{ width: 12, alignItems: 'center' }}>
-                <View
-                  style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: status.color }}
-                />
-              </View>
-            )}
-            <T size={10} style={{ color: status.color, lineHeight: 16 }}>
-              {status.text}
-            </T>
-          </Row>
-        )}
       </Row>
       <Row style={{ gap: inProgress && !compact ? 16 : 8, alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <T size={14} style={{ fontWeight: '500', lineHeight: 22 }}>
+          <T size={14} style={{ fontWeight: '600', lineHeight: 22 }}>
             {task.title}
           </T>
           {inProgress && !compact && !suggestion && (
@@ -215,11 +195,8 @@ export function TaskCard({
                       <T size={10}>Tiến độ</T>
                     ) : (
                       <>
-                        <T num size={11} style={{ lineHeight: 16, letterSpacing: 0.33 }}>
-                          2/4
-                        </T>
                         <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-                          bài đã học
+                          {Math.round(task.progress / 25)}/4 bài đã học
                         </T>
                       </>
                     )}
@@ -237,17 +214,14 @@ export function TaskCard({
           />
         )}
       </Row>
-      <Row between style={{ minHeight: 32, flexDirection: suggestion ? 'row-reverse' : 'row' }}>
-        {suggestion ? (
+      <Row between style={{ minHeight: 32 }}>
+        {suggestion || done ? (
           <View style={{ flex: 1 }} />
         ) : (
           <Row style={{ gap: 4 }}>
             <Icon name="calendar" size={16} color={colors.primary[900]} />
             <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-              {done ? 'Hoàn thành:' : 'Hạn:'}
-            </T>
-            <T num size={11} style={{ letterSpacing: 0.33 }}>
-              {task.due}
+              Hạn: {task.due}
             </T>
           </Row>
         )}
@@ -258,16 +232,17 @@ export function TaskCard({
             borderRadius: radius.buttonSmall,
             alignItems: 'center',
             justifyContent: 'center',
+            // Figma Button 32: Primary (#20B3F3, 0 -3 #0075B5) or Secondary ("button 2" outline).
             backgroundColor: inProgress ? colors.primary[400] : '#fff',
             borderWidth: inProgress ? 0 : 1,
-            borderColor: colors.primary[700],
+            borderColor: colors.primary[600],
             borderBottomWidth: 3,
-            borderBottomColor: inProgress ? colors.primary[800] : colors.primary[700],
+            borderBottomColor: colors.primary[600],
           }}
         >
           <T
             size={12}
-            style={{ color: inProgress ? '#fff' : colors.primary[700], fontWeight: '500' }}
+            style={{ color: inProgress ? '#fff' : colors.primary[600], fontWeight: '700' }}
           >
             {action}
           </T>
@@ -353,7 +328,7 @@ export function SkillCard({
   description?: string;
   progress?: number;
   onPress: () => void;
-  /** Skill list variant: #FFFFFF fill, 1px #A0C2FF outline and a status chip. */
+  /** Skill list variant: #FFFFFF fill, 1px #96DFFF outline and a status chip. */
   outlined?: boolean;
 }) {
   const design = useDesign();
@@ -376,33 +351,26 @@ export function SkillCard({
           },
           outlined
             ? [
-                // Skill-list Card_Skill: white, 1px #A0C2FF, 12/8 padding, card shadow.
-                figma.cardShadow,
-                {
-                  backgroundColor: '#fff',
-                  borderWidth: 1,
-                  borderColor: colors.primary[300],
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                },
+                // Skill-list Card_Skill (2026-12): white, no outline, 12/8 padding, "card 2" shadow.
+                figma.card2Shadow,
+                { backgroundColor: '#fff', paddingVertical: 8, paddingHorizontal: 12 },
               ]
             : figma.cardShadow,
           pressed && { opacity: 0.85 },
         ]}
       >
         <View style={{ flex: 1, gap: outlined ? 4 : 12 }}>
-          <T size={outlined ? 14 : 16} numberOfLines={outlined ? 1 : undefined}>
+          <T
+            size={outlined ? 14 : 16}
+            numberOfLines={outlined ? 1 : undefined}
+            style={outlined ? { fontWeight: '600', lineHeight: 22 } : undefined}
+          >
             {title}
           </T>
           <Row between style={{ gap: 16 }}>
             <View style={outlined ? { flex: 1 } : { width: 150 }}>
               <Progress value={progress} showValue />
             </View>
-            {outlined && (
-              <Badge tone={progress === 100 ? 'green' : progress ? 'default' : 'disable'}>
-                {progress === 100 ? 'Hoàn thành' : progress ? 'Đang học' : 'Chưa học'}
-              </Badge>
-            )}
           </Row>
         </View>
         <Icon name="chevron-right" size={20} />
@@ -417,13 +385,13 @@ export function SkillCard({
             {description}
           </T>
         </View>
-        <Icon name="chevron-right" size={16} color={colors.primary[600]} />
+        <Icon name="chevron-right" size={16} color={colors.primary[500]} />
       </Row>
       <Row style={{ gap: 10 }}>
         <View style={{ width: 90 }}>
           <Progress value={progress} height={4} />
         </View>
-        <T size={10} style={{ color: colors.primary[800] }}>
+        <T size={10} style={{ color: colors.primary[600] }}>
           {progress}%
         </T>
         <Badge>{progress === 100 ? 'Hoàn thành' : progress ? 'Đang học' : 'Chưa học'}</Badge>
@@ -440,7 +408,7 @@ export function ClassCard({
   role?: 'owner' | 'member';
   onPress?: () => void;
 }) {
-  // Figma Card_class: #FFFFFF, 1px #A0C2FF, radius 10, padding 8, 72px image, 16px title.
+  // Figma Card_class: #FFFFFF, 1px #96DFFF, radius 10, padding 8, 72px image, 16px title.
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -453,7 +421,7 @@ export function ClassCard({
         padding: 8,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: colors.primary[300],
+        borderColor: colors.primary[200],
         backgroundColor: colors.neutral[50],
       }}
     >
@@ -488,7 +456,7 @@ export function ClassCard({
           </Badge>
         </Row>
       </View>
-      {onPress && <Icon name="chevron-right" color={colors.primary[600]} size={24} />}
+      {onPress && <Icon name="chevron-right" color={colors.primary[500]} size={24} />}
     </Pressable>
   );
 }
@@ -518,14 +486,12 @@ export function MemberRow({
         flexDirection: 'row',
         alignItems: 'center',
         borderBottomWidth: 1,
-        borderBottomColor: colors.primary[300],
+        borderBottomColor: colors.primary[200],
       }}
     >
-      <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
-      />
+      <Avatar size={40} />
       <View style={{ flex: 1 }}>
-        <T bold size={14} style={{ lineHeight: 22 }}>
+        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
           {name}
         </T>
         <T size={12} style={{ color: figma.muted }}>
@@ -537,7 +503,7 @@ export function MemberRow({
           <View style={{ flex: 1 }}>
             <Progress value={progress} height={4} />
           </View>
-          <T num={600} size={14} style={{ color: colors.primary[800], lineHeight: 18 }}>
+          <T num={600} size={14} style={{ color: colors.primary[600], lineHeight: 18 }}>
             {progress}%
           </T>
         </Row>
@@ -562,17 +528,17 @@ export function SuggestionsList() {
           style={{
             backgroundColor: '#FFFFFF',
             borderWidth: 1.5,
-            borderColor: '#2763CA',
+            borderColor: '#20B3F3',
             borderRadius: 16,
             padding: 16,
             gap: 8,
           }}
         >
           <Row between style={{ alignItems: 'center' }}>
-            <T bold size={16} style={{ color: '#002B76' }}>
+            <T bold size={16} style={{ color: '#00304E' }}>
               {item.title}
             </T>
-            <Icon name="chevron-right" size={20} color="#2763CA" />
+            <Icon name="chevron-right" size={20} color="#20B3F3" />
           </Row>
           <Row style={{ alignItems: 'center', gap: 8, marginTop: 4 }}>
             <Badge>{item.category}</Badge>
@@ -587,35 +553,38 @@ export function SuggestionsList() {
 }
 export function RankingContent() {
   // Figma "Xếp hạng": podium on #FFFFFF, then Row_bxh rows; "Bạn" row highlighted.
+  // Figma Row_bxh: white r8 rows with the "card" shadow; the "Bạn" row is #D0F0FF, r12,
+  // 1px Border/Light and the "card 2" shadow, with a 36px avatar. Scores in Primary/800.
   const row = (rank: number, name: string, score: string, me = false) => (
     <Row
       key={name}
       style={[
-        { padding: 8, gap: 10, minHeight: 57 },
+        { gap: 8, marginBottom: 4 },
         me
           ? {
-              marginTop: 8,
+              marginTop: 4,
+              marginHorizontal: 4,
+              paddingVertical: 12,
+              paddingHorizontal: 16,
               borderRadius: 12,
               backgroundColor: colors.primary[100],
               borderWidth: 1,
-              borderBottomWidth: 3,
-              borderColor: colors.primary[700],
+              borderColor: colors.primary[200],
+              ...figma.card2Shadow,
             }
-          : { borderBottomWidth: 1, borderBottomColor: colors.primary[300] },
+          : { padding: 8, minHeight: 56, borderRadius: 8, backgroundColor: '#fff', ...figma.cardShadow },
       ]}
     >
-      <T num={600} size={15} center style={{ width: 22, lineHeight: 22 }}>
+      <T num={600} size={15} center style={{ width: me ? 20 : 22, lineHeight: 22 }}>
         {rank}
       </T>
-      <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
-      />
-      <View style={{ flex: 1 }}>
-        <T bold size={14} style={{ lineHeight: 22 }}>
+      {me && <Avatar size={36} />}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
           {name}
         </T>
         {me && (
-          <T size={10} style={{ color: figma.muted }}>
+          <T size={10} style={{ color: figma.muted, lineHeight: 15, fontWeight: '300' }}>
             Vị trí của bạn
           </T>
         )}
@@ -624,7 +593,7 @@ export function RankingContent() {
         <T num={600} size={15} style={{ color: colors.primary[800], lineHeight: 22 }}>
           {score}
         </T>
-        <T bold size={14} style={{ color: colors.primary[800], lineHeight: 22 }}>
+        <T size={14} style={{ color: colors.primary[800], lineHeight: 22, fontWeight: '600' }}>
           sao
         </T>
       </Row>
@@ -639,9 +608,8 @@ export function RankingContent() {
           paddingVertical: 20,
           paddingHorizontal: 16,
           marginHorizontal: -20,
-          backgroundColor: colors.neutral[50],
           borderBottomWidth: 1,
-          borderBottomColor: colors.primary[300],
+          borderBottomColor: colors.primary[200],
         }}
       >
         {(
@@ -656,16 +624,28 @@ export function RankingContent() {
           return (
             <View key={name} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
               <View style={{ width: size + 4, height: size + 4, alignItems: 'center' }}>
-                <View
-                  style={{
-                    width: size,
-                    height: size,
-                    borderRadius: size / 2,
-                    backgroundColor: first ? colors.primary[300] : colors.primary[100],
-                    borderWidth: 2,
-                    borderColor: first ? colors.primary[800] : '#80ADFF',
-                  }}
-                />
+                {first ? (
+                  <View
+                    style={{
+                      borderRadius: size / 2,
+                      borderWidth: 2,
+                      borderColor: colors.primary[800],
+                    }}
+                  >
+                    <Avatar size={size - 4} />
+                  </View>
+                ) : (
+                  <View
+                    style={{
+                      width: size,
+                      height: size,
+                      borderRadius: size / 2,
+                      backgroundColor: colors.primary[200],
+                      borderWidth: 2,
+                      borderColor: colors.primary[300],
+                    }}
+                  />
+                )}
                 <View
                   style={{
                     position: 'absolute',
@@ -684,12 +664,12 @@ export function RankingContent() {
                 </View>
               </View>
               <View style={{ alignItems: 'center', gap: 2 }}>
-                <T bold size={first ? 16 : 14}>
+                <T size={first ? 16 : 14} style={{ fontWeight: first ? '700' : '600' }}>
                   {name}
                 </T>
                 <T
                   size={10}
-                  style={{ color: colors.primary[700], fontWeight: '400', lineHeight: 16 }}
+                  style={{ color: colors.primary[600], fontWeight: '500', lineHeight: 16 }}
                 >
                   {score} sao
                 </T>
@@ -1123,8 +1103,10 @@ export function LessonItem({
 
   const isLocked = normalizedStatus === 'locked';
   const active = normalizedStatus === 'in_progress';
-  const ink = isLocked ? colors.neutral[500] : colors.primary[800];
-  // Figma "Lesson": 44 high, 8/12 padding, r8, 28px step marker with a Baloo number.
+  const ink = isLocked ? colors.neutral[500] : colors.primary[600];
+  // Figma "Lesson" (Done / Default / Lock): 8/12 padding, r8, 1px border, 24px step marker with
+  // a Baloo 15 number, Quicksand 16/24 title. Done: white on Border/Light with the "card" shadow;
+  // current: Primary/100 on Border/Medium; locked: Neutral/200 on Border/Disable, grey ink.
   return (
     <Pressable
       accessibilityRole="button"
@@ -1134,7 +1116,6 @@ export function LessonItem({
       onPress={onPress}
       style={({ pressed }) => [
         {
-          minHeight: 44,
           paddingVertical: 8,
           paddingHorizontal: 12,
           borderRadius: 8,
@@ -1145,18 +1126,30 @@ export function LessonItem({
           borderColor: isLocked
             ? colors.neutral[400]
             : active
-              ? colors.primary[800]
-              : colors.primary[300],
-          backgroundColor: isLocked ? '#fff' : active ? colors.primary[100] : colors.neutral[50],
+              ? colors.primary[600]
+              : colors.primary[200],
+          backgroundColor: isLocked
+            ? colors.neutral[200]
+            : active
+              ? colors.primary[100]
+              : colors.neutral[50],
         },
-        active && { borderWidth: 2, borderBottomWidth: 4 },
+        isLocked || active
+          ? {
+              shadowColor: '#00304E',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 4,
+              elevation: 1,
+            }
+          : figma.cardShadow,
         pressed && { opacity: 0.85 },
       ]}
     >
       <View
         style={{
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
           borderRadius: 999,
           borderWidth: 1.5,
           borderColor: ink,
@@ -1164,14 +1157,15 @@ export function LessonItem({
           justifyContent: 'center',
         }}
       >
-        <T num={500} size={17} style={{ color: ink, lineHeight: 24 }}>
+        <T num={600} size={15} style={{ color: ink, lineHeight: 22 }}>
           {index}
         </T>
       </View>
       <View style={{ flex: 1 }}>
         <T
-          size={14}
-          style={{ color: isLocked ? colors.neutral[500] : colors.primary[900], lineHeight: 22 }}
+          size={16}
+          numberOfLines={1}
+          style={{ color: isLocked ? colors.neutral[500] : colors.primary[900], lineHeight: 24 }}
         >
           {title}
         </T>
@@ -1184,7 +1178,7 @@ export function LessonItem({
       <Icon
         name={normalizedStatus === 'completed' ? 'check' : active ? 'play' : 'lock'}
         size={24}
-        color={isLocked ? colors.neutral[500] : colors.primary[700]}
+        color={isLocked ? colors.neutral[500] : colors.primary[600]}
       />
     </Pressable>
   );
@@ -1217,10 +1211,10 @@ export function ItemDetailCard({
         padding: 14,
         borderRadius: radius.card,
         borderWidth: 1.5,
-        borderColor: isEquipped ? colors.primary[700] : colors.primary[300],
+        borderColor: isEquipped ? colors.primary[400] : colors.primary[200],
         gap: 12,
         backgroundColor: '#FFFFFF',
-        shadowColor: '#0843AB',
+        shadowColor: '#0075B5',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 12,
@@ -1239,7 +1233,7 @@ export function ItemDetailCard({
         <Icon
           name="briefcase"
           size={44}
-          color={isUnlocked ? colors.primary[700] : colors.neutral[400]}
+          color={isUnlocked ? colors.primary[400] : colors.neutral[400]}
         />
       </View>
 
@@ -1259,7 +1253,7 @@ export function ItemDetailCard({
               backgroundColor: colors.primary[100],
             }}
           >
-            <T size={10} bold style={{ color: colors.primary[800] }}>
+            <T size={10} bold style={{ color: colors.primary[600] }}>
               {category}
             </T>
           </View>
@@ -1292,8 +1286,8 @@ export function MascotEvolutionRow({
     { stage: 2, shards: '50', note: 'Đã thu thập' },
     { stage: 3, shards: '100', note: 'Cần thêm 30 mảnh' },
   ];
-  // Figma final "Stage cards": default (white, Border/Light), focus (#DFEBFF, Border/Medium)
-  // and disabled (#F5F8FF, #909090) cards; 72px image, 14/22 title, chip, shards, caption.
+  // Figma final "Stage cards": default (white, Border/Light), focus (#D0F0FF, Border/Medium)
+  // and disabled (#F7FCFF, #909090) cards; 72px image, 14/22 title, chip, shards, caption.
   return (
     <Row style={{ gap: 8, alignItems: 'stretch' }}>
       {stages.map((st) => {
@@ -1313,7 +1307,7 @@ export function MascotEvolutionRow({
               borderRadius: 8,
               borderWidth: 1,
               alignItems: 'center',
-              borderColor: locked ? '#909090' : current ? colors.primary[700] : colors.primary[300],
+              borderColor: locked ? '#909090' : current ? colors.primary[400] : colors.primary[200],
               backgroundColor: locked ? colors.primary[50] : current ? colors.primary[100] : '#fff',
               ...figma.cardShadow,
             }}
@@ -1323,7 +1317,7 @@ export function MascotEvolutionRow({
                 width: '100%',
                 height: 72,
                 borderRadius: 6,
-                backgroundColor: locked ? '#D7D7D7' : colors.primary[300],
+                backgroundColor: locked ? '#D7D7D7' : colors.primary[200],
               }}
             />
             <View style={{ alignItems: 'center', gap: 4 }}>
@@ -1339,7 +1333,7 @@ export function MascotEvolutionRow({
                   backgroundColor: locked
                     ? '#D7D7D7'
                     : current
-                      ? colors.primary[700]
+                      ? colors.primary[400]
                       : colors.primary[100],
                 }}
               >
@@ -1347,7 +1341,7 @@ export function MascotEvolutionRow({
                   size={10}
                   style={{
                     lineHeight: 16,
-                    color: locked ? colors.neutral[500] : current ? '#fff' : colors.primary[700],
+                    color: locked ? colors.neutral[500] : current ? '#fff' : colors.primary[400],
                   }}
                 >
                   {current ? 'Hiện tại' : locked ? 'Chưa mở khoá' : 'Đã mở khoá'}

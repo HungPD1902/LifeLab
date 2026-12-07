@@ -67,19 +67,24 @@ export const uiSources: Partial<Record<ScreenId, string>> = {
 };
 
 // Frame settings read from each Figma UI frame: background, whether the Header has its
-// 1px #A0C2FF bottom line, and the top padding of the body under it.
-const line = { headerLine: true } as const;
+// 1px #96DFFF bottom line, and the top padding of the body under it.
+// The 2026-12 frames draw no line under the Header.
+const line = { headerLine: false } as const;
 export const screenFrames: Partial<
   Record<ScreenId, { background?: string; headerLine?: boolean; top?: number }>
 > = {
-  home: { background: '#F5F8FF', top: 8 },
-  // The updated Figma "Đăng nhập/Đăng ký" frames sit on Bgr/default (white).
-  login: { background: '#FFFFFF' },
-  'forgot-password': { background: '#F5F8FF' },
-  register: { background: '#FFFFFF' },
-  verify: { background: '#F5F8FF' },
-  'home-empty': { background: '#F5F8FF', top: 20 },
-  skills: { background: '#F5F8FF', top: 0 },
+  home: { background: '#F7FCFF', top: 8 },
+  // The 2026-12 "Đăng nhập/Đăng ký" frames sit on Bgr/surface like the rest.
+  splash: { background: '#FFFFFF' },
+  'onboarding-1': { background: '#FFFFFF' },
+  'onboarding-2': { background: '#FFFFFF' },
+  'onboarding-3': { background: '#FFFFFF' },
+  login: { background: '#F7FCFF' },
+  'forgot-password': { background: '#F7FCFF' },
+  register: { background: '#F7FCFF' },
+  verify: { background: '#F7FCFF' },
+  'home-empty': { background: '#F7FCFF', top: 20 },
+  skills: { background: '#F7FCFF', top: 0 },
   tasks: { ...line, top: 16 },
   suggestions: { ...line, top: 16 },
   'skill-search': { ...line, top: 16 },
@@ -109,10 +114,10 @@ export const screenFrames: Partial<
   mascot: { ...line, top: 16 },
   'mascot-detail': { ...line, top: 16 },
   'class-join': { ...line, top: 24 },
-  'class-code': { background: '#F5F8FF', top: 20 },
+  'class-code': { background: '#F7FCFF', top: 20 },
   'class-request': { ...line, top: 0 },
   'class-joined': { ...line, top: 16 },
-  'class-tasks-member': { background: '#FFFFFF' },
+  'class-tasks-member': { background: '#F7FCFF' },
   'class-progress': { ...line, top: 16 },
   'class-task-member': { ...line, top: 20 },
   'class-task-create': { ...line, top: 16 },

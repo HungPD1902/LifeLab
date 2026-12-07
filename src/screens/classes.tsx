@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
+  Avatar,
   Badge,
   chipTone,
   Button,
@@ -54,12 +55,12 @@ function ClassEmpty() {
               width: 208,
               height: 208,
               borderRadius: 51,
-              backgroundColor: colors.primary[300],
+              backgroundColor: colors.primary[200],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="users" size={72} color={colors.primary[800]} />
+            <Icon name="users" size={72} color={colors.primary[600]} />
           </View>
           <View style={{ gap: 4, paddingHorizontal: 13 }}>
             <T bold center size={14} style={{ lineHeight: 22 }}>
@@ -332,7 +333,7 @@ function JoinClass({ id }: { id: ScreenId }) {
           ) : undefined
         }
       >
-        {/* Figma "Nhập mã" (1002:5168): #002B76 outlined input, 8px above "Tìm lớp". */}
+        {/* Figma "Nhập mã" (1002:5168): #00304E outlined input, 8px above "Tìm lớp". */}
         <Field
           strong
           spacing={8}
@@ -391,7 +392,7 @@ function JoinClass({ id }: { id: ScreenId }) {
               backgroundColor: '#FFFFFF',
               alignItems: 'center',
               justifyContent: 'center',
-              shadowColor: '#03355F',
+              shadowColor: '#00304E',
               shadowOffset: { width: 0, height: 12 },
               shadowOpacity: 0.08,
               shadowRadius: 12,
@@ -408,7 +409,7 @@ function JoinClass({ id }: { id: ScreenId }) {
                 justifyContent: 'center',
               }}
             >
-              <Icon name="check" size={64} color={colors.primary[700]} />
+              <Icon name="check" size={64} color={colors.primary[400]} />
             </View>
           </View>
           <View style={{ gap: 4 }}>
@@ -428,7 +429,7 @@ function JoinClass({ id }: { id: ScreenId }) {
       onBack={() => back('class-code')}
       footer={
         <>
-          <View style={{ height: 1, backgroundColor: colors.primary[300], marginBottom: 6 }} />
+          <View style={{ height: 1, backgroundColor: colors.primary[200], marginBottom: 6 }} />
           <T center size={10} style={{ color: figma.muted }}>
             Bạn cần được quản trị viên chấp nhận trước khi trở thành thành viên.
           </T>
@@ -468,7 +469,7 @@ function JoinClass({ id }: { id: ScreenId }) {
           <Row key={label} style={{ gap: 8, paddingHorizontal: 8, minHeight: 40 }}>
             <Icon name={icon} size={20} color={colors.primary[900]} />
             <View style={{ flex: 1 }}>
-              <T size={12} style={{ color: colors.primary[700] }}>
+              <T size={12} style={{ color: colors.primary[600] }}>
                 {label}
               </T>
               <T bold size={14} style={{ lineHeight: 22 }}>
@@ -478,7 +479,7 @@ function JoinClass({ id }: { id: ScreenId }) {
           </Row>
         ))}
         <View style={{ gap: 4 }}>
-          <T size={12} style={{ color: colors.primary[700], lineHeight: 18 }}>
+          <T size={12} style={{ color: colors.primary[600], lineHeight: 18 }}>
             Mô tả
           </T>
           <T size={14} style={{ lineHeight: 21 }}>
@@ -490,7 +491,7 @@ function JoinClass({ id }: { id: ScreenId }) {
   );
 }
 // Figma "Keyboard" (1002:5174): rows 8 apart, keys 6 apart. Each key is white, r6,
-// 1px #2763CA outline with a 3px bottom edge; Baloo 2 digit 22/20 over Capriola 8/10 letters.
+// 1px #20B3F3 outline with a 3px bottom edge; Baloo 2 digit 22/20 over Capriola 8/10 letters.
 const keypadRows = [
   [
     ['1', ''],
@@ -533,7 +534,7 @@ function KeypadKey({
         borderRadius: 6,
         borderWidth: 1,
         borderBottomWidth: 3,
-        borderColor: colors.primary[700],
+        borderColor: colors.primary[600],
         backgroundColor: pressed ? colors.primary[100] : '#FFFFFF',
       })}
     >
@@ -594,14 +595,14 @@ function ClassCodeKeypad({
   );
 }
 
-// Figma class info boxes: #FFFFFF, 1px #A0C2FF, radius 8.
+// Figma class info boxes: #FFFFFF, 1px #96DFFF, radius 8.
 const box = {
   backgroundColor: colors.neutral[50],
   borderWidth: 1,
-  borderColor: colors.primary[300],
+  borderColor: colors.primary[200],
   borderRadius: 8,
 } as const;
-/** Figma "Tab": underline tabs, Medium 14/22, active #2763CA with a 1px bar. */
+/** Figma "Tab": underline tabs, Medium 14/22, active #20B3F3 with a 1px bar. */
 function ClassTabs({ active, member }: { active: string; member: boolean }) {
   const tabs: [string, ScreenId][] = [
     ['Tổng quan', member ? 'class-joined' : 'class-detail'],
@@ -632,13 +633,13 @@ function ClassTabs({ active, member }: { active: string; member: boolean }) {
             <T
               bold
               size={14}
-              style={{ lineHeight: 22, color: on ? colors.primary[700] : figma.muted }}
+              style={{ lineHeight: 22, color: on ? colors.primary[400] : figma.muted }}
             >
               {label}
             </T>
             {on && (
               <View
-                style={{ alignSelf: 'stretch', height: 1, backgroundColor: colors.primary[700] }}
+                style={{ alignSelf: 'stretch', height: 1, backgroundColor: colors.primary[400] }}
               />
             )}
           </Pressable>
@@ -650,11 +651,9 @@ function ClassTabs({ active, member }: { active: string; member: boolean }) {
 function ActivityRow({ text, time }: { text: string; time: string }) {
   return (
     <Row style={{ gap: 8 }}>
-      <View
-        style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[100] }}
-      />
+      <Avatar size={40} />
       <View style={{ flex: 1 }}>
-        <T bold size={14} style={{ lineHeight: 22 }}>
+        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
           {text}
         </T>
         <T size={12} style={{ color: figma.muted }}>
@@ -693,7 +692,7 @@ function ClassTaskRow({
         backgroundColor: colors.neutral[50],
         borderWidth: 1,
         borderBottomWidth: 3,
-        borderColor: colors.primary[800],
+        borderColor: colors.primary[600],
       }}
     >
       <View style={{ flex: 1, gap: 4 }}>
@@ -819,7 +818,7 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
             </View>
           </View>
           <View style={{ gap: 8 }}>
-            <T bold size={16} style={{ color: colors.primary[700] }}>
+            <T bold size={16} style={{ color: colors.primary[600] }}>
               Hoạt động gần đây
             </T>
             <ActivityRow text="Nguyễn Văn An hoàn thành nhiệm vụ" time="Hôm qua, 12:20" />
@@ -911,18 +910,11 @@ function MembersScreen({ id }: { id: ScreenId }) {
                     paddingVertical: 8,
                     gap: 8,
                     borderBottomWidth: 1,
-                    borderBottomColor: colors.primary[300],
+                    borderBottomColor: colors.primary[200],
                   }}
                 >
                   <Row style={{ gap: 8 }}>
-                    <View
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 20,
-                        backgroundColor: colors.primary[100],
-                      }}
-                    />
+                    <Avatar size={40} />
                     <View style={{ flex: 1 }}>
                       <T bold size={14} style={{ lineHeight: 22 }}>
                         {n}
@@ -1022,10 +1014,10 @@ function ProgressCard({
         {onDetail && (
           <Pressable accessibilityRole="button" onPress={onDetail} hitSlop={8}>
             <Row style={{ gap: 2 }}>
-              <T bold size={12} style={{ color: colors.primary[700] }}>
+              <T bold size={12} style={{ color: colors.primary[600] }}>
                 Chi tiết
               </T>
-              <Icon name="chevron-right" size={16} color={colors.primary[700]} />
+              <Icon name="chevron-right" size={16} color={colors.primary[600]} />
             </Row>
           </Pressable>
         )}
@@ -1043,7 +1035,7 @@ function ProgressCard({
         <Row between>
           {[
             ['5', 'Hoàn thành', figma.green[500]],
-            ['3', 'Đang học', colors.primary[700]],
+            ['3', 'Đang học', colors.primary[400]],
             ['2', 'Chưa học', colors.neutral[500]],
           ].map(([n, label, color], i) => (
             <Row key={label} style={{ gap: 2 }}>
@@ -1091,17 +1083,10 @@ function MemberDetail() {
             backgroundColor: colors.neutral[50],
             borderWidth: 2,
             borderBottomWidth: 4,
-            borderColor: colors.primary[800],
+            borderColor: colors.primary[600],
           }}
         >
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 28,
-              backgroundColor: colors.primary[100],
-            }}
-          />
+          <Avatar size={56} />
           <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
             <T bold size={18}>
               {name}
@@ -1131,7 +1116,7 @@ function MemberDetail() {
         </Row>
         <ProgressCard title="Tiến độ tổng" />
         <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[700] }}>
+          <T bold size={16} style={{ color: colors.primary[600] }}>
             Lịch sử nhiệm vụ
           </T>
           {history.map(([title, date, status], i) => (
@@ -1151,7 +1136,7 @@ function MemberDetail() {
                 paddingVertical: 4,
                 paddingHorizontal: 8,
                 borderBottomWidth: 1,
-                borderBottomColor: colors.primary[300],
+                borderBottomColor: colors.primary[200],
               }}
             >
               <View style={{ flex: 1 }}>
@@ -1196,7 +1181,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
           <ClassProgressSummary value={57} count="6/12" description="thành viên đã hoàn thành" />
           <StatsRow completed={6} inProgress={1} notStarted={5} />
           <View style={{ gap: 4 }}>
-            <T bold size={18} style={{ color: colors.primary[700] }}>
+            <T bold size={18} style={{ color: colors.primary[600] }}>
               Danh sách thành viên
             </T>
             {rows.map(([name, activity, status, value]) => (
@@ -1221,7 +1206,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                     <T
                       num={600}
                       size={15}
-                      style={{ color: colors.primary[700], width: 40, textAlign: 'right' }}
+                      style={{ color: colors.primary[600], width: 40, textAlign: 'right' }}
                     >
                       {value}%
                     </T>
@@ -1283,13 +1268,13 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                   'Học viên thực hành các bước xử lý tình huống khi có cháy xảy ra tại nhà hoặc trường học.'}
               </T>
             </View>
-            <View style={{ height: 1, backgroundColor: colors.primary[300], marginVertical: 12 }} />
+            <View style={{ height: 1, backgroundColor: colors.primary[200], marginVertical: 12 }} />
           </>
         ) : (
           <View style={{ gap: 8, alignItems: 'flex-start', marginBottom: 20 }}>
             <Badge>{task.category}</Badge>
             <View>
-              <T bold size={18} style={{ color: colors.primary[700] }}>
+              <T bold size={18} style={{ color: colors.primary[600] }}>
                 {task.title}
               </T>
               <Row style={{ gap: 4 }}>
@@ -1334,7 +1319,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                 ))}
               </View>
             </View>
-            <View style={{ height: 1, backgroundColor: colors.primary[300], marginVertical: 12 }} />
+            <View style={{ height: 1, backgroundColor: colors.primary[200], marginVertical: 12 }} />
             <View>
               <Progress value={20} label="Tiến độ lớp" />
             </View>
@@ -1449,7 +1434,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                   borderRadius: 16,
                   backgroundColor: '#FFFFFF',
                   borderWidth: 1,
-                  borderColor: colors.primary[300],
+                  borderColor: colors.primary[200],
                 },
                 figma.cardShadow,
               ]}
@@ -1475,7 +1460,7 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                       </Row>
                       <Progress value={t.progress} height={6} />
                     </View>
-                    <View style={{ height: 1, backgroundColor: colors.primary[300] }} />
+                    <View style={{ height: 1, backgroundColor: colors.primary[200] }} />
                   </View>
                 </View>
                 <Image
@@ -1648,7 +1633,7 @@ function ClassProgressSummary({
         borderRadius: 16,
         backgroundColor: colors.neutral[50],
         borderWidth: 1,
-        borderColor: colors.primary[300],
+        borderColor: colors.primary[200],
       }}
     >
       <View
@@ -1663,7 +1648,7 @@ function ClassProgressSummary({
               cy={60}
               r={54}
               fill="none"
-              stroke={colors.primary[100]}
+              stroke={colors.primary[200]}
               strokeWidth={10}
             />
             <Circle
@@ -1714,7 +1699,7 @@ function PersonalProgress() {
           ]}
         />
         <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[700] }}>
+          <T bold size={16} style={{ color: colors.primary[600] }}>
             Thành tích
           </T>
           {[
@@ -1727,7 +1712,7 @@ function PersonalProgress() {
           ))}
         </View>
         <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[700] }}>
+          <T bold size={16} style={{ color: colors.primary[600] }}>
             Lịch sử hoàn thành
           </T>
           {['Sơ cứu cơ bản', 'Lập kế hoạch chi tiêu', 'Kỹ năng giao tiếp nhóm'].map((t) => (
@@ -1739,12 +1724,17 @@ function PersonalProgress() {
                 paddingHorizontal: 16,
                 minHeight: 58,
                 borderBottomWidth: 1,
-                borderBottomColor: colors.primary[300],
+                borderBottomColor: colors.primary[200],
               }}
             >
-              <T bold size={14} style={{ lineHeight: 22 }}>
-                {t}
-              </T>
+              <View style={{ flex: 1, gap: 4 }}>
+                <T size={14} numberOfLines={1} style={{ lineHeight: 22, fontWeight: '600' }}>
+                  {t}
+                </T>
+                <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
+                  Hoàn thành:
+                </T>
+              </View>
               <Badge tone="green">Hoàn thành</Badge>
             </Row>
           ))}

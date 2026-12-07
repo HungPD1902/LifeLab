@@ -1,5 +1,5 @@
 // Icons exported from the Figma "Line" and "Filled" icon sets (Design System page).
-// #2763CA is replaced by currentColor so <FigmaIcon color> can tint them.
+// #20B3F3 is replaced by currentColor so <FigmaIcon color> can tint them.
 // Generated: do not edit by hand.
 export const figmaIcons: Record<string, string> = {
   "filled-task":

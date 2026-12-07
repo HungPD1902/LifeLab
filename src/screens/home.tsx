@@ -8,7 +8,6 @@ import {
   Button,
   Dialog,
   Icon,
-  Progress,
   Row,
   Screen,
   T,
@@ -20,60 +19,13 @@ import { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
 
-const mascots = [
-  { name: 'An toàn', image: skillGroups[0].mascot },
-  { name: 'Xã hội', image: skillGroups[3].mascot },
-  { name: 'Tự lập', image: skillGroups[1].mascot },
-  { name: 'Sức khoẻ', image: skillGroups[2].mascot },
-];
-
 // Figma final "Home - empty" skill_card tiles: label colours per group.
 const groupLabel = [figma.red[500], figma.yellow[500], colors.primary[700], figma.purple[500]];
 const groupTile = [figma.red[100], figma.yellow[100], '#E1EDFF', figma.purple[100]];
 
-const suggestionRows = [
-  { title: 'Nhận biết nguy cơ cháy', group: 'An toàn', time: '3 phút' },
-  { title: 'Sơ cứu vết trầy xước', group: 'Sức khoẻ', time: '5 phút' },
-  { title: 'Lắng nghe để hiểu bạn', group: 'Xã hội', time: '4 phút' },
-];
-
-function SectionHeading({
-  title,
-  action,
-  underline,
-  onPress,
-}: {
-  title: string;
-  action: string;
-  underline?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Row between>
-      <T bold size={18} style={{ lineHeight: 26 }}>
-        {title}
-      </T>
-      <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress}>
-        <T
-          size={12}
-          style={{
-            lineHeight: 18,
-            fontWeight: '300',
-            color: colors.primary[700],
-            textDecorationLine: underline ? 'underline' : 'none',
-          }}
-        >
-          {action}
-        </T>
-      </Pressable>
-    </Row>
-  );
-}
-
 export function HomeScreen({ empty = false }: { empty?: boolean }) {
   const { name } = useDemo();
-  const [mascot, setMascot] = useState(1);
-  // Figma final "Home" (1002:6377) and "Home - empty" (1002:6353).
+  // Figma final "Home" (1571:9772) and "Home - empty" (1002:6353).
   return (
     <Screen tabs="home">
       <View style={{ gap: 16 }}>
@@ -86,14 +38,12 @@ export function HomeScreen({ empty = false }: { empty?: boolean }) {
           >
             <Row style={{ gap: 8 }}>
               <Avatar size={40} />
-              <View style={{ flex: 1 }}>
-                <T bold size={16} style={{ lineHeight: 24 }}>
+              <Row style={{ flex: 1, gap: 4 }}>
+                <T bold size={18} numberOfLines={1} style={{ lineHeight: 26, flexShrink: 1 }}>
                   Xin chào {empty ? 'bạn' : name}
                 </T>
-                <T muted size={10} style={{ lineHeight: 16 }}>
-                  Sẵn sàng học kỹ năng mới?
-                </T>
-              </View>
+                <Icon name="down" size={16} color={colors.primary[900]} />
+              </Row>
             </Row>
           </Pressable>
           <Pressable
@@ -104,175 +54,74 @@ export function HomeScreen({ empty = false }: { empty?: boolean }) {
           >
             <Icon name="bell" size={24} />
           </Pressable>
-          {!empty && (
+        </Row>
+        {empty ? (
+          <View style={{ alignItems: 'center', borderRadius: 12 }}>
+            <Image
+              source={require('../../assets/figma/home-empty.png')}
+              style={{ width: 252, height: 187 }}
+              resizeMode="contain"
+            />
+          </View>
+        ) : (
+          <View style={{ gap: 4 }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Danh sách nhiệm vụ"
-              hitSlop={10}
               onPress={() => go('tasks')}
+              style={{ paddingHorizontal: 4 }}
             >
-              <Icon name="task" size={24} />
-            </Pressable>
-          )}
-        </Row>
-        {empty ? (
-          <>
-            <View style={{ alignItems: 'center', borderRadius: 12 }}>
-              <Image
-                source={require('../../assets/figma/home-empty.png')}
-                style={{ width: 252, height: 187 }}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={{ gap: 8 }}>
               <T bold size={16} style={{ lineHeight: 24 }}>
-                Bắt đầu hành trình của bạn
+                Nhiệm vụ của tôi
               </T>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-                {skillGroups.map((group, i) => (
-                  <Pressable
-                    key={group.name}
-                    accessibilityRole="button"
-                    accessibilityLabel={group.name}
-                    onPress={() => go('skill-category', { category: group.name })}
-                    style={({ pressed }) => [
-                      {
-                        width: '47.5%',
-                        flexGrow: 1,
-                        height: 178,
-                        borderRadius: 10,
-                        padding: 8,
-                        gap: 4,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: groupTile[i],
-                        shadowColor: '#A0C2FF',
-                        shadowOffset: { width: 0, height: 2 },
-                        shadowOpacity: 0.5,
-                        shadowRadius: 4,
-                        elevation: 2,
-                      },
-                      pressed && { opacity: 0.85 },
-                    ]}
-                  >
-                    <Image source={group.mascot} style={{ width: 120, height: 120 }} />
-                    <T bold size={16} style={{ lineHeight: 24, color: groupLabel[i] }}>
-                      {'label' in group ? group.label : group.name}
-                    </T>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={{ gap: 4 }}>
-              <SectionHeading
-                title="Nhiệm vụ của tôi"
-                action="2 việc cần làm"
-                underline
-                onPress={() => go('tasks')}
-              />
-              <TaskCard compact onPress={() => go('tasks')} />
-            </View>
-            <View style={{ paddingVertical: 8, gap: 8 }}>
-              <Row between style={{ paddingHorizontal: 8, height: 196 }}>
-                <IconButton
-                  name="chevron-left"
-                  label="Mascot trước"
-                  onPress={() => setMascot((mascot + 3) % 4)}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Xem mascot"
-                  onPress={() => go('mascot')}
-                  style={{
-                    width: 196,
-                    height: 196,
+            </Pressable>
+            <TaskCard compact onPress={() => go('tasks')} />
+          </View>
+        )}
+        <View style={{ gap: 8 }}>
+          <T bold size={16} style={{ lineHeight: 24 }}>
+            Bắt đầu hành trình của bạn
+          </T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+            {skillGroups.map((group, i) => (
+              <Pressable
+                key={group.name}
+                accessibilityRole="button"
+                accessibilityLabel={group.name}
+                onPress={() => go('skill-category', { category: group.name })}
+                style={({ pressed }) => [
+                  {
+                    width: '45%',
+                    flexGrow: 1,
+                    height: 178,
+                    borderRadius: 10,
+                    padding: 8,
+                    gap: 4,
                     alignItems: 'center',
                     justifyContent: 'center',
-                  }}
-                >
-                  <Image source={mascots[mascot].image} style={{ width: 174, height: 174 }} />
-                </Pressable>
-                <IconButton
-                  name="chevron-right"
-                  label="Mascot tiếp theo"
-                  onPress={() => setMascot((mascot + 1) % 4)}
-                />
-              </Row>
-              <Row style={{ justifyContent: 'center', gap: 6 }}>
-                {[0, 1, 2, 3].map((i) => (
-                  <View
-                    key={i}
-                    style={{
-                      width: i === mascot ? 18 : 6,
-                      height: 6,
-                      borderRadius: 100,
-                      backgroundColor: i === mascot ? colors.primary[800] : colors.primary[300],
-                    }}
-                  />
-                ))}
-              </Row>
-              <View>
-                <T bold center size={18} style={{ lineHeight: 26 }}>
-                  {mascots[mascot].name}
+                    backgroundColor: groupTile[i],
+                    shadowColor: '#96DFFF',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.5,
+                    shadowRadius: 4,
+                    elevation: 2,
+                  },
+                  pressed && { opacity: 0.85 },
+                ]}
+              >
+                <Image source={group.mascot} style={{ width: 120, height: 120 }} />
+                <T bold size={16} style={{ lineHeight: 24, color: groupLabel[i] }}>
+                  {'label' in group ? group.label : group.name}
                 </T>
-                <T
-                  num={600}
-                  size={14}
-                  style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[600] }}
-                >
-                  70/100
-                </T>
-                <Progress value={70} height={6} />
-              </View>
-            </View>
-            <View style={{ gap: 8 }}>
-              <SectionHeading title="Gợi ý" action="Xem thêm" onPress={() => go('suggestions')} />
-              {suggestionRows.map((row) => (
-                <Pressable
-                  key={row.title}
-                  accessibilityRole="button"
-                  accessibilityLabel={row.title}
-                  onPress={() => go('skill-detail', { title: row.title })}
-                  style={({ pressed }) => [
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                      paddingVertical: 12,
-                      paddingHorizontal: 16,
-                      borderRadius: 10,
-                      borderWidth: 1,
-                      borderColor: colors.primary[300],
-                      backgroundColor: '#fff',
-                      ...figma.cardShadow,
-                    },
-                    pressed && { opacity: 0.85 },
-                  ]}
-                >
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <T size={14} numberOfLines={1} style={{ lineHeight: 22, fontWeight: '500' }}>
-                      {row.title}
-                    </T>
-                    <Row style={{ gap: 4 }}>
-                      <Badge>{row.group}</Badge>
-                      <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-                        {row.time}
-                      </T>
-                    </Row>
-                  </View>
-                  <Icon name="chevron-right" size={24} />
-                </Pressable>
-              ))}
-            </View>
-          </>
-        )}
+              </Pressable>
+            ))}
+          </View>
+        </View>
       </View>
     </Screen>
   );
 }
+
 export function HomeDetailScreen({ id }: { id: ScreenId }) {
   const [filter, setFilter] = useState('Tất cả');
   if (id === 'home-empty') return <HomeScreen empty />;
@@ -310,7 +159,7 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
         options={
           suggestions
             ? ['Tất cả', 'Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']
-            : ['Tất cả', 'Hoàn thành', 'Đang học', 'Chưa học']
+            : ['Tất cả', 'Hoàn thành', 'Đang học']
         }
         value={filter}
         onChange={setFilter}
@@ -329,14 +178,8 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
   );
 }
 
+// Figma final "Thông báo" (1629:8563).
 const notificationItems = [
-  {
-    id: 'reminder',
-    icon: 'clock',
-    title: 'Bạn có nhiệm vụ mới',
-    body: 'Cô Mai giao bài “An toàn phòng cháy”. Hoàn thành trước 18:00 ngày mai nhé.',
-    time: '1 giờ trước',
-  },
   {
     id: 'reward',
     icon: 'check',
@@ -352,10 +195,10 @@ const notificationItems = [
     time: '1 giờ trước',
   },
   {
-    id: 'invite',
-    icon: 'multi-user',
-    title: 'Lời mời tham gia lớp học',
-    body: 'Cô Mai mời bạn vào lớp Kỹ năng 5A. Cùng bạn bè học điều hay mỗi ngày!',
+    id: 'study',
+    icon: 'clock',
+    title: 'Đến giờ học rồi!',
+    body: 'Dành 5 phút ôn kỹ năng an toàn và giữ chuỗi 7 ngày học nhé.',
     time: '2 giờ trước',
   },
   {
@@ -368,13 +211,12 @@ const notificationItems = [
 ];
 
 function Notifications({ empty }: { empty: boolean }) {
-  const [read, setRead] = useState(['invite', 'class']);
+  const [read, setRead] = useState(['study', 'class']);
   const [filter, setFilter] = useState('Tất cả');
   const [taskOpen, setTaskOpen] = useState(false);
   const visible = empty
     ? []
-    : notificationItems.filter((item) => filter === 'Tất cả' || read.includes(item.id));
-  const unread = empty ? 0 : notificationItems.length - read.length;
+    : notificationItems.filter((item) => filter === 'Tất cả' || !read.includes(item.id));
 
   return (
     <Screen
@@ -382,46 +224,27 @@ function Notifications({ empty }: { empty: boolean }) {
       onBack={() => back('home')}
       right={
         <IconButton
-          name="check-square"
+          name="read"
           label="Đánh dấu tất cả đã đọc"
           onPress={() => setRead(notificationItems.map((item) => item.id))}
         />
       }
     >
-      <Row style={{ alignItems: 'flex-end', gap: 4 }}>
-        <Chips
-          options={empty ? ['Tất cả', 'Chưa đọc', 'Đã đọc'] : ['Tất cả', 'Đã đọc']}
-          value={filter}
-          onChange={setFilter}
-        />
-        {!!unread && (
-          <T muted size={10} style={{ flex: 1, textAlign: 'right', lineHeight: 16 }}>
-            {unread} thông báo chưa đọc
-          </T>
-        )}
-      </Row>
+      <Chips options={['Tất cả', 'Chưa đọc']} value={filter} onChange={setFilter} />
       {visible.length ? (
         <View style={{ gap: 8 }}>
           {visible.map((item, index) => {
             const isUnread = !read.includes(item.id);
             return (
               <View key={item.id}>
-                {(index === 0 || item.id === 'class') && (
-                  <T
-                    size={12}
-                    style={{
-                      marginBottom: 4,
-                      lineHeight: 18,
-                      fontWeight: '500',
-                      color: item.id === 'class' ? figma.muted : colors.primary[600],
-                    }}
-                  >
+                {(index === 0 || (item.id === 'class' && visible[index - 1]?.id !== 'class')) && (
+                  <T bold size={16} style={{ marginBottom: 4, lineHeight: 24 }}>
                     {item.id === 'class' ? 'Hôm qua' : 'Hôm nay'}
                   </T>
                 )}
-                {/* Figma Notification: white (task highlighted #DFEBFF), 1px Border/Light,
-                    radius 8, padding 8/16, 24px icon, 14/22 title, 12/18 light body,
-                    10/16 time on the right and a 6px #FFC054 unread dot. */}
+                {/* Figma Notification: white (new task #D0F0FF), radius 8, padding 8/16;
+                    unread ones have a 1px #0075B5 outline, read ones #96DFFF. 24px icon,
+                    Bold 16/24 title, Regular 14/21 body, 10/16 time on the right. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={item.title}
@@ -429,24 +252,25 @@ function Notifications({ empty }: { empty: boolean }) {
                     setRead((previous) =>
                       previous.includes(item.id) ? previous : [...previous, item.id],
                     );
-                    if (item.id === 'task' || item.id === 'reminder') setTaskOpen(true);
+                    if (item.id === 'task') setTaskOpen(true);
                   }}
                   style={{
                     paddingVertical: 8,
+                    paddingHorizontal: 16,
                     borderRadius: 8,
                     borderWidth: 1,
-                    borderColor: colors.primary[300],
+                    borderColor: isUnread ? colors.primary[600] : colors.primary[200],
                     backgroundColor: item.id === 'task' && isUnread ? colors.primary[100] : '#fff',
-                    ...(isUnread ? figma.cardShadow : null),
+                    ...(isUnread && item.id !== 'task' ? figma.cardShadow : null),
                   }}
                 >
-                  <Row style={{ alignItems: 'flex-start', gap: 10, paddingHorizontal: 16 }}>
-                    <Icon name={item.icon} size={24} color={colors.primary[700]} />
-                    <View style={{ flex: 1 }}>
-                      <T size={14} style={{ lineHeight: 22, fontWeight: '500' }}>
+                  <Row style={{ gap: 8 }}>
+                    <Icon name={item.icon} size={24} color={colors.primary[900]} />
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <T bold size={16} style={{ lineHeight: 24 }}>
                         {item.title}
                       </T>
-                      <T size={12} style={{ lineHeight: 18, fontWeight: '300' }}>
+                      <T size={14} style={{ lineHeight: 21 }}>
                         {item.body}
                       </T>
                     </View>
@@ -455,26 +279,13 @@ function Notifications({ empty }: { empty: boolean }) {
                     size={10}
                     style={{
                       textAlign: 'right',
-                      paddingRight: 16,
                       lineHeight: 16,
-                      color: isUnread ? colors.primary[600] : figma.muted,
+                      fontWeight: isUnread ? '500' : '300',
+                      color: colors.primary[600],
                     }}
                   >
                     {item.time}
                   </T>
-                  {isUnread && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        right: 12,
-                        top: 17,
-                        width: 6,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: figma.yellow[400],
-                      }}
-                    />
-                  )}
                 </Pressable>
               </View>
             );

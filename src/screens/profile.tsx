@@ -41,16 +41,16 @@ import { colors, figma } from '../design-system/tokens';
 
 export function ProfileScreen() {
   const { name } = useDemo();
-  // Figma final "Profile" (1002:5835): name card, "Thành tích học tập" stats and four
-  // separate menu rows. No tab bar: the screen is opened from the home avatar.
+  // Figma final "Profile" (1002:5835): "Tài khoản" header, name card, "Thành tích học tập"
+  // stats and separate menu rows ("card 2" shadow). Opened from the home avatar.
   const rows: { icon?: string; art?: string; label: string; target: ScreenId }[] = [
     { art: mascotArt, label: 'Mascot của tôi', target: 'mascot' },
     { icon: 'rank', label: 'Bảng xếp hạng', target: 'ranking' },
     { icon: 'fire', label: 'Chuỗi ngày học', target: 'streak' },
-    { icon: 'setting', label: 'Chỉnh sửa hồ sơ', target: 'settings' },
+    { icon: 'setting', label: 'Cài đặt', target: 'settings' },
   ];
   return (
-    <Screen>
+    <Screen title="Tài khoản" onBack={() => back('home')}>
       <View style={{ gap: 16 }}>
         <Pressable
           accessibilityRole="button"
@@ -71,7 +71,7 @@ export function ProfileScreen() {
             style={{ width: 49, height: 50, borderRadius: 25 }}
           />
           <Row style={{ gap: 6 }}>
-            <T size={20} style={{ lineHeight: 28, fontWeight: '500' }}>
+            <T bold size={20} style={{ lineHeight: 28 }}>
               {name}
             </T>
             <Icon name="edit" size={24} />
@@ -88,7 +88,7 @@ export function ProfileScreen() {
               borderRadius: 16,
               backgroundColor: '#fff',
               borderWidth: 1,
-              borderColor: colors.primary[300],
+              borderColor: colors.primary[200],
               ...figma.cardShadow,
             }}
           >
@@ -99,7 +99,7 @@ export function ProfileScreen() {
             ].map((stat, i) => (
               <Row key={stat.label} style={{ flex: 1, gap: 8 }}>
                 {i > 0 && (
-                  <View style={{ width: 1, height: 60, backgroundColor: colors.primary[300] }} />
+                  <View style={{ width: 1, height: 60, backgroundColor: colors.primary[200] }} />
                 )}
                 <Pressable
                   accessibilityRole="button"
@@ -117,12 +117,12 @@ export function ProfileScreen() {
                       {stat.value}
                     </T>
                     {!!stat.unit && (
-                      <T size={20} style={{ lineHeight: 28, fontWeight: '500' }}>
+                      <T bold size={20} style={{ lineHeight: 28 }}>
                         {stat.unit}
                       </T>
                     )}
                   </Row>
-                  <T size={10} style={{ color: figma.muted, lineHeight: 16 }}>
+                  <T size={10} style={{ color: figma.muted, lineHeight: 16, fontWeight: '500' }}>
                     {stat.label}
                   </T>
                 </Pressable>
@@ -145,7 +145,7 @@ export function ProfileScreen() {
                   padding: 8,
                   borderRadius: 8,
                   backgroundColor: '#fff',
-                  ...figma.cardShadow,
+                  ...figma.card2Shadow,
                 },
                 pressed && { opacity: 0.85 },
               ]}
@@ -156,13 +156,13 @@ export function ProfileScreen() {
                 {row.art ? (
                   <SvgXml xml={row.art} width={24} height={24} />
                 ) : (
-                  <Icon name={row.icon ?? 'setting'} size={24} color={colors.primary[800]} />
+                  <Icon name={row.icon ?? 'setting'} size={24} color={colors.primary[900]} />
                 )}
               </View>
               <T size={14} style={{ flex: 1, lineHeight: 21 }}>
                 {row.label}
               </T>
-              <Icon name="chevron-right" size={20} color={colors.primary[800]} />
+              <Icon name="chevron-right" size={20} color={colors.primary[900]} />
             </Pressable>
           ))}
         </View>
@@ -219,8 +219,8 @@ function EditProfile() {
                 height: 100,
                 borderRadius: 50,
                 borderWidth: 2,
-                borderColor: colors.primary[500],
-                backgroundColor: colors.primary[300],
+                borderColor: colors.primary[400],
+                backgroundColor: colors.primary[200],
               }}
             />
           )}
@@ -232,12 +232,12 @@ function EditProfile() {
               width: 28,
               height: 28,
               borderRadius: 14,
-              backgroundColor: colors.primary[400],
+              backgroundColor: colors.primary[300],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="camera" size={16} color={colors.primary[800]} />
+            <Icon name="camera" size={16} color={colors.primary[600]} />
           </View>
         </View>
         <TextButton label="Thay đổi ảnh" onPress={() => setPhoto(true)} />
@@ -420,7 +420,7 @@ function Streak() {
   const card = {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.primary[300],
+    borderColor: colors.primary[200],
     backgroundColor: colors.neutral[50],
   } as const;
   // Figma "Streak": hero, month calendar, streak stats strip and a tip; 8 apart.
@@ -470,15 +470,15 @@ function Streak() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         backgroundColor: isToday
-                          ? colors.primary[500]
+                          ? colors.primary[400]
                           : streak
-                            ? colors.primary[800]
+                            ? colors.primary[600]
                             : day && learned.includes(day)
-                              ? colors.primary[300]
+                              ? colors.primary[200]
                               : 'transparent',
                         borderWidth: isToday ? 2 : day && missed.includes(day) ? 1 : 0,
                         borderStyle: isToday ? 'solid' : 'dashed',
-                        borderColor: isToday ? colors.primary[300] : '#909090',
+                        borderColor: isToday ? colors.primary[200] : '#909090',
                       }}
                     >
                       {day !== null && (
@@ -506,8 +506,8 @@ function Streak() {
           </View>
           <Row between>
             {[
-              ['Đã học', colors.primary[300], undefined],
-              ['Chuỗi hiện tại', colors.primary[800], undefined],
+              ['Đã học', colors.primary[200], undefined],
+              ['Chuỗi hiện tại', colors.primary[600], undefined],
               ['Bỏ lỡ', 'transparent', '#909090'],
             ].map(([label, bg, border]) => (
               <Row key={label} style={{ gap: 5 }}>
@@ -543,7 +543,7 @@ function Streak() {
                 gap: 5,
                 paddingVertical: 8,
                 borderRightWidth: i < 2 ? 1 : 0,
-                borderRightColor: colors.primary[300],
+                borderRightColor: colors.primary[200],
               }}
             >
               <T bold size={18}>
@@ -562,7 +562,7 @@ function Streak() {
             paddingHorizontal: 14,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: colors.primary[300],
+            borderColor: colors.primary[200],
             backgroundColor: colors.primary[200],
           }}
         >
@@ -572,12 +572,12 @@ function Streak() {
               height: 22,
               borderRadius: 11,
               borderWidth: 1,
-              borderColor: colors.primary[700],
+              borderColor: colors.primary[400],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <T bold size={12} style={{ color: colors.primary[700], lineHeight: 15 }}>
+            <T bold size={12} style={{ color: colors.primary[400], lineHeight: 15 }}>
               i
             </T>
           </View>
@@ -641,7 +641,7 @@ function Collection({ detail }: { detail: boolean }) {
                   style={{
                     height: 108,
                     borderRadius: 8,
-                    backgroundColor: i.unlocked ? colors.primary[300] : colors.neutral[300],
+                    backgroundColor: i.unlocked ? colors.primary[200] : colors.neutral[300],
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -726,15 +726,11 @@ function Mascot({ detail }: { detail: boolean }) {
           18/26 name, 70/100 progress, a divider and "Tiến trình phát triển". */}
       <View style={{ gap: 8, paddingTop: 16 }}>
         <Row between style={{ paddingHorizontal: 8 }}>
-          {!detail ? (
-            <IconButton
-              name="chevron-left"
-              label="Mascot trước"
-              onPress={() => setSelected((selected + 3) % 4)}
-            />
-          ) : (
-            <View style={{ width: 28 }} />
-          )}
+          <IconButton
+            name="chevron-left"
+            label="Mascot trước"
+            onPress={() => setSelected((selected + 3) % 4)}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Chi tiết mascot"
@@ -742,18 +738,13 @@ function Mascot({ detail }: { detail: boolean }) {
           >
             <Image source={mascotArtwork[selected]} style={{ width: 184, height: 184 }} />
           </Pressable>
-          {!detail ? (
-            <IconButton
-              name="chevron-right"
-              label="Mascot tiếp theo"
-              onPress={() => setSelected((selected + 1) % 4)}
-            />
-          ) : (
-            <View style={{ width: 28 }} />
-          )}
+          <IconButton
+            name="chevron-right"
+            label="Mascot tiếp theo"
+            onPress={() => setSelected((selected + 1) % 4)}
+          />
         </Row>
-        {!detail && (
-          <>
+        <>
             <Row style={{ justifyContent: 'center', gap: 6 }}>
               {names.map((name, i) => (
                 <Pressable
@@ -765,7 +756,7 @@ function Mascot({ detail }: { detail: boolean }) {
                     width: i === selected ? 18 : 6,
                     height: 6,
                     borderRadius: 100,
-                    backgroundColor: selected === i ? colors.primary[800] : colors.primary[300],
+                    backgroundColor: selected === i ? colors.primary[700] : colors.primary[300],
                   }}
                 />
               ))}
@@ -777,20 +768,19 @@ function Mascot({ detail }: { detail: boolean }) {
               <T
                 num={600}
                 size={14}
-                style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[600] }}
+                style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[800] }}
               >
                 70/100
               </T>
               <Progress value={70} height={6} />
             </View>
           </>
-        )}
       </View>
       <View
         style={{
           height: 1,
-          backgroundColor: colors.primary[300],
-          marginVertical: detail ? 24 : 16,
+          backgroundColor: colors.primary[200],
+          marginVertical: 16,
         }}
       />
       {detail ? (
@@ -802,7 +792,7 @@ function Mascot({ detail }: { detail: boolean }) {
               onChange={setTab}
             />
             {/* Figma final Card_Vật phẩm: 170x240, 100px thumbnail, 14/22 name, category
-                row, "Đã mở" chip; the equipped card is #DFEBFF outlined 1.5px #2763CA. */}
+                row, "Đã mở" chip; the equipped card is white with a 2px Primary/700 outline. */}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {items
                 .filter((i) => i.unlocked)
@@ -830,9 +820,9 @@ function Mascot({ detail }: { detail: boolean }) {
                         padding: 12,
                         paddingBottom: on ? 12 : 8,
                         borderRadius: 8,
-                        borderWidth: on ? 1.5 : 1,
-                        borderColor: on ? colors.primary[700] : colors.primary[300],
-                        backgroundColor: on ? colors.primary[100] : colors.primary[50],
+                        borderWidth: on ? 2 : 1,
+                        borderColor: on ? colors.primary[700] : colors.primary[200],
+                        backgroundColor: on ? '#fff' : colors.primary[50],
                         ...figma.cardShadow,
                       }}
                     >
@@ -840,7 +830,7 @@ function Mascot({ detail }: { detail: boolean }) {
                         style={{
                           height: 100,
                           borderRadius: 8,
-                          backgroundColor: colors.primary[300],
+                          backgroundColor: colors.primary[200],
                         }}
                       />
                       <View style={{ gap: 4, flex: 1 }}>
@@ -857,7 +847,7 @@ function Mascot({ detail }: { detail: boolean }) {
                               width: 16,
                               height: 16,
                               borderRadius: 2,
-                              backgroundColor: colors.primary[300],
+                              backgroundColor: colors.primary[200],
                             }}
                           />
                           <T size={10} style={{ lineHeight: 16 }}>

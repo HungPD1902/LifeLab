@@ -15,7 +15,11 @@ import { FontReadyContext } from '../design-system/theme';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    'LifeLabRounded-Regular': require('../../assets/fonts/LifeLabRounded-Regular.ttf'),
+    Quicksand_300Light: require('../../assets/fonts/quicksand/Quicksand_300Light.ttf'),
+    Quicksand_400Regular: require('../../assets/fonts/quicksand/Quicksand_400Regular.ttf'),
+    Quicksand_500Medium: require('../../assets/fonts/quicksand/Quicksand_500Medium.ttf'),
+    Quicksand_600SemiBold: require('../../assets/fonts/quicksand/Quicksand_600SemiBold.ttf'),
+    Quicksand_700Bold: require('../../assets/fonts/quicksand/Quicksand_700Bold.ttf'),
     Baloo2_400Regular,
     Baloo2_500Medium,
     Baloo2_600SemiBold,

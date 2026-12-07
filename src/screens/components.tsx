@@ -56,7 +56,7 @@ export function ComponentsShowcaseScreen() {
       <Gap size={20} />
       <Section title="1. Button (3 Kích cỡ, 3D Bottom Bevel & States)" />
       <View style={{ gap: 12 }}>
-        <T bold size={12} style={{ color: colors.primary[800] }}>
+        <T bold size={12} style={{ color: colors.primary[600] }}>
           Large (48px) — Primary, Outline, Disabled
         </T>
         <Button label="Bắt đầu học ngay" size="large" icon="play" onPress={() => {}} />
@@ -69,7 +69,7 @@ export function ComponentsShowcaseScreen() {
         />
         <Button label="Đã vô hiệu hóa" size="large" disabled onPress={() => {}} />
 
-        <T bold size={12} style={{ color: colors.primary[800], marginTop: 6 }}>
+        <T bold size={12} style={{ color: colors.primary[600], marginTop: 6 }}>
           Medium (40px) — 2 Cột
         </T>
         <Row style={{ gap: 8 }}>
@@ -81,7 +81,7 @@ export function ComponentsShowcaseScreen() {
           </View>
         </Row>
 
-        <T bold size={12} style={{ color: colors.primary[800], marginTop: 6 }}>
+        <T bold size={12} style={{ color: colors.primary[600], marginTop: 6 }}>
           Small (32px) — Primary, Soft, Disabled, Text
         </T>
         <Row style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -95,7 +95,7 @@ export function ComponentsShowcaseScreen() {
       <Gap size={24} />
       <Section title="2. Thẻ Nhiệm vụ, Kỹ năng & Lớp học (❖ Card)" />
       <View style={{ gap: 12 }}>
-        <T bold size={12} style={{ color: colors.primary[800] }}>
+        <T bold size={12} style={{ color: colors.primary[600] }}>
           Card_task (Nhiệm vụ với Tiến độ & Đổ bóng)
         </T>
         <TaskCard
@@ -111,7 +111,7 @@ export function ComponentsShowcaseScreen() {
           onPress={() => {}}
         />
 
-        <T bold size={12} style={{ color: colors.primary[800], marginTop: 4 }}>
+        <T bold size={12} style={{ color: colors.primary[600], marginTop: 4 }}>
           Card_Skill (Kỹ năng Thư viện)
         </T>
         <SkillCard
@@ -121,7 +121,7 @@ export function ComponentsShowcaseScreen() {
           onPress={() => {}}
         />
 
-        <T bold size={12} style={{ color: colors.primary[800], marginTop: 4 }}>
+        <T bold size={12} style={{ color: colors.primary[600], marginTop: 4 }}>
           Card_class (Lớp học)
         </T>
         <ClassCard

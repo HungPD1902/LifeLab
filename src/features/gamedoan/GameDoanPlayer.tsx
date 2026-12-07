@@ -3,12 +3,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { go } from '../../navigation';
+import { useDemo } from '../../state/demo';
 import GameDoanEmbed from './GameDoanEmbed';
+import { parseRun } from './result';
 import { games, type GameNumber } from './screens';
 
 // Hosts one of the four HTML games inside the LifeLab lesson flow.
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
+  const { completeLesson } = useDemo();
   const [active, setActive] = useState(true);
   useFocusEffect(
     useCallback(() => {
@@ -26,13 +29,15 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   // Every finished run opens the "Kết quả" screen, after a moment on the game's last frame.
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(pending.current ?? undefined), []);
+  // A won run finishes this lesson and unlocks the next one.
   const onResult = useCallback(async (run: string) => {
+    if (parseRun(run)?.won) completeLesson(game);
     if (pending.current) return;
     pending.current = setTimeout(
       () => go('result', { title: 'An toàn khi có cháy', run }, true),
       1200,
     );
-  }, []);
+  }, [completeLesson, game]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: info.background }}>

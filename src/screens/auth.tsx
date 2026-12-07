@@ -98,9 +98,9 @@ function OnboardingDots({ step }: { step: number }) {
             width: i === step ? 10 : 8,
             height: i === step ? 10 : 8,
             borderRadius: 5,
-            backgroundColor: i === step ? colors.primary[700] : 'transparent',
+            backgroundColor: i === step ? colors.primary[500] : 'transparent',
             borderWidth: i === step ? 0 : 1,
-            borderColor: colors.primary[700],
+            borderColor: colors.primary[500],
           }}
         />
       ))}
@@ -198,7 +198,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
                 onPress={() => go('login', {}, true)}
                 style={{ height: 48, justifyContent: 'center', alignSelf: 'center' }}
               >
-                <T bold size={18} style={{ color: colors.primary[700], lineHeight: 26 }}>
+                <T bold size={18} style={{ color: colors.primary[600], lineHeight: 26 }}>
                   Bỏ qua
                 </T>
               </Pressable>
