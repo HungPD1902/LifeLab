@@ -74,17 +74,19 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, bes
       ],
     };
   }
-  // Game 2: skill points 0–3 (only counted on a win) and the moves left out of 30.
-  const skill = won ? (num(data, 'score') ?? 0) : 0;
-  const score = Math.round((skill / 3) * 100);
+  // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 27
+  // steps, −10 per extra step, out of 32 shared moves.
+  const total = num(data, 'total') ?? 32;
+  const left = num(data, 'moves') ?? 0;
+  const score = won ? Math.max(0, Math.min(100, num(data, 'score') ?? 0)) : 0;
   return {
     game,
     won,
     score,
     best: Math.max(best, score),
     stats: [
-      [`${skill}/3`, 'Điểm kỹ năng'],
-      [String(num(data, 'moves') ?? 0), 'Lượt còn lại'],
+      [`${total - left}/${total}`, 'Bước đã đi'],
+      [String(left), 'Lượt còn lại'],
       [time, 'Thời gian'],
     ],
   };

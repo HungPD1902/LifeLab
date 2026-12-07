@@ -1,0 +1,247 @@
+/* Game 2, 4 × 5 maps (Figma "Board game 4", "step", "wall", "Asset game 2"). Loaded last, so
+   it wins over the layered rules of style.css and map-visual.css. */
+
+/* HUD ("Game 2 map2 (1)"): plain header like game 1 (chevron, title, gear in #03355F over a
+   1px #ACDCFB divider), the two stat pills, the board and a round D-pad. Rows: header 56,
+   pills 74, board 490, exits 0, D-pad 176. */
+#game {
+  grid-template-rows: 56px 74px 490px 0 176px 1fr;
+  background: linear-gradient(180deg, #acdcfb 0%, #b8d8fc 25%, #c4d3fd 50%, #d8d6ff 75%, #e9ddff 100%);
+}
+#game .header {
+  position: relative;
+  height: 56px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #03355f;
+  box-shadow: inset 0 -1px 0 #acdcfb;
+}
+#game .header h1 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 400;
+  color: #03355f;
+}
+#game .header .lifelab-back,
+#game .header > span,
+#game .header button#instructions {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #03355f;
+}
+#game .header button#instructions svg {
+  width: 26px;
+  height: 26px;
+}
+#game .header .lifelab-back:active,
+#game .header button#instructions:active {
+  opacity: 0.6;
+}
+#game .toolbar {
+  height: 74px;
+  align-self: start;
+}
+#game #stages,
+#game .moves {
+  top: 0;
+}
+#game #stages {
+  left: 10.26%;
+}
+
+/* D-pad: four round buttons (art from the design), up/left/right/down in a diamond. */
+#game .controls {
+  position: relative;
+  display: block;
+  width: 186px;
+  height: 176px;
+  margin: 0 auto;
+  align-self: start;
+  transform: none;
+}
+#game .controls button {
+  position: absolute;
+  width: 64px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#game .controls button::after {
+  content: none;
+}
+#game .controls img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  transition: transform 0.1s ease;
+}
+#game .controls button:active img {
+  transform: translateY(3px);
+}
+#game .controls .up { left: 61px; top: 0; }
+#game .controls .left { left: 0; top: 52px; }
+#game .controls .right { left: 122px; top: 52px; }
+#game .controls .down { left: 61px; top: 106px; }
+#game .controls .center,
+#game .control-note {
+  display: none;
+}
+
+/* Board frame (its helmet is part of the art): 350 × 530, play area 21–332 × 86.5–482.5. */
+#game .board-wrap {
+  width: min(323px, calc(100% - 40px));
+  height: auto;
+  aspect-ratio: 350 / 530;
+  max-height: 490px;
+  margin: 0 auto;
+  align-self: start;
+}
+#game .board-wrap .board-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: none;
+  pointer-events: none;
+}
+#game .board-helmet {
+  display: none;
+}
+#game #board {
+  left: 6%;
+  top: 16.32%;
+  width: 88.86%;
+  height: 74.72%;
+  padding: 7px;
+  gap: 7px;
+}
+
+/* Tiles: plain #F7FCFF, the steps already taken #20B3F3, both with a hard drop shadow. */
+#game .cell,
+#game .cell.player:not(.visited) {
+  border: 0;
+  border-radius: 6px;
+  background: #f7fcff;
+  box-shadow: 0 3.6px 0 0.8px rgba(0, 0, 0, 0.25);
+}
+#game .cell.visited,
+#game .cell.visited.player {
+  border: 0;
+  background: #20b3f3;
+  box-shadow: 0 3.6px 0 0.8px rgba(0, 48, 78, 0.7);
+}
+#game .cell img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: none;
+}
+#game .cell.smoky img {
+  width: 96%;
+}
+#game .cell.hinted {
+  outline: 3px solid #ffc300;
+  outline-offset: 1px;
+}
+
+/* Barriers between two rows: an orange bar, with a wooden plank where there is a door. */
+#game .barrier {
+  height: 9px;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+#game .barrier .wall-bar {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 0;
+  width: calc(100% + 4px);
+  height: 100%;
+  display: block;
+}
+#game .barrier .gate-plank {
+  position: absolute;
+  left: -3%;
+  bottom: -5px;
+  width: 106%;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  transform-origin: 8% 80%;
+  filter: drop-shadow(0 2px 0 rgba(77, 42, 9, 0.35));
+}
+#game .barrier.opened .gate-plank {
+  transform: translateY(-4px) rotate(-14deg);
+  opacity: 0.75;
+}
+#game .barrier .gate-smoke {
+  bottom: 2px;
+  height: 56px;
+}
+
+/* Lift and stairs sit on the frame's bottom rim, under the first and last columns. */
+#game #exits {
+  width: min(287px, calc((100% - 40px) * 0.8886));
+  transform: translateY(-58px);
+}
+
+/* The player wears the towel once it is picked up (its picture is a little taller). */
+#game .hero.towel img {
+  width: 94%;
+  height: 94%;
+}
+
+/* A lost move: "−1" floats up from the "Lượt đi" pill, and a short note shows on the board. */
+.moves .move-penalty {
+  position: absolute;
+  right: 10px;
+  top: -6px;
+  font-family: var(--font-number);
+  font-size: 22px;
+  font-weight: 700;
+  color: #ec4400;
+  pointer-events: none;
+  animation: move-penalty 1.1s ease-out forwards;
+}
+@keyframes move-penalty {
+  0% { transform: translateY(6px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+.board-wrap .move-toast {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 6;
+  width: max-content;
+  max-width: 86%;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(3, 53, 95, 0.9);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: move-toast 2.2s ease forwards;
+}
+@keyframes move-toast {
+  0% { opacity: 0; transform: translate(-50%, -40%); }
+  10%, 85% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -50%); }
+}

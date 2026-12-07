@@ -75,10 +75,10 @@
   const showModal = window.modal;
   window.modal = (heading, body, buttons, icon) => {
     if (heading === 'Giải cứu thành công!') {
-      post('result', { won: true, moves, score });
+      post('result', { won: true, moves, score, total: MOVES });
       buttons = [['Tiếp tục Bài 3 →', () => post('continue')], ...buttons.map(([label, fn]) => [label, fn, true])];
     } else if (heading === 'Thử lại nhé!') {
-      post('result', { won: false, moves, score });
+      post('result', { won: false, moves, score: 0, total: MOVES });
     }
     return showModal(heading, body, buttons, icon);
   };
