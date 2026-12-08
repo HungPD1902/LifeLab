@@ -137,7 +137,13 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const nextLesson = Math.min(4, lessonsDone + 1);
   if (id === 'skill-search') return <SkillSearch />;
   if (id === 'skill-category') {
-    const visible = skills.filter((skill) => skill.category === category.name);
+    // "An toàn khi có cháy" is the playable course: its % is the learner's own, 25% per lesson
+    // finished (4 lessons), instead of the design's sample value.
+    const visible = skills
+      .filter((skill) => skill.category === category.name)
+      .map((skill) =>
+        skill.title === 'An toàn khi có cháy' ? { ...skill, progress: lessonsDone * 25 } : skill,
+      );
     return (
       <Screen title="Kỹ năng" tabs="skills" onBack={() => go('skills', {}, true)}>
         {/* Figma Card_skill_overview (2026-12): no progress row. */}
