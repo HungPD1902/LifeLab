@@ -82,12 +82,119 @@ function AuthHeading({ title, kind }: { title: string; kind: keyof typeof authTi
     />
   );
 }
-const onboardingArt = [
-  // Figma "On boarding 1–3" (1048:9323, 1048:9357, 1048:9370): art 350 wide, exported at 3x.
-  { source: require('../../assets/figma/onb1.png'), width: 350, height: 332.5 },
-  { source: require('../../assets/figma/onb2.png'), width: 350, height: 330.4 },
-  { source: require('../../assets/figma/onb3.png'), width: 350, height: 302.1 },
+// Figma "01 · Onboard" (1048:9319): each step stacks lettering, a two-line caption and art.
+// Positions are Figma's, measured from 80pt into the content (just above the lettering).
+const onboardingSteps = [
+  {
+    title: 'Học tập kỹ năng sống',
+    caption: ['Trang bị các kỹ năng cơ bản', 'qua bốn chủ đề chính'],
+    lettering: {
+      source: require('../../assets/figma/onb-title-1.png'),
+      left: 6,
+      top: 5,
+      width: 344,
+      height: 132,
+    },
+    art: {
+      source: require('../../assets/figma/onb1.png'),
+      left: 0,
+      top: 188,
+      width: 350,
+      height: 332.5,
+    },
+  },
+  {
+    title: 'Học qua trò chơi',
+    caption: ['Khám phá kiến thức', 'bằng những trò chơi thú vị!'],
+    lettering: {
+      source: require('../../assets/figma/onb-title-2.png'),
+      left: -19,
+      top: 4,
+      width: 388,
+      height: 143,
+    },
+    art: {
+      source: require('../../assets/figma/onb2.png'),
+      left: 0,
+      top: 199,
+      width: 350,
+      height: 330.4,
+    },
+  },
+  {
+    title: 'Học cùng bạn bè',
+    caption: ['Cùng bạn bè tham gia lớp học,', 'khám phá kiến thức mới'],
+    lettering: {
+      source: require('../../assets/figma/onb-title-3.png'),
+      left: -35,
+      top: 3,
+      width: 420,
+      height: 132,
+    },
+    art: {
+      source: require('../../assets/figma/onb3.png'),
+      left: -10,
+      top: 208,
+      width: 370,
+      height: 319.4,
+    },
+  },
 ];
+const ONBOARDING_STAGE = { width: 350, height: 530 };
+function OnboardingStage({ step }: { step: number }) {
+  const { title, caption, lettering, art } = onboardingSteps[step - 1];
+  // The stage keeps Figma's layout and shrinks as a whole on screens shorter than the design.
+  const [scale, setScale] = useState(1);
+  return (
+    <View
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+      onLayout={(e) =>
+        setScale(Math.min(1, e.nativeEvent.layout.height / ONBOARDING_STAGE.height))
+      }
+    >
+      <View style={{ ...ONBOARDING_STAGE, transform: [{ scale }] }}>
+        <Image
+          source={lettering.source}
+          accessibilityRole="header"
+          accessibilityLabel={title}
+          style={{
+            position: 'absolute',
+            left: lettering.left,
+            top: lettering.top,
+            width: lettering.width,
+            height: lettering.height,
+          }}
+        />
+        {/* Figma Body/B16: Quicksand Regular 16/24, Primary/800, 288 wide, centred. */}
+        <T
+          size={16}
+          center
+          style={{
+            position: 'absolute',
+            left: 31,
+            top: 136,
+            width: 288,
+            lineHeight: 24,
+            color: colors.primary[800],
+          }}
+        >
+          {caption.join('\n')}
+        </T>
+        <Image
+          source={art.source}
+          accessibilityLabel="Ảnh minh họa giới thiệu LifeLab"
+          style={{
+            position: 'absolute',
+            left: art.left,
+            top: art.top,
+            width: art.width,
+            height: art.height,
+          }}
+        />
+      </View>
+    </View>
+  );
+}
 function OnboardingDots({ step }: { step: number }) {
   return (
     <Row style={{ justifyContent: 'center', gap: 8 }}>
@@ -178,8 +285,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   if (id.startsWith('onboarding-')) {
     const step = Number(id.split('-')[1]);
-    const art = onboardingArt[step - 1];
-    // Figma "On boarding 1–3": artwork centred, progress dots 16 above the 48px "Tiếp tục"
+    // Figma "On boarding 1–3": the stage centred, progress dots 16 above the 48px "Tiếp tục"
     // button, then a 48px "Bỏ qua" row (kept empty on the last step so the button stays put).
     return (
       <Screen
@@ -208,14 +314,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           </View>
         }
       >
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Image
-            source={art.source}
-            accessibilityLabel="Ảnh minh họa giới thiệu LifeLab"
-            resizeMode="contain"
-            style={{ width: '100%', maxWidth: art.width, aspectRatio: art.width / art.height }}
-          />
-        </View>
+        <OnboardingStage step={step} />
         {/* 16 above the button: cancels the body's 20 and the footer's 12 padding. */}
         <View style={{ marginBottom: -16 }}>
           <OnboardingDots step={step} />
