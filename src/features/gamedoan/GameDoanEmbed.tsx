@@ -65,42 +65,93 @@ export default function GameDoanEmbed({
   }, [game, number, onContinue, onResult, onBack]);
 
   // The bands behind the status bar and the home bar follow the game's edges, so they dim with
-  // its popups' see-through veils too: every layer at the edge is blended into one colour.
+  // its popups too: every layer showing at the edge is blended into one colour. That includes
+  // veils that let taps through (pointer-events: none), a veil's fade (opacity) and spotlights
+  // drawn as a huge box-shadow around one spot (game 1's hint).
   useEffect(() => {
     if (!onEdges) return;
     let last = '';
+    let spotlights: Element[] = [];
+    let scanned = 0;
+    const rgba = (value: string) => {
+      const m = value.match(/[\d.]+/g)?.map(Number);
+      return m && m.length >= 3 ? [m[0], m[1], m[2], m[3] ?? 1] : null;
+    };
     const timer = setInterval(() => {
       let doc: Document | null = null;
       try {
         doc = frame.current?.contentDocument ?? null;
       } catch {}
-      if (!doc?.body || !doc.defaultView) return;
+      if (!doc?.body || !doc.head || !doc.defaultView) return;
       const view = doc.defaultView;
-      const at = (y: number) => {
+      const style = (el: Element) => view.getComputedStyle(el);
+      const opacity = (el: Element | null) => {
+        let o = 1;
+        for (; el; el = el.parentElement) o *= Number(style(el).opacity) || 0;
+        return o;
+      };
+      // Elements with a spread shadow of 200px or more: looked for again every two seconds.
+      if (Date.now() - scanned > 2000) {
+        scanned = Date.now();
+        spotlights = [...doc.body.querySelectorAll('*')].filter((el) =>
+          /\s(\d{3,})px(,|$)/.test(style(el).boxShadow),
+        );
+      }
+      // Hit-test every element, also the ones that let taps through.
+      let probe = doc.getElementById('ll-edge-probe') as HTMLStyleElement | null;
+      if (!probe) {
+        probe = doc.createElement('style');
+        probe.id = 'll-edge-probe';
+        probe.textContent = '*{pointer-events:auto!important}';
+        doc.head.appendChild(probe);
+      }
+      const at = (x: number, y: number) => {
         const layers: number[][] = [];
-        for (const el of doc.elementsFromPoint(view.innerWidth / 2, y)) {
-          const m = view.getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number);
-          const image = view.getComputedStyle(el).backgroundImage.match(/rgba?\([^)]*\)/g);
-          // A gradient counts as its colour nearest this edge.
-          const stop = image?.[y < 1 ? 0 : image.length - 1]?.match(/[\d.]+/g)?.map(Number);
-          for (const c of [m, stop]) {
-            if (c && c.length >= 3 && (c[3] ?? 1) > 0) layers.push(c);
+        for (const el of spotlights) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || style(el).visibility === 'hidden') continue;
+          for (const shadow of style(el).boxShadow.split(/,(?![^(]*\))/)) {
+            if (/inset/.test(shadow)) continue;
+            const colour = rgba(shadow.match(/rgba?\([^)]*\)/)?.[0] ?? '');
+            const spread = Number(shadow.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g)?.[3]?.slice(0, -2) ?? 0);
+            const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            const covered = x >= r.left - spread && x <= r.right + spread && y >= r.top - spread && y <= r.bottom + spread;
+            if (colour && covered && !inside) layers.push([colour[0], colour[1], colour[2], colour[3] * opacity(el)]);
           }
-          if ((m && (m[3] ?? 1) >= 1) || (stop && (stop[3] ?? 1) >= 1)) break;
+        }
+        probe.disabled = false;
+        const stack = doc.elementsFromPoint(x, y);
+        probe.disabled = true;
+        for (const el of stack) {
+          const s = style(el);
+          if (s.visibility === 'hidden') continue;
+          const o = opacity(el);
+          const fill = rgba(s.backgroundColor);
+          const image = s.backgroundImage.match(/rgba?\([^)]*\)/g);
+          // A gradient counts as its colour nearest this edge.
+          const stop = rgba(image?.[y < 1 ? 0 : image.length - 1] ?? '');
+          let solid = false;
+          for (const c of [fill, stop]) {
+            if (!c || c[3] * o <= 0) continue;
+            layers.push([c[0], c[1], c[2], c[3] * o]);
+            if (c[3] * o >= 1) solid = true;
+          }
+          if (solid) break;
         }
         let out = [255, 255, 255];
-        for (const [r, g, b, a = 1] of layers.reverse()) {
+        for (const [r, g, b, a] of layers.reverse()) {
           out = [r * a + out[0] * (1 - a), g * a + out[1] * (1 - a), b * a + out[2] * (1 - a)];
         }
         return `rgb(${out.map((v) => Math.round(v)).join(',')})`;
       };
-      const top = at(0);
-      const bottom = at(view.innerHeight - 1);
+      const x = view.innerWidth / 2;
+      const top = at(x, 0);
+      const bottom = at(x, view.innerHeight - 1);
       if (top + bottom !== last) {
         last = top + bottom;
         void onEdges(top, bottom);
       }
-    }, 300);
+    }, 200);
     return () => clearInterval(timer);
   }, [onEdges]);
 

@@ -48,7 +48,11 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
     // The bands behind the status bar and the home bar take the game's own edge colours, so the
     // game seems to run to the screen's edges while its content stays inside the safe area.
     <View style={{ flex: 1, backgroundColor: info.background }}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: edges[0] }} />
+      {/* Each band overlaps the game by 1px, so no hairline shows between them. */}
+      <SafeAreaView
+        edges={['top']}
+        style={{ backgroundColor: edges[0], marginBottom: -1, zIndex: 1 }}
+      />
       <SafeAreaView edges={['left', 'right']} style={{ flex: 1, overflow: 'hidden' }}>
         {active && (
           <GameDoanEmbed
@@ -63,7 +67,12 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
           />
         )}
       </SafeAreaView>
-      <SafeAreaView edges={['bottom']} style={{ backgroundColor: edges[1] }} />
+      {info.homeBand && (
+        <SafeAreaView
+          edges={['bottom']}
+          style={{ backgroundColor: edges[1], marginTop: -1, zIndex: 1 }}
+        />
+      )}
     </View>
   );
 }

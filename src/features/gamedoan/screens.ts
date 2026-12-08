@@ -11,6 +11,7 @@ export const games = {
     // Colours behind the status bar and the home bar: the game's own top and bottom edge.
     background: '#ACDCFB',
     backgroundBottom: '#E9DDFF',
+    homeBand: true,
   },
   2: {
     folder: 'escape',
@@ -22,6 +23,8 @@ export const games = {
     description: 'Ba màn mê cung, 30 lượt: kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ.',
     background: '#ACDCFB',
     backgroundBottom: '#E9DDFF',
+    // Game 2's design runs to the bottom edge with the home bar over it, like Figma.
+    homeBand: false,
   },
   3: {
     folder: 'khoi-doc',
@@ -33,6 +36,7 @@ export const games = {
     description: 'Năm tình huống có khói trong chung cư: chọn cách xử lý an toàn cùng Reddy.',
     background: '#050c18',
     backgroundBottom: '#050c18',
+    homeBand: true,
   },
   4: {
     folder: 'kiem-tra',
@@ -44,6 +48,7 @@ export const games = {
     description: 'Mười câu hỏi ôn lại cả ba bài: nguy cơ cháy, thoát hiểm và xử lý khói.',
     background: '#fff',
     backgroundBottom: '#fff',
+    homeBand: true,
   },
 } as const;
 

@@ -2,15 +2,21 @@
    it wins over the layered rules of style.css and map-visual.css. */
 
 /* HUD ("Game 2 map2 (1)"): plain header like game 1 (chevron, title, gear in #03355F over a
-   1px #ACDCFB divider), the two stat pills, the board and a round D-pad. Rows: header 56,
-   pills 74, board 490, exits 0, D-pad 176. */
+   1px #ACDCFB divider), the two stat pills, the board and a round D-pad. Rows: header 45,
+   pills 81, board 477, gap 4, D-pad 176, so that below the phone's status bar the pills, the
+   board and the D-pad sit where the design has them (pills at 91, board 172–649, D-pad
+   653–829 on the 844 screen). */
 #game {
-  grid-template-rows: 56px 74px 490px 0 176px 1fr;
+  grid-template-rows: 45px 81px 477px 4px 176px 1fr;
+  /* The phone's own height (the app gives the game what is below the status bar), not a
+     fixed 844px that would run past it. */
+  min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(180deg, #acdcfb 0%, #b8d8fc 25%, #c4d3fd 50%, #d8d6ff 75%, #e9ddff 100%);
 }
 #game .header {
   position: relative;
-  height: 56px;
+  height: 45px;
   padding: 0 20px;
   display: flex;
   align-items: center;
@@ -102,10 +108,10 @@
 
 /* Board frame (its helmet is part of the art): 350 × 530, play area 21–332 × 86.5–482.5. */
 #game .board-wrap {
-  width: min(323px, calc(100% - 40px));
+  width: min(315px, calc(100% - 40px));
   height: auto;
   aspect-ratio: 350 / 530;
-  max-height: 490px;
+  max-height: 477px;
   margin: 0 auto;
   align-self: start;
 }
@@ -194,8 +200,8 @@
 
 /* Lift and stairs sit on the frame's bottom rim, under the first and last columns. */
 #game #exits {
-  width: min(287px, calc((100% - 40px) * 0.8886));
-  transform: translateY(-58px);
+  width: min(280px, calc((100% - 40px) * 0.8886));
+  transform: translateY(-57px);
 }
 
 /* The player wears the towel once it is picked up (its picture is a little taller). */
