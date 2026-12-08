@@ -12,6 +12,7 @@ import {
   Baloo2_700Bold,
 } from '@expo-google-fonts/baloo-2';
 import { FontReadyContext } from '../design-system/theme';
+import { PhoneFrame, usePhoneFrame } from '../components/phone-frame';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -28,6 +29,9 @@ export default function RootLayout() {
   });
   // Game 3 is drawn landscape (844×390), so it takes the whole width instead of the phone column.
   const wide = usePathname() === '/game-3';
+  // Wide web windows show the app inside an iPhone 13 frame (the app runs in its iframe).
+  const framed = usePhoneFrame();
+  if (framed && !wide) return <PhoneFrame />;
   return (
     <FontReadyContext.Provider value={fontsLoaded}>
       <SafeAreaProvider>
