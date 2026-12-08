@@ -7,7 +7,7 @@ import { go } from '../navigation';
 import type { ScreenId } from '../data/screens';
 import { useDemo } from '../state/demo';
 import { DEMO_ACCOUNT, DEMO_OTP } from '../data/demo-account';
-import { authColors, colors, figma, themeColors } from '../design-system/tokens';
+import { authColors, colors, themeColors } from '../design-system/tokens';
 
 export function SplashScreen() {
   // The logo fades in, holds for a moment, then the app moves on to onboarding.
@@ -53,14 +53,14 @@ const authButton = {
   edge: authColors.buttonEdge,
 };
 
-// Figma Agreement links: Capriola Medium 10/15, Text/secondary, underlined.
+// Figma Agreement links: Quicksand 12/18, Text/secondary, underlined.
 const agreementLink = {
-  lineHeight: 15,
+  lineHeight: 18,
   color: authColors.link,
   textDecorationLine: 'underline',
 } as const;
 
-// Figma auth headers ("Đăng nhập", "Đăng ký", "Xác thực"): lettering on a soft blob, 350×82.
+// Figma "02 · Tài khoản" headers: blue lettering in a yellow orbit with a star, 350×82.
 const authTitles = {
   login: require('../../assets/figma/auth-login-title.png'),
   register: require('../../assets/figma/auth-register-title.png'),
@@ -73,12 +73,7 @@ function AuthHeading({ title, kind }: { title: string; kind: keyof typeof authTi
       accessibilityRole="header"
       accessibilityLabel={title}
       resizeMode="contain"
-      // The login header (Figma 1081:4669) has stars past its 82pt frame: artwork 86.8pt from y -1.8.
-      style={
-        kind === 'login'
-          ? { width: '100%', height: 86, marginVertical: -2 }
-          : { width: '100%', height: 82 }
-      }
+      style={{ width: '100%', height: 82 }}
     />
   );
 }
@@ -148,9 +143,7 @@ function OnboardingStage({ step }: { step: number }) {
   return (
     <View
       style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-      onLayout={(e) =>
-        setScale(Math.min(1, e.nativeEvent.layout.height / ONBOARDING_STAGE.height))
-      }
+      onLayout={(e) => setScale(Math.min(1, e.nativeEvent.layout.height / ONBOARDING_STAGE.height))}
     >
       <View style={{ ...ONBOARDING_STAGE, transform: [{ scale }] }}>
         <Image
@@ -237,6 +230,7 @@ function SocialButton({
         paddingHorizontal: 12,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 10,
         backgroundColor: pressed ? colors.primary[100] : '#FFFFFF',
       })}
@@ -329,32 +323,16 @@ export function AuthScreen({ id }: { id: ScreenId }) {
         footer={<Button label="Bắt đầu học" onPress={() => go('login', {}, true)} />}
       >
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 24 }}>
-          {/* Figma leaves a 318×318 image slot here; the main mascot fills it. */}
-          <View
-            style={{
-              width: '100%',
-              maxWidth: 318,
-              aspectRatio: 1,
-              borderRadius: 8,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Image
-              source={require('../../assets/figma/mascot-main.png')}
-              accessibilityLabel="Mascot LifeLab chúc mừng"
-              resizeMode="contain"
-              style={{ width: '80%', height: '80%' }}
-            />
-          </View>
-          <View style={{ gap: 10, alignItems: 'center' }}>
-            <T bold size={24} center style={{ lineHeight: 32 }}>
-              Đăng ký thành công!
-            </T>
-            <T center size={14} style={{ color: figma.muted }}>
-              Chào mừng bạn đến với LifeLab!
-            </T>
-          </View>
+          {/* Figma "Xác thực thành công" (1048:9672): the fire-safety mascot, 273×262. */}
+          <Image
+            source={require('../../assets/figma/signup-success.png')}
+            accessibilityLabel="Mascot LifeLab chúc mừng"
+            resizeMode="contain"
+            style={{ width: 273, height: 262, maxWidth: '100%' }}
+          />
+          <T bold size={24} center style={{ lineHeight: 32, color: authColors.text }}>
+            Đăng ký thành công!
+          </T>
         </View>
       </Screen>
     );
@@ -393,15 +371,15 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       <Screen>
         <Gap size={31} />
         <AuthHeading title="Xác thực" kind="verify" />
-        <Gap size={51} />
+        <Gap size={48} />
         <View style={{ gap: 16, paddingHorizontal: 4 }}>
-          <View style={{ gap: 8, alignItems: 'center' }}>
-            <T center size={14} style={{ maxWidth: 320 }}>
+          <View style={{ gap: 4, alignItems: 'center' }}>
+            <T center size={14} style={{ maxWidth: 320, lineHeight: 18, color: authColors.text }}>
               {mode === 'reset'
                 ? 'Vui lòng nhập mã xác thực được gửi đến email của bạn.'
                 : 'Vui lòng nhập mã xác thực được gửi đến số điện thoại/email của bạn.'}
             </T>
-            <T num={600} size={15} style={{ lineHeight: 22 }}>
+            <T bold size={14} style={{ lineHeight: 22, color: authColors.text }}>
               {mode === 'reset' ? demo.email : maskPhoneNumber(demo.registrationPhone)}
             </T>
           </View>
@@ -420,16 +398,16 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           )}
           <Row style={{ justifyContent: 'center', gap: 8 }}>
             <Pressable accessibilityRole="button" onPress={() => setSent(true)} hitSlop={8}>
-              <T bold size={14} style={{ lineHeight: 22 }}>
+              <T size={14} style={{ lineHeight: 18, color: authColors.text }}>
                 {sent ? 'Đã gửi lại mã' : 'Gửi lại mã'}
               </T>
             </Pressable>
-            <T num size={14} style={{ lineHeight: 18, letterSpacing: 0.28 }}>
+            <T size={14} style={{ lineHeight: 18, color: authColors.text }}>
               00:59
             </T>
           </Row>
         </View>
-        <Gap size={51} />
+        <Gap size={48} />
         {/* Figma: grey disabled "Xác nhận" until all six digits are in. */}
         <Button
           label="Xác nhận"
@@ -471,8 +449,9 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const emailField = (
     <Field
       label={register ? 'Email' : 'Email /Số điện thoại'}
+      required={register}
       tone="auth"
-      spacing={register ? 12 : 8}
+      spacing={16}
       accessibilityLabel="Email"
       placeholder={register ? 'Nhập địa chỉ email' : 'Nhập email/số điện thoại'}
       keyboardType="email-address"
@@ -488,8 +467,9 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const passwordField = (
     <Field
       label="Mật khẩu"
+      required={register}
       tone="auth"
-      spacing={register ? 12 : 8}
+      spacing={register ? 16 : 4}
       placeholder="Nhập mật khẩu"
       secureTextEntry
       value={password}
@@ -500,16 +480,18 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       autoComplete="off"
     />
   );
-  // Figma "Đăng ký": header, five fields 12 apart, agreement, then the button 51 below.
+  // Figma "Đăng ký" (1048:9583): header, five fields 16 apart, agreement 8 under the last,
+  // then the button 24 below.
   if (register)
     return (
       <Screen footer={<AuthSwitch register />}>
         <Gap size={31} />
         <AuthHeading title="Đăng ký" kind="register" />
-        <Gap size={12} />
+        <Gap size={20} />
         <Field
           label="Số điện thoại"
           tone="auth"
+          spacing={16}
           placeholder="Nhập số điện thoại"
           keyboardType="phone-pad"
           value={phone}
@@ -522,12 +504,15 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           placeholder="Nhập họ và tên"
           value={name}
           onChangeText={setName}
+          spacing={16}
           autoComplete="name"
         />
         {passwordField}
         <Field
           label="Xác nhận mật khẩu"
+          required
           tone="auth"
+          spacing={8}
           placeholder="Nhập lại mật khẩu"
           secureTextEntry
           autoComplete="off"
@@ -556,19 +541,19 @@ export function AuthScreen({ id }: { id: ScreenId }) {
                 {agreed && <Icon name="check" size={12} color="#FFFFFF" />}
               </View>
             </View>
-            <T size={10} style={{ flex: 1, lineHeight: 15, color: authColors.text }}>
-              Tôi đồng ý với{' '}
-              <T size={10} style={agreementLink}>
+            <T size={12} style={{ flex: 1, lineHeight: 18, color: authColors.text }}>
+              Đồng ý với{' '}
+              <T size={12} style={agreementLink}>
                 Điều khoản sử dụng
               </T>{' '}
               và{' '}
-              <T size={10} style={agreementLink}>
+              <T size={12} style={agreementLink}>
                 Chính sách bảo mật
               </T>
             </T>
           </Row>
         </Pressable>
-        <Gap size={51} />
+        <Gap size={24} />
         <Button label="Đăng ký" tint={authButton} onPress={submit} />
       </Screen>
     );
@@ -580,7 +565,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       <Gap size={32} />
       {emailField}
       {passwordField}
-      <Row style={{ justifyContent: 'flex-end', marginBottom: 8 }}>
+      <Row style={{ justifyContent: 'flex-end', marginBottom: 16 }}>
         <Pressable accessibilityRole="button" onPress={() => go('forgot-password')} hitSlop={8}>
           <T bold size={14} style={{ lineHeight: 22, color: authColors.link }}>
             Quên mật khẩu?
@@ -602,7 +587,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
         <View style={{ flex: 1, height: 1, backgroundColor: authColors.text }} />
       </Row>
       <Gap size={16} />
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: 8 }}>
         <SocialButton
           label="Tiếp tục với Google"
           icon="Google"

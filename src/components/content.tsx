@@ -4,7 +4,7 @@ import { categories, tasks } from '../data/content';
 import { go } from '../navigation';
 import { useDesign, usePalette } from '../design-system/theme';
 import { colors, figma, radius, themeColors } from '../design-system/tokens';
-import { Avatar, Badge, Button, C, Card, Gap, Icon, Progress, Row, S, T } from './ui';
+import { Avatar, Badge, Button, C, Card, Icon, Progress, Row, S, T } from './ui';
 
 // Figma skill groups, in the order and colours of the Home/Library grids.
 export const skillGroups = [
@@ -36,6 +36,8 @@ export const skillGroups = [
 ] as const;
 
 /** Figma "skill-groups-grid": white r14 panel, 2x2 skill_card tiles with mascots. */
+// Figma UI "Kỹ năng" (1002:5775) skill_card label colours, per group.
+const groupInk = [figma.red[500], figma.yellow[500], colors.primary[700], figma.purple[500]];
 export function SkillGroupGrid({ counts = false }: { counts?: boolean }) {
   return (
     <View
@@ -46,9 +48,10 @@ export function SkillGroupGrid({ counts = false }: { counts?: boolean }) {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 8,
+        ...figma.cardShadow,
       }}
     >
-      {skillGroups.map((group) => (
+      {skillGroups.map((group, i) => (
         <Pressable
           key={group.name}
           accessibilityRole="button"
@@ -66,27 +69,20 @@ export function SkillGroupGrid({ counts = false }: { counts?: boolean }) {
               justifyContent: 'center',
               gap: 8,
               backgroundColor: group.bg,
-              shadowColor: '#3E91FE',
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.23,
-              shadowRadius: 2.1,
-              elevation: 2,
             },
             pressed && { opacity: 0.85 },
           ]}
         >
           <Image source={group.mascot} style={{ width: 64, height: 64 }} />
+          {/* Figma: Bold 16/24 name and a Light 10/15 count, both in the group's ink. */}
           <View>
-            <T bold size={16}>
+            <T bold size={16} style={{ lineHeight: 24, color: groupInk[i] }}>
               {'label' in group ? group.label : group.name}
             </T>
             {counts && (
-              <Row style={{ gap: 2 }}>
-                <T num size={14} style={{ lineHeight: 18 }}>
-                  {group.count}
-                </T>
-                <T size={12}>kỹ năng</T>
-              </Row>
+              <T size={10} style={{ lineHeight: 15, fontWeight: '300', color: groupInk[i] }}>
+                {group.count} kỹ năng
+              </T>
             )}
           </View>
         </Pressable>
@@ -154,8 +150,10 @@ export function TaskCard({
   const action = done ? 'Xem lại' : inProgress ? 'Tiếp tục' : 'Bắt đầu';
   const label = progressLabel ?? (suggestion ? 'title' : 'lessons');
 
-  // Figma final Card_task: white, 1px Border/Light, radius 16, padding 12/20, gap 8,
-  // "card" shadow; chip + status, 14/22 title with mascot, then due date and a 32 button.
+  // Figma Card_task (UI "Danh sách nhiệm vụ" 1002:6334, "Home" 1571:9772): white, 1px
+  // Border/Light, radius 16, padding 12/16 (16/20 on Home), gap 12, "card" shadow; chip,
+  // Bold 16/24 title (SemiBold 18/26 on Home), a 4px bar with its %, a 64 mascot (48 on
+  // Home), then the date and a 40-high button.
   return (
     <Pressable
       accessibilityRole="button"
@@ -164,9 +162,9 @@ export function TaskCard({
       style={({ pressed }) => [
         {
           borderRadius: radius.card,
-          paddingVertical: 12,
-          paddingHorizontal: 20,
-          gap: 8,
+          paddingVertical: compact ? 16 : 12,
+          paddingHorizontal: compact ? 20 : 16,
+          gap: compact ? 10 : 12,
           // Figma Card_task (2026-12): white r16, 1px Border/Light, "card" shadow.
           backgroundColor: '#fff',
           borderWidth: 1,
@@ -176,33 +174,56 @@ export function TaskCard({
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
       ]}
     >
-      <Row style={{ height: 20 }}>
-        <Badge>{task.category === 'Sức khỏe' ? 'Sức khoẻ' : task.category}</Badge>
-      </Row>
-      <Row style={{ gap: inProgress && !compact ? 16 : 8, alignItems: 'flex-start' }}>
+      <Row style={{ gap: 16 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <T size={14} style={{ fontWeight: '600', lineHeight: 22 }}>
+          <Row style={{ height: 20 }}>
+            <Badge>{task.category === 'Sức khỏe' ? 'Sức khoẻ' : task.category}</Badge>
+          </Row>
+          <T
+            size={compact ? 18 : 16}
+            style={{ fontWeight: compact ? '600' : '700', lineHeight: compact ? 26 : 24 }}
+          >
             {task.title}
           </T>
           {inProgress && !compact && !suggestion && (
-            <View style={{ paddingRight: label === 'percent' ? 0 : 16 }}>
+            <View>
               {label === 'percent' ? (
                 <Progress value={task.progress} showValue />
-              ) : (
+              ) : label === 'title' ? (
                 <>
-                  <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
-                    {label === 'title' ? (
-                      <T size={10}>Tiến độ</T>
-                    ) : (
-                      <>
-                        <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-                          {Math.round(task.progress / 25)}/4 bài đã học
-                        </T>
-                      </>
-                    )}
+                  <Row style={{ justifyContent: 'flex-end' }}>
+                    <T size={10}>Tiến độ</T>
                   </Row>
                   <Progress value={task.progress} height={6} />
                 </>
+              ) : (
+                // Figma Progress: 4px Primary/100 track, Primary/600 fill, SemiBold 14/22 %.
+                <Row style={{ gap: 8 }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 4,
+                      borderRadius: 18,
+                      overflow: 'hidden',
+                      backgroundColor: colors.primary[100],
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: `${task.progress}%`,
+                        height: 4,
+                        borderRadius: 14,
+                        backgroundColor: colors.primary[600],
+                      }}
+                    />
+                  </View>
+                  <T
+                    size={14}
+                    style={{ fontWeight: '600', lineHeight: 22, color: colors.primary[600] }}
+                  >
+                    {task.progress}%
+                  </T>
+                </Row>
               )}
             </View>
           )}
@@ -210,24 +231,25 @@ export function TaskCard({
         {group && (
           <Image
             source={group.mascot}
-            style={{ width: compact ? 54 : 56, height: compact ? 54 : 56 }}
+            style={{ width: compact ? 48 : 64, height: compact ? 48 : 64 }}
           />
         )}
       </Row>
-      <Row between style={{ minHeight: 32 }}>
+      <Row between style={{ minHeight: 40 }}>
         {suggestion || done ? (
           <View style={{ flex: 1 }} />
         ) : (
           <Row style={{ gap: 4 }}>
-            <Icon name="calendar" size={16} color={colors.primary[900]} />
-            <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-              Hạn: {task.due}
+            <Icon name="calendar" size={20} color={colors.primary[900]} />
+            <T size={compact ? 16 : 14} style={{ lineHeight: compact ? 24 : 18 }}>
+              {task.due}
             </T>
           </Row>
         )}
         <View
           style={{
-            height: 32,
+            height: 40,
+            minWidth: compact ? 121 : undefined,
             paddingHorizontal: 20,
             borderRadius: radius.buttonSmall,
             alignItems: 'center',
@@ -241,8 +263,12 @@ export function TaskCard({
           }}
         >
           <T
-            size={12}
-            style={{ color: inProgress ? '#fff' : colors.primary[600], fontWeight: '700' }}
+            size={inProgress ? 16 : 12}
+            style={{
+              color: inProgress ? '#fff' : colors.primary[600],
+              fontWeight: '700',
+              lineHeight: inProgress ? 24 : 16,
+            }}
           >
             {action}
           </T>
@@ -402,13 +428,21 @@ export function SkillCard({
 export function ClassCard({
   name,
   role = 'owner',
+  memberCount = 12,
+  taskCount = 8,
   onPress,
+  onJoin,
 }: {
   name: string;
-  role?: 'owner' | 'member';
+  role?: 'owner' | 'member' | 'suggested';
+  memberCount?: number;
+  taskCount?: number;
   onPress?: () => void;
+  /** Suggested classes show a 32px "Tham gia" button instead of the role badge. */
+  onJoin?: () => void;
 }) {
-  // Figma Card_class: #FFFFFF, 1px #96DFFF, radius 10, padding 8, 72px image, 16px title.
+  // Figma Card_class: #FFFFFF, 1px #96DFFF, radius 10, padding 8, card shadow, 72px
+  // image; Bold 16/24 title and Regular 12/18 captions, all in Text/secondary.
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -417,12 +451,13 @@ export function ClassCard({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: 8,
         padding: 8,
         borderRadius: 10,
         borderWidth: 1,
         borderColor: colors.primary[200],
         backgroundColor: colors.neutral[50],
+        ...figma.cardShadow,
       }}
     >
       <Image
@@ -430,30 +465,31 @@ export function ClassCard({
         style={{ width: 72, height: 72 }}
         resizeMode="contain"
       />
-      <View style={{ flex: 1, gap: 4 }}>
-        <T bold size={16} numberOfLines={1}>
+      <View style={{ flex: 1, gap: 8 }}>
+        <T bold size={16} numberOfLines={1} style={{ lineHeight: 24, color: colors.primary[600] }}>
           {name}
         </T>
         <Row between style={{ alignItems: 'center', gap: 4 }}>
-          <View>
+          <View style={{ gap: 2 }}>
             {[
-              ['users', '32', 'thành viên'],
-              ['clipboard', '5', 'nhiệm vụ'],
-            ].map(([icon, n, label]) => (
-              <Row key={label} style={{ gap: 4 }}>
-                <Icon name={icon} size={16} color={colors.primary[900]} />
-                <T size={10}>
-                  <T num={500} size={11}>
-                    {n}
-                  </T>{' '}
+              ['users', `${memberCount} thành viên`],
+              ['clipboard', `${taskCount} nhiệm vụ`],
+            ].map(([icon, label]) => (
+              <Row key={icon} style={{ gap: 4, height: 16 }}>
+                <Icon name={icon} size={16} color={colors.primary[600]} />
+                <T size={12} style={{ lineHeight: 18, color: colors.primary[600] }}>
                   {label}
                 </T>
               </Row>
             ))}
           </View>
-          <Badge tone={role === 'owner' ? 'default' : 'green'}>
-            {role === 'owner' ? 'Lớp của tôi' : 'Đã tham gia'}
-          </Badge>
+          {onJoin ? (
+            <Button size="small" label="Tham gia" onPress={onJoin} />
+          ) : (
+            <Badge tone={role === 'owner' ? 'default' : 'green'}>
+              {role === 'owner' ? 'Lớp của tôi' : 'Đã tham gia'}
+            </Badge>
+          )}
         </Row>
       </View>
       {onPress && <Icon name="chevron-right" color={colors.primary[500]} size={24} />}
@@ -467,12 +503,18 @@ export function MemberRow({
   onPress,
   subtitle = 'Học viên',
   right,
+  card = false,
+  avatar,
 }: {
   name: string;
   progress?: number;
   onPress?: () => void;
   subtitle?: string;
   right?: ReactNode;
+  /** Figma "Thành viên" (1002:4716/5215): white r8 card rows, Bold 16 name. */
+  card?: boolean;
+  /** Mascot avatar art; the bear avatar when left out. */
+  avatar?: number;
 }) {
   // Figma "Row_progress+icon": 40px avatar, Medium 14 name, 12 caption, 84px bar + %, "more".
   return (
@@ -480,21 +522,22 @@ export function MemberRow({
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={name}
       onPress={onPress}
-      style={{
-        padding: 8,
-        gap: 10,
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderBottomWidth: 1,
-        borderBottomColor: colors.primary[200],
-      }}
+      style={[
+        { padding: 8, gap: 10, flexDirection: 'row', alignItems: 'center' },
+        card
+          ? { borderRadius: 8, backgroundColor: '#FFFFFF', marginBottom: 8, ...figma.cardShadow }
+          : { borderBottomWidth: 1, borderBottomColor: colors.primary[200] },
+      ]}
     >
-      <Avatar size={40} />
+      {avatar ? <Image source={avatar} style={{ width: 40, height: 40 }} /> : <Avatar size={40} />}
       <View style={{ flex: 1 }}>
-        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
+        <T
+          size={card ? 16 : 14}
+          style={{ lineHeight: card ? 24 : 22, fontWeight: card ? '700' : '600' }}
+        >
           {name}
         </T>
-        <T size={12} style={{ color: figma.muted }}>
+        <T size={12} style={{ color: card ? colors.primary[800] : figma.muted, lineHeight: 18 }}>
           {subtitle}
         </T>
       </View>
@@ -551,138 +594,140 @@ export function SuggestionsList() {
     </View>
   );
 }
-export function RankingContent() {
-  // Figma "Xếp hạng": podium on #FFFFFF, then Row_bxh rows; "Bạn" row highlighted.
-  // Figma Row_bxh: white r8 rows with the "card" shadow; the "Bạn" row is #D0F0FF, r12,
-  // 1px Border/Light and the "card 2" shadow, with a 36px avatar. Scores in Primary/800.
-  const row = (rank: number, name: string, score: string, me = false) => (
+const rankStar = require('../../assets/figma/icon-star.png');
+type Podium = readonly [name: string, score: string][];
+/**
+ * Figma "Xếp hạng" (1002:6003) / "Xếp hạng lớp" (1789:9363): a podium of mascot avatars
+ * (2nd purple, 1st the bear, 3rd yellow) with rank badges, then Row_bxh rows. Scores are
+ * followed by the 24px game star.
+ */
+export function RankingContent({
+  podium = [
+    ['Tuấn', '1100'],
+    ['Hà', '1250'],
+    ['Mai', '980'],
+  ],
+  rows = ['An', 'Ngọc', 'Huy', 'Văn'],
+}: {
+  /** 2nd, 1st and 3rd place, in podium order. */
+  podium?: Podium;
+  /** Names for places 4–7. */
+  rows?: readonly string[];
+}) {
+  const score = (value: string, first = false) => (
+    <Row style={{ gap: 4 }}>
+      <T
+        size={first ? 16 : 14}
+        style={{
+          color: colors.primary[600],
+          lineHeight: first ? 24 : 22,
+          fontWeight: first ? '700' : '600',
+        }}
+      >
+        {value}
+      </T>
+      <Image source={rankStar} style={{ width: 24, height: 24 }} />
+    </Row>
+  );
+  const row = (rank: number, name: string, value: string, me = false) => (
     <Row
       key={name}
       style={[
-        { gap: 8, marginBottom: 4 },
+        { justifyContent: 'space-between' },
         me
           ? {
-              marginTop: 4,
-              marginHorizontal: 4,
+              margin: 4,
               paddingVertical: 12,
               paddingHorizontal: 16,
               borderRadius: 12,
               backgroundColor: colors.primary[100],
               borderWidth: 1,
-              borderColor: colors.primary[200],
+              borderColor: colors.primary[600],
               ...figma.card2Shadow,
             }
-          : { padding: 8, minHeight: 56, borderRadius: 8, backgroundColor: '#fff', ...figma.cardShadow },
+          : {
+              padding: 8,
+              marginBottom: 4,
+              borderRadius: 8,
+              backgroundColor: '#fff',
+              ...figma.cardShadow,
+            },
       ]}
     >
-      <T num={600} size={15} center style={{ width: me ? 20 : 22, lineHeight: 22 }}>
-        {rank}
-      </T>
-      {me && <Avatar size={36} />}
-      <View style={{ flex: 1, gap: 2 }}>
-        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
+      <Row style={{ gap: 8, paddingHorizontal: me ? 0 : 8, flex: 1 }}>
+        <T bold size={16} center style={{ lineHeight: 24, minWidth: me ? 20 : undefined }}>
+          {rank}
+        </T>
+        <Avatar size={40} />
+        <T bold size={16} numberOfLines={1} style={{ flex: 1, lineHeight: 24 }}>
           {name}
         </T>
-        {me && (
-          <T size={10} style={{ color: figma.muted, lineHeight: 15, fontWeight: '300' }}>
-            Vị trí của bạn
-          </T>
-        )}
-      </View>
+      </Row>
       <Row style={{ gap: 4 }}>
-        <T num={600} size={15} style={{ color: colors.primary[800], lineHeight: 22 }}>
-          {score}
+        <T bold size={16} style={{ color: colors.primary[800], lineHeight: 24 }}>
+          {value}
         </T>
-        <T size={14} style={{ color: colors.primary[800], lineHeight: 22, fontWeight: '600' }}>
-          sao
-        </T>
+        <Image source={rankStar} style={{ width: 24, height: 24 }} />
       </Row>
     </Row>
   );
+  const places = [
+    { rank: 2, badge: figma.green[300], art: require('../../assets/figma/rank-avatar-2.png') },
+    { rank: 1, badge: figma.yellow[400], art: null },
+    { rank: 3, badge: colors.primary[300], art: require('../../assets/figma/rank-avatar-3.png') },
+  ];
   return (
     <>
-      <Row
-        style={{
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          paddingVertical: 20,
-          paddingHorizontal: 16,
-          marginHorizontal: -20,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.primary[200],
-        }}
-      >
-        {(
-          [
-            ['Tuấn', '1,100', 2],
-            ['Hà', '1,250', 1],
-            ['Mai', '980', 3],
-          ] as const
-        ).map(([name, score, rank]) => {
+      <Row style={{ alignItems: 'flex-end', padding: 16, marginBottom: 8 }}>
+        {places.map(({ rank, badge, art }, i) => {
+          const [name, value] = podium[i];
           const first = rank === 1;
-          const size = first ? 72 : 56;
           return (
-            <View key={name} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-              <View style={{ width: size + 4, height: size + 4, alignItems: 'center' }}>
-                {first ? (
-                  <View
-                    style={{
-                      borderRadius: size / 2,
-                      borderWidth: 2,
-                      borderColor: colors.primary[800],
-                    }}
-                  >
-                    <Avatar size={size - 4} />
-                  </View>
+            <View key={rank} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+              <View
+                style={{
+                  width: first ? 76 : 60,
+                  height: first ? 76 : 60,
+                  alignItems: 'center',
+                  justifyContent: first ? 'flex-start' : 'center',
+                }}
+              >
+                {art ? (
+                  <Image source={art} style={{ width: 56, height: 56 }} />
                 ) : (
-                  <View
-                    style={{
-                      width: size,
-                      height: size,
-                      borderRadius: size / 2,
-                      backgroundColor: colors.primary[200],
-                      borderWidth: 2,
-                      borderColor: colors.primary[300],
-                    }}
-                  />
+                  <Avatar size={72} />
                 )}
                 <View
                   style={{
                     position: 'absolute',
-                    bottom: -6,
-                    width: first ? 26 : 22,
-                    height: first ? 26 : 22,
-                    borderRadius: 13,
-                    backgroundColor: first ? colors.primary[800] : colors.primary[300],
+                    bottom: first ? -4 : -6,
+                    width: 22,
+                    height: 22,
+                    borderRadius: 11,
+                    backgroundColor: badge,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <T num={600} size={first ? 14 : 12} style={{ color: '#FFFFFF', lineHeight: 18 }}>
+                  <T num={700} size={12} style={{ color: '#FFFFFF', lineHeight: 16 }}>
                     {rank}
                   </T>
                 </View>
               </View>
               <View style={{ alignItems: 'center', gap: 2 }}>
-                <T size={first ? 16 : 14} style={{ fontWeight: first ? '700' : '600' }}>
+                <T
+                  size={first ? 24 : 18}
+                  style={{ lineHeight: first ? 32 : 26, fontWeight: first ? '700' : '600' }}
+                >
                   {name}
                 </T>
-                <T
-                  size={10}
-                  style={{ color: colors.primary[600], fontWeight: '500', lineHeight: 16 }}
-                >
-                  {score} sao
-                </T>
+                {score(value, first)}
               </View>
             </View>
           );
         })}
       </Row>
-      <Gap size={8} />
-      {row(4, 'An', '820')}
-      {row(5, 'Ngọc', '790')}
-      {row(6, 'Huy', '760')}
-      {row(7, 'Văn', '740')}
+      {rows.map((name, i) => row(i + 4, name, ['820', '790', '760', '740'][i]))}
       {row(8, 'Bạn', '720', true)}
     </>
   );

@@ -30,7 +30,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
   // Figma final "Home" (1571:9772) and "Home - empty" (1002:6353).
   return (
     <Screen tabs="home">
-      <View style={{ gap: 16 }}>
+      <View style={{ gap: 20 }}>
         <Row style={{ gap: 8 }}>
           <Pressable
             accessibilityRole="button"
@@ -40,14 +40,55 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
           >
             <Row style={{ gap: 8 }}>
               <Avatar size={40} />
-              <Row style={{ flex: 1, gap: 4 }}>
-                <T bold size={18} numberOfLines={1} style={{ lineHeight: 26, flexShrink: 1 }}>
+              {/* Figma: Bold 20/28; on "Home" the greeting is Primary/500 at 50%. */}
+              <Row style={{ flex: 1, gap: 4, opacity: empty ? 1 : 0.5 }}>
+                <T
+                  bold
+                  size={20}
+                  numberOfLines={1}
+                  style={{
+                    lineHeight: 28,
+                    flexShrink: 1,
+                    ...(empty ? null : { color: colors.primary[500] }),
+                  }}
+                >
                   Xin chào {empty ? 'bạn' : name}
                 </T>
-                <Icon name="down" size={16} color={colors.primary[900]} />
+                <Icon
+                  name="down"
+                  size={20}
+                  color={empty ? colors.primary[900] : colors.primary[500]}
+                />
               </Row>
             </Row>
           </Pressable>
+          {!empty && (
+            // Figma "Home" streak pill: white, 1px Border/light, radius 23, 32 high, "7" + fire.
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Chuỗi 7 ngày học"
+              onPress={() => go('streak')}
+              style={{
+                height: 32,
+                paddingHorizontal: 8,
+                borderRadius: 23,
+                borderWidth: 1,
+                borderColor: colors.primary[200],
+                backgroundColor: '#fff',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <T bold size={16} style={{ lineHeight: 24 }}>
+                7
+              </T>
+              <Image
+                source={require('../../assets/figma/streak-fire.png')}
+                style={{ width: 16, height: 16 }}
+              />
+            </Pressable>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Thông báo"
@@ -71,18 +112,17 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
               accessibilityRole="button"
               accessibilityLabel="Danh sách nhiệm vụ"
               onPress={() => go('tasks')}
-              style={{ paddingHorizontal: 4 }}
             >
-              <T bold size={16} style={{ lineHeight: 24 }}>
-                Nhiệm vụ của tôi
+              <T bold size={20} style={{ lineHeight: 28 }}>
+                Nhiệm vụ
               </T>
             </Pressable>
             <TaskCard compact onPress={() => go('tasks')} />
           </View>
         )}
         <View style={{ gap: 8 }}>
-          <T bold size={16} style={{ lineHeight: 24 }}>
-            Bắt đầu hành trình của bạn
+          <T bold size={20} style={{ lineHeight: 28 }}>
+            Bắt đầu hành trình
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
             {skillGroups.map((group, i) => (
@@ -180,27 +220,32 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
   );
 }
 
-// Figma final "Thông báo" (1629:8563).
-const notificationItems = [
+// Figma UI "Thông báo" (1629:8563).
+const notificationItems: {
+  id: string;
+  icon: string;
+  title: string;
+  body?: string;
+  time: string;
+}[] = [
   {
     id: 'reward',
     icon: 'check',
-    title: 'Bạn vừa nhận được 20 Sao!',
-    body: 'Thật tuyệt! Phần thưởng từ bài học đã được cộng vào bảng xếp hạng',
-    time: '20 phút trước',
+    title: 'Bạn vừa nhận được 20 sao!',
+    time: '2 giờ trước',
   },
   {
     id: 'task',
     icon: 'task',
-    title: 'Bạn có nhiệm vụ mới',
-    body: 'Cô Mai giao bài “An toàn phòng cháy”. Hoàn thành trước 18:00 ngày mai nhé.',
-    time: '1 giờ trước',
+    title: 'Bạn có nhiệm vụ mới!',
+    body: 'Bài tập “An toàn phòng cháy”',
+    time: '2 giờ trước',
   },
   {
     id: 'study',
     icon: 'clock',
     title: 'Đến giờ học rồi!',
-    body: 'Dành 5 phút ôn kỹ năng an toàn và giữ chuỗi 7 ngày học nhé.',
+    body: 'Dành 5 phút để giữ chuỗi 7 ngày học nhé.',
     time: '2 giờ trước',
   },
   {
@@ -244,9 +289,9 @@ function Notifications({ empty }: { empty: boolean }) {
                     {item.id === 'class' ? 'Hôm qua' : 'Hôm nay'}
                   </T>
                 )}
-                {/* Figma Notification: white (new task #D0F0FF), radius 8, padding 8/16;
+                {/* Figma Notification: white (new task #D0F0FF), radius 8, padding 12/16;
                     unread ones have a 1px #0075B5 outline, read ones #96DFFF. 24px icon,
-                    Bold 16/24 title, Regular 14/21 body, 10/16 time on the right. */}
+                    Bold 16/24 title, Regular 14/18 body, 10 time on the right. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={item.title}
@@ -257,7 +302,7 @@ function Notifications({ empty }: { empty: boolean }) {
                     if (item.id === 'task') setTaskOpen(true);
                   }}
                   style={{
-                    paddingVertical: 8,
+                    paddingVertical: 12,
                     paddingHorizontal: 16,
                     borderRadius: 8,
                     borderWidth: 1,
@@ -272,16 +317,18 @@ function Notifications({ empty }: { empty: boolean }) {
                       <T bold size={16} style={{ lineHeight: 24 }}>
                         {item.title}
                       </T>
-                      <T size={14} style={{ lineHeight: 21 }}>
-                        {item.body}
-                      </T>
+                      {!!item.body && (
+                        <T size={14} style={{ lineHeight: 18 }}>
+                          {item.body}
+                        </T>
+                      )}
                     </View>
                   </Row>
                   <T
                     size={10}
                     style={{
                       textAlign: 'right',
-                      lineHeight: 16,
+                      lineHeight: isUnread ? 16 : 15,
                       fontWeight: isUnread ? '500' : '300',
                       color: colors.primary[600],
                     }}

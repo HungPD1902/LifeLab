@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import {
+  Badge,
   Button,
   Gap,
   Icon,
@@ -12,29 +13,22 @@ import {
   Progress,
   Row,
   Screen,
-  Section,
   T,
 } from '../components/ui';
 import { colors, figma, themeColors } from '../design-system/tokens';
 import { skills } from '../data/skills';
-import {
-  CategoryGrid,
-  skillGroups,
-  LessonItem,
-  SkillCard,
-  TaskCard,
-} from '../components/content';
+import { CategoryGrid, skillGroups, LessonItem, SkillCard } from '../components/content';
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
-import { parseRun, runTexts } from '../features/gamedoan/result';
+import { parseRun } from '../features/gamedoan/result';
 
 export function LibraryScreen() {
   return (
     <Screen
-      title="Thư viện"
+      title="Kỹ năng"
       tabs="skills"
       onBack={() => go('home', {}, true)}
       right={
@@ -43,15 +37,13 @@ export function LibraryScreen() {
     >
       <CategoryGrid />
       <Gap size={20} />
-      <Section
-        size={16}
-        title="Gợi ý cho bạn"
-        action="Xem tất cả"
-        onPress={() => go('suggestions')}
-      />
-      <View style={{ gap: 8, marginTop: 4 }}>
-        {skills
-          .filter((skill) => ['An toàn khi có cháy', 'An toàn giao thông'].includes(skill.title))
+      {/* Figma UI "Kỹ năng" (1002:5775): "Gợi ý cho bạn" lists two skills not started yet. */}
+      <T bold size={16} style={{ lineHeight: 24 }}>
+        Gợi ý cho bạn
+      </T>
+      <View style={{ gap: 8, marginTop: 8 }}>
+        {['Sơ cứu vết trầy xước', 'An toàn giao thông']
+          .flatMap((name) => skills.filter((skill) => skill.title === name))
           .map((skill) => (
             <SkillCard
               key={skill.title}
@@ -99,11 +91,9 @@ function SkillSearch() {
       />
       <View style={{ gap: 8 }}>
         {visible.map((skill) => (
-          <TaskCard
+          <SearchCard
             key={skill.title}
             task={skill}
-            suggestion
-            progressLabel="percent"
             onPress={() => go('skill-detail', { title: skill.title, category: skill.category })}
           />
         ))}
@@ -118,12 +108,71 @@ function SkillSearch() {
     </Screen>
   );
 }
+// Figma "Tìm kiếm kỹ năng" Card_task (1002:5773): white r16, 1px Border/light, padding 16,
+// gap 4; chip, then a Bold 16/24 title over a 32 button beside an 80 mascot.
+function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: () => void }) {
+  const started = task.progress > 0 && task.progress < 100;
+  const group = skillGroups.find((g) => g.name === task.category);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={task.title}
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          backgroundColor: '#fff',
+          borderWidth: 1,
+          borderColor: colors.primary[200],
+          borderRadius: 16,
+          padding: 16,
+          gap: 4,
+          ...figma.cardShadow,
+        },
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <Row style={{ height: 20 }}>
+        <Badge>{task.category === 'Sức khỏe' ? 'Sức khoẻ' : task.category}</Badge>
+      </Row>
+      <Row style={{ gap: 8, alignItems: 'stretch' }}>
+        <View style={{ flex: 1, justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <T bold size={16} style={{ lineHeight: 24 }}>
+            {task.title}
+          </T>
+          <View
+            style={{
+              height: 32,
+              paddingHorizontal: 20,
+              borderRadius: 8,
+              justifyContent: 'center',
+              backgroundColor: started ? colors.primary[400] : '#fff',
+              borderWidth: started ? 0 : 1,
+              borderColor: colors.primary[600],
+              borderBottomWidth: 3,
+              borderBottomColor: colors.primary[600],
+            }}
+          >
+            <T
+              bold
+              size={12}
+              style={{ lineHeight: 16, color: started ? '#fff' : colors.primary[600] }}
+            >
+              {started ? 'Tiếp tục' : 'Bắt đầu'}
+            </T>
+          </View>
+        </View>
+        {group && <Image source={group.mascot} style={{ width: 80, height: 80 }} />}
+      </Row>
+    </Pressable>
+  );
+}
 function SkillArtwork({ height }: { height: number }) {
+  // Figma "skill - chi tiết" (1002:5496): Reddy with a shield beside a crossed-out fire.
   return (
     <Image
-      source={require('../../assets/figma/onboarding-image-source.png')}
-      accessibilityLabel="Ảnh minh họa đang chờ thiết kế"
-      resizeMode="cover"
+      source={require('../../assets/figma/skill-detail.png')}
+      accessibilityLabel="Reddy cầm khiên cạnh đám cháy bị gạch chéo"
+      resizeMode="contain"
       style={{ width: '100%', height, borderRadius: 8 }}
     />
   );
@@ -197,14 +246,16 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         onBack={() => back('skills')}
         footer={
           <Button
-            label={lessonsDone === 0 ? 'Bắt đầu học' : lessonsDone >= 4 ? 'Học lại' : 'Tiếp tục học'}
+            label={
+              lessonsDone === 0 ? 'Bắt đầu học' : lessonsDone >= 4 ? 'Học lại' : 'Tiếp tục học'
+            }
             onPress={() => go(`lesson-${nextLesson}` as ScreenId, { title })}
           />
         }
       >
         {/* Figma "skill - chi tiết" (1002:5491): intro, progress, then the lessons; gap 12. */}
         <View style={{ gap: 8 }}>
-          <SkillArtwork height={102} />
+          <SkillArtwork height={144} />
           <T size={12} style={{ lineHeight: 18 }}>
             Luyện nhận biết nguy hiểm, tìm lối thoát và gọi trợ giúp an toàn qua các tình huống
             trong game.
@@ -213,7 +264,10 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             <View style={{ flex: 1 }}>
               <Progress value={(lessonsDone / 4) * 100} height={4} />
             </View>
-            <T size={14} style={{ color: themeColors.primaryNavy, fontWeight: '600', lineHeight: 22 }}>
+            <T
+              size={14}
+              style={{ color: themeColors.primaryNavy, fontWeight: '600', lineHeight: 22 }}
+            >
               {lessonsDone}/4 bài
             </T>
           </Row>
@@ -238,28 +292,26 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   if (id === 'result') {
     // A finished game run (from the game player), else the Figma sample values.
     const run = parseRun(params.run);
-    const texts = run ? runTexts[run.game] : runTexts[2];
     const score = run?.score ?? 80;
     const done = run ? Math.max(lessonsDone, run.won ? run.game : run.game - 1) : 3;
-    const summary = run
-      ? run.won
-        ? `Bạn đã hoàn thành ${texts.lesson}`
-        : `Bạn chưa hoàn thành ${texts.lesson}. Thử lại nhé!`
-      : 'Bạn đã hoàn thành Bài 3: Xử lý tình huống';
+    const rewards: [string, number][] = [
+      ['star', 20],
+      ['piece', run && !run.won ? 5 : 20],
+    ];
     return (
       <Screen
-        title=""
+        title="Kết quả"
         onBack={() => back('skill-detail')}
         footer={
           <>
             <Button
-              label="Tiếp tục bài tiếp theo"
+              label="Tiếp tục"
               onPress={() =>
                 run ? router.replace(games[run.game].next) : go('skill-detail', { title }, true)
               }
             />
             <Button
-              label="Chơi lại để cải thiện điểm"
+              label="Chơi lại"
               variant="outline"
               icon="rotate-ccw"
               onPress={() =>
@@ -269,145 +321,111 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           </>
         }
       >
-        {/* Figma "Kết quả": score block, stats, learning results, rewards, lesson stepper; gap 12. */}
-        <View style={{ gap: 12 }}>
-          <View style={{ alignItems: 'center', gap: 8 }}>
+        {/* Figma UI "Kết quả" (1002:5716): score, stats, rewards and the lesson stepper. */}
+        <View style={{ gap: 20 }}>
+          <View style={{ gap: 8 }}>
             <View style={{ alignItems: 'center' }}>
-              <T bold size={16}>
-                Điểm của bạn
-              </T>
-              <T num={600} size={64} style={{ lineHeight: 77, color: figma.yellow[500] }}>
+              {/* Figma: Baloo 2 Bold 96/1.2, Yellow/500. */}
+              <T num={700} size={96} style={{ lineHeight: 115, color: figma.yellow[500] }}>
                 {score}
               </T>
-              <Row style={{ gap: 5 }}>
-                <Icon name="trophy" size={16} color={figma.muted} />
-                <T size={10} style={{ color: figma.muted }}>
-                  Điểm tốt nhất:{' '}
-                  <T num={500} size={11} style={{ color: figma.muted }}>
-                    {run?.best ?? 80}/100
-                  </T>
+              <Row style={{ gap: 5, height: 16 }}>
+                <Icon name="trophy" size={16} color={colors.primary[800]} />
+                <T size={14} style={{ lineHeight: 18 }}>
+                  Điểm tốt nhất: {run?.best ?? 80}/100
                 </T>
               </Row>
             </View>
-            <T center size={12}>
-              {summary}
-            </T>
-          </View>
-          <Row style={{ gap: 8 }}>
-            {(
-              run?.stats ?? [
-                ['8/10', 'Câu đúng'],
-                ['2', 'Câu chưa đúng'],
-                ['04:30', 'Thời gian'],
-              ]
-            ).map(([value, label]) => (
-              <View
-                key={label}
-                style={[L.box, { flex: 1, alignItems: 'center', paddingHorizontal: 4 }]}
-              >
-                <T num={500} size={20}>
-                  {value}
-                </T>
-                <T center size={12}>
-                  {label}
-                </T>
-              </View>
-            ))}
-          </Row>
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Kết quả học tập
-            </T>
-            <View style={[L.box, { padding: 12, gap: 10 }]}>
-              {[
-                ...texts.learned.map((text) => ['check', text]),
-                ['', ''],
-                ['rotate-ccw', texts.review],
-              ].map(([icon, text], i) =>
-                icon ? (
-                  <Row key={text} style={{ gap: 5, paddingHorizontal: 4 }}>
-                    <Icon name={icon} size={16} color={colors.primary[900]} />
-                    <T size={12} style={{ flex: 1 }}>
-                      {text}
-                    </T>
-                  </Row>
-                ) : (
-                  <View key={i} style={{ height: 1, backgroundColor: colors.primary[200] }} />
-                ),
-              )}
-            </View>
-          </View>
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Phần thưởng nhận được
-            </T>
-            <Row style={{ gap: 16 }}>
-              {[
-                ['star', String(score), 'sao'],
-                ['bar-chart-2', run && !run.won ? '5' : '20', 'mảnh'],
-              ].map(([icon, value, unit]) => (
-                <View key={unit} style={[L.box, { flex: 1, alignItems: 'center', gap: 4 }]}>
-                  <View
-                    style={{
-                      width: 24,
-                      height: 24,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Icon name={icon} size={20} color={colors.primary[400]} />
-                  </View>
-                  <T bold size={12}>
-                    +{' '}
-                    <T num={600} size={14}>
-                      {value}
-                    </T>{' '}
-                    {unit}
+            <Row style={{ gap: 8, alignItems: 'flex-start' }}>
+              {(
+                run?.stats ?? [
+                  ['8/10', 'Câu đúng'],
+                  ['2', 'Câu chưa đúng'],
+                  ['04:30', 'Thời gian'],
+                ]
+              ).map(([value, label]) => (
+                <View
+                  key={label}
+                  style={[L.box, { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4 }]}
+                >
+                  <T bold size={19} style={{ lineHeight: 28 }}>
+                    {value}
+                  </T>
+                  <T center size={14} style={{ lineHeight: 18 }}>
+                    {label}
                   </T>
                 </View>
               ))}
             </Row>
           </View>
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Tiến độ bài học
-            </T>
-            <View style={[L.box, { flexDirection: 'row', justifyContent: 'space-between' }]}>
-              <View
-                style={{
-                  position: 'absolute',
-                  left: 47,
-                  right: 47,
-                  top: 22,
-                  height: 2,
-                  backgroundColor: colors.primary[700],
-                }}
-              />
-              {[1, 2, 3, 4].map((i) => (
-                <View key={i} style={{ width: 54, alignItems: 'center', gap: 4 }}>
-                  <View
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: 14,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: i <= done ? colors.primary[700] : colors.neutral[50],
-                      borderWidth: i <= done ? 0 : 1,
-                      borderColor: colors.primary[700],
-                    }}
+          <View style={{ gap: 12 }}>
+            <View style={{ gap: 4 }}>
+              <T bold size={16} style={{ lineHeight: 24 }}>
+                Phần thưởng
+              </T>
+              <Row style={{ gap: 16 }}>
+                {rewards.map(([kind, value]) => (
+                  <Row
+                    key={kind}
+                    style={[
+                      L.box,
+                      figma.cardShadow,
+                      { flex: 1, justifyContent: 'center', gap: 4, paddingVertical: 16 },
+                    ]}
                   >
-                    <Icon
-                      name={i <= done ? 'check' : 'lock'}
-                      size={18}
-                      color={i <= done ? colors.primary[100] : colors.primary[700]}
+                    <T bold size={19} style={{ lineHeight: 28 }}>
+                      + {value}
+                    </T>
+                    <Image
+                      source={kind === 'star' ? rewardIcons.star : rewardIcons.piece}
+                      accessibilityLabel={kind === 'star' ? 'sao' : 'mảnh'}
+                      style={{ width: 32, height: 32 }}
                     />
+                  </Row>
+                ))}
+              </Row>
+            </View>
+            <View style={{ gap: 4 }}>
+              <T bold size={16} style={{ lineHeight: 24 }}>
+                Tiến độ bài học
+              </T>
+              <View style={[L.box, { flexDirection: 'row', justifyContent: 'space-between' }]}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 45.5,
+                    right: 45.5,
+                    top: 21,
+                    height: 2,
+                    backgroundColor: colors.primary[600],
+                  }}
+                />
+                {[1, 2, 3, 4].map((i) => (
+                  <View key={i} style={{ width: 54, alignItems: 'center', gap: 4 }}>
+                    <View
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 14,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: i <= done ? colors.primary[700] : colors.primary[50],
+                        borderWidth: i <= done ? 0 : 1,
+                        borderColor: colors.primary[600],
+                      }}
+                    >
+                      <Icon
+                        name={i <= done ? 'check' : 'lock'}
+                        size={18}
+                        color={i <= done ? colors.primary[100] : colors.primary[700]}
+                      />
+                    </View>
+                    <T size={14} style={{ fontWeight: '600', lineHeight: 22 }}>
+                      Bài {i}
+                    </T>
                   </View>
-                  <T size={10} style={i <= done ? undefined : { color: figma.muted }}>
-                    Bài {i}
-                  </T>
-                </View>
-              ))}
+                ))}
+              </View>
             </View>
           </View>
         </View>
@@ -422,17 +440,15 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     'Biết lựa chọn hành động phù hợp và an toàn khi gặp tình huống cháy.',
     'Kiểm tra và củng cố kiến thức về cách nhận biết nguy cơ và xử lý khi xảy ra cháy.',
   ];
-  const info: { icon?: string; value?: string; unit?: string; label: string }[] = [
-    step === 1
-      ? { icon: 'clock', value: '90', unit: 'giây', label: 'Thời gian' }
-      : step === 2
-        ? { icon: 'clock', value: '30', unit: 'lượt', label: 'Lượt đi' }
-        : { icon: 'clock', value: '5', unit: 'phút', label: 'Thời gian' },
-    step === 4
-      ? { icon: 'help-circle', value: '10', unit: 'câu', label: 'Số câu hỏi' }
-      : { label: 'Độ khó: Vừa' },
-    { value: String([8, 12, 20, 15][step - 1]), unit: 'mảnh', label: 'Phần thưởng' },
-  ];
+  // Figma "Game information" (1147:6490): time and reward, split by a 1px Border/light line.
+  // Values follow the real games.
+  const time = [
+    { value: '90 giây', label: 'Thời gian' },
+    { value: '30 lượt', label: 'Lượt đi' },
+    { value: '5 phút', label: 'Thời gian' },
+    { value: '5 phút', label: 'Thời gian' },
+  ][step - 1];
+  const reward = [8, 12, 20, 15][step - 1];
   const lessonTitle = ['Nhận biết', lessons[1], lessons[2], lessons[3]][step - 1];
   return (
     <Screen
@@ -441,90 +457,31 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       onBack={() => back('skill-detail')}
       footer={
         <Button
-          label={step > lessonsDone + 1 ? 'Chưa mở khoá' : step === 4 ? 'Kiểm tra' : 'Bắt đầu chơi'}
+          label={step > lessonsDone + 1 ? 'Chưa mở khoá' : 'Bắt đầu học'}
           disabled={step > lessonsDone + 1}
           onPress={() => router.push(games[Math.min(4, Math.max(1, step)) as GameNumber].route)}
         />
       }
     >
       <View style={{ gap: 16 }}>
-        {step <= 3 ? (
-          // Figma "Image" of Bài 1–3: Reddy in each lesson's scene.
-          <Image
-            source={lessonArt[step - 1]}
-            accessibilityLabel={lessonArtLabels[step - 1]}
-            resizeMode="contain"
-            style={{ width: '100%', height: 126, borderRadius: 8 }}
-          />
-        ) : (
-          // Figma "Illustration placeholder": 5 topic tiles, 94×74, wrapped and centred.
-          <View
-            style={{
-              borderWidth: 1,
-              borderColor: '#4A4A4A',
-              borderStyle: 'dashed',
-              borderRadius: 10,
-              backgroundColor: '#FAFAFA',
-              paddingHorizontal: 8,
-              paddingVertical: 10,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: 6,
-            }}
-          >
-            <Row style={{ width: '100%', gap: 6 }}>
-              <View style={{ width: 16, height: 3, borderRadius: 2, backgroundColor: '#8A8A8A' }} />
-              <T
-                bold
-                size={11}
-                style={{ color: '#555555', lineHeight: 13, textTransform: 'uppercase' }}
-              >
-                Tổng hợp kiến thức phòng cháy chữa cháy
-              </T>
-            </Row>
-            {[
-              ['Biển thoát hiểm', 'navigation'],
-              ['Gọi trợ giúp', 'phone-call'],
-              ['Bình chữa cháy', 'shield'],
-              ['Lối thoát hiểm', 'log-out'],
-              ['Đám cháy', 'zap'],
-            ].map(([label, icon]) => (
-              <View
-                key={label}
-                style={{
-                  width: 94,
-                  height: 74,
-                  padding: 7,
-                  gap: 5,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: '#C9C9C9',
-                  backgroundColor: '#FFFFFF',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon name={icon} size={25} color="#555555" />
-                <T center size={9.5} style={{ color: '#555555', lineHeight: 11 }}>
-                  {label}
-                </T>
-              </View>
-            ))}
-          </View>
-        )}
+        {/* Figma "Image" of Bài 1–4: Reddy in each lesson's scene. */}
+        <Image
+          source={lessonArt[step - 1]}
+          accessibilityLabel={lessonArtLabels[step - 1]}
+          resizeMode="contain"
+          style={{ width: '100%', height: step === 4 ? 156 : 126, borderRadius: 8 }}
+        />
         <View style={{ gap: 12 }}>
-          {/* Figma "Preparation": Bold 18/26 headings, Body/B14 goal. */}
           <View style={{ gap: 4 }}>
-            <T bold size={18} style={{ lineHeight: 26 }}>
+            <T bold size={19} style={{ lineHeight: 28 }}>
               Mục tiêu
             </T>
-            <T size={14} style={{ lineHeight: 21 }}>
+            <T size={14} style={{ lineHeight: 18 }}>
               {goals[step - 1]}
             </T>
           </View>
           <View style={{ gap: 4 }}>
-            <T bold size={18} style={{ lineHeight: 26 }}>
+            <T bold size={19} style={{ lineHeight: 28 }}>
               Thông tin trò chơi
             </T>
             <View
@@ -540,43 +497,33 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                 figma.cardShadow,
               ]}
             >
-              {info.map((item, i) => (
-                <Row key={item.label} style={{ flex: 1, gap: 0 }}>
-                  {i > 0 && (
-                    <View style={{ width: 1, height: 30, backgroundColor: colors.primary[600] }} />
-                  )}
-                  <View style={{ flex: 1, alignItems: 'center', gap: item.value ? 4 : 8 }}>
-                    {item.value ? (
-                      <Row style={{ gap: 4, height: 22 }}>
-                        {item.icon && (
-                          <Icon name={item.icon} size={16} color={colors.primary[800]} />
-                        )}
-                        {/* Figma Note/Label: Quicksand SemiBold 14/22, Primary/800. */}
-                        <T size={14} style={{ color: colors.primary[800], fontWeight: '600', lineHeight: 22 }}>
-                          {item.value} {item.unit}
-                        </T>
-                      </Row>
-                    ) : (
-                      <Row style={{ gap: 4, marginTop: 10 }}>
-                        {[0, 1, 2].map((d) => (
-                          <View
-                            key={d}
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: 4,
-                              backgroundColor: d < 2 ? colors.primary[800] : colors.neutral[300],
-                            }}
-                          />
-                        ))}
-                      </Row>
-                    )}
-                    <T size={10} style={{ color: figma.muted, lineHeight: 15, fontWeight: '300' }}>
-                      {item.label}
-                    </T>
-                  </View>
+              <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                <Row style={{ gap: 8, height: 22 }}>
+                  <Image source={rewardIcons.time} style={{ width: 20, height: 20 }} />
+                  <T bold size={16} style={{ lineHeight: 24 }}>
+                    {time.value}
+                  </T>
                 </Row>
-              ))}
+                <T size={12} style={{ lineHeight: 18 }}>
+                  {time.label}
+                </T>
+              </View>
+              <View style={{ width: 1, height: 36, backgroundColor: colors.primary[200] }} />
+              <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                <Row style={{ gap: 4, height: 22 }}>
+                  <T bold size={16} style={{ lineHeight: 24 }}>
+                    {reward}
+                  </T>
+                  <Image
+                    source={rewardIcons.piece}
+                    accessibilityLabel="mảnh"
+                    style={{ width: 20, height: 20 }}
+                  />
+                </Row>
+                <T size={12} style={{ lineHeight: 18 }}>
+                  Phần thưởng
+                </T>
+              </View>
             </View>
           </View>
         </View>
@@ -584,17 +531,25 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     </Screen>
   );
 }
-// Figma "Image" of the Bài 1–3 frames (1629:8242, 1629:8255, 1629:8276).
+// Figma "Image" of the Bài 1–4 frames (1629:8242, 1629:8255, 1629:8276, 1788:7616).
 const lessonArt = [
   require('../../assets/figma/lesson-1.png'),
   require('../../assets/figma/lesson-2.png'),
   require('../../assets/figma/lesson-3.png'),
+  require('../../assets/figma/lesson-4.png'),
 ];
 const lessonArtLabels = [
   'Reddy cầm kính lúp tìm nguy cơ cháy',
   'Reddy chạy tới cửa thoát hiểm EXIT',
   'Reddy suy nghĩ cách xử lý tình huống cháy',
+  'Reddy bên bảng kiểm tra đạt điểm 100',
 ];
+// Figma game icons: the alarm clock, the red "mảnh" piece and the star.
+const rewardIcons = {
+  time: require('../../assets/figma/icon-time.png'),
+  piece: require('../../assets/figma/icon-piece.png'),
+  star: require('../../assets/figma/icon-star.png'),
+};
 // Figma info boxes: #FFFFFF fill, 1px #96DFFF border, radius 8, padding 8/12.
 const L = StyleSheet.create({
   box: {

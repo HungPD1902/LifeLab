@@ -959,7 +959,11 @@ export function Progress({
         {/* Figma Note/Label: Quicksand SemiBold 14/22, Primary/600. */}
         <T
           size={14}
-          style={{ color: design ? colors.primary[600] : palette.ink, fontWeight: '600', lineHeight: 22 }}
+          style={{
+            color: design ? colors.primary[600] : palette.ink,
+            fontWeight: '600',
+            lineHeight: 22,
+          }}
         >
           {safe}%
         </T>
@@ -1170,17 +1174,25 @@ export function Field({
   const showClear = clearable && !!value && !props.editable === false;
 
   return (
-    <View style={{ gap: design ? 0 : 6, marginBottom: spacing ?? (design ? 12 : 16) }}>
+    <View
+      style={{
+        gap: tone ? 4 : design ? 0 : 6,
+        marginBottom: spacing ?? (design ? 12 : 16),
+      }}
+    >
       {label && (
         <Row style={{ gap: 4 }}>
           <T
-            size={design ? 14 : 13}
-            bold={!design}
+            size={tone ? 16 : design ? 14 : 13}
+            bold={!design || !!tone}
             style={
               hasError
                 ? { color: design ? figma.red[400] : themeColors.errorRed }
                 : design
-                  ? { lineHeight: 22, ...(tone ? { color: authColors.text, fontWeight: '600' } : null) }
+                  ? // Figma "02 · Tài khoản" labels: Quicksand Bold 16/24, Text/primary.
+                    tone
+                    ? { lineHeight: 24, color: authColors.text }
+                    : { lineHeight: 22 }
                   : undefined
             }
           >
@@ -1188,9 +1200,12 @@ export function Field({
           </T>
           {required && (
             <T
-              size={design ? 14 : 13}
+              size={tone ? 16 : design ? 14 : 13}
               bold
-              style={{ color: design ? figma.red[400] : themeColors.errorRed }}
+              style={{
+                color: tone ? authColors.required : design ? figma.red[400] : themeColors.errorRed,
+                ...(tone ? { lineHeight: 24 } : null),
+              }}
             >
               *
             </T>

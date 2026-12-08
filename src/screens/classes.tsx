@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
   Avatar,
   Badge,
-  chipTone,
   Button,
-  Card,
+  chipTone,
   Chips,
   Checkbox,
   SearchField,
@@ -20,19 +19,17 @@ import {
   MenuRow,
   MenuGroup,
   Notice,
-  Placeholder,
   Progress,
   Radio,
   Row,
   Screen,
   Section,
   Segments,
-  Stats,
   Toggle,
   StatsRow,
   T,
 } from '../components/ui';
-import { ClassCard, MemberRow, RankingContent, TaskCard } from '../components/content';
+import { ClassCard, MemberRow, RankingContent, skillGroups, TaskCard } from '../components/content';
 import { members, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
@@ -45,33 +42,47 @@ export function ClassesScreen() {
   return currentClass || savedClasses.length ? <ClassList /> : <ClassEmpty />;
 }
 function ClassEmpty() {
-  // Figma "Chưa có lớp": 208px artwork, message, then the two actions 24 below.
+  // Figma "Chưa có lớp" (1002:4743): 273×262 mascot, Bold 19/28 message over Regular
+  // 14/18, the two actions 28 below, then "Gợi ý lớp học" cards 32 below that.
+  const suggested = [
+    { name: 'Lớp Kỹ năng sinh tồn', members: 8, tasks: 8 },
+    { name: 'Lớp Sơ cứu cơ bản', members: 10, tasks: 8 },
+  ];
   return (
     <Screen title="Lớp học" tabs="classes" onBack={() => go('home', {}, true)}>
-      <View style={{ gap: 24 }}>
-        <View style={{ alignItems: 'center', gap: 15 }}>
-          <View
-            style={{
-              width: 208,
-              height: 208,
-              borderRadius: 51,
-              backgroundColor: colors.primary[200],
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="users" size={72} color={colors.primary[600]} />
-          </View>
-          <View style={{ gap: 4, paddingHorizontal: 13 }}>
-            <T bold center size={14} style={{ lineHeight: 22 }}>
+      <View style={{ gap: 32 }}>
+        <View style={{ gap: 28 }}>
+          <View style={{ alignItems: 'center' }}>
+            <Image
+              source={require('../../assets/figma/signup-success.png')}
+              accessibilityIgnoresInvertColors
+              style={{ width: 273, height: 262 }}
+              resizeMode="contain"
+            />
+            <T bold center size={19} style={{ lineHeight: 28 }}>
               Bạn chưa có lớp học nào
             </T>
-            <T center size={10} style={{ lineHeight: 15 }}>
+            <T center size={14} style={{ lineHeight: 18, color: colors.primary[600] }}>
               Tham gia hoặc tạo một lớp mới để bắt đầu học cùng mọi người ngay thôi nào!
             </T>
           </View>
+          <ClassActions />
         </View>
-        <ClassActions />
+        <View style={{ gap: 8 }}>
+          <T bold size={16} style={{ lineHeight: 24 }}>
+            Gợi ý lớp học
+          </T>
+          {suggested.map((c) => (
+            <ClassCard
+              key={c.name}
+              name={c.name}
+              role="suggested"
+              memberCount={c.members}
+              taskCount={c.tasks}
+              onJoin={() => go('class-request', { name: c.name })}
+            />
+          ))}
+        </View>
       </View>
     </Screen>
   );
@@ -143,8 +154,7 @@ function ClassList() {
 }
 export function ClassScreen({ id }: { id: ScreenId }) {
   if (id === 'classes-list') return <ClassList />;
-  if (id === 'class-create' || id === 'class-created')
-    return <CreateClass success={id === 'class-created'} />;
+  if (id === 'class-create') return <CreateClass />;
   if (['class-join', 'class-code', 'class-request', 'class-request-sent'].includes(id))
     return <JoinClass id={id} />;
   if (
@@ -173,9 +183,15 @@ export function ClassScreen({ id }: { id: ScreenId }) {
   if (id === 'class-progress') return <PersonalProgress />;
   if (id === 'class-settings') return <ClassSettings />;
   if (id === 'class-ranking') return <ClassRanking />;
-  return <ClassDetail joined={id === 'class-joined'} leave={id === 'class-leave'} />;
+  return (
+    <ClassDetail
+      joined={id === 'class-joined'}
+      leave={id === 'class-leave'}
+      created={id === 'class-created'}
+    />
+  );
 }
-function CreateClass({ success }: { success: boolean }) {
+function CreateClass() {
   const demo = useDemo();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -199,6 +215,7 @@ function CreateClass({ success }: { success: boolean }) {
       footer={<Button label="Tạo lớp" onPress={create} />}
     >
       <Field
+        tone="auth"
         label="Tên lớp"
         required
         placeholder="Ví dụ: Kỹ năng sống 01"
@@ -210,6 +227,7 @@ function CreateClass({ success }: { success: boolean }) {
         }}
       />
       <Field
+        tone="auth"
         label="Mô tả"
         placeholder="Giới thiệu về lớp"
         multiline
@@ -219,8 +237,10 @@ function CreateClass({ success }: { success: boolean }) {
       <Gap size={8} />
       <Row style={{ gap: 8, paddingHorizontal: 4 }}>
         <View style={{ flex: 1 }}>
-          <T size={16}>Giới hạn thành viên</T>
-          <T size={10} style={{ color: figma.muted, lineHeight: 15 }}>
+          <T size={18} style={{ lineHeight: 26, fontWeight: '600' }}>
+            Giới hạn thành viên
+          </T>
+          <T size={12} style={{ lineHeight: 18 }}>
             Thiết lập số lượng người tối đa trong lớp
           </T>
         </View>
@@ -234,36 +254,24 @@ function CreateClass({ success }: { success: boolean }) {
       {limit && (
         <>
           <Gap size={12} />
-          <Field label="Số thành viên tối đa" placeholder="32" keyboardType="number-pad" />
+          <Field
+            tone="auth"
+            label="Số thành viên tối đa"
+            placeholder="32"
+            keyboardType="number-pad"
+          />
         </>
       )}
       <Gap size={20} />
       <View style={{ gap: 8, paddingHorizontal: 4 }}>
-        <T size={16}>Cài đặt lớp</T>
+        <T size={16} style={{ lineHeight: 24, fontWeight: '600' }}>
+          Cài đặt lớp
+        </T>
         <View style={{ gap: 4 }}>
-          <Radio
-            label="Công khai"
-            description="Mọi người đều có thể tham gia"
-            selected={publicClass}
-            onPress={() => setPublicClass(true)}
-          />
-          <Radio
-            label="Riêng tư"
-            description="Chỉ người có mã lớp mới có thể gửi yêu cầu tham gia."
-            selected={!publicClass}
-            onPress={() => setPublicClass(false)}
-          />
+          <Radio label="Công khai" selected={publicClass} onPress={() => setPublicClass(true)} />
+          <Radio label="Riêng tư" selected={!publicClass} onPress={() => setPublicClass(false)} />
         </View>
       </View>
-      <Dialog
-        visible={success}
-        title="Tạo lớp thành công"
-        description={`Bạn đã tạo thành công lớp “${demo.currentClass?.name || 'Kỹ năng sống 8A'}”`}
-        image={<Placeholder height={199} style={{ borderRadius: 8 }} />}
-        onClose={() => go('classes', {}, true)}
-      >
-        <Button label="Xem lớp ngay" onPress={() => go('class-detail', {}, true)} />
-      </Dialog>
     </Screen>
   );
 }
@@ -275,31 +283,34 @@ function JoinClass({ id }: { id: ScreenId }) {
   if (id === 'class-join')
     return (
       <Screen title="Tham gia lớp" onBack={() => back('classes')}>
-        {/* Figma "Tham gia lớp": illustration, instructions, two 48px buttons; 24 apart. */}
+        {/* Figma "Tham gia lớp" (1002:5203): mascot with a magnifier, then instructions
+            and two 48px buttons 16 below it. */}
         <View style={{ gap: 24, paddingTop: 4 }}>
           <View style={{ paddingVertical: 16, alignItems: 'center' }}>
             <Image
-              source={require('../../assets/figma/class-join.png')}
+              source={require('../../assets/figma/class-join-mascot.png')}
               accessibilityIgnoresInvertColors
-              style={{ width: 165, height: 118, borderRadius: 16 }}
+              style={{ width: 160, height: 150 }}
             />
           </View>
-          <View style={{ gap: 4 }}>
-            <T bold center size={18}>
-              Nhập mã lớp để tham gia
-            </T>
-            <T center size={14} style={{ color: figma.muted }}>
-              Mã lớp thường gồm 6 ký tự, do người tạo lớp cung cấp
-            </T>
-          </View>
-          <View style={{ gap: 8 }}>
-            <Button label="Nhập mã lớp" onPress={() => go('class-code')} />
-            <Button
-              label="Quét mã QR"
-              variant="outline"
-              icon="maximize"
-              onPress={() => setQr(true)}
-            />
+          <View style={{ gap: 16 }}>
+            <View>
+              <T center size={18} style={{ lineHeight: 26, fontWeight: '600' }}>
+                Nhập mã lớp để tham gia
+              </T>
+              <T center size={14} style={{ color: figma.muted, lineHeight: 18 }}>
+                Mã lớp thường gồm 6 ký tự, do người tạo lớp cung cấp
+              </T>
+            </View>
+            <View style={{ gap: 8 }}>
+              <Button label="Nhập mã lớp" onPress={() => go('class-code')} />
+              <Button
+                label="Quét mã QR"
+                variant="outline"
+                icon="maximize"
+                onPress={() => setQr(true)}
+              />
+            </View>
           </View>
         </View>
         <Notice
@@ -344,12 +355,12 @@ function JoinClass({ id }: { id: ScreenId }) {
           autoCapitalize="characters"
           maxLength={6}
         />
-        {error && (
+        {error ? (
           <>
             <T size={12}>{error}</T>
             <Gap />
           </>
-        )}
+        ) : null}
         <Button
           label="Tìm lớp"
           onPress={() => {
@@ -362,64 +373,18 @@ function JoinClass({ id }: { id: ScreenId }) {
   const name = params.name || 'Kỹ năng sống 8A';
   if (id === 'class-request-sent')
     return (
-      <Screen
-        footer={
-          <>
-            <Button label="Về lớp học" onPress={() => go('classes', {}, true)} />
-            <Button
-              label="Xem lớp mẫu đã tham gia"
-              variant="outline"
-              onPress={() => go('class-joined', {}, true)}
-            />
-          </>
-        }
-      >
-        {/* Figma "Gửi thành công" (1002:5193): 208 white disc with a 140 Primary/200 circle. */}
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 24,
-            paddingBottom: 80,
-          }}
-        >
-          <View
-            style={{
-              width: 208,
-              height: 208,
-              borderRadius: 104,
-              backgroundColor: '#FFFFFF',
-              alignItems: 'center',
-              justifyContent: 'center',
-              shadowColor: '#00304E',
-              shadowOffset: { width: 0, height: 12 },
-              shadowOpacity: 0.08,
-              shadowRadius: 12,
-              elevation: 4,
-            }}
-          >
-            <View
-              style={{
-                width: 140,
-                height: 140,
-                borderRadius: 70,
-                backgroundColor: colors.primary[200],
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="check" size={64} color={colors.primary[400]} />
-            </View>
-          </View>
-          <View style={{ gap: 4 }}>
-            <T bold center size={20} style={{ lineHeight: 28 }}>
-              Gửi yêu cầu thành công
-            </T>
-            <T center style={{ color: figma.muted, lineHeight: 21 }}>
-              Yêu cầu tham gia lớp {name} đã được gửi. Hãy đợi quản trị viên duyệt yêu cầu nhé!
-            </T>
-          </View>
+      <Screen footer={<Button label="Về lớp học" onPress={() => go('classes', {}, true)} />}>
+        {/* Figma "Gửi thành công" (1002:5193): the 273×262 mascot over a Bold 24/32 title. */}
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 24 }}>
+          <Image
+            source={require('../../assets/figma/signup-success.png')}
+            accessibilityIgnoresInvertColors
+            style={{ width: 273, height: 262 }}
+            resizeMode="contain"
+          />
+          <T bold center size={24} style={{ lineHeight: 32 }}>
+            Gửi yêu cầu thành công
+          </T>
         </View>
       </Screen>
     );
@@ -429,60 +394,53 @@ function JoinClass({ id }: { id: ScreenId }) {
       onBack={() => back('class-code')}
       footer={
         <>
-          <View style={{ height: 1, backgroundColor: colors.primary[200], marginBottom: 6 }} />
-          <T center size={10} style={{ color: figma.muted }}>
-            Bạn cần được quản trị viên chấp nhận trước khi trở thành thành viên.
-          </T>
-          <Button
-            label="Gửi yêu cầu tham gia"
-            onPress={() => go('class-request-sent', { name }, true)}
-          />
+          <Button label="Gửi yêu cầu" onPress={() => go('class-request-sent', { name }, true)} />
           <Button label="Quay lại" variant="outline" onPress={() => back('class-code')} />
         </>
       }
     >
-      {/* Figma "Gửi yêu cầu": class identity, general info rows, description. */}
-      <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
+      {/* Figma "Gửi yêu cầu" (1002:5286): 140×104 cover, SemiBold 18/26 name over a 14/18
+          caption; Bold 19/28 headings; info rows Regular 16/24 in one white bordered box. */}
+      <View style={{ alignItems: 'center', gap: 4, paddingVertical: 16 }}>
         <Image
           source={require('../../assets/figma/class-cover.png')}
-          style={{ width: 120, height: 89 }}
+          style={{ width: 140, height: 104 }}
           resizeMode="contain"
         />
-        <View style={{ gap: 4 }}>
-          <T bold center size={18}>
+        <View>
+          <T center size={18} style={{ lineHeight: 26, fontWeight: '600' }}>
             {name}
           </T>
-          <T center size={14} style={{ color: figma.muted }}>
+          <T center size={14} style={{ color: figma.muted, lineHeight: 18 }}>
             Mã lớp: {params.code || '123456'}
           </T>
         </View>
       </View>
-      <View style={{ gap: 8 }}>
-        <T bold size={16} style={{ lineHeight: 24 }}>
-          Thông tin chung
-        </T>
-        {[
-          ['user', 'Người tạo lớp', 'Nguyễn Minh Anh'],
-          ['users', 'Thành viên', '18 thành viên'],
-          ['globe', 'Quyền riêng tư', 'Công khai'],
-        ].map(([icon, label, value]) => (
-          <Row key={label} style={{ gap: 8, paddingHorizontal: 8, minHeight: 40 }}>
-            <Icon name={icon} size={20} color={colors.primary[900]} />
-            <View style={{ flex: 1 }}>
-              <T size={12} style={{ color: colors.primary[600] }}>
-                {label}
-              </T>
-              <T bold size={14} style={{ lineHeight: 22 }}>
-                {value}
-              </T>
-            </View>
-          </Row>
-        ))}
-        <View style={{ gap: 4 }}>
-          <T size={12} style={{ color: colors.primary[600], lineHeight: 18 }}>
+      <View style={{ gap: 16 }}>
+        <View style={{ gap: 8 }}>
+          <T bold size={19} style={{ lineHeight: 28 }}>
+            Thông tin chung
+          </T>
+          <View style={[box, { padding: 8, gap: 8 }]}>
+            {[
+              ['user', 'Nguyễn Minh Anh'],
+              ['users', '18 thành viên'],
+              ['globe', 'Công khai'],
+            ].map(([icon, value]) => (
+              <Row key={icon} style={{ gap: 8, paddingHorizontal: 8 }}>
+                <Icon name={icon} size={20} color={colors.primary[800]} />
+                <T size={16} style={{ flex: 1, lineHeight: 24 }}>
+                  {value}
+                </T>
+              </Row>
+            ))}
+          </View>
+        </View>
+        <View>
+          <T bold size={19} style={{ lineHeight: 28 }}>
             Mô tả
           </T>
-          <T size={14} style={{ lineHeight: 21 }}>
+          <T size={16} style={{ lineHeight: 24 }}>
             Lớp cùng học tập và thực hành các kỹ năng sống.
           </T>
         </View>
@@ -663,63 +621,23 @@ function ActivityRow({ text, time }: { text: string; time: string }) {
     </Row>
   );
 }
-/** Figma small Card_Task used inside a class: title, group chip, date and an action. */
-function ClassTaskRow({
-  title,
-  chip,
-  date,
-  done,
-  onPress,
+function ClassDetail({
+  joined,
+  leave,
+  created = false,
 }: {
-  title: string;
-  chip: string;
-  date: string;
-  done?: boolean;
-  onPress: () => void;
+  joined: boolean;
+  leave: boolean;
+  created?: boolean;
 }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        borderRadius: 8,
-        backgroundColor: colors.neutral[50],
-        borderWidth: 1,
-        borderBottomWidth: 3,
-        borderColor: colors.primary[600],
-      }}
-    >
-      <View style={{ flex: 1, gap: 4 }}>
-        <T bold size={14} style={{ lineHeight: 22 }}>
-          {title}
-        </T>
-        <Row style={{ gap: 4 }}>
-          <Badge tone={chipTone(chip)}>{chip}</Badge>
-          <T size={10} style={{ lineHeight: 15 }}>
-            {done ? 'Hoàn thành: ' : 'Hạn: '}
-            <T num size={11}>
-              {date}
-            </T>
-          </T>
-        </Row>
-      </View>
-      {done ? (
-        <Badge tone="green">Hoàn thành</Badge>
-      ) : (
-        <Button small label="Tiếp tục" onPress={onPress} />
-      )}
-    </Pressable>
-  );
-}
-function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
   const { currentClass, removeCurrentClass } = useDemo();
   const member = joined || leave;
+  // The success popup has no buttons in Figma: it closes by itself (or on a tap outside).
+  useEffect(() => {
+    if (!created) return;
+    const timer = setTimeout(() => go('class-detail', {}, true), 2000);
+    return () => clearTimeout(timer);
+  }, [created]);
   const className = currentClass?.name || 'Kỹ năng sống 8A';
   return (
     <Screen
@@ -735,57 +653,105 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
       }
     >
       {member ? (
-        // Figma "Lớp đã tham gia": class info, tabs, personal progress, tasks, activity; 16 apart.
-        <View style={{ gap: 16 }}>
-          <View style={[box, { padding: 16, gap: 4 }]}>
-            <T bold size={18}>
-              {className}
-            </T>
-            <View>
-              <T size={12} style={{ color: figma.muted }}>
-                Giáo viên: Nguyễn Thị Lan
+        // Figma "Lớp đã tham gia" (1002:5146): Card_class header, then tabs + personal
+        // progress, the current task card and class activity, 16 apart.
+        <View style={{ gap: 20 }}>
+          <View
+            style={[
+              box,
+              { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderRadius: 10 },
+              figma.cardShadow,
+            ]}
+          >
+            <Image
+              source={require('../../assets/figma/class-cover.png')}
+              style={{ width: 72, height: 72 }}
+              resizeMode="contain"
+            />
+            <View style={{ flex: 1, gap: 8 }}>
+              <T
+                bold
+                size={19}
+                numberOfLines={1}
+                style={{ lineHeight: 28, color: colors.primary[600] }}
+              >
+                {className}
               </T>
-              <Row style={{ gap: 4 }}>
-                <Icon name="users" size={16} color={figma.muted} />
-                <T size={12} style={{ color: figma.muted }}>
-                  32 thành viên
+              <View style={{ gap: 2 }}>
+                <T size={14} style={{ lineHeight: 18, color: colors.primary[600] }}>
+                  Người tạo: Nguyễn Thị Lan
                 </T>
-              </Row>
+                <Row style={{ gap: 4 }}>
+                  <Icon name="users" size={16} color={colors.primary[600]} />
+                  <T size={14} style={{ lineHeight: 18, color: colors.primary[600] }}>
+                    12 thành viên
+                  </T>
+                </Row>
+              </View>
             </View>
           </View>
-          <ClassTabs active="Tổng quan" member />
-          <ProgressCard title="Tiến độ cá nhân" onDetail={() => go('class-progress')} />
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Nhiệm vụ hiện tại
-            </T>
-            <ClassTaskRow
-              title="Thực hành an toàn khi có cháy"
-              chip="An toàn"
-              date="15/10/2026"
-              onPress={() => go('class-task-member')}
-            />
-          </View>
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Đã hoàn thành gần đây
-            </T>
-            <ClassTaskRow
-              title="Lập kế hoạch chi tiêu"
-              chip="Tự lập"
-              date="12/10/2026"
-              done
-              onPress={() => go('class-task-member', { task: '1' })}
-            />
-          </View>
-          <View style={{ gap: 4 }}>
-            <T bold size={14} style={{ lineHeight: 22 }}>
-              Hoạt động lớp
-            </T>
-            <ActivityRow
-              text="Giáo viên Nguyễn Thị Lan đã giao nhiệm vụ mới: “Nấu ăn cơ bản”"
-              time="1 ngày trước"
-            />
+          <View style={{ gap: 16 }}>
+            <View style={{ gap: 12 }}>
+              <ClassTabs active="Tổng quan" member />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Tiến độ cá nhân"
+                onPress={() => go('class-progress')}
+                style={[box, { padding: 16, gap: 4, borderRadius: 10 }, figma.cardShadow]}
+              >
+                <Row between style={{ height: 18 }}>
+                  <T bold size={16} style={{ lineHeight: 24 }}>
+                    Tiến độ cá nhân
+                  </T>
+                  <Icon name="chevron-right" size={16} color={colors.primary[800]} />
+                </Row>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
+                    4/7 nhiệm vụ
+                  </T>
+                  <View
+                    style={{
+                      alignSelf: 'stretch',
+                      height: 6,
+                      borderRadius: 18,
+                      backgroundColor: colors.primary[100],
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: '57%',
+                        height: '100%',
+                        borderRadius: 28,
+                        backgroundColor: colors.primary[600],
+                      }}
+                    />
+                  </View>
+                </View>
+              </Pressable>
+            </View>
+            <View style={{ gap: 4 }}>
+              <T bold size={16} style={{ lineHeight: 24 }}>
+                Nhiệm vụ hiện tại
+              </T>
+              <TaskCard task={tasks[0]} onPress={() => go('class-task-member')} />
+            </View>
+            <View style={{ gap: 4 }}>
+              <T bold size={16} style={{ lineHeight: 24 }}>
+                Hoạt động lớp
+              </T>
+              <Row style={{ gap: 8 }}>
+                <Avatar size={40} />
+                <View style={{ flex: 1 }}>
+                  <T bold size={16} numberOfLines={1} style={{ lineHeight: 24 }}>
+                    Giáo viên Nguyễn Thị Lan đã giao nhiệm vụ mới: “Nấu ăn cơ bản”
+                  </T>
+                  <T size={12} style={{ lineHeight: 18 }}>
+                    1 ngày trước
+                  </T>
+                </View>
+              </Row>
+            </View>
           </View>
         </View>
       ) : (
@@ -826,6 +792,20 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
           </View>
         </View>
       )}
+      {/* Figma "Tạo lớp thành công" (1789:12380): the new class, with a mascot popup. */}
+      <Dialog
+        visible={created}
+        title="Tạo lớp thành công"
+        image={
+          <Image
+            source={require('../../assets/figma/signup-success.png')}
+            accessibilityIgnoresInvertColors
+            style={{ width: 120, height: 115, alignSelf: 'center' }}
+            resizeMode="contain"
+          />
+        }
+        onClose={() => go('class-detail', {}, true)}
+      />
       <Dialog
         visible={leave}
         title="Rời lớp?"
@@ -853,6 +833,12 @@ function ClassDetail({ joined, leave }: { joined: boolean; leave: boolean }) {
     </Screen>
   );
 }
+// Figma member rows use the mascots as avatars: the bear, then the yellow and purple ones.
+const memberAvatars = [
+  undefined,
+  require('../../assets/figma/rank-avatar-3.png'),
+  require('../../assets/figma/rank-avatar-2.png'),
+];
 function MembersScreen({ id }: { id: ScreenId }) {
   const { pendingMembers, setPendingMembers } = useDemo();
   const params = useLocalSearchParams<{ name?: string }>();
@@ -894,13 +880,9 @@ function MembersScreen({ id }: { id: ScreenId }) {
             />
           </View>
         ) : (
-          <View style={{ gap: 4 }}>
-            <Row between>
-              <T bold size={14} style={{ lineHeight: 22 }}>
-                Chờ duyệt
-              </T>
-              <Badge>{`${pendingMembers.length} yêu cầu`}</Badge>
-            </Row>
+          // Figma "Thành viên (chờ duyệt)" (1002:4890): avatar + Bold 16 name, then
+          // "Từ chối" / "Chấp nhận" side by side; rows split by a Primary/200 line.
+          <View>
             {pendingMembers
               .filter((n) => n.toLowerCase().includes(query.toLowerCase()))
               .map((n) => (
@@ -915,28 +897,23 @@ function MembersScreen({ id }: { id: ScreenId }) {
                 >
                   <Row style={{ gap: 8 }}>
                     <Avatar size={40} />
-                    <View style={{ flex: 1 }}>
-                      <T bold size={14} style={{ lineHeight: 22 }}>
-                        {n}
-                      </T>
-                      <T size={12} style={{ color: figma.muted }}>
-                        Đang chờ duyệt
-                      </T>
-                    </View>
+                    <T bold size={16} style={{ flex: 1, lineHeight: 24 }}>
+                      {n}
+                    </T>
                   </Row>
                   <Row style={{ gap: 16 }}>
-                    <Button
-                      size="medium"
-                      label="Chấp nhận"
-                      style={{ flex: 1 }}
-                      onPress={() => go('class-accept', { name: n })}
-                    />
                     <Button
                       size="medium"
                       label="Từ chối"
                       variant="outline"
                       style={{ flex: 1 }}
                       onPress={() => go('class-reject', { name: n })}
+                    />
+                    <Button
+                      size="medium"
+                      label="Chấp nhận"
+                      style={{ flex: 1 }}
+                      onPress={() => go('class-accept', { name: n })}
                     />
                   </Row>
                 </View>
@@ -946,19 +923,32 @@ function MembersScreen({ id }: { id: ScreenId }) {
       ) : (
         <>
           {readOnly && (
-            <T size={12} style={{ color: figma.muted, marginBottom: 4 }}>
+            <T
+              size={16}
+              style={{
+                color: colors.primary[600],
+                lineHeight: 24,
+                textAlign: 'right',
+                marginBottom: 8,
+              }}
+            >
               32 thành viên
             </T>
           )}
           {members
             .filter((m) => m.name.toLowerCase().includes(query.toLowerCase()))
-            .map((m) => (
+            .map((m, i) => (
               <MemberRow
                 key={m.name}
+                card
+                avatar={memberAvatars[i]}
                 name={m.name}
                 subtitle={m.role}
-                progress={readOnly ? undefined : m.progress}
-                right={readOnly ? <Icon name="more-horizontal" size={16} /> : undefined}
+                right={
+                  readOnly ? undefined : (
+                    <Icon name="chevron-right" size={16} color={colors.primary[800]} />
+                  )
+                }
                 onPress={() =>
                   go('class-member-detail', { name: m.name, role: readOnly ? 'member' : 'owner' })
                 }
@@ -974,15 +964,15 @@ function MembersScreen({ id }: { id: ScreenId }) {
       >
         <Row style={{ gap: 8 }}>
           <Button
-            label={id === 'class-reject' ? 'Từ chối' : 'Chấp nhận'}
-            style={{ flex: 1 }}
-            onPress={confirm}
-          />
-          <Button
             label="Huỷ"
             variant="outline"
             style={{ flex: 1 }}
             onPress={() => back('class-pending')}
+          />
+          <Button
+            label={id === 'class-reject' ? 'Từ chối' : 'Chấp nhận'}
+            style={{ flex: 1 }}
+            onPress={confirm}
           />
         </Row>
       </Dialog>
@@ -1066,57 +1056,45 @@ function MemberDetail() {
     ['Thực hành an toàn khi có cháy', '5/11/2026', 'Đang học'],
     ['Lập kế hoạch chi tiêu', '21/11/2026', 'Chưa học'],
   ];
-  // Figma "Chi tiết tv": profile card, three stats, total progress, task history; 12 apart.
+  // Figma "Chi tiết tv" (1002:4726): profile card, "Tiến độ tổng" bar, task history.
   return (
     <Screen
       title="Thành viên"
       onBack={() => back(role === 'member' ? 'class-members-view' : 'class-members')}
     >
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: 20 }}>
         <Row
           style={{
-            gap: 16,
-            paddingVertical: 8,
+            gap: 12,
+            paddingVertical: 12,
             paddingHorizontal: 16,
-            minHeight: 88,
             borderRadius: 12,
             backgroundColor: colors.neutral[50],
-            borderWidth: 2,
-            borderBottomWidth: 4,
+            borderWidth: 1,
             borderColor: colors.primary[600],
           }}
         >
-          <Avatar size={56} />
+          <Avatar size={64} />
           <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
-            <T bold size={18}>
+            <T bold size={19} style={{ lineHeight: 28 }}>
               {name}
             </T>
             <Badge>Học viên</Badge>
           </View>
         </Row>
-        <Row style={{ gap: 8 }}>
-          {[
-            ['12', 'Hoàn thành'],
-            ['3', 'Đang làm'],
-            ['5', 'Chưa bắt đầu'],
-          ].map(([value, label]) => (
-            <View
-              key={label}
-              style={[
-                box,
-                { flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4 },
-              ]}
-            >
-              <T num={500} size={20}>
-                {value}
-              </T>
-              <T size={12}>{label}</T>
-            </View>
-          ))}
-        </Row>
-        <ProgressCard title="Tiến độ tổng" />
         <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[600] }}>
+          <T bold size={19} style={{ lineHeight: 28 }}>
+            Tiến độ tổng
+          </T>
+          <T size={14} style={{ alignSelf: 'flex-end', lineHeight: 22, fontWeight: '600' }}>
+            4/7 nhiệm vụ
+          </T>
+          <View>
+            <Progress value={57} />
+          </View>
+        </View>
+        <View style={{ gap: 4 }}>
+          <T bold size={19} style={{ lineHeight: 28 }}>
             Lịch sử nhiệm vụ
           </T>
           {history.map(([title, date, status], i) => (
@@ -1140,10 +1118,10 @@ function MemberDetail() {
               }}
             >
               <View style={{ flex: 1 }}>
-                <T bold size={14} style={{ lineHeight: 22 }}>
+                <T size={16} style={{ lineHeight: 24 }}>
                   {title}
                 </T>
-                <T size={12} style={{ color: figma.muted }}>
+                <T size={12} style={{ lineHeight: 18 }}>
                   {date}
                 </T>
               </View>
@@ -1181,38 +1159,41 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
           <ClassProgressSummary value={57} count="6/12" description="thành viên đã hoàn thành" />
           <StatsRow completed={6} inProgress={1} notStarted={5} />
           <View style={{ gap: 4 }}>
-            <T bold size={18} style={{ color: colors.primary[600] }}>
+            <T bold size={19} style={{ lineHeight: 28 }}>
               Danh sách thành viên
             </T>
-            {rows.map(([name, activity, status, value]) => (
-              <MemberRow
+            {/* Figma "Tiến độ nv" (1002:4776): name over the last activity, status chip. */}
+            {rows.map(([name, activity, status]) => (
+              <Pressable
                 key={name}
-                name={name}
-                subtitle={activity}
+                accessibilityRole="button"
+                accessibilityLabel={name}
                 onPress={() => go('class-member-detail', { name })}
-                right={
-                  <Row style={{ gap: 4 }}>
-                    <Badge
-                      tone={
-                        status === 'Hoàn thành'
-                          ? 'green'
-                          : status === 'Đang làm'
-                            ? 'yellow'
-                            : 'disable'
-                      }
-                    >
-                      {status}
-                    </Badge>
-                    <T
-                      num={600}
-                      size={15}
-                      style={{ color: colors.primary[600], width: 40, textAlign: 'right' }}
-                    >
-                      {value}%
-                    </T>
-                  </Row>
-                }
-              />
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingVertical: 4,
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.primary[200],
+                }}
+              >
+                <View style={{ flex: 1 }}>
+                  <T size={16} style={{ lineHeight: 24 }}>
+                    {name}
+                  </T>
+                  <T size={12} style={{ lineHeight: 18 }}>
+                    {activity}
+                  </T>
+                </View>
+                <Badge
+                  tone={
+                    status === 'Hoàn thành' ? 'green' : status === 'Đang làm' ? 'yellow' : 'disable'
+                  }
+                >
+                  {status}
+                </Badge>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -1257,19 +1238,30 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
       >
         {/* Figma "Chi tiết nv": chip, 18/26 heading, then description (owner) or due date. */}
         {owner ? (
-          <>
-            <View style={{ gap: 4, alignItems: 'flex-start' }}>
-              <Badge>{task.category}</Badge>
-              <T bold size={18}>
+          // Figma "Chi tiết nv - người tổ chức" (1002:5121): chip + title card with the
+          // group's mascot, then info rows, class progress and three stat boxes.
+          <Row
+            style={[
+              box,
+              { gap: 8, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10 },
+              figma.cardShadow,
+              { marginBottom: 12 },
+            ]}
+          >
+            <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+              <Badge tone={chipTone(task.category)}>{task.category}</Badge>
+              <T bold size={16} style={{ lineHeight: 24 }}>
                 {task.title}
               </T>
-              <T size={12} style={{ color: figma.muted }}>
-                {task.description ||
-                  'Học viên thực hành các bước xử lý tình huống khi có cháy xảy ra tại nhà hoặc trường học.'}
-              </T>
             </View>
-            <View style={{ height: 1, backgroundColor: colors.primary[200], marginVertical: 12 }} />
-          </>
+            <Image
+              source={
+                skillGroups.find((g) => g.name === task.category)?.mascot ?? skillGroups[0].mascot
+              }
+              style={{ width: 64, height: 64 }}
+              resizeMode="contain"
+            />
+          </Row>
         ) : (
           <View style={{ gap: 8, alignItems: 'flex-start', marginBottom: 20 }}>
             <Badge>{task.category}</Badge>
@@ -1291,14 +1283,13 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
         )}
         {owner ? (
           <>
-            <View style={{ gap: 8 }}>
-              <T bold size={16}>
+            <View style={{ gap: 4 }}>
+              <T bold size={19} style={{ lineHeight: 28 }}>
                 Thông tin nhiệm vụ
               </T>
               <View>
                 {[
-                  ['Giao cho', '20 thành viên', false],
-                  ['Ngày bắt đầu', '10/10/2026', true],
+                  ['Ngày bắt đầu', '12/10/2026', true],
                   ['Hạn hoàn thành', task.due, true],
                   ['Điều kiện', 'Đạt ít nhất 80 điểm', false],
                 ].map(([label, value, date]) => (
@@ -1319,14 +1310,22 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
                 ))}
               </View>
             </View>
-            <View style={{ height: 1, backgroundColor: colors.primary[200], marginVertical: 12 }} />
+            <Gap size={8} />
+            <Row between>
+              <T bold size={19} style={{ lineHeight: 28 }}>
+                Tiến độ lớp
+              </T>
+              <T size={14} style={{ lineHeight: 18, color: colors.primary[600] }}>
+                {task.progress}%
+              </T>
+            </Row>
             <View>
-              <Progress value={20} label="Tiến độ lớp" />
+              <Progress value={task.progress} />
             </View>
             <Gap size={12} />
             <Row style={{ gap: 8 }}>
               {[
-                ['6', 'Hoàn thành'],
+                ['6', 'Thành viên'],
                 ['1', 'Đang làm'],
                 ['5', 'Chưa bắt đầu'],
               ].map(([value, label]) => (
@@ -1388,37 +1387,28 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
   }
   const owner = id === 'class-tasks';
   const shown = classTasks.filter((t) =>
-    owner
-      ? filter === 'Đã hoàn thành'
-        ? t.progress === 100
-        : t.progress < 100
-      : filter === 'Đang diễn ra' || filter === 'Tất cả' || t.category === filter,
+    owner ? (filter === 'Đã hoàn thành' ? t.progress === 100 : t.progress < 100) : true,
   );
   return (
     <Screen
       title="Nhiệm vụ lớp"
       onBack={() => back(owner ? 'class-detail' : 'class-joined')}
-      footer={
+      right={
         owner ? (
-          <Button label="Tạo nhiệm vụ" icon="plus" onPress={() => go('class-task-create')} />
+          <IconButton name="plus" label="Tạo nhiệm vụ" onPress={() => go('class-task-create')} />
         ) : undefined
       }
     >
-      {owner ? (
+      {/* Figma "Nhiệm vụ lớp" (1002:5226): the member's list has no filter, cards 16 apart. */}
+      {owner && (
         <Segments
           variant="underline"
           options={['Đang diễn ra', 'Đã hoàn thành']}
           value={filter}
           onChange={setFilter}
         />
-      ) : (
-        <Chips
-          options={['Tất cả', 'Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']}
-          value={filter === 'Đang diễn ra' ? 'Tất cả' : filter}
-          onChange={setFilter}
-        />
       )}
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: owner ? 12 : 16, paddingTop: owner ? 0 : 8 }}>
         {shown.map((t) =>
           owner ? (
             <Pressable
@@ -1440,52 +1430,38 @@ function ClassTaskScreen({ id }: { id: ScreenId }) {
               ]}
             >
               {/* Figma Card_task (1002:4713): chip, title + progress beside a 48 mascot, due date. */}
-              <View style={{ alignItems: 'flex-start' }}>
-                <Badge>{t.category}</Badge>
-              </View>
-              <Row style={{ gap: 8, alignItems: 'flex-start' }}>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <T bold size={14} style={{ lineHeight: 22 }}>
+              <Row style={{ gap: 8 }}>
+                <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+                  <Badge tone={chipTone(t.category)}>{t.category}</Badge>
+                  <T bold size={16} style={{ lineHeight: 24 }}>
                     {t.title}
                   </T>
-                  <View style={{ gap: 8 }}>
-                    <View>
-                      <Row style={{ justifyContent: 'flex-end', gap: 2 }}>
-                        <T num size={11} style={{ lineHeight: 16 }}>
-                          {`${Math.round(t.progress / 10)}/10`}
-                        </T>
-                        <T size={10} style={{ lineHeight: 15 }}>
-                          hoàn thành
-                        </T>
-                      </Row>
-                      <Progress value={t.progress} height={6} />
+                  <Row style={{ gap: 8, alignSelf: 'stretch' }}>
+                    <View style={{ flex: 1 }}>
+                      <Progress value={t.progress} height={4} />
                     </View>
-                    <View style={{ height: 1, backgroundColor: colors.primary[200] }} />
-                  </View>
+                    <T size={14} style={{ lineHeight: 18, fontWeight: '600' }}>
+                      {t.progress}%
+                    </T>
+                  </Row>
                 </View>
                 <Image
-                  source={require('../../assets/figma/mascot-an-toan.png')}
-                  style={{ width: 48, height: 48 }}
+                  source={
+                    skillGroups.find((g) => g.name === t.category)?.mascot ?? skillGroups[0].mascot
+                  }
+                  style={{ width: 64, height: 64 }}
                   resizeMode="contain"
                 />
               </Row>
               <Row style={{ gap: 4 }}>
-                <Icon name="calendar" size={16} color={colors.primary[900]} />
-                <T size={10} style={{ lineHeight: 15 }}>
-                  Hạn:{' '}
-                  <T num size={11}>
-                    {t.due}
-                  </T>
+                <Icon name="calendar" size={20} color={colors.primary[800]} />
+                <T size={14} style={{ lineHeight: 18 }}>
+                  {t.due}
                 </T>
               </Row>
             </Pressable>
           ) : (
-            <TaskCard
-              key={t.id}
-              task={t}
-              progressLabel="title"
-              onPress={() => go('class-task-member', { task: t.id })}
-            />
+            <TaskCard key={t.id} task={t} onPress={() => go('class-task-member', { task: t.id })} />
           ),
         )}
       </View>
@@ -1498,7 +1474,6 @@ function CreateTask() {
   const initial = classTasks.find((t) => t.id === task);
   const [name, setName] = useState((initial?.title as string) || '');
   const [category, setCategory] = useState((initial?.category as string) || 'An toàn');
-  const [assign, setAssign] = useState('Tất cả thành viên');
   const [error, setError] = useState('');
   const [description, setDescription] = useState(initial?.description || '');
   const [due, setDue] = useState(initial?.due || '19/10/2026');
@@ -1529,7 +1504,11 @@ function CreateTask() {
         />
       }
     >
+      {/* Figma "Tạo nhiệm vụ" (1002:5322): Bold 16 labels, group chips, then the content
+          and requirement pickers and the two dates. */}
       <Field
+        tone="auth"
+        required
         label="Tên nhiệm vụ"
         placeholder="Ví dụ: Thực hành dọn dẹp phòng ngủ"
         value={name}
@@ -1538,42 +1517,57 @@ function CreateTask() {
           setError('');
         }}
       />
-      {error && <T size={12}>{error}</T>}
+      {error ? <T size={12}>{error}</T> : null}
       <Field
+        tone="auth"
         label="Mô tả"
         placeholder="Nhập tóm tắt yêu cầu nhiệm vụ..."
         multiline
         value={description}
         onChangeText={setDescription}
       />
-      <Section title="Nhóm kỹ năng:" />
+      <T bold size={16} style={{ lineHeight: 24, marginBottom: 8 }}>
+        Nhóm kỹ năng
+      </T>
       <Chips
         options={['Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']}
         value={category}
         onChange={setCategory}
       />
-      <Section title="Nội dung:" />
-      <Card style={{ padding: 12 }} onPress={() => go('skill-category', { category })}>
-        <Row between>
-          <T size={14}>Kỹ năng xử lý khi có cháy</T>
-          <Icon name="chevron-down" size={16} />
-        </Row>
-      </Card>
-      <Gap size={24} />
-      <Section title="Giao cho" />
-      <Radio
-        label="Tất cả thành viên"
-        selected={assign === 'Tất cả thành viên'}
-        onPress={() => setAssign('Tất cả thành viên')}
-      />
-      <Radio
-        label="Chọn thành viên"
-        selected={assign === 'Chọn thành viên'}
-        onPress={() => setAssign('Chọn thành viên')}
-      />
-      {assign === 'Chọn thành viên' && <MemberPicker />}
-      <Gap size={20} />
-      <Section title="Thời hạn" />
+      {[
+        ['Nội dung', 'Kỹ năng xử lý khi có cháy', () => go('skill-category', { category })],
+        ['Yêu cầu', 'Đạt ít nhất 80 điểm', () => {}],
+      ].map(([label, value, onPress]) => (
+        <View key={label as string} style={{ gap: 4, marginBottom: 16 }}>
+          <T bold size={16} style={{ lineHeight: 24 }}>
+            {label as string}
+          </T>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label as string}
+            onPress={onPress as () => void}
+            style={{
+              minHeight: 48,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 12,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: colors.primary[400],
+              backgroundColor: '#FFFFFF',
+            }}
+          >
+            <T size={14} style={{ lineHeight: 18 }}>
+              {value as string}
+            </T>
+            <Icon name="chevron-down" size={20} color={colors.primary[800]} />
+          </Pressable>
+        </View>
+      ))}
+      <T bold size={16} style={{ lineHeight: 24, marginBottom: 4 }}>
+        Thời hạn
+      </T>
       <Row style={{ alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <Field label="Ngày bắt đầu" defaultValue="12/10/2026" />
@@ -1583,33 +1577,6 @@ function CreateTask() {
         </View>
       </Row>
     </Screen>
-  );
-}
-function MemberPicker() {
-  const [selected, setSelected] = useState<string[]>([]);
-  return (
-    <Card>
-      {members.slice(0, 4).map((m) => (
-        <Pressable
-          key={m.name}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: selected.includes(m.name) }}
-          onPress={() =>
-            setSelected(
-              selected.includes(m.name)
-                ? selected.filter((n) => n !== m.name)
-                : [...selected, m.name],
-            )
-          }
-          style={{ paddingVertical: 9 }}
-        >
-          <Row>
-            <Icon name={selected.includes(m.name) ? 'check-square' : 'square'} size={16} />
-            <T size={12}>{m.name}</T>
-          </Row>
-        </Pressable>
-      ))}
-    </Card>
   );
 }
 function ClassProgressSummary({
@@ -1686,56 +1653,48 @@ function ClassProgressSummary({
 }
 
 function PersonalProgress() {
-  // Figma "Tiến độ cá nhân": hero ring, stats, achievements, completion history; 12 apart.
+  // Figma "Tiến độ cá nhân" (1002:5238): the ring card, then "Lịch sử hoàn thành" as white
+  // cards with a "Hoàn thành" chip and the skill group's mascot.
+  const history = [
+    ['Làm việc nhóm', 'Xã hội'],
+    ['Thực hành an toàn khi có cháy', 'An toàn'],
+    ['Sơ cứu vết trầy xước', 'Sức khỏe'],
+  ] as const;
   return (
     <Screen title="Tiến độ" onBack={() => back('class-joined')}>
-      <View style={{ gap: 12 }}>
-        <ClassProgressSummary value={57} count="" description="4/7 nhiệm vụ hoàn thành" />
-        <Stats
-          data={[
-            { value: '4', label: 'Hoàn thành' },
-            { value: '1', label: 'Đang làm' },
-            { value: '2', label: 'Còn lại' },
-          ]}
-        />
-        <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[600] }}>
-            Thành tích
-          </T>
-          {[
-            ['Hoàn thành kỹ năng Sức khỏe', 'Đạt 100% tiến trình học tập'],
-            ['Chuỗi 5 ngày học liên tiếp', 'Duy trì thói quen rèn luyện'],
-          ].map(([title, caption]) => (
-            <View key={title} style={[box, { borderRadius: 12, padding: 12 }]}>
-              <ActivityRow text={title} time={caption} />
-            </View>
-          ))}
-        </View>
-        <View style={{ gap: 4 }}>
-          <T bold size={16} style={{ color: colors.primary[600] }}>
+      <View style={{ gap: 20 }}>
+        <ClassProgressSummary value={57} count="" description="4/7 nhiệm vụ" />
+        <View style={{ gap: 8 }}>
+          <T bold size={16} style={{ lineHeight: 24, color: colors.primary[600] }}>
             Lịch sử hoàn thành
           </T>
-          {['Sơ cứu cơ bản', 'Lập kế hoạch chi tiêu', 'Kỹ năng giao tiếp nhóm'].map((t) => (
+          {history.map(([title, group]) => (
             <Row
-              key={t}
-              between
-              style={{
-                paddingVertical: 8,
-                paddingHorizontal: 16,
-                minHeight: 58,
-                borderBottomWidth: 1,
-                borderBottomColor: colors.primary[200],
-              }}
+              key={title}
+              style={[
+                {
+                  gap: 8,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: 8,
+                  backgroundColor: '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: colors.primary[200],
+                },
+                figma.cardShadow,
+              ]}
             >
-              <View style={{ flex: 1, gap: 4 }}>
-                <T size={14} numberOfLines={1} style={{ lineHeight: 22, fontWeight: '600' }}>
-                  {t}
+              <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+                <T size={16} numberOfLines={1} style={{ lineHeight: 24 }}>
+                  {title}
                 </T>
-                <T size={10} style={{ lineHeight: 15, fontWeight: '300' }}>
-                  Hoàn thành:
-                </T>
+                <Badge tone="green">Hoàn thành</Badge>
               </View>
-              <Badge tone="green">Hoàn thành</Badge>
+              <Image
+                source={skillGroups.find((g) => g.name === group)?.mascot}
+                style={{ width: 48, height: 48 }}
+                resizeMode="contain"
+              />
             </Row>
           ))}
         </View>
@@ -1768,13 +1727,7 @@ function ClassSettings() {
     </MenuRow>
   );
   return (
-    <Screen
-      title="Cài đặt lớp"
-      onBack={() => back('class-detail')}
-      footer={
-        <Button label="Giải tán lớp" variant="outline" danger onPress={() => setDeleteOpen(true)} />
-      }
-    >
+    <Screen title="Cài đặt lớp" onBack={() => back('class-detail')}>
       <Section title="Thông tin lớp" />
       <MenuGroup>
         <MenuRow
@@ -1793,7 +1746,15 @@ function ClassSettings() {
             setEditing('description');
           }}
         />
-        <MenuRow label="Mã lớp" detail="ABC123" onPress={() => setCodeOpen(true)} />
+        {/* Figma "Cài đặt lớp" (1789:12610): the code in SemiBold 14 with a copy icon. */}
+        <MenuRow label="Mã lớp" onPress={() => setCodeOpen(true)}>
+          <Row style={{ gap: 4 }}>
+            <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
+              123456
+            </T>
+            <Icon name="copy" size={16} color={colors.primary[800]} />
+          </Row>
+        </MenuRow>
       </MenuGroup>
       <Gap />
       <Section title="Quyền thành viên" />
@@ -1803,10 +1764,30 @@ function ClassSettings() {
       <MenuGroup>
         {notificationRows.map((label, index) => toggleRow(label, index + permissionRows.length))}
       </MenuGroup>
+      <Gap size={20} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Giải tán lớp"
+        onPress={() => setDeleteOpen(true)}
+        style={[
+          {
+            minHeight: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 8,
+            backgroundColor: '#FFFFFF',
+          },
+          figma.card2Shadow,
+        ]}
+      >
+        <T size={14} style={{ lineHeight: 21 }}>
+          Giải tán lớp
+        </T>
+      </Pressable>
       <Notice
         visible={codeOpen}
         title="Mã lớp"
-        description="ABC123"
+        description="123456"
         onClose={() => setCodeOpen(false)}
       />
       <Dialog
@@ -1878,7 +1859,14 @@ function ClassRanking() {
   return (
     <Screen title="Bảng xếp hạng" onBack={() => back('class-detail')}>
       <Segments options={['Tuần này', 'Tháng này', 'Tất cả']} value={range} onChange={setRange} />
-      <RankingContent />
+      <RankingContent
+        podium={[
+          ['An', '1100'],
+          ['Hà', '1250'],
+          ['Huy', '980'],
+        ]}
+        rows={['Mai', 'Quang', 'Nam', 'Văn']}
+      />
     </Screen>
   );
 }

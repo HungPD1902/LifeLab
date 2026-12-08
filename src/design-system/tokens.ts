@@ -181,9 +181,11 @@ export const shadows = {
 // Updated Figma palette of the "Đăng nhập/Đăng ký" frames: Text/primary, Text/secondary,
 // Border/light, Button primary/600 with its primary/800 bottom edge.
 export const authColors = {
-  text: '#00304E',
+  // Figma Text/primary of the "02 · Tài khoản" frames.
+  text: '#004571',
   caption: 'rgba(0,48,78,0.7)',
-  placeholder: 'rgba(0,48,78,0.5)',
+  placeholder: 'rgba(0,69,113,0.5)',
+  required: '#DF2F1F',
   link: '#0075B5',
   border: '#96DFFF',
   icon: '#0075B5',
