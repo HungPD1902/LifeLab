@@ -11,7 +11,9 @@ import { games, type GameNumber } from './screens';
 // Hosts one of the four HTML games inside the LifeLab lesson flow.
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
-  const { completeLesson } = useDemo();
+  const { completeLesson, markPlayed } = useDemo();
+  // Opening a game counts as having started the course: Home shows "Nhiệm vụ của tôi" from now on.
+  useEffect(() => markPlayed(), [markPlayed]);
   const [active, setActive] = useState(true);
   useFocusEffect(
     useCallback(() => {

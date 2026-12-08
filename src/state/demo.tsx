@@ -20,6 +20,17 @@ function saveLessonsDone(value: number) {
   } catch {}
 }
 
+// Whether this learner has opened a lesson's game yet: until then Home shows its "empty" design
+// (no "Nhiệm vụ của tôi" card). It outlives logging out, so the next login opens the full Home.
+const PLAYED_KEY = 'lifelab.hasPlayed';
+function loadHasPlayed() {
+  try {
+    return globalThis.localStorage?.getItem(PLAYED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 type ClassData = { name: string; description: string; role: 'owner' | 'member' };
 type DemoState = {
   name: string;
@@ -45,6 +56,9 @@ type DemoState = {
   lessonsDone: number;
   /** Marks lesson `lesson` finished (never lowers the progress). */
   completeLesson: (lesson: number) => void;
+  /** True once a lesson's game has been opened; Home shows its full design from then on. */
+  hasPlayed: boolean;
+  markPlayed: () => void;
   reset: () => void;
 };
 const DemoContext = createContext<DemoState | null>(null);
@@ -84,6 +98,13 @@ export function DemoProvider({ children }: PropsWithChildren) {
       return next;
     });
   }, []);
+  const [hasPlayed, setHasPlayed] = useState(loadHasPlayed);
+  const markPlayed = useCallback(() => {
+    setHasPlayed(true);
+    try {
+      globalThis.localStorage?.setItem(PLAYED_KEY, '1');
+    } catch {}
+  }, []);
   const reset = () => {
     setName(DEMO_ACCOUNT.name);
     setEmail(DEMO_ACCOUNT.email);
@@ -121,6 +142,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
         setPendingMembers,
         lessonsDone,
         completeLesson,
+        hasPlayed,
+        markPlayed,
         reset,
       }}
     >
