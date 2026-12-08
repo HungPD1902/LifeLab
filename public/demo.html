@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifeLab · Demo iPhone 14</title>
+<style>
+  /* iPhone 13/14: 390×844 pt screen (= the 780×1688 / 1688×780 Figma frames at @2x). */
+  :root{--w:390px;--h:844px;--bezel:12px;--r:55px}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#eef1f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2a3a;overflow:hidden}
+  .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px}
+  .bar button{font:600 13px/1 inherit;padding:8px 12px;border-radius:999px;border:1px solid #c9d2de;background:#fff;color:#1f2a3a;cursor:pointer}
+  .bar button[aria-pressed="true"]{background:#1989e2;border-color:#1989e2;color:#fff}
+  .bar .size{color:#5b6779;min-width:150px;text-align:center}
+  .stage{position:relative}
+  .phone{position:absolute;left:50%;top:50%;transform-origin:center;
+    width:calc(var(--w) + 2*var(--bezel));height:calc(var(--h) + 2*var(--bezel));
+    padding:var(--bezel);border-radius:calc(var(--r) + var(--bezel));background:#16181c;
+    box-shadow:0 0 0 2px #3a3d44,0 30px 60px rgba(20,30,50,.28);transition:width .35s ease,height .35s ease}
+  .phone.land{width:calc(var(--h) + 2*var(--bezel));height:calc(var(--w) + 2*var(--bezel))}
+  .screen{position:relative;width:100%;height:100%;border-radius:var(--r);overflow:hidden;background:#fff}
+  /* Upright, the app sits between the status bar (47pt) and the home bar (34pt), as a native
+     app inside the safe area does, so nothing is drawn over it. Sideways (game 3) iOS hides the
+     status bar and the game takes the whole 844×390. */
+  .screen{display:flex;flex-direction:column}
+  .screen iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+  .status,.homebar{position:relative;flex:none;background:var(--top,#fff);transition:background-color .2s}
+  .status{height:47px}
+  .homebar{height:34px;background:var(--bottom,#fff)}
+  .land .status,.land .homebar,.bare .status,.bare .homebar{display:none}
+  .island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+  .clock{position:absolute;left:0;width:150px;top:0;height:47px;padding-top:4px;display:flex;align-items:center;justify-content:center;
+    font:600 17px/1 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.2px;color:#000}
+  .icons{position:absolute;right:0;width:150px;top:0;height:47px;padding-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;color:#000}
+  .icons svg{display:block}
+  .dark .clock,.dark .icons{color:#fff}
+  .home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#000}
+  .dark .home{background:#fff}
+  .land-island,.land-home{display:none;position:absolute;pointer-events:none;z-index:2}
+  .land .land-island{display:block;left:11px;top:50%;width:36px;height:124px;margin-top:-62px;border-radius:20px;background:#000}
+  .land .land-home{display:block;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(0,0,0,.35)}
+  .bare .land-island,.bare .land-home{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button type="button" id="rot" aria-pressed="false">Xoay ngang</button>
+    <span class="size" id="size">390 × 844</span>
+    <button type="button" id="chrome" aria-pressed="true">Thanh trạng thái</button>
+    <button type="button" id="reload">Tải lại</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <div class="screen">
+        <div class="status" id="status">
+          <span class="clock" id="clock">9:41</span>
+          <div class="island"></div>
+          <span class="icons" aria-hidden="true">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5l1.2-1.2A10.6 10.6 0 0 0 8.5.6 10.6 10.6 0 0 0 1 3.6l1.2 1.2a8.9 8.9 0 0 1 6.3-2.5Z"/><path d="M8.5 5.6c1.5 0 2.9.6 4 1.6l1.2-1.2a7.4 7.4 0 0 0-10.4 0l1.2 1.2c1.1-1 2.5-1.6 4-1.6Z"/><path d="M8.5 8.9c.6 0 1.2.2 1.6.6L8.5 11.2 6.9 9.5c.4-.4 1-.6 1.6-.6Z"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+        <iframe id="app" title="LifeLab" allow="autoplay; fullscreen"></iframe>
+        <div class="homebar" id="homebar"><div class="home"></div></div>
+        <div class="land-island"></div>
+        <div class="land-home"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const W = 390, H = 844, BEZEL = 12;
+  // Screens that are designed landscape (844×390): the frame turns by itself on them.
+  const LANDSCAPE = [/^\/game-3\/?$/];
+  const phone = document.getElementById('phone');
+  const stage = document.getElementById('stage');
+  const app = document.getElementById('app');
+  const rot = document.getElementById('rot');
+  const size = document.getElementById('size');
+  const chrome = document.getElementById('chrome');
+  const start = new URLSearchParams(location.search).get('path') || '/';
+  app.src = start.startsWith('/') ? start : '/' + start;
+
+  let land = false;
+  const fit = () => {
+    const w = (land ? H : W) + 2 * BEZEL, h = (land ? W : H) + 2 * BEZEL;
+    const k = Math.min(1, (innerWidth - 32) / w, (innerHeight - 80) / h);
+    stage.style.width = w * k + 'px';
+    stage.style.height = h * k + 'px';
+    phone.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const set = (value) => {
+    if (value === land) return;
+    land = value;
+    phone.classList.toggle('land', land);
+    rot.setAttribute('aria-pressed', String(land));
+    label();
+    fit();
+  };
+  const label = () => {
+    size.textContent = land ? '844 × 390 (1688 × 780 @2x)'
+      : phone.classList.contains('bare') ? '390 × 844 (780 × 1688 @2x)' : '390 × 844 · app 390 × 763';
+  };
+  // The status and home bars take the colour of the app right next to them, like a real phone.
+  const paint = () => {
+    let doc;
+    try { doc = app.contentDocument; } catch { return; }
+    if (!doc || !doc.body) return;
+    const colour = (y) => {
+      for (let el = doc.elementFromPoint(app.clientWidth / 2, y); el; el = el.parentElement) {
+        const c = doc.defaultView.getComputedStyle(el).backgroundColor;
+        if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c;
+      }
+      return '#fff';
+    };
+    const top = colour(1), bottom = colour(app.clientHeight - 1);
+    phone.style.setProperty('--top', top);
+    phone.style.setProperty('--bottom', bottom);
+    const dark = (c) => { const m = c.match(/\d+/g); return m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140; };
+    phone.querySelector('.status').classList.toggle('dark', !!dark(top));
+    phone.querySelector('.homebar').classList.toggle('dark', !!dark(bottom));
+  };
+  const tick = () => {
+    const d = new Date();
+    document.getElementById('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  };
+  tick();
+  setInterval(tick, 10000);
+  const path = () => { try { return app.contentWindow.location.pathname; } catch { return ''; } };
+  let last = '';
+  setInterval(() => {
+    paint();
+    const p = path();
+    if (p === last) return;
+    last = p;
+    set(LANDSCAPE.some((re) => re.test(p)));   // a new screen takes its own orientation
+  }, 250);
+  rot.addEventListener('click', () => set(!land));
+  chrome.addEventListener('click', () => {
+    const on = phone.classList.toggle('bare');
+    chrome.setAttribute('aria-pressed', String(!on));
+    label();
+  });
+  document.getElementById('reload').addEventListener('click', () => app.contentWindow.location.reload());
+  addEventListener('resize', fit);
+  label();
+  fit();
+})();
+</script>
+</body>
+</html>

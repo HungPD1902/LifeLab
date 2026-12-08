@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -26,6 +26,8 @@ export default function RootLayout() {
     Baloo2_700Bold,
     ...Feather.font,
   });
+  // Game 3 is drawn landscape (844×390), so it takes the whole width instead of the phone column.
+  const wide = usePathname() === '/game-3';
   return (
     <FontReadyContext.Provider value={fontsLoaded}>
       <SafeAreaProvider>
@@ -35,7 +37,7 @@ export default function RootLayout() {
               style={{
                 flex: 1,
                 width: '100%',
-                maxWidth: Platform.OS === 'web' ? 430 : undefined,
+                maxWidth: Platform.OS === 'web' && !wide ? 430 : undefined,
                 backgroundColor: '#fff',
               }}
             >
