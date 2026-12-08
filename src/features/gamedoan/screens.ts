@@ -8,7 +8,9 @@ export const games = {
     title: 'Truy tìm nguy cơ cháy',
     frameTitle: 'Game 1 · Truy tìm nguy cơ cháy',
     description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 01:30.',
-    background: '#fff',
+    // Colours behind the status bar and the home bar: the game's own top and bottom edge.
+    background: '#ACDCFB',
+    backgroundBottom: '#E9DDFF',
   },
   2: {
     folder: 'escape',
@@ -18,7 +20,8 @@ export const games = {
     title: 'Giải cứu · Thoát hiểm',
     frameTitle: 'Game 2 · Giải cứu thoát hiểm',
     description: 'Ba màn mê cung, 30 lượt: kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ.',
-    background: '#c8c4e1',
+    background: '#ACDCFB',
+    backgroundBottom: '#E9DDFF',
   },
   3: {
     folder: 'khoi-doc',
@@ -29,6 +32,7 @@ export const games = {
     frameTitle: 'Game 3 · Thoát hiểm khỏi khói độc',
     description: 'Năm tình huống có khói trong chung cư: chọn cách xử lý an toàn cùng Reddy.',
     background: '#050c18',
+    backgroundBottom: '#050c18',
   },
   4: {
     folder: 'kiem-tra',
@@ -38,7 +42,8 @@ export const games = {
     title: 'Kiểm tra kiến thức',
     frameTitle: 'Game 4 · Kiểm tra kiến thức',
     description: 'Mười câu hỏi ôn lại cả ba bài: nguy cơ cháy, thoát hiểm và xử lý khói.',
-    background: '#EAF2FF',
+    background: '#fff',
+    backgroundBottom: '#fff',
   },
 } as const;
 

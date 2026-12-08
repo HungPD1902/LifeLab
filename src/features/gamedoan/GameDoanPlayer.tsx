@@ -39,9 +39,15 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
     );
   }, [completeLesson, game]);
 
+  const [edges, setEdges] = useState<[string, string]>([info.background, info.backgroundBottom]);
+  const onEdges = useCallback(async (top: string, bottom: string) => setEdges([top, bottom]), []);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: info.background }}>
-      <View style={{ flex: 1, overflow: 'hidden' }}>
+    // The bands behind the status bar and the home bar take the game's own edge colours, so the
+    // game seems to run to the screen's edges while its content stays inside the safe area.
+    <View style={{ flex: 1, backgroundColor: info.background }}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: edges[0] }} />
+      <SafeAreaView edges={['left', 'right']} style={{ flex: 1, overflow: 'hidden' }}>
         {active && (
           <GameDoanEmbed
             game={info.folder}
@@ -50,10 +56,12 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             onContinue={onContinue}
             onResult={onResult}
             onBack={onBack}
+            onEdges={onEdges}
             dom={{ style: { flex: 1 }, scrollEnabled: false }}
           />
         )}
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+      <SafeAreaView edges={['bottom']} style={{ backgroundColor: edges[1] }} />
+    </View>
   );
 }
