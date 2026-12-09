@@ -1,6 +1,7 @@
 'use dom';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { LoadingCover, isDark } from '../../components/loading-cover';
 import { makeRun } from './result';
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   onBack: () => Promise<void>;
   /** Called with the colours the game shows at its top and bottom edge, whenever they change. */
   onEdges?: (top: string, bottom: string) => Promise<void>;
+  /** Colour of the loading cover shown until the game has loaded: the game's own background. */
+  cover?: string;
   dom?: import('expo/dom').DOMProps;
 };
 
@@ -27,8 +30,16 @@ export default function GameDoanEmbed({
   onResult,
   onBack,
   onEdges,
+  cover = '#ACDCFB',
 }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
+  // Until the game's document and its pictures have loaded, a cover in the game's colour hides
+  // the empty frame. Over a slow connection that can take a few seconds; at most 12s, it lifts.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLoaded(true), 12000);
+    return () => clearTimeout(t);
+  }, []);
   const base = `${process.env.EXPO_BASE_URL ?? '/'}`.replace(/\/?$/, '/');
 
   useEffect(() => {
@@ -113,10 +124,20 @@ export default function GameDoanEmbed({
           for (const shadow of style(el).boxShadow.split(/,(?![^(]*\))/)) {
             if (/inset/.test(shadow)) continue;
             const colour = rgba(shadow.match(/rgba?\([^)]*\)/)?.[0] ?? '');
-            const spread = Number(shadow.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g)?.[3]?.slice(0, -2) ?? 0);
+            const spread = Number(
+              shadow
+                .replace(/rgba?\([^)]*\)/, '')
+                .match(/-?[\d.]+px/g)?.[3]
+                ?.slice(0, -2) ?? 0,
+            );
             const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-            const covered = x >= r.left - spread && x <= r.right + spread && y >= r.top - spread && y <= r.bottom + spread;
-            if (colour && covered && !inside) layers.push([colour[0], colour[1], colour[2], colour[3] * opacity(el)]);
+            const covered =
+              x >= r.left - spread &&
+              x <= r.right + spread &&
+              y >= r.top - spread &&
+              y <= r.bottom + spread;
+            if (colour && covered && !inside)
+              layers.push([colour[0], colour[1], colour[2], colour[3] * opacity(el)]);
           }
         }
         probe.disabled = false;
@@ -156,20 +177,29 @@ export default function GameDoanEmbed({
   }, [onEdges]);
 
   return (
-    <iframe
-      ref={frame}
-      title={title}
-      src={`${base}games/${game}/lifelab.html`}
-      allow="autoplay"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'block',
-        width: '100%',
-        height: '100%',
-        border: 0,
-        background: '#fff',
-      }}
-    />
+    <>
+      <iframe
+        ref={frame}
+        title={title}
+        src={`${base}games/${game}/lifelab.html`}
+        allow="autoplay"
+        onLoad={() => setLoaded(true)}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          border: 0,
+          background: cover,
+        }}
+      />
+      <LoadingCover
+        visible={!loaded}
+        background={cover}
+        dark={isDark(cover)}
+        label="Đang tải game…"
+      />
+    </>
   );
 }

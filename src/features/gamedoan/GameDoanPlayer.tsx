@@ -32,14 +32,17 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(pending.current ?? undefined), []);
   // A won run finishes this lesson and unlocks the next one.
-  const onResult = useCallback(async (run: string) => {
-    if (parseRun(run)?.won) completeLesson(game);
-    if (pending.current) return;
-    pending.current = setTimeout(
-      () => go('result', { title: 'An toàn khi có cháy', run }, true),
-      1200,
-    );
-  }, [completeLesson, game]);
+  const onResult = useCallback(
+    async (run: string) => {
+      if (parseRun(run)?.won) completeLesson(game);
+      if (pending.current) return;
+      pending.current = setTimeout(
+        () => go('result', { title: 'An toàn khi có cháy', run }, true),
+        1200,
+      );
+    },
+    [completeLesson, game],
+  );
 
   const [edges, setEdges] = useState<[string, string]>([info.background, info.backgroundBottom]);
   const onEdges = useCallback(async (top: string, bottom: string) => setEdges([top, bottom]), []);
@@ -63,6 +66,7 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             onResult={onResult}
             onBack={onBack}
             onEdges={onEdges}
+            cover={info.background}
             dom={{ style: { flex: 1 }, scrollEnabled: false }}
           />
         )}

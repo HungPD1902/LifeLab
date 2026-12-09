@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
+import { LoadingCover } from './loading-cover';
 
 // iPhone 13: 390×844 points, 47pt status bar with the notch, ~47pt screen corners.
 const SCREEN_W = 390;
@@ -60,6 +62,7 @@ export function PhoneFrame() {
   const { width, height } = useWindowDimensions();
   const scale = Math.min(1, (height - 32) / FRAME_H, (width - 32) / FRAME_W);
   const src = window.location.pathname + window.location.search + window.location.hash;
+  const [loaded, setLoaded] = useState(false);
   return (
     <div
       style={{
@@ -152,6 +155,7 @@ export function PhoneFrame() {
           <iframe
             title="LifeLab"
             src={src}
+            onLoad={() => setLoaded(true)}
             style={{
               display: 'block',
               width: SCREEN_W,
@@ -160,6 +164,18 @@ export function PhoneFrame() {
               background: '#fff',
             }}
           />
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: STATUS_H,
+              width: SCREEN_W,
+              height: SCREEN_H - STATUS_H - HOME_H,
+              pointerEvents: 'none',
+            }}
+          >
+            <LoadingCover visible={!loaded} background="#F7FCFF" label="Đang mở LifeLab…" />
+          </div>
           {/* home indicator */}
           <div style={{ height: HOME_H, background: '#FFFFFF' }} />
           <div
