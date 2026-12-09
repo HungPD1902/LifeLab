@@ -147,14 +147,29 @@ function showToast(message,duration=2200){clearTimeout(toastTimer);$('scene-toas
 function penalize(event,item){showObjectFeedback(item);wrongClicks++;remaining=Math.max(0,remaining-CONFIG.penalty);updateHud();audio('wrong');const marker=document.createElement('span');marker.className='penalty';marker.textContent='−5s';marker.style.left=item.bounds[0]+'%';marker.style.top=item.bounds[1]+'%';$('objects').append(marker);setTimeout(()=>marker.remove(),1200);$('timer').classList.remove('shake');void $('timer').offsetWidth;$('timer').classList.add('shake');$('announcer').textContent='Đồ vật này không phải nguy cơ trong màn chơi. Trừ 5 giây.';if(remaining<=0)finish(false);}
 function discover(h){if(h.roomId!==currentRoom.id)renderRoom(h.roomId);const review=found.has(h.id);if(!review){found.add(h.id);const button=$('objects').querySelector(`[data-id="${h.id}"]`);button.classList.add('found');applyResolution(h);updateHud();updateNotebook();audio();}showLesson(h,review);}
 function cropStyle(h){return `background-image:url("${h.sprite}");background-size:contain;background-position:center;background-repeat:no-repeat`;}
+// Explanation popup ("Group 107"): a picture of the hazard in its room, the hazard's name and
+// what the child should do, then "Tiếp tục tìm".
+const HAZARD_POPUP={
+ socket:['Ổ cắm điện quá tải','Em hãy nhắc người lớn rút bớt phích cắm không dùng nhé!'],
+ cigarette:['Tàn thuốc rơi trên thảm','Em hãy nhắc người lớn dập tắt hẳn thuốc vào gạt tàn nhé!'],
+ wire:['Dây điện bị hở, đứt gãy','Em không được chạm vào mà hãy gọi người lớn sửa ngay nhé!'],
+ 'bedroom-charging':['Sạc thiết bị trên giường','Em hãy sạc máy trên bàn thoáng và rút điện khi đầy pin nhé!'],
+ 'bedroom-iron':['Để quên bàn là đang bật','Em hãy nhắc người lớn tắt nút và rút phích cắm ngay nhé!'],
+ 'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Em không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
+ 'kitchen-pot':['Bếp bật không có người trông','Em hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
+ 'kitchen-towel':['Đồ dễ cháy đặt gần bếp','Em hãy dọn khăn, đồ nhựa ra thật xa khu vực bếp nhé!'],
+};
+for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp`;}
 function showLesson(h,review=false){
+  const [popupTitle,popupText]=HAZARD_POPUP[h.id]||[h.title,(h.captions&&h.captions[0])||h.why||''];
   if(h.roomId!==currentRoom.id)renderRoom(h.roomId);
   clearLessonTimers();setState('lesson');$('scene-toast').hidden=true;
-  $('overlay').innerHTML=`<section class="modal animation-lesson" role="dialog" aria-modal="true" aria-labelledby="lesson-title">
-    <div class="lesson-head"><span class="lesson-found-pill">${review?'↺':found.size+'/'+CONFIG.hazards.length}</span><h2 id="lesson-title">${esc(h.title)}</h2></div>
+  $('overlay').innerHTML=`<section class="modal animation-lesson hz-pop" role="dialog" aria-modal="true" aria-labelledby="lesson-title" aria-describedby="lesson-desc">
+    <div class="lesson-head"><span class="lesson-found-pill">${review?'↺':found.size+'/'+CONFIG.hazards.length}</span><h2 id="lesson-title">${esc(popupTitle)}</h2></div>
+    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp" alt="" draggable="false">
     ${lessonSceneMarkup(h)}
     <div class="lesson-meter" aria-hidden="true" style="display:none"><span id="lesson-fill"></span></div>
-    <p class="lesson-desc">${esc((h.captions&&h.captions[0])||h.why||(h.title+' đang gây nguy hiểm...'))}</p>
+    <p class="lesson-desc" id="lesson-desc">${esc(popupText)}</p>
     <button id="skip-lesson" class="lesson-skip ds-button ds-primary" aria-label="Tiếp tục tìm"><span class="lesson-skip-label">Tiếp tục tìm</span></button>
     <div class="lesson-player-controls" role="group" aria-label="Điều khiển mô phỏng" style="display:none">
       <button id="lesson-toggle" class="ds-button ds-secondary ds-icon" aria-label="Tạm dừng" aria-pressed="false"><img class="ds-icon-image" src="assets/design-system/pause.svg" width="24" height="24" alt=""></button>
