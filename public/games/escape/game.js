@@ -22,7 +22,7 @@ function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeEle
 function artPopup(kind,title,buttons){
  modal(title,'',buttons,null);
  const panel=document.querySelector('.modal');panel.classList.add('art-modal');panel.dataset.popup=kind;
- $('#modalBody').innerHTML=`<img class=popup-art src="${assets}popup-${kind}.svg" alt="${title}">`;
+ $('#modalBody').innerHTML=`<img class=popup-art src="${assets}popup-${kind}.svg?v=2" alt="${title}">`;
  $('#modalActions').className=buttons.length===2?'art-actions pair':'art-actions';
 }
 function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0;phonePenalty=0}finished=false;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn gần vị trí xuất phát.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
