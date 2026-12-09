@@ -89,7 +89,7 @@ function passEdge(a,b,d){
   const proceed=()=>{if(edge==='hot'){
    hotSeen++;render();artPopup('hotdoor','Cửa rất nóng, bạn đừng đi tiếp nhé!',[['Xác nhận',()=>say('Hãy tìm cửa khác để thoát hiểm.')]]);
   }else{checked=true;move(d)}};
-  artPopup('door','Kiểm tra cửa trước khi đi tiếp?', [['Có',proceed],['Không',()=>{if(edge==='hot')proceed();else{checked=true;move(d)}},true]]);return false;
+  proceed();return false;
  }
 
  return true;
