@@ -177,7 +177,7 @@ export function PhoneFrame() {
             <span>9:41</span>
             <StatusIcons />
           </div>
-          {/* notch */}
+          {/* notch: the bezel's own colour, so it reads as one piece with the frame */}
           <div
             style={{
               position: 'absolute',
@@ -186,7 +186,7 @@ export function PhoneFrame() {
               transform: 'translateX(-50%)',
               width: 162,
               height: 32,
-              background: '#000',
+              background: '#1B1B1D',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
               pointerEvents: 'none',
