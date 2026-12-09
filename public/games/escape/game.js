@@ -18,7 +18,7 @@ let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,
 try{sound=localStorage.getItem('rescue-sound')==='true'}catch{}
 function beep(){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.frequency.value=520;o.start();o.stop(audio.currentTime+.1)}catch{}}
 function say(s){$('#status').textContent=s}
-function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeElement;document.querySelector('.modal').classList.remove('art-modal');$('#modalActions').className='';$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalIcon').innerHTML=icon?`<img src="${assets+icon}" alt="">`:'';$('#modalActions').replaceChildren();buttons.forEach(([label,fn,secondary])=>{let b=document.createElement('button');b.textContent=label;b.className=secondary?'secondary':'';b.onclick=()=>{$('#overlay').hidden=true;fn?.();if($('#overlay').hidden)prev?.focus()};$('#modalActions').append(b)});$('#overlay').hidden=false;$('#overlay button, #overlay input')?.focus()}
+function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeElement;document.querySelector('.modal').classList.remove('art-modal','call-modal','call-wrong');$('#modalActions').className='';$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalIcon').innerHTML=icon?`<img src="${assets+icon}" alt="">`:'';$('#modalActions').replaceChildren();buttons.forEach(([label,fn,secondary])=>{let b=document.createElement('button');b.textContent=label;b.className=secondary?'secondary':'';b.onclick=()=>{$('#overlay').hidden=true;fn?.();if($('#overlay').hidden)prev?.focus()};$('#modalActions').append(b)});$('#overlay').hidden=false;$('#overlay button, #overlay input')?.focus()}
 function artPopup(kind,title,buttons){
  modal(title,'',buttons,null);
  const panel=document.querySelector('.modal');panel.classList.add('art-modal');panel.dataset.popup=kind;
@@ -44,14 +44,20 @@ function win(){
  score=points();render();modal('Giải cứu thành công!',`<p>Bạn đã hoàn thành cả hành trình thoát hiểm.<br>Dùng <b>${MOVES-moves}</b>/${MOVES} bước (ít nhất ${BEST}) · Điểm: <b>${score}/100</b></p>`,[['Chơi lại từ đầu',()=>start(0)],['Xem lại bản đồ',null,true]]);
 }
 const callAnswers=['Thông báo về tình trạng đám cháy','Địa chỉ nơi xảy ra cháy','Tình trạng người mắc kẹt','Nguyên nhân gây cháy'];
+// "map3 Lựa chọn gọi 114": six answers in two columns; a chosen one turns solid blue. Right
+// answers: Tình trạng cháy, Địa chỉ, Số người mắc kẹt, Nguyên nhân cháy. A wrong pick costs a
+// move ("map3 gọi sai") and sends the player back to the board, to step on the phone again.
+function callCard(title,body,buttons){modal(title,body,buttons,null);document.querySelector('.modal').classList.add('call-modal');$('#modalIcon').innerHTML='<span class="call-chip">Liên hệ 114</span>'}
 function phone(){
- const choices=[callAnswers[0],'Giá trị tài sản trong nhà',callAnswers[1],callAnswers[2],'Màu sắc đồ đạc',callAnswers[3]];
- modal('GỌI CỨU HỘ 114','<p>Chọn 4 thông tin cần cung cấp:</p>'+choices.map((v,i)=>`<label><input type="checkbox" value="${i}">${v}</label>`).join(''),[['Xác nhận',()=>{
- const picks=[...$('#modalBody').querySelectorAll('input:checked')].map(n=>+n.value);
- const correct=picks.length===4&&[0,2,3,5].every(i=>picks.includes(i));
- called=true;if(!correct){phonePenalty=1;moves=Math.max(0,moves-1);losePenalty('Trả lời chưa đúng: mất 1 lượt đi!')}render();
- modal(correct?'CHÍNH XÁC!':'CÁC ĐÁP ÁN ĐÚNG', '<p>'+ (correct?'Bạn đã cung cấp đủ thông tin cho cứu hộ.':'Bạn chọn chưa đúng nên bị trừ 1 lượt đi.')+'</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul><p class="call-note">Nếu chưa biết nguyên nhân, hãy nói rõ chưa xác định; không phỏng đoán.</p>',[['Tiếp tục',()=>{say('Đã gọi 114. Hãy đến thang bộ.');checkEnd()}]],'phone.PNG');
- }]],'phone.PNG');
+ const choices=['Tình trạng cháy','Giá trị tài sản','Địa chỉ','Số người mắc kẹt','Vật đang cháy','Nguyên nhân cháy'];
+ callCard('Bạn sẽ nói gì?','<div class="call-grid">'+choices.map((v,i)=>`<button type="button" class="call-option" data-i="${i}" aria-pressed="false">${v}</button>`).join('')+'</div>',[['Xác nhận',()=>{
+  const picks=[...$('#modalBody').querySelectorAll('.call-option[aria-pressed="true"]')].map(n=>+n.dataset.i);
+  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{say('Đã gọi 114. Hãy đến thang bộ.');checkEnd()}]],'phone.PNG');return}
+  phonePenalty++;moves=Math.max(0,moves-1);render();
+  callCard('-1 lượt','<img class="call-mascot" src="assets/v2/mascot-sad.webp" alt=""><p>Câu trả lời chưa chính xác rồi,<br>hãy thử lại nhé!</p>',[['Thử lại',()=>{losePenalty('Đi ra rồi quay lại điện thoại để gọi lại 114.');checkEnd()}]]);
+  document.querySelector('.modal').classList.add('call-wrong');
+ }]]);
+ $('#modalBody').querySelectorAll('.call-option').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
 }
 // Score: 100 for the shortest 27 steps, 10 less for each extra step (32 steps: 50).
 function points(){return Math.max(0,100-Math.max(0,MOVES-moves-BEST)*10)}

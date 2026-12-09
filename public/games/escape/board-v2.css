@@ -414,3 +414,19 @@
 
 /* Hot door: Popup.svg (350 × 153), its "Xác nhận" button at 20–330 × 85–131. */
 .art-modal[data-popup="hotdoor"] #modalActions { left: 5.7%; right: 5.7%; top: 55.6%; bottom: auto; height: 30%; }
+
+/* 114 call ("map3 Lựa chọn gọi 114", "map3 gọi sai"): white-blue card, red "Liên hệ 114" chip,
+   six answers in two columns (#E0F3FF, chosen ones solid #0075B5), a full-width blue button. */
+.modal.call-modal { width: min(350px, 100%); padding: 16px 16px 18px; border: 1px solid #a0c2ff; border-radius: 16px; background: #f5fbff; text-align: center; font-family: LLQuicksand, var(--font-ui); }
+.call-modal #modalIcon { display: flex; justify-content: center; margin: 0 0 6px; }
+.call-modal .call-chip { padding: 2px 8px; border-radius: 4px; background: #ffd9d6; color: #df2f1f; font: 700 11px/16px LLQuicksand, var(--font-ui); }
+.call-modal #modalTitle { margin: 0 0 14px; font: 700 22px/30px LLQuicksand, var(--font-ui); color: #03355f; }
+.call-modal.call-wrong #modalTitle { margin-bottom: 6px; color: #b42318; }
+.call-modal #modalBody { margin: 0; }
+.call-modal .call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.call-modal .call-option { min-height: 38px; margin: 0; padding: 4px 6px; border: 1px solid #a8d8f5; border-radius: 6px; background: #e0f3ff; box-shadow: none; color: #03355f; font: 500 13px/18px LLQuicksand, var(--font-ui); }
+.call-modal .call-option[aria-pressed="true"] { border-color: #0075b5; background: #0075b5; color: #fff; font-weight: 700; }
+.call-modal .call-mascot { display: block; width: 140px; height: 140px; margin: -6px auto 4px; object-fit: contain; }
+.call-modal #modalBody p { margin: 0; font: 500 13px/20px LLQuicksand, var(--font-ui); color: #31536e; }
+.call-modal #modalActions { display: flex; margin-top: 14px; }
+.call-modal #modalActions button { flex: 1; margin: 0; min-height: 40px; border: 0; border-radius: 10px; background: #20b3f3; box-shadow: 0 3px 0 #0a7fc4; color: #fff; font: 700 17px/24px LLQuicksand, var(--font-ui); }
