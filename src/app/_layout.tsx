@@ -12,7 +12,7 @@ import {
   Baloo2_700Bold,
 } from '@expo-google-fonts/baloo-2';
 import { FontReadyContext } from '../design-system/theme';
-import { PhoneFrame, usePhoneFrame } from '../components/phone-frame';
+import { PhoneFrame, PhoneInsets, usePhoneFrame } from '../components/phone-frame';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -35,32 +35,34 @@ export default function RootLayout() {
   return (
     <FontReadyContext.Provider value={fontsLoaded}>
       <SafeAreaProvider>
-        <DemoProvider>
-          <View style={{ flex: 1, backgroundColor: '#e8e8e8', alignItems: 'center' }}>
-            <View
-              style={{
-                flex: 1,
-                width: '100%',
-                maxWidth: Platform.OS === 'web' && !wide ? 430 : undefined,
-                backgroundColor: '#fff',
-              }}
-            >
-              <StatusBar style="dark" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: '#fff' },
-                  animation: Platform.OS === 'web' ? 'none' : 'slide_from_right',
+        <PhoneInsets>
+          <DemoProvider>
+            <View style={{ flex: 1, backgroundColor: '#e8e8e8', alignItems: 'center' }}>
+              <View
+                style={{
+                  flex: 1,
+                  width: '100%',
+                  maxWidth: Platform.OS === 'web' && !wide ? 430 : undefined,
+                  backgroundColor: '#fff',
                 }}
               >
-                {/* Tab screens animate only their content when switching tabs (Screen in ui.tsx). */}
-                <Stack.Screen name="home" options={{ animation: 'none' }} />
-                <Stack.Screen name="skills" options={{ animation: 'none' }} />
-                <Stack.Screen name="classes" options={{ animation: 'none' }} />
-              </Stack>
+                <StatusBar style="dark" />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: '#fff' },
+                    animation: Platform.OS === 'web' ? 'none' : 'slide_from_right',
+                  }}
+                >
+                  {/* Tab screens animate only their content when switching tabs (Screen in ui.tsx). */}
+                  <Stack.Screen name="home" options={{ animation: 'none' }} />
+                  <Stack.Screen name="skills" options={{ animation: 'none' }} />
+                  <Stack.Screen name="classes" options={{ animation: 'none' }} />
+                </Stack>
+              </View>
             </View>
-          </View>
-        </DemoProvider>
+          </DemoProvider>
+        </PhoneInsets>
       </SafeAreaProvider>
     </FontReadyContext.Provider>
   );

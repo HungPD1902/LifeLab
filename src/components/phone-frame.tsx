@@ -1,20 +1,20 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { LoadingCover } from './loading-cover';
 
-// iPhone 13: 390×844 points, 47pt status bar with the notch, ~47pt screen corners.
+// iPhone 13: 390×844 points, safe areas of 47pt (status bar, notch) and 34pt (home bar),
+// ~47pt screen corners.
 const SCREEN_W = 390;
 const SCREEN_H = 844;
-const STATUS_H = 47;
-// Bottom strip that holds the home indicator, so it never covers the tab bar's labels.
-const HOME_H = 21;
+const INSETS = { top: 47, bottom: 34, left: 0, right: 0 };
 const BEZEL = 12;
 const FRAME_W = SCREEN_W + BEZEL * 2;
 const FRAME_H = SCREEN_H + BEZEL * 2;
 
 /**
  * On a wide web window, show the app inside an iPhone 13 frame so a demo link looks like
- * the phone. The app itself runs in an iframe at exactly 390×797 (below the status bar),
+ * the phone. The app itself runs in an iframe at exactly 390×844 with iPhone 13 safe areas,
  * which keeps its dialogs, keyboard sheets and layout inside the phone. Phones, narrow
  * windows and the iframe itself (`window !== top`) get the plain app.
  */
@@ -24,6 +24,23 @@ const canFrame =
   typeof window !== 'undefined' &&
   window.self === window.top &&
   !new URLSearchParams(window.location.search).has('noframe');
+// The app inside the frame's iframe (same origin, so its element can be read).
+const inFrame = (() => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || window.self === window.top)
+    return false;
+  try {
+    return window.frameElement?.hasAttribute('data-phone-frame') ?? false;
+  } catch {
+    return false;
+  }
+})();
+
+/** Inside the phone frame, the app gets iPhone 13 safe areas, so screens paint under the bars. */
+export function PhoneInsets({ children }: { children: ReactNode }) {
+  if (!inFrame) return children;
+  return <SafeAreaInsetsContext.Provider value={INSETS}>{children}</SafeAreaInsetsContext.Provider>;
+}
+
 export function usePhoneFrame() {
   const { width } = useWindowDimensions();
   return canFrame && width >= 600;
@@ -120,10 +137,31 @@ export function PhoneFrame() {
             background: '#F7FCFF',
           }}
         >
-          {/* status bar */}
+          {/* The app fills the whole screen and paints under the status bar and home bar itself. */}
+          <iframe
+            title="LifeLab"
+            src={src}
+            data-phone-frame
+            onLoad={() => setLoaded(true)}
+            style={{
+              display: 'block',
+              width: SCREEN_W,
+              height: SCREEN_H,
+              border: 0,
+              background: '#fff',
+            }}
+          />
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+            <LoadingCover visible={!loaded} background="#F7FCFF" label="Đang mở LifeLab…" />
+          </div>
+          {/* status bar, over the app */}
           <div
             style={{
-              height: STATUS_H,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: INSETS.top,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -133,6 +171,7 @@ export function PhoneFrame() {
               fontWeight: 600,
               fontSize: 16,
               color: '#00304E',
+              pointerEvents: 'none',
             }}
           >
             <span>9:41</span>
@@ -150,34 +189,10 @@ export function PhoneFrame() {
               background: '#000',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
-            }}
-          />
-          <iframe
-            title="LifeLab"
-            src={src}
-            onLoad={() => setLoaded(true)}
-            style={{
-              display: 'block',
-              width: SCREEN_W,
-              height: SCREEN_H - STATUS_H - HOME_H,
-              border: 0,
-              background: '#fff',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: STATUS_H,
-              width: SCREEN_W,
-              height: SCREEN_H - STATUS_H - HOME_H,
               pointerEvents: 'none',
             }}
-          >
-            <LoadingCover visible={!loaded} background="#F7FCFF" label="Đang mở LifeLab…" />
-          </div>
-          {/* home indicator */}
-          <div style={{ height: HOME_H, background: '#FFFFFF' }} />
+          />
+          {/* home indicator, over the app's bottom safe area */}
           <div
             style={{
               position: 'absolute',
