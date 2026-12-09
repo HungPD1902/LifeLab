@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { categories, tasks } from '../data/content';
 import { go } from '../navigation';
+import { useLearnerProgress } from '../state/demo';
 import { useDesign, usePalette } from '../design-system/theme';
 import { colors, figma, radius, themeColors } from '../design-system/tokens';
 import { Avatar, Badge, Button, C, Card, Icon, Progress, Row, S, T } from './ui';
@@ -128,7 +129,7 @@ export function CategoryGrid({ descriptions = false }: { descriptions?: boolean 
   );
 }
 export function TaskCard({
-  task = tasks[0],
+  task: sample = tasks[0],
   onPress,
   compact = false,
   suggestion = false,
@@ -141,6 +142,8 @@ export function TaskCard({
   /** Figma shows "2/4 bài đã học" on Home/tasks, "Tiến độ" on Gợi ý and a % in search. */
   progressLabel?: 'lessons' | 'title' | 'percent';
 }) {
+  const learner = useLearnerProgress();
+  const task = { ...sample, progress: learner(sample.progress) };
   const done = task.progress === 100;
   const inProgress = task.progress > 0 && !done;
   const design = useDesign();
@@ -279,7 +282,7 @@ export function TaskCard({
 }
 
 function WireframeTaskCard({
-  task = tasks[0],
+  task: sample = tasks[0],
   onPress,
   compact = false,
 }: {
@@ -287,6 +290,8 @@ function WireframeTaskCard({
   onPress?: () => void;
   compact?: boolean;
 }) {
+  const learner = useLearnerProgress();
+  const task = { ...sample, progress: learner(sample.progress) };
   const done = task.progress === 100;
   return (
     <Card

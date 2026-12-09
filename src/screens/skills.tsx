@@ -21,11 +21,12 @@ import { CategoryGrid, skillGroups, LessonItem, SkillCard } from '../components/
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
-import { useDemo } from '../state/demo';
+import { useDemo, useLearnerProgress } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
 import { parseRun } from '../features/gamedoan/result';
 
 export function LibraryScreen() {
+  const learner = useLearnerProgress();
   return (
     <Screen
       title="Kỹ năng"
@@ -48,6 +49,7 @@ export function LibraryScreen() {
             <SkillCard
               key={skill.title}
               {...skill}
+              progress={learner(skill.progress)}
               outlined
               onPress={() => go('skill-detail', { title: skill.title })}
             />
@@ -111,7 +113,9 @@ function SkillSearch() {
 // Figma "Tìm kiếm kỹ năng" Card_task (1002:5773): white r16, 1px Border/light, padding 16,
 // gap 4; chip, then a Bold 16/24 title over a 32 button beside an 80 mascot.
 function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: () => void }) {
-  const started = task.progress > 0 && task.progress < 100;
+  const learner = useLearnerProgress();
+  const progress = learner(task.progress);
+  const started = progress > 0 && progress < 100;
   const group = skillGroups.find((g) => g.name === task.category);
   return (
     <Pressable
@@ -182,6 +186,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const category = categories.find((c) => c.name === params.category) ?? categories[1];
   const title = params.title || 'An toàn khi có cháy';
   const { lessonsDone } = useDemo();
+  const learner = useLearnerProgress();
   // The lesson to play next (all four done: the last one, to replay).
   const nextLesson = Math.min(4, lessonsDone + 1);
   if (id === 'skill-search') return <SkillSearch />;
@@ -191,7 +196,9 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     const visible = skills
       .filter((skill) => skill.category === category.name)
       .map((skill) =>
-        skill.title === 'An toàn khi có cháy' ? { ...skill, progress: lessonsDone * 25 } : skill,
+        skill.title === 'An toàn khi có cháy'
+          ? { ...skill, progress: lessonsDone * 25 }
+          : { ...skill, progress: learner(skill.progress) },
       );
     return (
       <Screen title="Kỹ năng" tabs="skills" onBack={() => go('skills', {}, true)}>

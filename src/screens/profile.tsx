@@ -40,7 +40,7 @@ import { colors, figma } from '../design-system/tokens';
 
 export function ProfileScreen() {
   const demo = useDemo();
-  const { name } = demo;
+  const { name, fresh } = demo;
   const [logout, setLogout] = useState(false);
   // Figma final "Profile" (1002:5835): "Tài khoản" header, name card, "Thành tích học tập"
   // stats and separate menu rows ("card 2" shadow). Opened from the home avatar.
@@ -95,9 +95,28 @@ export function ProfileScreen() {
             }}
           >
             {[
-              { art: starArt, value: '245', unit: '', label: 'Sao', target: 'ranking' },
-              { art: fireArt, value: '7', unit: 'ngày', label: 'Học liên tiếp', target: 'streak' },
-              { art: bookArt, value: '8/12', unit: '', label: 'Kỹ năng', target: 'skills' },
+              // A brand-new learner (first login of the session) has not learnt anything yet.
+              {
+                art: starArt,
+                value: fresh ? '0' : '245',
+                unit: '',
+                label: 'Sao',
+                target: 'ranking',
+              },
+              {
+                art: fireArt,
+                value: fresh ? '0' : '7',
+                unit: 'ngày',
+                label: 'Học liên tiếp',
+                target: 'streak',
+              },
+              {
+                art: bookArt,
+                value: fresh ? '0/12' : '8/12',
+                unit: '',
+                label: 'Kỹ năng',
+                target: 'skills',
+              },
             ].map((stat, i) => (
               <Row key={stat.label} style={{ flex: 1, gap: 8 }}>
                 {i > 0 && (

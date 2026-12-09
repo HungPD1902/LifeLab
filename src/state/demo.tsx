@@ -2,34 +2,37 @@ import { createContext, PropsWithChildren, useCallback, useContext, useState } f
 import { Task, tasks } from '../data/content';
 import { DEMO_ACCOUNT } from '../data/demo-account';
 
-// Lessons of "An toàn khi có cháy" unlock in order: winning game N finishes lesson N and opens
-// lesson N + 1. Kept in localStorage where there is one (web); on a phone it lasts the session.
-const LESSONS_KEY = 'lifelab.lessonsDone';
-const LESSON_COUNT = 4;
-function loadLessonsDone() {
+// Everything below lasts one session: on the web, the browser tab (sessionStorage, so a reload
+// keeps it and a new visit starts over); on a phone, as long as the app runs.
+function loadSession(key: string) {
   try {
-    const saved = Number(globalThis.localStorage?.getItem(LESSONS_KEY));
-    return Math.min(LESSON_COUNT, Math.max(0, Math.floor(saved) || 0));
+    return globalThis.sessionStorage?.getItem(key) ?? null;
   } catch {
-    return 0;
+    return null;
   }
 }
-function saveLessonsDone(value: number) {
+function saveSession(key: string, value: string) {
   try {
-    globalThis.localStorage?.setItem(LESSONS_KEY, String(value));
+    globalThis.sessionStorage?.setItem(key, value);
   } catch {}
 }
 
-// Whether this learner has opened a lesson's game yet: until then Home shows its "empty" design
-// (no "Nhiệm vụ của tôi" card). It outlives logging out, so the next login opens the full Home.
-const PLAYED_KEY = 'lifelab.hasPlayed';
-function loadHasPlayed() {
-  try {
-    return globalThis.localStorage?.getItem(PLAYED_KEY) === '1';
-  } catch {
-    return false;
-  }
+// Lessons of "An toàn khi có cháy" unlock in order: winning game N finishes lesson N and opens
+// lesson N + 1.
+const LESSONS_KEY = 'lifelab.lessonsDone';
+const LESSON_COUNT = 4;
+function loadLessonsDone() {
+  const saved = Number(loadSession(LESSONS_KEY));
+  return Math.min(LESSON_COUNT, Math.max(0, Math.floor(saved) || 0));
 }
+function saveLessonsDone(value: number) {
+  saveSession(LESSONS_KEY, String(value));
+}
+
+// A session starts as a brand-new learner: Home shows its "empty" design and every learning
+// progress reads 0%, like a freshly installed app. Logging out ends that: logging in again in
+// the same session opens the full Home with the sample progress.
+const RETURNING_KEY = 'lifelab.returning';
 
 type ClassData = { name: string; description: string; role: 'owner' | 'member' };
 type DemoState = {
@@ -56,9 +59,8 @@ type DemoState = {
   lessonsDone: number;
   /** Marks lesson `lesson` finished (never lowers the progress). */
   completeLesson: (lesson: number) => void;
-  /** True once a lesson's game has been opened; Home shows its full design from then on. */
-  hasPlayed: boolean;
-  markPlayed: () => void;
+  /** A brand-new learner (first login of the session): empty Home, every progress at 0%. */
+  fresh: boolean;
   reset: () => void;
 };
 const DemoContext = createContext<DemoState | null>(null);
@@ -98,13 +100,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
       return next;
     });
   }, []);
-  const [hasPlayed, setHasPlayed] = useState(loadHasPlayed);
-  const markPlayed = useCallback(() => {
-    setHasPlayed(true);
-    try {
-      globalThis.localStorage?.setItem(PLAYED_KEY, '1');
-    } catch {}
-  }, []);
+  const [fresh, setFresh] = useState(() => loadSession(RETURNING_KEY) !== '1');
   const reset = () => {
     setName(DEMO_ACCOUNT.name);
     setEmail(DEMO_ACCOUNT.email);
@@ -117,6 +113,9 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setPendingMembers(['Nguyễn Minh Anh', 'Trần Gia Huy', 'Lê Bảo Ngọc']);
     setLessonsDone(0);
     saveLessonsDone(0);
+    // Logged out: the next login in this session is a returning learner.
+    setFresh(false);
+    saveSession(RETURNING_KEY, '1');
   };
   return (
     <DemoContext.Provider
@@ -142,14 +141,19 @@ export function DemoProvider({ children }: PropsWithChildren) {
         setPendingMembers,
         lessonsDone,
         completeLesson,
-        hasPlayed,
-        markPlayed,
+        fresh,
         reset,
       }}
     >
       {children}
     </DemoContext.Provider>
   );
+}
+
+/** A sample learning progress as this learner sees it: 0% while they are brand new. */
+export function useLearnerProgress() {
+  const { fresh } = useDemo();
+  return useCallback((value: number) => (fresh ? 0 : value), [fresh]);
 }
 
 export function useDemo() {

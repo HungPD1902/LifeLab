@@ -24,9 +24,10 @@ const groupLabel = [figma.red[500], figma.yellow[500], colors.primary[700], figm
 const groupTile = [figma.red[100], figma.yellow[100], '#E1EDFF', figma.purple[100]];
 
 export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
-  const { name, hasPlayed } = useDemo();
-  // A new learner sees "Home - empty"; once a lesson has been played, the full "Home".
-  const empty = forceEmpty || !hasPlayed;
+  const { name, fresh } = useDemo();
+  // The first login of a session is a new learner: "Home - empty". After logging out and in
+  // again, the full "Home".
+  const empty = forceEmpty || fresh;
   // Figma final "Home" (1571:9772) and "Home - empty" (1002:6353).
   return (
     <Screen tabs="home">

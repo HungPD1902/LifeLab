@@ -33,7 +33,7 @@ import { ClassCard, MemberRow, RankingContent, skillGroups, TaskCard } from '../
 import { members, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
-import { useDemo } from '../state/demo';
+import { useDemo, useLearnerProgress } from '../state/demo';
 import { useDesign } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
 
@@ -1049,7 +1049,8 @@ function MemberDetail() {
   );
 }
 function ClassTaskScreen({ id }: { id: ScreenId }) {
-  const { classTasks } = useDemo();
+  const learner = useLearnerProgress();
+  const classTasks = useDemo().classTasks.map((t) => ({ ...t, progress: learner(t.progress) }));
   const [filter, setFilter] = useState('Đang diễn ra');
   const params = useLocalSearchParams<{ task?: string }>();
   const task = classTasks.find((t) => t.id === (params.task || '0')) ?? tasks[0];
