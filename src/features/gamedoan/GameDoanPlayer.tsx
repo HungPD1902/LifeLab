@@ -23,9 +23,11 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const onContinue = useCallback(async () => {
     router.replace(info.next as Href);
   }, [info.next]);
+  // The game's back button leaves the lesson flow for "skill - chi tiết": back down the history
+  // to it when it is there (so its own back still leads where it did), else in place of the game.
   const onBack = useCallback(async () => {
-    router.replace(info.lesson as Href);
-  }, [info.lesson]);
+    router.dismissTo('/skill-detail');
+  }, []);
   // Every finished run opens the "Kết quả" screen, after a moment on the game's last frame.
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(pending.current ?? undefined), []);

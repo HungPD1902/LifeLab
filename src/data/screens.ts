@@ -15,10 +15,10 @@ export const screenMeta = {
   'signup-success': { title: 'Đăng ký thành công', node: '312:1020', group: 'auth' },
   'forgot-password': {
     title: 'Quên mật khẩu',
-    node: '',
+    node: '1557:7410',
     group: 'auth',
-    variant: 'Màn bổ sung để nút Quên mật khẩu có đích đến',
   },
+  'reset-password': { title: 'Đặt lại mật khẩu', node: '1947:8953', group: 'auth' },
   home: { title: 'Home', node: '335:3207', group: 'home' },
   'home-empty': { title: 'Home - empty', node: '413:870', group: 'home' },
   'notifications-empty': { title: 'Không có thông báo', node: '', group: 'home' },

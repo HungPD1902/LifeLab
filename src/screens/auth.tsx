@@ -338,30 +338,77 @@ export function AuthScreen({ id }: { id: ScreenId }) {
     );
   if (id === 'forgot-password')
     return (
+      // Figma "Quên mật khẩu" (1557:7410): one field, then "Gửi mã xác nhận" 24 below.
       <Screen title="Quên mật khẩu">
-        <Gap size={40} />
-        <T bold size={24}>
-          Đặt lại mật khẩu
-        </T>
-        <Gap />
-        <T muted>Nhập email để xem bước xác thực.</T>
-        <Gap size={8} />
-        <T muted size={12}>
-          Tài khoản demo dùng mật khẩu cố định; luồng này không đổi mật khẩu.
-        </T>
-        <Gap size={24} />
+        <Gap size={10} />
         <Field
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
+          label="Email hoặc số điện thoại"
+          tone="auth"
+          spacing={24}
+          placeholder="Nhập email hoặc số điện thoại"
           keyboardType="email-address"
           autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
         />
         <Button
-          label="Tiếp tục"
+          label="Gửi mã xác nhận"
           onPress={() => {
             demo.setEmail(email.trim() || demo.email);
             go('verify', { mode: 'reset' });
+          }}
+        />
+      </Screen>
+    );
+  // Figma "Đặt lại mật khẩu" (1947:8953): the new password twice (with the eye), 16 apart,
+  // then "Lưu mật khẩu mới" 24 below. The demo account keeps its password; this only checks the
+  // two match and goes back to the login.
+  if (id === 'reset-password')
+    return (
+      <Screen title="Đặt lại mật khẩu" onBack={() => go('login', {}, true)}>
+        <Gap size={6} />
+        <Field
+          label="Mật khẩu mới"
+          tone="auth"
+          spacing={16}
+          placeholder="Nhập mật khẩu mới"
+          secureTextEntry
+          autoComplete="off"
+          value={password}
+          onChangeText={(value) => {
+            setPassword(value);
+            setLoginError('');
+          }}
+        />
+        <Field
+          label="Nhập lại mật khẩu mới"
+          tone="auth"
+          spacing={loginError ? 8 : 24}
+          placeholder="Nhập lại mật khẩu mới"
+          secureTextEntry
+          autoComplete="off"
+          value={name}
+          onChangeText={(value) => {
+            setName(value);
+            setLoginError('');
+          }}
+        />
+        {!!loginError && (
+          <T size={12} style={{ color: themeColors.errorRed, marginBottom: 16 }}>
+            {loginError}
+          </T>
+        )}
+        <Button
+          label="Lưu mật khẩu mới"
+          disabled={!password || !name}
+          onPress={() => {
+            if (password !== name) {
+              setLoginError('Hai mật khẩu chưa giống nhau.');
+              return;
+            }
+            setPassword('');
+            setName('');
+            go('login', {}, true);
           }}
         />
       </Screen>
@@ -419,7 +466,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
             }
             setOtp('');
             setOtpError('');
-            go(mode === 'reset' ? 'login' : 'signup-success', {}, true);
+            go(mode === 'reset' ? 'reset-password' : 'signup-success', {}, true);
           }}
         />
       </Screen>

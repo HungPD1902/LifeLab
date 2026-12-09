@@ -1618,10 +1618,11 @@ function ClassSettings() {
   const [description, setDescription] = useState(
     demo.currentClass?.description || 'Lớp học bồi dưỡng kỹ năng sống',
   );
-  const [toggles, setToggles] = useState([true, false, true, true, true]);
+  const [toggles, setToggles] = useState([true, false, true, true, false]);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editing, setEditing] = useState<'name' | 'description' | null>(null);
   const [codeOpen, setCodeOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const permissionRows = ['Mời thành viên mới', 'Xem tiến độ lẫn nhau', 'Rời lớp'];
   const notificationRows = ['Thông báo nhiệm vụ mới', 'Nhắc nhở hạn hoàn thành'];
@@ -1637,7 +1638,13 @@ function ClassSettings() {
     </MenuRow>
   );
   return (
-    <Screen title="Cài đặt lớp" onBack={() => back('class-detail')}>
+    // Figma "Cài đặt lớp" (1904:9390): the QR button at the right of the header opens the
+    // class's QR code (1948:9858) for members to scan.
+    <Screen
+      title="Cài đặt lớp"
+      onBack={() => back('class-detail')}
+      right={<IconButton name="maximize" label="Mã QR của lớp" onPress={() => setQrOpen(true)} />}
+    >
       <Section title="Thông tin lớp" />
       <MenuGroup>
         <MenuRow
@@ -1694,6 +1701,18 @@ function ClassSettings() {
           Giải tán lớp
         </T>
       </Pressable>
+      <Dialog visible={qrOpen} title="Mã QR của lớp" onClose={() => setQrOpen(false)}>
+        <Image
+          source={require('../../assets/figma/class-qr.png')}
+          accessibilityLabel="Mã QR để tham gia lớp"
+          resizeMode="contain"
+          style={{ width: 194, height: 194, alignSelf: 'center' }}
+        />
+        <T center size={14} style={{ lineHeight: 21 }}>
+          Quét mã để tham gia lớp {name}
+        </T>
+        <Button label="Đóng" onPress={() => setQrOpen(false)} />
+      </Dialog>
       <Notice
         visible={codeOpen}
         title="Mã lớp"
