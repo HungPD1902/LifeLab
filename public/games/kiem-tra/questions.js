@@ -1,118 +1,129 @@
 /* =========================================================
-   GAME 4 – ÔN TẬP TỔNG HỢP: 10 câu hỏi ABCD
+   GAME 4 – ÔN TẬP TỔNG HỢP: 10 câu hỏi, xếp từ dễ đến khó
    Sửa nội dung câu hỏi ngay trong file này.
-   - topic : 1 = Game 1 (Nhận diện nguy cơ cháy)
-             2 = Game 2 (Tìm đường thoát hiểm)
-             3 = Game 3 (Xử lý khói trong căn hộ)
-   - options: 4 đáp án, đáp án ĐẦU TIÊN là đáp án đúng.
-             (Thứ tự A–B–C–D được xáo trộn mỗi lượt chơi.)
+   - topic  : 1 = Game 1 (Nhận diện nguy cơ cháy)
+              2 = Game 2 (Tìm đường thoát hiểm)
+              3 = Game 3 (Xử lý khói trong căn hộ)
+   - options: các đáp án; đáp án ĐẦU TIÊN là đáp án đúng.
+              (Thứ tự đáp án được xáo trộn mỗi lượt chơi.)
+   - multi  : (tuỳ chọn) câu tích nhiều ô — có bao nhiêu đáp án đúng;
+              đó là `multi` đáp án ĐẦU TIÊN trong options.
    - why    : lời giải thích của mascot (1–2 câu ngắn).
    ========================================================= */
 window.QUESTIONS = [
+  // ---------- Dễ ----------
   {
     topic: 1,
-    q: "Bàn là vừa dùng xong vẫn còn nóng. Bạn nên làm gì?",
+    q: "Bé thấy ổ điện đang bốc khói. Bé nên làm gì?",
     options: [
-      "Rút điện, dựng bàn là lên đế, xa quần áo",
-      "Đặt úp bàn là lên đống quần áo",
-      "Cất ngay bàn là vào tủ quần áo",
-      "Để bàn là trên giường cho nhanh nguội"
+      "Tránh xa và gọi người lớn ngay",
+      "Lấy nước dội vào ổ điện",
+      "Rút phích cắm ra xem",
+      "Thổi mạnh cho hết khói"
     ],
-    why: "Bàn là còn rất nóng có thể làm vải bắt cháy. Hãy rút điện và để bàn là xa đồ dễ cháy nhé!"
-  },
-  {
-    topic: 1,
-    q: "Ổ cắm nào dưới đây dễ gây cháy nhất?",
-    options: [
-      "Ổ cắm cắm quá nhiều thiết bị cùng lúc",
-      "Ổ cắm có nắp che an toàn",
-      "Ổ cắm gắn chắc chắn trên tường",
-      "Ổ cắm đang không cắm thiết bị nào"
-    ],
-    why: "Cắm quá nhiều thiết bị vào một ổ sẽ làm dây điện quá tải, nóng lên và dễ gây cháy."
-  },
-  {
-    topic: 1,
-    q: "Vật nào KHÔNG nên để gần bếp đang nấu?",
-    options: [
-      "Cuộn khăn giấy",
-      "Nắp vung nồi",
-      "Muôi inox",
-      "Đĩa sứ"
-    ],
-    why: "Khăn giấy rất dễ bắt lửa. Luôn để giấy, khăn, chai dầu xa khu vực nấu ăn."
+    why: "Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!"
   },
   {
     topic: 2,
-    q: "Khi tòa nhà có cháy, bạn nên thoát xuống dưới bằng cách nào?",
+    q: "Nhà đang cháy mà thang máy vẫn chạy. Bé nên làm gì?",
     options: [
-      "Đi thang bộ thoát hiểm",
+      "Đi xuống bằng thang bộ",
       "Đi thang máy cho nhanh",
+      "Đứng chờ thang máy lên",
+      "Trèo ra ngoài cửa sổ"
+    ],
+    why: "Khi cháy, thang máy dễ bị kẹt. Bé nhớ đi thang bộ nha!"
+  },
+  {
+    topic: 2,
+    q: "Bé thấy khói bốc ra từ nhà hàng xóm. Bé gọi số nào?",
+    options: ["114", "113", "115", "111"],
+    why: "114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!"
+  },
+  // ---------- Trung bình ----------
+  {
+    topic: 1,
+    q: "Sạc điện thoại qua đêm, bé nên để máy ở đâu?",
+    options: [
+      "Trên bàn, xa chăn gối",
+      "Dưới gối cho khỏi rơi",
+      "Trên giường, cạnh chỗ ngủ",
+      "Trong ngăn kéo đóng kín"
+    ],
+    why: "Máy nóng lên khi sạc. Để gần chăn gối dễ gây cháy lắm!"
+  },
+  {
+    topic: 2,
+    q: "Quần áo của bé bị bén lửa. Bé nên làm gì?",
+    options: [
+      "Dừng lại, nằm xuống, lăn tròn",
+      "Chạy thật nhanh đi tìm nước",
+      "Đứng yên, vẫy tay cho lửa tắt",
+      "Hét to và chạy đi tìm mẹ"
+    ],
+    why: "Chạy làm lửa to hơn. Bé hãy dừng lại, nằm xuống, che mặt rồi lăn tròn nha!"
+  },
+  {
+    topic: 3,
+    q: "Vì sao đi qua chỗ có khói, bé phải cúi thấp người?",
+    options: [
+      "Khói bay lên cao, sát sàn dễ thở hơn",
+      "Khói nằm sát sàn, cúi để nhìn rõ",
+      "Để lửa không bén vào tóc",
+      "Để chạy được nhanh hơn"
+    ],
+    why: "Khói bay lên cao, nên sát sàn ít khói và dễ thở hơn."
+  },
+  {
+    topic: 1,
+    q: "Chảo dầu trên bếp bị bốc cháy. Cách dập lửa đúng là gì?",
+    options: [
+      "Tắt bếp, đậy kín nắp chảo",
+      "Đổ nước vào chảo",
+      "Bưng chảo ra bồn rửa",
+      "Rắc bột mì lên lửa"
+    ],
+    why: "Đổ nước làm lửa bùng to. Đậy nắp lại thì lửa sẽ tắt."
+  },
+  // ---------- Khó ----------
+  {
+    topic: 1,
+    q: "Bé ngửi thấy mùi gas. Việc nào bé KHÔNG được làm?",
+    options: [
+      "Bật đèn lên để tìm chỗ rò",
+      "Mở cửa sổ cho thoáng",
+      "Ra ngoài và gọi người lớn",
+      "Nhờ người lớn khóa bình gas"
+    ],
+    why: "Bật đèn có thể tạo tia lửa làm gas bốc cháy. Bé hãy ra ngoài ngay lập tức!"
+  },
+  {
+    topic: 3,
+    multi: 2,
+    q: "Bé bị kẹt trong phòng, khói đang lọt vào. Bé nên làm gì?",
+    options: [
+      "Lấy khăn ướt chèn khe cửa",
+      "Ra cửa sổ vẫy khăn, gọi to",
+      "Trốn vào tủ quần áo",
+      "Mở cửa cho khói bay ra",
       "Nhảy từ cửa sổ xuống",
-      "Trốn vào nhà vệ sinh"
+      "Bật quạt thổi khói đi"
     ],
-    why: "Khi cháy, thang máy có thể mất điện và kẹt lại, khói còn tràn vào buồng thang. Hãy đi thang bộ!"
-  },
-  {
-    topic: 2,
-    q: "Trước khi mở một cánh cửa khi có cháy, bạn cần làm gì?",
-    options: [
-      "Áp mu bàn tay lên cửa để kiểm tra độ nóng",
-      "Đạp mạnh cho cửa mở thật nhanh",
-      "Mở toang cửa để nhìn cho rõ",
-      "Gõ cửa thật to rồi chờ"
-    ],
-    why: "Cửa nóng nghĩa là lửa có thể ở ngay phía sau. Cửa nóng thì không mở, hãy tìm lối khác."
-  },
-  {
-    topic: 2,
-    q: "Số điện thoại báo cháy và cứu nạn ở Việt Nam là số nào?",
-    options: ["114", "113", "115", "116"],
-    why: "114 là số Cảnh sát PCCC và cứu nạn cứu hộ. 113 là Công an, 115 là Cấp cứu y tế."
-  },
-  {
-    topic: 2,
-    q: "Khi gọi 114, thông tin nào quan trọng nhất cần báo?",
-    options: [
-      "Địa chỉ chính xác và có người mắc kẹt không",
-      "Đồ đạc trong nhà đáng giá bao nhiêu tiền",
-      "Nguyên nhân vì sao xảy ra cháy",
-      "Món đồ nào đang bị cháy"
-    ],
-    why: "Cứu hộ cần biết đến đâu và có ai đang gặp nguy hiểm. Hãy báo địa chỉ, tình trạng cháy và người mắc kẹt."
+    why: "Chặn khói và ra hiệu để chú cứu hỏa thấy bé. Bé đừng trốn, cũng đừng nhảy xuống đâu!"
   },
   {
     topic: 3,
-    q: "Khói đang lọt qua khe cửa vào phòng. Bạn nên làm gì?",
+    multi: 2,
+    q: "Bé phải đi qua hành lang đầy khói. Bé nên làm gì?",
     options: [
-      "Dùng khăn ẩm bịt kín khe cửa",
-      "Mở hé cửa ra xem bên ngoài",
-      "Chui xuống gầm bàn để trốn",
-      "Thu dọn đồ chơi vào balo"
+      "Lấy khăn che mũi và miệng",
+      "Cúi thấp, đi men theo tường",
+      "Nín thở rồi chạy thật nhanh",
+      "Dừng lại tìm đồ chơi",
+      "Đi thang máy cho nhanh",
+      "Đứng thẳng để nhìn đường"
     ],
-    why: "Khăn ẩm chặn khói độc lọt vào và không dễ bắt lửa, giúp bạn an toàn lâu hơn khi chờ cứu hộ."
-  },
-  {
-    topic: 3,
-    q: "Cần di chuyển qua phòng có khói. Bạn nên đi thế nào?",
-    options: [
-      "Cúi thấp người, đi sát sàn",
-      "Đứng thẳng và chạy thật nhanh",
-      "Bật quạt thật to để thổi khói",
-      "Nhón chân đi cho nhẹ nhàng"
-    ],
-    why: "Khói nóng bay lên cao nên sát sàn không khí sạch hơn. Cúi thấp giúp tránh hít phải khói độc."
-  },
-  {
-    topic: 3,
-    q: "Bạn đang chờ cứu hộ ở ban công. Làm sao để các chú cứu hỏa thấy bạn?",
-    options: [
-      "Vẫy khăn sáng màu và hô to",
-      "Ném đồ vật xuống dưới",
-      "Leo qua lan can để gọi",
-      "Ngồi trốn vào góc tường"
-    ],
-    why: "Khăn sáng màu dễ nhìn thấy từ xa. Đứng trong lan can, vẫy khăn và hô to là cách ra hiệu an toàn."
+    why: "Che mũi, cúi thấp để ít hít khói. Đi men tường để không lạc đường."
   }
 ];
 

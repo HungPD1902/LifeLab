@@ -13,8 +13,8 @@
   let seconds = 0, timer = null, paused = false, locked = false;
   let soundOn = true;
   let fxTimers = [];
-  let selected = -1;
-  let reviewing = false; // đang hiện thanh phản hồi (đã chấm câu hiện tại)    // đáp án đang chọn (chưa kiểm tra)
+  let selected = new Set(); // đáp án đang chọn (chưa kiểm tra)
+  let reviewing = false;    // đang hiện thanh phản hồi (đã chấm câu hiện tại)
 
   // ---------- helpers ----------
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -57,7 +57,7 @@
   // ---------- game flow ----------
   function start() {
     order = QS.map((q) => {
-      const opts = shuffle(q.options.map((text, i) => ({ text, correct: i === 0 })));
+      const opts = shuffle(q.options.map((text, i) => ({ text, correct: i < (q.multi || 1) })));
       return { ...q, opts };
     });
     idx = 0; answers = []; seconds = 0; paused = false;
@@ -74,19 +74,21 @@
 
   function renderQuestion() {
     const q = order[idx];
-    locked = false; selected = -1;
+    locked = false; selected = new Set();
     $("btn-check").disabled = true;
     $("qtext").textContent = q.q;
+    $("qhint").hidden = !q.multi;
     const card = $("qcard");
     card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
     [...$("dots").children].forEach((d, i) => d.classList.toggle("cur", i === idx));
 
     const box = $("answers");
     box.innerHTML = "";
+    box.classList.toggle("multi", !!q.multi);
     q.opts.forEach((o, i) => {
       const b = document.createElement("button");
       b.className = "ans";
-      b.innerHTML = `<span class="t"></span><span class="m"></span>`;
+      b.innerHTML = (q.multi ? `<span class="cb"></span>` : "") + `<span class="t"></span><span class="m"></span>`;
       b.querySelector(".t").textContent = o.text;
       b.addEventListener("click", () => select(i));
       box.appendChild(b);
@@ -94,37 +96,41 @@
     document.querySelector(".quiz-body").scrollTop = 0;
   }
 
-  // Bước 1: chạm để chọn (có thể đổi ý)
+  // Bước 1: chạm để chọn (có thể đổi ý). Câu tích nhiều ô: chạm lần nữa để bỏ tích.
   function select(i) {
     if (locked || paused) return;
-    selected = i;
+    const q = order[idx];
+    if (i >= q.opts.length) return;
+    if (q.multi) { if (selected.has(i)) selected.delete(i); else selected.add(i); }
+    else selected = new Set([i]);
     sfx.tap();
-    [...$("answers").children].forEach((b, k) => b.classList.toggle("sel", k === i));
-    $("btn-check").disabled = false;
+    [...$("answers").children].forEach((b, k) => b.classList.toggle("sel", selected.has(k)));
+    $("btn-check").disabled = selected.size === 0;
   }
 
   // Bước 2: bấm "Kiểm tra" để chấm
   function check() {
     if (reviewing) return next();         // nút đã đổi thành "Tiếp tục"
-    if (locked || paused || selected < 0) return;
-    pick(selected);
+    if (locked || paused || !selected.size) return;
+    pick([...selected]);
   }
 
-  function pick(i) {
+  // Chấm: đúng khi chọn đủ mọi đáp án đúng và không chọn đáp án sai nào
+  function pick(picked) {
     if (locked || paused) return;
     locked = true;
     $("btn-check").disabled = true;
     const q = order[idx], btns = [...$("answers").children];
-    const ok = q.opts[i].correct;
-    const ci = q.opts.findIndex((o) => o.correct);
+    const correct = q.opts.map((o, k) => (o.correct ? k : -1)).filter((k) => k >= 0);
+    const ok = q.opts.every((o, k) => o.correct === picked.includes(k));
     btns.forEach((b, k) => {
       b.disabled = true;
       b.classList.remove("sel");
-      if (k === ci) { b.classList.add("ok"); b.querySelector(".m").textContent = "✓"; }
-      else if (k === i) { b.classList.add("bad"); b.querySelector(".m").textContent = "✕"; }
+      if (q.opts[k].correct) { b.classList.add("ok"); b.querySelector(".m").textContent = "✓"; }
+      else if (picked.includes(k)) { b.classList.add("bad"); b.querySelector(".m").textContent = "✕"; }
       else b.classList.add("dim");
     });
-    answers.push({ q, picked: i, correct: ci, ok });
+    answers.push({ q, picked, correct, ok });
 
     const m = document.querySelector(".ask-mascot");
     m.classList.remove("happy", "sad"); void m.offsetWidth; m.classList.add(ok ? "happy" : "sad");
@@ -138,11 +144,11 @@
       st.classList.remove("bump"); void st.offsetWidth; st.classList.add("bump");
     } else sfx.bad();
 
-    showFeedback(q, ok, ci);
+    showFeedback(q, ok);
   }
 
   // Thanh phản hồi ở đáy màn hình (thay cho popup giải thích)
-  function showFeedback(q, ok, ci) {
+  function showFeedback(q, ok) {
     reviewing = true;
     paused = true; // không tính giờ khi đọc giải thích
     const foot = $("qfoot");
@@ -306,11 +312,11 @@
       if (!a.ok) {
         const p = document.createElement("p");
         p.innerHTML = `Bạn chọn: <span class="y"></span>`;
-        p.querySelector(".y").textContent = a.q.opts[a.picked].text; d.appendChild(p);
+        p.querySelector(".y").textContent = a.picked.map((k) => a.q.opts[k].text).join("; "); d.appendChild(p);
       }
       const c = document.createElement("p");
       c.innerHTML = `Đáp án đúng: <span class="c"></span>`;
-      c.querySelector(".c").textContent = a.q.opts[a.correct].text; d.appendChild(c);
+      c.querySelector(".c").textContent = a.correct.map((k) => a.q.opts[k].text).join("; "); d.appendChild(c);
       const w = document.createElement("p"); w.textContent = "💡 " + a.q.why; d.appendChild(w);
       $("rv-list").appendChild(d);
     });
@@ -370,15 +376,15 @@
   });
   $("sound-on").addEventListener("change", (e) => (soundOn = e.target.checked));
 
-  // Bàn phím (máy tính): A/B/C/D hoặc 1–4 để chọn, Enter để tiếp tục, Esc để tạm dừng
+  // Bàn phím (máy tính): A–F hoặc 1–6 để chọn, Enter để tiếp tục, Esc để tạm dừng
   document.addEventListener("keydown", (e) => {
     const quiz = $("scr-quiz").classList.contains("active");
     if (!quiz) return;
     if (e.key === "Escape") return $("pause").hidden ? openPause() : resume();
     if (!$("pause").hidden) return;
     if (e.key === "Enter" || (reviewing && e.key === " ")) { e.preventDefault(); return check(); }
-    const k = "abcd1234".indexOf(e.key.toLowerCase());
-    if (k >= 0 && !reviewing) select(k % 4);
+    const k = "abcdef123456".indexOf(e.key.toLowerCase());
+    if (k >= 0 && !reviewing) select(k % 6);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && $("scr-quiz").classList.contains("active") && $("pause").hidden) openPause();
@@ -390,9 +396,10 @@
     start();
     const n = Math.max(0, Math.min(10, +qp.get("ok") || 0));
     order.forEach((q, i) => {
-      const ci = q.opts.findIndex((o) => o.correct);
+      const correct = q.opts.map((o, k) => (o.correct ? k : -1)).filter((k) => k >= 0);
+      const wrong = q.opts.findIndex((o) => !o.correct);
       const ok = i < n;
-      answers.push({ q, picked: ok ? ci : (ci + 1) % 4, correct: ci, ok });
+      answers.push({ q, picked: ok ? correct : [wrong], correct, ok });
     });
     seconds = 154; finish();
   }
