@@ -34,7 +34,7 @@ import { categories, items } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { useDemo } from '../state/demo';
-import { fireArt, mascotArt, starArt } from '../components/figma-art';
+import { bookArt, fireArt, mascotArt, starArt } from '../components/figma-art';
 import { usePalette } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
 
@@ -97,7 +97,7 @@ export function ProfileScreen() {
             {[
               { art: starArt, value: '245', unit: '', label: 'Sao', target: 'ranking' },
               { art: fireArt, value: '7', unit: 'ngày', label: 'Học liên tiếp', target: 'streak' },
-              { icon: 'book', value: '8/12', unit: '', label: 'Kỹ năng', target: 'skills' },
+              { art: bookArt, value: '8/12', unit: '', label: 'Kỹ năng', target: 'skills' },
             ].map((stat, i) => (
               <Row key={stat.label} style={{ flex: 1, gap: 8 }}>
                 {i > 0 && (
@@ -110,11 +110,7 @@ export function ProfileScreen() {
                   style={{ flex: 1, alignItems: 'center', gap: 4 }}
                 >
                   {/* Figma: a 32px game icon over a Bold 16/24 value, no caption. */}
-                  {stat.art ? (
-                    <SvgXml xml={stat.art} width={32} height={32} />
-                  ) : (
-                    <Icon name={stat.icon ?? 'book'} size={32} color={figma.red[400]} />
-                  )}
+                  <SvgXml xml={stat.art} width={32} height={32} />
                   <T bold size={16} style={{ lineHeight: 24 }}>
                     {stat.unit ? `${stat.value} ${stat.unit}` : stat.value}
                   </T>
