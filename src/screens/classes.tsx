@@ -40,6 +40,20 @@ import { colors, figma } from '../design-system/tokens';
 // The mascot celebrating (3s at 24fps, looping animated WebP with transparency), from the
 // mascot video: shown when a class is created and when a join request is sent.
 const celebrateMascot = require('../../assets/figma/class-celebrate-mascot.webp');
+// The animation is ~0.5 MB: start loading it as soon as the create / join flow opens, so it is
+// ready (and plays at once) when the success screen shows.
+function usePreloadCelebration() {
+  useEffect(() => {
+    const source = celebrateMascot as string | { uri?: string } | number;
+    const uri =
+      typeof source === 'string'
+        ? source
+        : typeof source === 'object'
+          ? source.uri
+          : Image.resolveAssetSource?.(source)?.uri;
+    if (uri) void Image.prefetch(uri).catch(() => {});
+  }, []);
+}
 
 export function ClassesScreen() {
   const { currentClass, savedClasses } = useDemo();
@@ -196,6 +210,7 @@ export function ClassScreen({ id }: { id: ScreenId }) {
   );
 }
 function CreateClass() {
+  usePreloadCelebration();
   const demo = useDemo();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -280,6 +295,7 @@ function CreateClass() {
   );
 }
 function JoinClass({ id }: { id: ScreenId }) {
+  usePreloadCelebration();
   const params = useLocalSearchParams<{ name?: string; code?: string }>();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
