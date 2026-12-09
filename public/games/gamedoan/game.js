@@ -8,7 +8,7 @@ const hazardText = {
 const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
-const CONFIG = {duration:90,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
+const CONFIG = {duration:150,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
  hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging','kitchen-towel'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
  normal:Object.values(ROOM_CATALOG).flatMap(room=>room.normal.map(n=>({...n,roomId:room.id})))
 };

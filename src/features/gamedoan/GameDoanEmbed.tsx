@@ -18,6 +18,8 @@ type Props = {
   onEdges?: (top: string, bottom: string) => Promise<void>;
   /** Colour of the loading cover shown until the game has loaded: the game's own background. */
   cover?: string;
+  /** Safe-area insets for a game that runs under the status bar and home bar (game 1). */
+  insets?: { top: number; bottom: number };
   dom?: import('expo/dom').DOMProps;
 };
 
@@ -31,6 +33,7 @@ export default function GameDoanEmbed({
   onBack,
   onEdges,
   cover = '#ACDCFB',
+  insets,
 }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   // Until the game's document and its pictures have loaded, a cover in the game's colour hides
@@ -181,7 +184,7 @@ export default function GameDoanEmbed({
       <iframe
         ref={frame}
         title={title}
-        src={`${base}games/${game}/lifelab.html`}
+        src={`${base}games/${game}/lifelab.html${insets ? `?safe=${Math.round(insets.top)},${Math.round(insets.bottom)}` : ''}`}
         allow="autoplay"
         onLoad={() => setLoaded(true)}
         style={{

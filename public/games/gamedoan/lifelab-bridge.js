@@ -350,7 +350,10 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
   // of the game that keeps clear of the status bar / home indicator is repeated right after its
   // stylesheet with those numbers, so the cascade stays the same.
   function fitSafeArea() {
-    const insets = window.lifelabSafeArea;
+    // The app passes them in the address (?safe=top,bottom) or as window.lifelabSafeArea.
+    const safe = new URLSearchParams(location.search).get('safe');
+    const insets = window.lifelabSafeArea ||
+      (safe ? { top: Number(safe.split(',')[0]) || 0, bottom: Number(safe.split(',')[1]) || 0 } : null);
     if (!insets || !(insets.top || insets.bottom)) return;
     const top = `${insets.top}px`;
     const bottom = `${insets.bottom}px`;
@@ -375,7 +378,7 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
       'hud-design.css':
         'body .app .scene .compact-hud{top:TOP!important}' +
         'body .app .scene .game-tools{top:calc(130px + TOP)!important}' +
-        'body .app .scene #hint{top:calc(170px + TOP)!important}' +
+        'body .app .scene #hint{top:calc(182px + TOP)!important}' +
         'body .app .scene .scene-footer{bottom:calc(22px + BOTTOM)!important}',
     };
     for (const [href, css] of Object.entries(rules)) {

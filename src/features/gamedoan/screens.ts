@@ -7,11 +7,14 @@ export const games = {
     next: '/lesson-2',
     title: 'Truy tìm nguy cơ cháy',
     frameTitle: 'Game 1 · Truy tìm nguy cơ cháy',
-    description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 01:30.',
+    description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 02:30.',
     // Colours behind the status bar and the home bar: the game's own top and bottom edge.
     background: '#ACDCFB',
     backgroundBottom: '#E9DDFF',
     homeBand: true,
+    // Game 1 runs under the status bar and the home bar itself (its room pans to the screen's
+    // edges); the app passes it the safe-area insets instead of painting bands.
+    fullBleed: true,
   },
   2: {
     folder: 'escape',
@@ -25,6 +28,7 @@ export const games = {
     backgroundBottom: '#E9DDFF',
     // Game 2's design runs to the bottom edge with the home bar over it, like Figma.
     homeBand: false,
+    fullBleed: false,
   },
   3: {
     folder: 'khoi-doc',
@@ -37,6 +41,7 @@ export const games = {
     background: '#050c18',
     backgroundBottom: '#050c18',
     homeBand: true,
+    fullBleed: false,
   },
   4: {
     folder: 'kiem-tra',
@@ -49,6 +54,7 @@ export const games = {
     background: '#fff',
     backgroundBottom: '#fff',
     homeBand: true,
+    fullBleed: false,
   },
 } as const;
 

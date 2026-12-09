@@ -1,7 +1,7 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { go } from '../../navigation';
 import { useDemo } from '../../state/demo';
 import GameDoanEmbed from './GameDoanEmbed';
@@ -46,6 +46,27 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
 
   const [edges, setEdges] = useState<[string, string]>([info.background, info.backgroundBottom]);
   const onEdges = useCallback(async (top: string, bottom: string) => setEdges([top, bottom]), []);
+  const insets = useSafeAreaInsets();
+
+  // Game 1 fills the whole screen and keeps its own controls clear of the bars.
+  if (info.fullBleed)
+    return (
+      <View style={{ flex: 1, backgroundColor: info.background }}>
+        {active && (
+          <GameDoanEmbed
+            game={info.folder}
+            number={game}
+            title={info.frameTitle}
+            onContinue={onContinue}
+            onResult={onResult}
+            onBack={onBack}
+            cover={info.background}
+            insets={{ top: insets.top, bottom: insets.bottom }}
+            dom={{ style: { flex: 1 }, scrollEnabled: false }}
+          />
+        )}
+      </View>
+    );
 
   return (
     // The bands behind the status bar and the home bar take the game's own edge colours, so the

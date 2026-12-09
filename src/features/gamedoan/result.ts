@@ -34,8 +34,8 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, bes
       score,
       best: Math.max(best, score),
       stats: [
-        [`${found}/${total}`, 'Nguy cơ tìm thấy'],
-        [String(mistakes), 'Lần chạm nhầm'],
+        [`${found}/${total}`, 'Nguy cơ thấy'],
+        [String(mistakes), 'Chạm nhầm'],
         [time, 'Thời gian'],
       ],
     };

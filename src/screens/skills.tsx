@@ -443,7 +443,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   // Figma "Game information" (1147:6490): time and reward, split by a 1px Border/light line.
   // Values follow the real games.
   const time = [
-    { value: '90 giây', label: 'Thời gian' },
+    { value: '2 phút 30 giây', label: 'Thời gian' },
     { value: '30 lượt', label: 'Lượt đi' },
     { value: '5 phút', label: 'Thời gian' },
     { value: '5 phút', label: 'Thời gian' },
