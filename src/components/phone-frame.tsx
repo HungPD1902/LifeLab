@@ -134,7 +134,8 @@ export function PhoneFrame() {
             height: SCREEN_H,
             borderRadius: 47,
             overflow: 'hidden',
-            background: '#F7FCFF',
+            // Bezel colour: the 1px the iframe leaves at the edge (below) shows the bezel.
+            background: '#1B1B1D',
           }}
         >
           {/* The app fills the whole screen and paints under the status bar and home bar itself. */}
@@ -149,6 +150,10 @@ export function PhoneFrame() {
               height: SCREEN_H,
               border: 0,
               background: '#fff',
+              // The iframe is its own layer: clipped only by its parent, its white edge shows as
+              // a light hairline along the rounded screen once the frame is scaled. Clipping it
+              // itself, 1px in, keeps that edge under the bezel.
+              clipPath: 'inset(1px round 46px)',
             }}
           />
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
