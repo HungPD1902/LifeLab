@@ -76,10 +76,6 @@ function renderResolutionPatch(h){
   Object.assign(patch.style,{left:x+'%',top:y+'%',width:w+'%',height:t+'%',backgroundImage:`url("${h.safeImage}")`,backgroundSize:`${10000/w}% ${10000/t}%`,backgroundPosition:`${x/(100-w)*100}% ${y/(100-t)*100}%`});group.append(patch);
  }
  $('repairs').append(group);
- if(h.id==='cigarette'){
-  const bin=document.createElement('img');bin.src='assets/demo/trash.svg';bin.className='room-bin';bin.alt='';
-  Object.assign(bin.style,{position:'absolute',left:'40.2%',top:'61.3%',width:'3.5%',height:'5.75%'});group.append(bin);
- }
  const button=$('objects').querySelector(`[data-id="${h.id}"]`);button.classList.add('resolved');button.setAttribute('aria-label','Đã xử lý. Xem lại: '+h.title);
  if(h.id==='cigarette'||h.removeAfter)button.disabled=true;
 }
