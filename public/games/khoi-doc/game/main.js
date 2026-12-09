@@ -139,7 +139,7 @@ const SFX = {
     if (!C) return;
     this.ctx = new C();
     this.out = this.ctx.createGain();
-    this.out.gain.value = 0.3;
+    this.out.gain.value = MUTE ? 0 : 0.3 * VOL.fx;
     this.out.connect(this.ctx.destination);
     const b = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.6, this.ctx.sampleRate);
     const d = b.getChannelData(0);
@@ -433,6 +433,9 @@ function showBackdrop() {
 
 /* ---------------------------------------------------- HUD (from Asset/HUD/HUD game 3.svg) */
 let MUTE = false;
+// Settings popup ("setting.svg"): film sound (Nhạc nền), synthesised effects (Hiệu ứng) and the
+// mascot's voice clips (Giọng đọc), 0–1 each, plus the mute button.
+const VOL = { music: 1, fx: 1, voice: 1 };
 const HUD = {
   root: $('#hud'), pz: $('#pause'), paused: false, held: [], key: null,
   build() {
@@ -444,15 +447,19 @@ const HUD = {
       b.innerHTML = L.svg;
       return b;
     };
-    const back = mk(H.back, 'h-back', 'Quay lại');
-    const title = layerEl(H.title, 'h-title');
-    const cnt = layerEl(H.counter, 'h-count');
-    const t = H.countText;
+    // "HUD game mới": back at the left; the situations-left pill (Nam's face and the number) and
+    // settings at the right, 33px high on the 844 × 390 design.
+    const back = mk({ x: 48, y: 22, w: 32, h: 33, svg: '<img src="lifelab/hud-back.svg" alt="" draggable="false">' }, 'h-back', 'Quay lại');
+    const cnt = document.createElement('div');
+    cnt.className = 'h-count';
+    cnt.style.cssText = `left:${670 * U}px;top:${22 * U}px;width:${80 * U}px;height:${33 * U}px`;
+    cnt.innerHTML = '<img src="lifelab/hud-lives.svg" alt="" draggable="false">';
     this.num = document.createElement('b');
     this.num.className = 'h-num';
-    this.num.style.cssText = `left:${(t.x + t.w / 2) * U}px;top:${(t.y + t.h / 2) * U}px`;
-    const set = mk(H.settings, 'h-set', 'Cài đặt');
-    this.root.append(back, title, cnt, this.num, set);
+    this.num.style.cssText = `left:${(670 + 50.5) * U}px;top:${(22 + 15) * U}px`;
+    this.num.textContent = '5';
+    const set = mk({ x: 765, y: 22, w: 31, h: 33, svg: '<img src="lifelab/hud-settings.svg" alt="" draggable="false">' }, 'h-set', 'Cài đặt');
+    this.root.append(back, cnt, this.num, set);
     for (const b of [back, set]) {
       wireButton(b);
       b.addEventListener('click', e => { e.stopPropagation(); SFX.play('tap'); this.pause(b === set); });
@@ -460,7 +467,20 @@ const HUD = {
     // pause / settings menu with the two buttons of the design
     this.pz.innerHTML = `<div class="pz-t">Tạm dừng</div>
       <button type="button" class="pz-snd"></button>
-      <div class="pz-row"></div>`;
+      <div class="pz-row"></div>
+      <div class="st-card" role="dialog" aria-label="Cài đặt">
+        <div class="st-head"><b>Cài đặt</b><button type="button" class="st-mute"></button></div>
+        ${[['music', 'Nhạc nền'], ['fx', 'Hiệu ứng'], ['voice', 'Giọng đọc']].map(([k, label]) =>
+          `<label class="st-row"><span class="st-l">${label}</span><span class="st-v" data-k="${k}"></span>
+           <input type="range" min="0" max="100" step="5" data-k="${k}" aria-label="${label}"></label>`).join('')}
+      </div>`;
+    this.mute = $('.st-mute', this.pz);
+    for (const r of this.pz.querySelectorAll('.st-card input')) {
+      r.value = Math.round(VOL[r.dataset.k] * 100);
+      r.addEventListener('input', () => { VOL[r.dataset.k] = r.value / 100; this.applySound(); this.paintSound(); });
+    }
+    wireButton(this.mute);
+    this.mute.addEventListener('click', () => { MUTE = !MUTE; this.applySound(); this.paintSound(); SFX.play('tap'); });
     const row = $('.pz-row', this.pz);
     const go = mk({ ...H.btnPrimary, x: 0, y: 0 }, 'pz-b', 'Tiếp tục');
     const again = mk({ ...H.btnSecondary, x: 0, y: 0 }, 'pz-b', 'Chơi lại');
@@ -480,14 +500,23 @@ const HUD = {
     if (bump) { this.num.classList.remove('bump'); void this.num.offsetWidth; this.num.classList.add('bump'); }
   },
   paintSound() {
+    this.mute.classList.toggle('off', MUTE);
+    this.mute.setAttribute('aria-label', MUTE ? 'Bật âm thanh' : 'Tắt âm thanh');
+    this.mute.innerHTML = MUTE
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 10l4 4M19.5 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    for (const v of this.pz.querySelectorAll('.st-v')) v.textContent = Math.round(VOL[v.dataset.k] * 100) + '%';
+    for (const r of this.pz.querySelectorAll('.st-card input')) r.style.setProperty('--p', r.value + '%');
     this.snd.classList.toggle('off', MUTE);
     this.snd.innerHTML = (MUTE
       ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Âm thanh: Tắt'
       : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Âm thanh: Bật');
   },
   applySound() {
-    if (SFX.out) SFX.out.gain.value = MUTE ? 0 : 0.3;
+    if (SFX.out) SFX.out.gain.value = MUTE ? 0 : 0.3 * VOL.fx;
     for (const v of [vA, vB, ...Object.values(MV.el)]) v.muted = MUTE;
+    vA.volume = vB.volume = VOL.music;
+    for (const v of Object.values(MV.el)) v.volume = VOL.voice;
   },
   pause(settings) {
     if (this.paused) return;

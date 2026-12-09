@@ -295,3 +295,31 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .fb2.in .fmark{transform:none}
 .fb2 .tap-hint{top:734px;font-size:32px}
 @media (prefers-reduced-motion:reduce){.fb2 .fm,.fb2 .fbox,.fb2 .fmark{transition:none}}
+
+/* ---- "HUD game mới" (stage px = 2 × design px) ---- */
+@font-face{font-family:LLQuicksand;font-weight:700;src:url(../lifelab/Quicksand_700Bold.ttf)}
+@font-face{font-family:LLQuicksand;font-weight:500;src:url(../lifelab/Quicksand_500Medium.ttf)}
+#hud img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}
+#hud .h-num{font:700 32px/1 LLQuicksand,var(--font-title);color:#004571}
+
+/* Settings ("setting.svg", 320 × 244): title and mute button, then three volume sliders. */
+.st-card{display:none;position:relative;width:640px;padding:36px 40px 44px;border:3px solid #96dfff;border-radius:32px;
+  background:#f5fbff;font-family:LLQuicksand,var(--font-title);color:#004571;box-shadow:0 24px 64px rgba(0,48,78,.35);
+  transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+#pause.on .st-card{transform:none}
+#pause.settings .st-card{display:block}
+#pause.settings .pz-t,#pause.settings .pz-row,#pause.settings .pz-snd{display:none!important}
+.st-head{display:flex;align-items:center;justify-content:center;height:72px;margin-bottom:12px}
+.st-head b{font:700 44px/60px LLQuicksand,var(--font-title);color:#005890}
+.st-mute{position:absolute;right:40px;top:40px;width:72px;height:72px;padding:14px;border:4px solid #0e63aa;border-radius:16px;
+  background:#f5fcff;box-shadow:0 6px 0 #0e63aa;color:#004571;cursor:pointer;transition:transform .16s}
+.st-mute.press{transform:translateY(4px);box-shadow:0 2px 0 #0e63aa}
+.st-mute svg{display:block;width:100%;height:100%}
+.st-row{display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:20px;cursor:pointer}
+.st-l{font:700 36px/44px LLQuicksand,var(--font-title);color:#004571}
+.st-v{font:500 26px/34px LLQuicksand,var(--font-title);color:#4a6a85}
+.st-row input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:10px 0 0;background:none;cursor:pointer}
+.st-row input::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:#96dfff}
+.st-row input::-moz-range-track{height:16px;border-radius:8px;background:#96dfff}
+.st-row input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-12px;border:4px solid #00304e;border-radius:50%;background:#e3eef6;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.st-row input::-moz-range-thumb{width:32px;height:32px;border:4px solid #00304e;border-radius:50%;background:#e3eef6}

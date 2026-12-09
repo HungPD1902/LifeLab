@@ -27,7 +27,7 @@
     @font-face{font-family:LLQuicksand;font-weight:700;src:url(lifelab/Quicksand_700Bold.ttf)}
     @font-face{font-family:LLQuicksand;font-weight:500;src:url(lifelab/Quicksand_500Medium.ttf)}
     .scr.start.ll>:not(.st-bg):not(.ll-pop){display:none!important}
-    .scr.start.ll .st-bg{filter:blur(6px) brightness(.72)}
+    .scr.start.ll .st-bg{filter:none}
     .ll-pop .ll-load{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;
       font:700 30px/1 LLQuicksand,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
     .ll-pop.ready .ll-load{display:none}
@@ -37,11 +37,11 @@
     .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.7)}
     @keyframes llRoomIn{to{opacity:1}}
     .scr.intro .tap-hint{display:none}
-    .ll-pop{position:absolute;left:50%;top:50%;width:1186px;height:444px;margin:-222px 0 0 -593px;
-      background:url(lifelab/popup.svg) center/100% 100% no-repeat;
+    .ll-pop{position:absolute;left:494px;top:178px;width:700px;height:440px;
+      background:url(lifelab/start-popup.webp) center/100% 100% no-repeat;
       filter:drop-shadow(0 12px 32px rgba(0,48,78,.35));
       animation:llPop .45s cubic-bezier(.3,1.5,.5,1) both}
-    .ll-pop button{position:absolute;left:40px;top:306px;width:1106px;height:96px;padding:0;border:0;
+    .ll-pop button{position:absolute;left:40px;top:312px;width:620px;height:94px;padding:0;border:0;
       border-radius:16px;background:transparent;cursor:pointer;transition:background .12s,transform .12s}
     .ll-pop button:active{background:rgba(0,48,78,.14);transform:translateY(3px)}
     @keyframes llPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -189,8 +189,8 @@
       const pop = document.createElement('div');
       pop.className = 'll-pop';
       pop.setAttribute('role', 'dialog');
-      pop.setAttribute('aria-label', 'Xử lý tình huống. Hãy quan sát kỹ từng tình huống và đưa ra ' +
-        'lựa chọn đúng để giúp Nam thoát khỏi đám cháy an toàn nhé!');
+      pop.setAttribute('aria-label', 'Xử lý tình huống khi cháy. Xem tình huống và chọn cách xử lý ' +
+        'chính xác khi xảy ra hoả hoạn nhé!');
       pop.innerHTML = '<button type="button" aria-label="Bắt đầu nào!" disabled></button>' +
         '<span class="ll-load">Đang tải…</span>';
       start.append(pop);
@@ -209,8 +209,12 @@
       if (!ready()) {
         const wait = setInterval(() => ready() && clearInterval(wait), 150);
       }
+      // "HUD game mới": the HUD (back, 5 situations, settings) is already up over the popup.
+      const hud = document.getElementById('hud');
+      hud.classList.add('show');
       go.addEventListener('click', (event) => {
         event.stopPropagation();
+        hud.classList.remove('show');
         start.querySelector('.go-row .btn')?.click();
       });
     }
