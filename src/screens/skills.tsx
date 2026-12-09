@@ -314,7 +314,10 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             <Button
               label="Tiếp tục"
               onPress={() =>
-                run ? router.replace(games[run.game].next) : go('skill-detail', { title }, true)
+                router.dismissTo({
+                  pathname: '/[screen]',
+                  params: { screen: 'skill-detail', title },
+                })
               }
             />
             <Button

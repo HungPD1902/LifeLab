@@ -1,4 +1,4 @@
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,8 +21,8 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
     }, []),
   );
   const onContinue = useCallback(async () => {
-    router.replace(info.next as Href);
-  }, [info.next]);
+    router.dismissTo('/skill-detail');
+  }, []);
   // The game's back button leaves the lesson flow for "skill - chi tiết": back down the history
   // to it when it is there (so its own back still leads where it did), else in place of the game.
   const onBack = useCallback(async () => {
