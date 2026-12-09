@@ -289,9 +289,9 @@ function Notifications({ empty }: { empty: boolean }) {
                     {item.id === 'class' ? 'Hôm qua' : 'Hôm nay'}
                   </T>
                 )}
-                {/* Figma Notification: white (new task #D0F0FF), radius 8, padding 12/16;
-                    unread ones have a 1px #0075B5 outline, read ones #96DFFF. 24px icon,
-                    Bold 16/24 title, Regular 14/18 body, 10 time on the right. */}
+                {/* Figma Notification: radius 8, padding 12/16. Unread ones are light blue
+                    (#D0F0FF, 1px #96DFFF outline); read ones are white with a dark blue 1px
+                    #0075B5 outline. 24px icon, Bold 16/24 title, Regular 14/18 body, 10 time. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={item.title}
@@ -306,9 +306,8 @@ function Notifications({ empty }: { empty: boolean }) {
                     paddingHorizontal: 16,
                     borderRadius: 8,
                     borderWidth: 1,
-                    borderColor: isUnread ? colors.primary[600] : colors.primary[200],
-                    backgroundColor: item.id === 'task' && isUnread ? colors.primary[100] : '#fff',
-                    ...(isUnread && item.id !== 'task' ? figma.cardShadow : null),
+                    borderColor: isUnread ? colors.primary[200] : colors.primary[600],
+                    backgroundColor: isUnread ? colors.primary[100] : '#fff',
                   }}
                 >
                   <Row style={{ gap: 8 }}>
