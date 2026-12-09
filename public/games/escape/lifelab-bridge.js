@@ -7,7 +7,7 @@
 
   // Lesson numbering follows the LifeLab course: Bài 1 tìm nguy cơ, Bài 2 thoát hiểm.
   const title = document.querySelector('.header h1');
-  if (title) title.textContent = 'Bài 2: Thoát hiểm';
+  if (title) title.textContent = 'Bài 2: Tìm đường thoát hiểm';
 
   // The decorative chevron becomes a real back button.
   const chevron = document.querySelector('.header > span');
