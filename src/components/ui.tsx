@@ -1216,20 +1216,24 @@ export function Field({
         style={[
           S.inputWrap,
           design && props.multiline && { alignItems: 'flex-start' },
-          // Figma Input-Text: 48 high, 1.5px #96DFFF, radius 8; focus fills #D0F0FF.
+          // Figma Input-Text: 48 high, 1.5px #96DFFF, radius 8, white. State=Typing (184:2635)
+          // keeps the white fill and the #96DFFF outline and adds the "card 2" shadow
+          // (0 2 8 -4, Text/caption).
           design && {
             minHeight: 48,
             borderWidth: 1.5,
             borderColor: hasError
               ? figma.red[400]
-              : strong
+              : focused
+                ? colors.primary[200]
+                : strong
                 ? colors.primary[900]
                 : tone
                   ? authColors.border
                   : colors.primary[200],
             borderRadius: 8,
-            // Figma Input-Text fill is Bgr/default (white); focus fills #D0F0FF.
-            backgroundColor: focused ? colors.primary[100] : '#FFFFFF',
+            backgroundColor: '#FFFFFF',
+            ...(focused ? { boxShadow: '0px 2px 8px -4px rgba(0,48,78,0.7)' } : null),
             paddingHorizontal: 12,
             gap: 10,
           },
@@ -1249,6 +1253,11 @@ export function Field({
           placeholderTextColor={
             design ? (tone ? authColors.placeholder : 'rgba(0,48,78,0.5)') : colors.neutral[400]
           }
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={secureTextEntry && !visible}
+          {...props}
+          // After the spread, so a caller's onFocus/onBlur cannot drop the typing state.
           onFocus={(event) => {
             setFocused(true);
             props.onFocus?.(event);
@@ -1257,13 +1266,14 @@ export function Field({
             setFocused(false);
             props.onBlur?.(event);
           }}
-          value={value}
-          onChangeText={onChangeText}
-          secureTextEntry={secureTextEntry && !visible}
-          {...props}
           style={[
             S.input,
             design && {
+              // The box shows the typing state; no browser focus ring inside it (a solid,
+              // zero-width, transparent outline replaces the browser's own "auto" ring).
+              outlineStyle: 'solid',
+              outlineWidth: 0,
+              outlineColor: 'transparent',
               fontFamily,
               fontSize: 14,
               color: palette.ink,
