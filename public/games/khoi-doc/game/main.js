@@ -683,43 +683,66 @@ function choice(i, off) {
   });
 }
 
-/** Mascot chúc mừng / buồn → Pop up giải thích. Resolves when the player taps the CTA. */
-async function feedback(i, letter, ok) {
-  const F = A['f' + (i + 1) + letter];
-  setDim(true, true);
-  const s = makeScreen('fb ' + (ok ? 'good' : 'bad'));
-  const C = MV.crop, MY = 300;              // animated mascot is centred at (W/2, MY)
-  s.innerHTML = `<div class="burst"></div><div class="title">${ok ? 'Lựa chọn an toàn!' : 'Ôi! Chưa an toàn rồi'}</div>
-    <canvas class="mv" width="${C.w}" height="${C.h}" style="left:${W / 2 - C.w / 2}px;top:${MY - C.h / 2}px"></canvas>`;
-  const cv = $('.mv', s);
-  const M = F.mascot;
-  const mw = document.createElement('div');
-  mw.className = 'mw';
-  const mx = M.x * U, my = M.y * U, mwid = M.w * U, mh = M.h * U;
-  mw.style.cssText = `left:${mx}px;top:${my}px;width:${mwid}px;height:${mh}px`;
-  mw.innerHTML = `<div class="mj"><div class="layer" style="inset:0">${M.svg}</div></div>`;
-  s.appendChild(mw);
-  const bub = layerEl(F.bubble, 'bubble-l');
-  s.appendChild(bub);
-  const hint = document.createElement('div');
-  hint.className = 'tap-hint';
-  hint.textContent = 'Ấn để tiếp tục';
-  s.appendChild(hint);
+/* Pop up giải thích ("Tình huống 1 - đúng / sai", "Component 3"): the scene dims, the mascot
+   (happy on a right answer, sad on a wrong one) loops in the middle, and a white box at the
+   bottom explains the choice: green with a tick when it is right, red with a cross when not. */
+const FB_TEXT = {
+  '1A': 'Đừng mở cửa nhé! Chỉ cần hé cửa ra là khói độc và hơi nóng bên ngoài sẽ ùa thẳng vào phòng, làm Nam bị ngạt đấy. Chọn lại nào!',
+  '1B': 'Chính xác! Giữ cửa đóng giúp ngăn lửa và khói bên ngoài, còn gọi 114 sẽ báo ngay địa chỉ để các chú cứu hỏa tới cứu Nam!',
+  '1C': 'Bình chữa cháy không dập được khói đâu! Trẻ nhỏ cũng không nên tự chữa cháy mà phải gọi người lớn giúp. Chọn lại nhé!',
+  '2A': 'Chính xác! Khăn ẩm sẽ giữ khói độc lại bên ngoài và không dễ bắt lửa, giúp Nam kéo dài thời gian an toàn chờ cứu hộ đấy!',
+  '2B': 'Đồ chơi có thể mua lại được, còn an toàn của mình thì không! Đừng nấn ná thu dọn kẻo khói độc tràn vào nhé, thử chọn lại nào!',
+  '2C': 'Nguy hiểm lắm! Khói độc vẫn sẽ luồn vào gầm bàn, lại làm các chú cứu hỏa khó nhìn thấy Nam khi vào cứu. Chọn lại nhé!',
+  '3A': 'Khói nóng luôn bay lên cao! Đứng thẳng dậy sẽ làm mặt Nam chui thẳng vào lớp khói độc phía trên đấy. Chọn lại nhé!',
+  '3B': 'Chính xác! Khói bay lên cao nên sát sàn vẫn thoáng khí. Cúi thấp người giúp Nam tránh hít phải khói độc đấy!',
+  '3C': 'Quạt không làm khói biến mất mà còn thổi khói lan khắp phòng, lại tốn thời gian thoát hiểm nữa! Bạn chọn lại nhé!',
+  '4A': 'Chính xác! Đóng chặt cửa giúp ngăn khói độc từ trong nhà tràn ra, giữ an toàn cho Nam chờ cứu hộ.',
+  '4B': 'Nguy hiểm lắm! Tuyệt đối không được leo trèo hay nhảy từ trên cao xuống. Nam hãy ở yên trên ban công và chọn cách khác nhé!',
+  '4C': 'Mở rộng cửa sẽ làm khói độc ùa thẳng ra chỗ Nam đứng, lấy mất khoảng không khí sạch duy nhất đấy! Bạn thử chọn lại nhé!',
+  '5A': 'Ngồi trốn ở góc khuất sẽ làm các chú cứu hỏa không thấy Nam đâu! Hãy ra hiệu cho các chú biết nhé!',
+  '5B': 'Chính xác! Khăn sáng màu rất dễ nhìn thấy từ xa. Đứng gọn trong lan can vẫy khăn và hô to giúp cứu hộ tìm ra Nam ngay!',
+  '5C': 'Nguy hiểm quá! Đồ vật rơi từ tầng cao xuống có lực rất mạnh, dễ làm bị thương các chú cứu hỏa và người bên dưới. Chọn lại nhé!',
+};
+const FB_MARK = {
+  good: '<svg viewBox="689 20 54 54"><path d="M706 48.3095L714.489 56L725 37" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>',
+  bad: '<svg viewBox="689 154 54 54"><path d="M707.485 189.456L724.456 172.485M724.456 189.456L707.485 172.485" stroke-width="5" stroke-linecap="round" stroke="currentColor" fill="none"/></svg>',
+};
+const FB_ART = { good: 'game/assets/img/mascot-happy.webp', bad: 'game/assets/img/mascot-sad.webp' };
+for (const src of Object.values(FB_ART)) { const im = new Image(); im.src = src; }   // ready before the first answer
 
+/** Pop up giải thích. Resolves when the player taps anywhere. */
+async function feedback(i, letter, ok) {
+  const kind = ok ? 'good' : 'bad';
+  setDim(true, true);
+  dim.classList.add('fbshade');
+  const s = makeScreen('fb2 ' + kind);
+  s.innerHTML = `<canvas class="fbbg" width="${W}" height="${H}"></canvas><img class="fm" src="${FB_ART[kind]}" alt="">
+    <div class="fbox" role="status"><p>${FB_TEXT[(i + 1) + letter] || ''}</p><span class="fmark">${FB_MARK[kind]}</span></div>
+    <div class="tap-hint">Ấn để tiếp tục</div>`;
+  // The scene behind, frozen and darkened inside the popup itself: a playing or paused film can
+  // be drawn above the page's own layers (a video overlay), so a plain shade over it may not show.
+  const g = $('.fbbg', s).getContext('2d');
+  if (backdrop.classList.contains('on')) g.drawImage(backdrop, 0, 0, W, H);
+  const film = [...document.querySelectorAll('#media video.on')].sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0];
+  if (film && film.videoWidth) {
+    const k = Math.max(W / film.videoWidth, H / film.videoHeight), fw = film.videoWidth * k, fh = film.videoHeight * k;
+    try { g.drawImage(film, (W - fw) / 2, (H - fh) / 2, fw, fh); } catch (e) { /* ignore */ }
+  }
+  // the mascot clip's own voice, without its picture; a jingle if it has none
+  const v = MV.el[kind];
+  try { v.currentTime = 0; } catch (e) { /* ignore */ }
+  v.muted = MUTE;
+  v.play().then(() => setTimeout(() => { if (v.muted || !MV.hasAudio(v)) SFX.play(kind); }, 220))
+    .catch(() => SFX.play(kind));
   await raf(); await raf();
-  s.classList.add('react');
-  if (ok) { setTimeout(() => FX.burst(W / 2, 330, 110), 250); }
-  await MV.play(ok ? 'good' : 'bad', cv);     // "Mascot chúc mừng / buồn" animation with its own sound
-  s.classList.remove('react');
-  s.classList.add('settled');
-  // the animated mascot shrinks into the corner where the explaining mascot appears
-  cv.style.transform = `translate(${mx + mwid / 2 - W / 2}px,${my + mh / 2 - MY}px) scale(.5)`;
+  s.classList.add('in');
   SFX.play('whoosh');
-  dim.classList.add('black');                 // popup đúng/sai: dark screen + "Ấn để tiếp tục"
-  await sleep(450);
-  hint.classList.add('show');
+  if (ok) setTimeout(() => FX.burst(W / 2, 250, 110), 200);
+  await sleep(700);
+  $('.tap-hint', s).classList.add('show');
   await waitAnywhere(s);
-  dim.classList.remove('black');
+  v.pause();
+  dim.classList.remove('fbshade');
 }
 
 /** resolves on a tap anywhere on the screen (or Enter / Space) */
