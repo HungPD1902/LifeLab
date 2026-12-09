@@ -37,6 +37,10 @@ import { useDemo } from '../state/demo';
 import { useDesign } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
 
+// The mascot celebrating (3s at 24fps, looping animated WebP with transparency), from the
+// mascot video: shown when a class is created and when a join request is sent.
+const celebrateMascot = require('../../assets/figma/class-celebrate-mascot.webp');
+
 export function ClassesScreen() {
   const { currentClass, savedClasses } = useDemo();
   return currentClass || savedClasses.length ? <ClassList /> : <ClassEmpty />;
@@ -374,12 +378,13 @@ function JoinClass({ id }: { id: ScreenId }) {
   if (id === 'class-request-sent')
     return (
       <Screen footer={<Button label="Về lớp học" onPress={() => go('classes', {}, true)} />}>
-        {/* Figma "Gửi thành công" (1002:5193): the 273×262 mascot over a Bold 24/32 title. */}
+        {/* Figma "Gửi thành công" (1002:5193): the mascot, celebrating in a loop, over a
+            Bold 24/32 title. */}
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 24 }}>
           <Image
-            source={require('../../assets/figma/signup-success.png')}
+            source={celebrateMascot}
             accessibilityIgnoresInvertColors
-            style={{ width: 273, height: 262 }}
+            style={{ width: 273, height: 273 }}
             resizeMode="contain"
           />
           <T bold center size={24} style={{ lineHeight: 32 }}>
@@ -798,9 +803,9 @@ function ClassDetail({
         title="Tạo lớp thành công"
         image={
           <Image
-            source={require('../../assets/figma/signup-success.png')}
+            source={celebrateMascot}
             accessibilityIgnoresInvertColors
-            style={{ width: 120, height: 115, alignSelf: 'center' }}
+            style={{ width: 140, height: 140, alignSelf: 'center' }}
             resizeMode="contain"
           />
         }
