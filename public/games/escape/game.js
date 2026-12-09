@@ -48,11 +48,11 @@ const callAnswers=['Thông báo về tình trạng đám cháy','Địa chỉ n�
 // answers: Tình trạng cháy, Địa chỉ, Số người mắc kẹt, Nguyên nhân cháy. A wrong pick costs a
 // move ("map3 gọi sai") and sends the player back to the board, to step on the phone again.
 function callCard(title,body,buttons){modal(title,body,buttons,null);document.querySelector('.modal').classList.add('call-modal');$('#modalIcon').innerHTML='<span class="call-chip">Liên hệ 114</span>'}
-function phone(){
+function phone(after){
  const choices=['Tình trạng cháy','Giá trị tài sản','Địa chỉ','Số người mắc kẹt','Vật đang cháy','Nguyên nhân cháy'];
  callCard('Bạn sẽ nói gì?','<div class="call-grid">'+choices.map((v,i)=>`<button type="button" class="call-option" data-i="${i}" aria-pressed="false">${v}</button>`).join('')+'</div>',[['Xác nhận',()=>{
   const picks=[...$('#modalBody').querySelectorAll('.call-option[aria-pressed="true"]')].map(n=>+n.dataset.i);
-  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{say('Đã gọi 114. Hãy đến thang bộ.');checkEnd()}]],'phone.PNG');return}
+  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');checkEnd()}]],'phone.PNG');return}
   phonePenalty++;moves=Math.max(0,moves-1);render();
   callCard('-1 lượt','<img class="call-mascot" src="assets/v2/mascot-sad.webp" alt=""><p>Câu trả lời chưa chính xác rồi,<br>hãy thử lại nhé!</p>',[['Thử lại',()=>{losePenalty('Đi ra rồi quay lại điện thoại để gọi lại 114.');checkEnd()}]]);
   document.querySelector('.modal').classList.add('call-wrong');
@@ -74,7 +74,8 @@ function leave(col){
  if(Math.floor(pos/l.cols)!==l.rows-1||pos%l.cols!==col){say('Di chuyển đến ô hàng cuối phía trên lối ra rồi nhấn xuống.');return}
  if(l.elevator!=null&&col===l.elevator%l.cols){finished=true;modal('Thử lại nhé!','<p>Không sử dụng thang máy khi xảy ra cháy: thang máy có thể mất điện và bị kẹt giữa các tầng. Hãy đi thang bộ.</p>',[['Chơi lại hành trình',()=>start(0)]],'elevator.PNG');return}
  if(col!==l.exit%l.cols){say('Không có lối ra ở đây. Hãy đến ô phía trên thang bộ.');return}
- if(stage===2&&!called){say('Bạn cần gọi cứu hộ 114 trước khi rời đi.');return}
+ // At the last exit without the 114 call, ask the call here; a right answer then wins at once.
+ if(stage===2&&!called){phone(()=>leave(col));return}
  if(moves<=0){checkEnd();return}
  moves--;beep();if(stage<2&&moves===0){render();checkEnd();return}win();
 }
