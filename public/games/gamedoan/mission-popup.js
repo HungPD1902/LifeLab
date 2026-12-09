@@ -13,7 +13,7 @@ function createMissionPopup(container){
   // Figma "Explanation popup": the card is the designer's export; only the button is live.
   container.classList.add('mission-overlay');
   container.innerHTML=`<section id="mission-dialog" class="modal mission-dialog" role="dialog" aria-modal="true" aria-labelledby="mission-title" aria-describedby="mission-description" tabindex="-1">
-   <img class="mission-art" src="assets/design-system/mission-popup.svg" alt="" draggable="false">
+   <img class="mission-art" src="assets/design-system/mission-popup.svg?v=2" alt="" draggable="false">
    <h2 id="mission-title" class="sr-only">Truy tìm nguy cơ cháy!</h2>
    <p id="mission-description" class="sr-only">Hãy quan sát thật kỹ và chạm vào những vị trí nguy hiểm để tìm đủ ${total} nguy cơ trước khi hết giờ nhé!</p>
    <button id="start" class="mission-go" type="button"><span class="sr-only">Bắt đầu nào!</span></button>
