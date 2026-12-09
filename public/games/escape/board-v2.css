@@ -251,3 +251,112 @@
   10%, 85% { opacity: 1; transform: translate(-50%, -50%); }
   100% { opacity: 0; transform: translate(-50%, -50%); }
 }
+
+/* The "?" cover (Figma "Board game 4", map 2's hint, used on maps 1 and 2): a grey panel over
+   the hidden rows, its own darker tiles, and an orange "?" in the middle. It sits on the rows'
+   grid area and runs half a gap past it, so no light line shows between the tiles. */
+#game #board .fog {
+  position: absolute;
+  inset: -3.5px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: 7px;
+  padding: 3.5px;
+  border-radius: 8px;
+  background: #7c7f8c;
+  pointer-events: none;
+}
+#game #board .fog-tile {
+  border-radius: 6px;
+  background: #848282;
+  box-shadow: 0 3.6px 0 0.8px rgba(0, 0, 0, 0.25);
+}
+#game #board .fog-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-number);
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 700;
+  color: #ffae00;
+  -webkit-text-stroke: 1.5px #e07b00;
+  text-shadow: 0 2px 0 #b85f00;
+}
+
+/* Stat pills ("Button game 2", same look as game 1's cards): 70px, radius 16, #F5FCFF with a
+   2px inner ring, a soft 5px inner shade at the bottom and a solid 3px ledge under the card.
+   The "Lượt đi" pill takes the state's colours as the shared moves run out. */
+#game .toolbar #stages,
+#game .toolbar .moves {
+  --ring: #0075b5;
+  --ledge: #005890;
+  --shade: rgba(6, 125, 190, 0.25);
+  --ink: #004571;
+  --mark: #004571;
+  top: 2px;
+}
+#game .toolbar .moves.warn { --ring: #ffba45; --ledge: #ef9700; --shade: rgba(190, 110, 6, 0.25); --ink: #eda200; --mark: #eda200; }
+#game .toolbar .moves.low { --ring: #ff6b00; --ledge: #e63d00; --shade: rgba(255, 107, 0, 0.25); --ink: #ff6b00; --mark: #ff6b00; }
+#game .toolbar .moves.danger { --ring: #df2f1f; --ledge: #920c00; --shade: rgba(255, 79, 63, 0.25); --ink: #df2f1f; --mark: #df2f1f; }
+#game .toolbar #stages {
+  left: 11.9%;
+  width: 25.13%;
+  height: 73px;
+}
+#game .toolbar #stages button.active,
+#game .toolbar .moves {
+  height: 70px;
+  border: 0;
+  border-radius: 16px;
+  background: #f5fcff;
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    inset 0 -5px 2px -1px var(--shade),
+    0 3px 0 var(--ledge);
+}
+#game .toolbar #stages button.active {
+  gap: 2px;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--ink);
+}
+#game .toolbar #stages .stage-number {
+  font-size: 30px;
+  line-height: 28px;
+  color: var(--ink);
+}
+#game .toolbar .moves {
+  left: 41.15%;
+  width: 46.92%;
+  padding: 0 14px 0 24px;
+  gap: 12px;
+  border-bottom: 0;
+}
+#game .toolbar .moves #hint,
+#game .toolbar .moves #hint svg {
+  width: 32px;
+  height: 32px;
+}
+#game .toolbar .moves > span.moves-divider {
+  width: 1.8px;
+  min-width: 1.8px;
+  height: 30px;
+  background: var(--mark);
+}
+#game .toolbar .moves .moves-text {
+  gap: 2px;
+}
+#game .toolbar .moves .moves-text .moves-label {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--mark);
+}
+#game .toolbar .moves .moves-text #moves {
+  font-size: 30px;
+  line-height: 28px;
+  color: var(--ink);
+}

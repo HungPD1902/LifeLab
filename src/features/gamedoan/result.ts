@@ -74,7 +74,7 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, bes
       ],
     };
   }
-  // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 27
+  // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 29
   // steps, −10 per extra step, out of 32 shared moves.
   const total = num(data, 'total') ?? 32;
   const left = num(data, 'moves') ?? 0;
