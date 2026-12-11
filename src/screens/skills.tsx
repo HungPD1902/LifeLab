@@ -454,7 +454,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   // Values follow the real games.
   const time = [
     { value: '2 phút 30 giây', label: 'Thời gian' },
-    { value: '30 lượt', label: 'Lượt đi' },
+    { value: '35 lượt', label: 'Lượt đi' },
     { value: '5 phút', label: 'Thời gian' },
     { value: '5 phút', label: 'Thời gian' },
   ][step - 1];

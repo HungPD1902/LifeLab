@@ -23,7 +23,7 @@ export const games = {
     next: '/lesson-3',
     title: 'Giải cứu · Thoát hiểm',
     frameTitle: 'Game 2 · Giải cứu thoát hiểm',
-    description: 'Ba màn mê cung, 30 lượt: kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ.',
+    description: 'Ba màn mê cung, 35 lượt: tránh lửa, nhặt khăn qua khói, gọi 114, ra thang bộ.',
     background: '#ACDCFB',
     backgroundBottom: '#E9DDFF',
     // Game 2's design runs to the bottom edge with the home bar over it, like Figma.
@@ -41,7 +41,7 @@ export const games = {
     background: '#050c18',
     backgroundBottom: '#050c18',
     homeBand: true,
-    fullBleed: false,
+    fullBleed: true,
   },
   4: {
     folder: 'kiem-tra',

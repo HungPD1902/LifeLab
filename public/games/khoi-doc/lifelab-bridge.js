@@ -109,10 +109,11 @@
         transform: '',
       });
     }
-    const long = portrait ? vh - top - bottom : vw;
+    // Held sideways the stage (844×390 in Figma) fills the whole screen, bars included.
+    const long = portrait ? vh : vw;
     const short = portrait ? vw : vh - top - bottom;
     const s = Math.min(long / W, short / H);
-    const shift = (top - bottom) / 2;
+    const shift = portrait ? 0 : (top - bottom) / 2;
     const dx = portrait ? shift : 0;
     const dy = portrait ? 0 : shift;
     stage.style.transform = `translate(${-W * s / 2 + dx}px,${-H * s / 2 + dy}px) scale(${s})`;
