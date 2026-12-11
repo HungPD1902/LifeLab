@@ -2,13 +2,15 @@ import type { ScreenId } from '../data/screens';
 
 // Explicit opt-in: the presence of a frame on the UI page does not mean its UI is finished.
 export const uiSources: Partial<Record<ScreenId, string>> = {
-  splash: '466:6818',
+  splash: '1048:9320',
   'onboarding-1': '1048:9323',
   'onboarding-2': '1048:9357',
   'onboarding-3': '1048:9370',
   login: '1048:9556',
   'forgot-password': '1557:7410',
   'reset-password': '1947:8953',
+  'choose-mascot': '1993:7176',
+  'class-invite': '1975:8152',
   register: '1048:9583',
   verify: '1048:9637',
   'signup-success': '481:12224',
@@ -82,6 +84,8 @@ export const screenFrames: Partial<
   login: { background: '#F7FCFF' },
   'forgot-password': { background: '#F7FCFF' },
   'reset-password': { background: '#F7FCFF' },
+  'choose-mascot': { background: '#F7FCFF' },
+  'class-invite': { background: '#F7FCFF' },
   register: { background: '#F7FCFF' },
   verify: { background: '#F7FCFF' },
   'home-empty': { background: '#F7FCFF', top: 20 },

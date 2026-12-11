@@ -303,10 +303,11 @@ export function Button({
   const outline = variant === 'outline';
   const soft = variant === 'soft';
   const textVariant = variant === 'text';
-  // Figma Button: 48 (r10, 18/26), 40 (r10, 16/24), 32 (r8, 12/18).
-  const fontSize = dimension === 'large' ? 18 : dimension === 'medium' ? 16 : 12;
+  // Figma "Button new" (2026-12): pill buttons with SN Pro ExtraBold labels: 48 (b22, 22/28,
+  // +0.44 tracking), 40 (18/24) and 32 (16/24).
+  const fontSize = dimension === 'large' ? 22 : dimension === 'medium' ? 18 : 16;
   const iconSize = dimension === 'large' ? 24 : dimension === 'medium' ? 20 : 16;
-  const btnRadius = dimension === 'small' ? radius.buttonSmall : radius.buttonLarge;
+  const btnRadius = buttonSizes[dimension] / 2;
   const fg = disabled
     ? colors.neutral[500]
     : primary
@@ -372,8 +373,14 @@ export function Button({
             color: fg,
             flexShrink: 1,
             textAlign: 'center',
-            // Figma Button/B18, B16 and B12: Quicksand Bold.
             fontWeight: '700',
+            ...(design
+              ? {
+                  fontFamily: 'SNPro_800ExtraBold',
+                  lineHeight: dimension === 'large' ? 28 : 24,
+                  letterSpacing: dimension === 'large' ? 0.44 : 0,
+                }
+              : null),
           }}
         >
           {label}
@@ -1227,10 +1234,10 @@ export function Field({
               : focused
                 ? colors.primary[200]
                 : strong
-                ? colors.primary[900]
-                : tone
-                  ? authColors.border
-                  : colors.primary[200],
+                  ? colors.primary[900]
+                  : tone
+                    ? authColors.border
+                    : colors.primary[200],
             borderRadius: 8,
             backgroundColor: '#FFFFFF',
             ...(focused ? { boxShadow: '0px 2px 8px -4px rgba(0,48,78,0.7)' } : null),
@@ -1275,7 +1282,8 @@ export function Field({
               outlineWidth: 0,
               outlineColor: 'transparent',
               fontFamily,
-              fontSize: 14,
+              // Figma Input-Text value: Body/B16 in the account frames.
+              fontSize: tone ? 16 : 14,
               color: palette.ink,
               paddingHorizontal: 0,
               paddingVertical: 12,
@@ -1487,7 +1495,7 @@ export function MenuRow({
   const design = useDesign();
   const red = figma.red[400];
   // Figma final settings Row: white card (radius 8, "card 2" shadow), padding 8, gap 8,
-  // 24px filled icon in a 32px slot, 14/21 label, 12/18 caption value, 20px chevron.
+  // 24px filled icon in a 32px slot, Medium 16/24 label, 12/18 caption value, 20px chevron.
   const content = design ? (
     <Row
       style={{
@@ -1504,7 +1512,13 @@ export function MenuRow({
           <Icon name={icon} filled={!danger} size={24} color={danger ? red : colors.primary[700]} />
         </View>
       )}
-      <T size={14} style={[{ flex: 1, lineHeight: 21 }, danger && { color: red }]}>
+      <T
+        size={16}
+        style={[
+          { flex: 1, lineHeight: 24, fontWeight: '500', color: colors.primary[800] },
+          danger && { color: red },
+        ]}
+      >
         {label}
       </T>
       {detail && (

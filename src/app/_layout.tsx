@@ -21,6 +21,8 @@ export default function RootLayout() {
     Quicksand_500Medium: require('../../assets/fonts/quicksand/Quicksand_500Medium.ttf'),
     Quicksand_600SemiBold: require('../../assets/fonts/quicksand/Quicksand_600SemiBold.ttf'),
     Quicksand_700Bold: require('../../assets/fonts/quicksand/Quicksand_700Bold.ttf'),
+    // Figma "Button new" labels: SN Pro ExtraBold (OFL, assets/fonts/sn-pro).
+    SNPro_800ExtraBold: require('../../assets/fonts/sn-pro/SNPro_800ExtraBold.ttf'),
     Baloo2_400Regular,
     Baloo2_500Medium,
     Baloo2_600SemiBold,

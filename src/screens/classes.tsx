@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, ImageSourcePropType, Pressable, Share, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import {
@@ -109,13 +109,13 @@ function ClassActions() {
   return (
     <Row style={{ gap: 16 }}>
       <Button
-        style={{ flex: 1 }}
+        style={{ flex: 1, paddingHorizontal: 12 }}
         label="Tham gia"
         icon="maximize"
         onPress={() => go('class-join')}
       />
       <Button
-        style={{ flex: 1 }}
+        style={{ flex: 1, paddingHorizontal: 12 }}
         label="Tạo lớp"
         icon="plus"
         variant="outline"
@@ -200,6 +200,7 @@ export function ClassScreen({ id }: { id: ScreenId }) {
     return <ClassTaskScreen id={id} />;
   if (id === 'class-progress') return <PersonalProgress />;
   if (id === 'class-settings') return <ClassSettings />;
+  if (id === 'class-invite') return <ClassInvite />;
   if (id === 'class-ranking') return <ClassRanking />;
   return (
     <ClassDetail
@@ -469,65 +470,84 @@ const box = {
   borderColor: colors.primary[200],
   borderRadius: 8,
 } as const;
-/** Figma "Tab": underline tabs, Medium 14/22, active #20B3F3 with a 1px bar. */
-function ClassTabs({ active, member }: { active: string; member: boolean }) {
-  const tabs: [string, ScreenId][] = [
-    ['Tổng quan', member ? 'class-joined' : 'class-detail'],
-    ['Nhiệm vụ', member ? 'class-tasks-member' : 'class-tasks'],
-    ['Thành viên', member ? 'class-members-view' : 'class-members'],
-    ['Xếp hạng', 'class-ranking'],
-  ];
+// Figma "Text_info" (1002:5118): 40 avatar, Medium 16/24 line and 12/18 time in Text/primary,
+// rows 12 apart with a 1px Primary/100 rule under each.
+function ActivityRow({
+  text,
+  time,
+  avatar,
+}: {
+  text: string;
+  time: string;
+  avatar?: ImageSourcePropType;
+}) {
   return (
-    <Row
-      style={{
-        gap: 0,
-        paddingTop: 8,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.primary[100],
-        alignItems: 'flex-end',
-      }}
-    >
-      {tabs.map(([label, target]) => {
-        const on = label === active;
-        return (
-          <Pressable
-            key={label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => !on && go(target)}
-            style={{ flex: 1, alignItems: 'center', gap: 4 }}
+    <View style={{ gap: 12 }}>
+      <Row style={{ gap: 8 }}>
+        {avatar ? (
+          <Image source={avatar} style={{ width: 40, height: 40, borderRadius: 20 }} />
+        ) : (
+          <Avatar size={40} />
+        )}
+        <View style={{ flex: 1 }}>
+          <T
+            size={16}
+            numberOfLines={1}
+            style={{ lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
           >
-            <T
-              bold
-              size={14}
-              style={{ lineHeight: 22, color: on ? colors.primary[400] : figma.muted }}
-            >
-              {label}
-            </T>
-            {on && (
-              <View
-                style={{ alignSelf: 'stretch', height: 1, backgroundColor: colors.primary[400] }}
-              />
-            )}
-          </Pressable>
-        );
-      })}
-    </Row>
+            {text}
+          </T>
+          <T size={12} style={{ lineHeight: 18, fontWeight: '500', color: colors.primary[800] }}>
+            {time}
+          </T>
+        </View>
+      </Row>
+      <View style={{ height: 1, backgroundColor: colors.primary[100] }} />
+    </View>
   );
 }
-function ActivityRow({ text, time }: { text: string; time: string }) {
+// Figma "Tab" rows of "Lớp đã tạo" / "Lớp đã tham gia" (1986:11722): white, radius 8, padding 8,
+// "card 2" shadow, a 24px icon in a 32 slot, Medium 16/24 label and a 20px chevron; 4 apart.
+function ClassMenu({ member }: { member: boolean }) {
+  const rows: [string, string, ScreenId][] = [
+    ['users', 'Thành viên', member ? 'class-members-view' : 'class-members'],
+    ['clipboard', 'Nhiệm vụ', member ? 'class-tasks-member' : 'class-tasks'],
+    ['bar-chart-2', 'Xếp hạng', 'class-ranking'],
+  ];
   return (
-    <Row style={{ gap: 8 }}>
-      <Avatar size={40} />
-      <View style={{ flex: 1 }}>
-        <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
-          {text}
-        </T>
-        <T size={12} style={{ color: figma.muted }}>
-          {time}
-        </T>
-      </View>
-    </Row>
+    <View style={{ gap: 4 }}>
+      {rows.map(([icon, label, target]) => (
+        <Pressable
+          key={label}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={() => go(target)}
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              padding: 8,
+              borderRadius: 8,
+              backgroundColor: '#fff',
+              ...figma.card2Shadow,
+            },
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={icon} size={24} color={colors.primary[900]} />
+          </View>
+          <T
+            size={16}
+            style={{ flex: 1, lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
+          >
+            {label}
+          </T>
+          <Icon name="chevron-right" size={20} color={colors.primary[900]} />
+        </Pressable>
+      ))}
+    </View>
   );
 }
 function ClassDetail({
@@ -600,53 +620,15 @@ function ClassDetail({
             </View>
           </View>
           <View style={{ gap: 16 }}>
-            <View style={{ gap: 12 }}>
-              <ClassTabs active="Tổng quan" member />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Tiến độ cá nhân"
-                onPress={() => go('class-progress')}
-                style={[box, { padding: 16, gap: 4, borderRadius: 10 }, figma.cardShadow]}
-              >
-                <Row between style={{ height: 18 }}>
-                  <T bold size={16} style={{ lineHeight: 24 }}>
-                    Tiến độ cá nhân
-                  </T>
-                  <Icon name="chevron-right" size={16} color={colors.primary[800]} />
-                </Row>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <T size={14} style={{ lineHeight: 22, fontWeight: '600' }}>
-                    4/7 nhiệm vụ
-                  </T>
-                  <View
-                    style={{
-                      alignSelf: 'stretch',
-                      height: 6,
-                      borderRadius: 18,
-                      backgroundColor: colors.primary[100],
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: '57%',
-                        height: '100%',
-                        borderRadius: 28,
-                        backgroundColor: colors.primary[600],
-                      }}
-                    />
-                  </View>
-                </View>
-              </Pressable>
-            </View>
+            <ClassMenu member />
             <View style={{ gap: 4 }}>
-              <T bold size={16} style={{ lineHeight: 24 }}>
+              <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
                 Nhiệm vụ hiện tại
               </T>
               <TaskCard task={tasks[0]} onPress={() => go('class-task-member')} />
             </View>
             <View style={{ gap: 4 }}>
-              <T bold size={16} style={{ lineHeight: 24 }}>
+              <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
                 Hoạt động lớp
               </T>
               <Row style={{ gap: 8 }}>
@@ -668,36 +650,46 @@ function ClassDetail({
         <View style={{ gap: 20 }}>
           <View style={{ gap: 8 }}>
             <ClassCard name={className} />
-            <ClassTabs active="Tổng quan" member={false} />
-            <Row style={{ gap: 16 }}>
-              {[
-                ['32', 'Thành viên', 'class-members'],
-                ['5', 'Nhiệm vụ', 'class-tasks'],
-              ].map(([value, label, target]) => (
-                <Pressable
-                  key={label}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${value} ${label}`}
-                  onPress={() => go(target as ScreenId)}
-                  style={[box, { flex: 1, alignItems: 'center', paddingVertical: 8 }]}
-                >
-                  <T num={500} size={20}>
-                    {value}
-                  </T>
-                  <T size={12}>{label}</T>
-                </Pressable>
-              ))}
-            </Row>
-            <View style={[box, { padding: 16 }]}>
-              <Progress value={65} label="Tiến độ lớp" />
-            </View>
           </View>
+          <ClassMenu member={false} />
+          {/* Figma "row-Tên lớp" (1986:11470): "Mã lớp", padding 12/16, the "card" shadow. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mã lớp"
+            onPress={() => go('class-invite')}
+            style={({ pressed }) => [
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                borderRadius: 8,
+                backgroundColor: '#fff',
+                ...figma.cardShadow,
+              },
+              pressed && { opacity: 0.85 },
+            ]}
+          >
+            <T
+              size={16}
+              style={{ flex: 1, lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
+            >
+              Mã lớp
+            </T>
+            <Icon name="chevron-right" size={20} color={colors.primary[900]} />
+          </Pressable>
           <View style={{ gap: 8 }}>
-            <T bold size={16} style={{ color: colors.primary[600] }}>
+            <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
               Hoạt động gần đây
             </T>
-            <ActivityRow text="Nguyễn Văn An hoàn thành nhiệm vụ" time="Hôm qua, 12:20" />
-            <ActivityRow text="Trần Gia Huy hoàn thành nhiệm vụ" time="Hôm qua, 10:00" />
+            <View style={{ gap: 12 }}>
+              <ActivityRow text="Nguyễn Văn An hoàn thành nhiệm vụ" time="Hôm qua, 12:20" />
+              <ActivityRow
+                text="Trần Gia Huy hoàn thành nhiệm vụ"
+                time="Hôm qua, 10:00"
+                avatar={require('../../assets/figma/rank-avatar-2.png')}
+              />
+            </View>
           </View>
         </View>
       )}
@@ -1622,7 +1614,6 @@ function ClassSettings() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editing, setEditing] = useState<'name' | 'description' | null>(null);
   const [codeOpen, setCodeOpen] = useState(false);
-  const [qrOpen, setQrOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const permissionRows = ['Mời thành viên mới', 'Xem tiến độ lẫn nhau', 'Rời lớp'];
   const notificationRows = ['Thông báo nhiệm vụ mới', 'Nhắc nhở hạn hoàn thành'];
@@ -1638,12 +1629,14 @@ function ClassSettings() {
     </MenuRow>
   );
   return (
-    // Figma "Cài đặt lớp" (1904:9390): the QR button at the right of the header opens the
-    // class's QR code (1948:9858) for members to scan.
+    // Figma "Cài đặt lớp" (1904:9390): the QR button at the right of the header opens
+    // "Mời vào lớp" (1975:8152).
     <Screen
       title="Cài đặt lớp"
       onBack={() => back('class-detail')}
-      right={<IconButton name="maximize" label="Mã QR của lớp" onPress={() => setQrOpen(true)} />}
+      right={
+        <IconButton name="maximize" label="Mã QR của lớp" onPress={() => go('class-invite')} />
+      }
     >
       <Section title="Thông tin lớp" />
       <MenuGroup>
@@ -1701,18 +1694,6 @@ function ClassSettings() {
           Giải tán lớp
         </T>
       </Pressable>
-      <Dialog visible={qrOpen} title="Mã QR của lớp" onClose={() => setQrOpen(false)}>
-        <Image
-          source={require('../../assets/figma/class-qr.png')}
-          accessibilityLabel="Mã QR để tham gia lớp"
-          resizeMode="contain"
-          style={{ width: 194, height: 194, alignSelf: 'center' }}
-        />
-        <T center size={14} style={{ lineHeight: 21 }}>
-          Quét mã để tham gia lớp {name}
-        </T>
-        <Button label="Đóng" onPress={() => setQrOpen(false)} />
-      </Dialog>
       <Notice
         visible={codeOpen}
         title="Mã lớp"
@@ -1795,6 +1776,97 @@ function ClassRanking() {
           ['Huy', '980'],
         ]}
         rows={['Mai', 'Quang', 'Nam', 'Văn']}
+      />
+    </Screen>
+  );
+}
+
+// Figma "Mời vào lớp" (1975:8152): the class name (H24), its QR code in a 294px white card
+// (r18, Border/light, shadow 0 2 6), a white pill "Mã lớp: 123456" with a copy icon, and
+// "Chia sẻ lời mời" at the bottom.
+function ClassInvite() {
+  const [notice, setNotice] = useState<string | null>(null);
+  const code = '123456';
+  const name = 'Kỹ năng sống 8A';
+  const share = async () => {
+    try {
+      await Share.share({ message: `Tham gia lớp ${name} trên LifeLab với mã lớp ${code}.` });
+    } catch {
+      setNotice('Đã sao chép lời mời vào lớp.');
+    }
+  };
+  return (
+    <Screen
+      title="Mời vào lớp"
+      onBack={() => back('class-settings')}
+      footer={<Button label="Chia sẻ lời mời" icon="download" onPress={share} />}
+    >
+      <View style={{ alignItems: 'center', gap: 16 }}>
+        <View style={{ alignItems: 'center' }}>
+          <T
+            bold
+            center
+            size={24}
+            style={{ lineHeight: 32, minHeight: 55, textAlignVertical: 'center', paddingTop: 11 }}
+          >
+            {name}
+          </T>
+          <View
+            style={{
+              width: 294,
+              height: 294,
+              padding: 20,
+              borderRadius: 18,
+              borderWidth: 1,
+              borderColor: colors.primary[200],
+              backgroundColor: colors.neutral[50],
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 6,
+              elevation: 3,
+            }}
+          >
+            <View style={{ width: 255, height: 255, overflow: 'hidden' }}>
+              <Image
+                source={require('../../assets/figma/class-invite-qr.png')}
+                accessibilityLabel={`Mã QR để tham gia lớp ${name}`}
+                style={{ position: 'absolute', left: -17.5, top: -17, width: 289, height: 289 }}
+              />
+            </View>
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Sao chép mã lớp ${code}`}
+          onPress={() => setNotice(`Đã sao chép mã lớp ${code}.`)}
+          style={{
+            width: 294,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            borderRadius: 58,
+            backgroundColor: colors.neutral[50],
+          }}
+        >
+          <T size={18} style={{ fontWeight: '600', lineHeight: 32 }}>
+            <T size={18} style={{ fontWeight: '600', color: colors.neutral[300] }}>
+              Mã lớp:
+            </T>{' '}
+            {code}
+          </T>
+          <Icon name="copy" size={24} color={colors.primary[800]} />
+        </Pressable>
+      </View>
+      <Notice
+        visible={notice !== null}
+        title="Mời vào lớp"
+        description={notice ?? ''}
+        onClose={() => setNotice(null)}
       />
     </Screen>
   );

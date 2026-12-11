@@ -5,7 +5,7 @@ type Meta = {
   variant?: string;
 };
 export const screenMeta = {
-  splash: { title: 'Splash logo', node: '173:800', group: 'auth' },
+  splash: { title: 'Splash logo', node: '1048:9320', group: 'auth' },
   'onboarding-1': { title: 'On boarding - 1', node: '328:2783', group: 'auth' },
   'onboarding-2': { title: 'On boarding - 2', node: '173:807', group: 'auth' },
   'onboarding-3': { title: 'On boarding - 3', node: '173:811', group: 'auth' },
@@ -19,6 +19,7 @@ export const screenMeta = {
     group: 'auth',
   },
   'reset-password': { title: 'Đặt lại mật khẩu', node: '1947:8953', group: 'auth' },
+  'choose-mascot': { title: 'Chọn mascot', node: '1993:7176', group: 'auth' },
   home: { title: 'Home', node: '335:3207', group: 'home' },
   'home-empty': { title: 'Home - empty', node: '413:870', group: 'home' },
   'notifications-empty': { title: 'Không có thông báo', node: '', group: 'home' },
@@ -63,6 +64,7 @@ export const screenMeta = {
   'class-task-member': { title: 'Chi tiết nv', node: '313:1105', group: 'classes' },
   'class-progress': { title: 'Tiến độ cá nhân', node: '287:7515', group: 'classes' },
   'class-settings': { title: 'Cài đặt lớp', node: '287:7239', group: 'classes' },
+  'class-invite': { title: 'Mời vào lớp', node: '1975:8152', group: 'classes' },
   'class-ranking': { title: 'Xếp hạng lớp', node: '287:7391', group: 'classes' },
   'class-leave': { title: 'Rời lớp', node: '299:846', group: 'classes' },
   profile: { title: 'Profile', node: '417:2959', group: 'profile' },

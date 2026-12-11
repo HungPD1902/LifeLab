@@ -167,7 +167,10 @@ export function ProfileScreen() {
                   <Icon name={row.icon ?? 'setting'} size={24} color={colors.primary[900]} />
                 )}
               </View>
-              <T size={14} style={{ flex: 1, lineHeight: 21 }}>
+              <T
+                size={16}
+                style={{ flex: 1, lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
+              >
                 {row.label}
               </T>
               <Icon name="chevron-right" size={20} color={colors.primary[900]} />
@@ -193,7 +196,10 @@ export function ProfileScreen() {
             <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="log-out" size={24} color={colors.primary[900]} />
             </View>
-            <T size={14} style={{ flex: 1, lineHeight: 21 }}>
+            <T
+              size={16}
+              style={{ flex: 1, lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
+            >
               Đăng xuất
             </T>
           </Pressable>
@@ -524,7 +530,7 @@ function Streak() {
           {[
             ['7 ngày', 'Chuỗi hiện tại'],
             ['14 ngày', 'Chuỗi dài nhất'],
-            ['31 ngày', 'Tổng số ngày học'],
+            ['31 ngày', 'Số ngày học'],
           ].map(([value, label], i) => (
             <View
               key={label}
@@ -722,7 +728,7 @@ function Mascot({ detail }: { detail: boolean }) {
             ))}
           </Row>
           <View>
-            <T center bold size={18} style={{ lineHeight: 26 }}>
+            <T center bold size={24} style={{ lineHeight: 32, color: colors.primary[800] }}>
               {names[selected]}
             </T>
             <T

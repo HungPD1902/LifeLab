@@ -254,10 +254,10 @@ export function TaskCard({
             height: 40,
             minWidth: compact ? 121 : undefined,
             paddingHorizontal: 20,
-            borderRadius: radius.buttonSmall,
+            borderRadius: 20,
             alignItems: 'center',
             justifyContent: 'center',
-            // Figma Button 32: Primary (#20B3F3, 0 -3 #0075B5) or Secondary ("button 2" outline).
+            // Figma "Button new" 40 (pill, SN Pro ExtraBold 18): Primary (#20B3F3, 0 -3 #0075B5) or Secondary ("button 2" outline).
             backgroundColor: inProgress ? colors.primary[400] : '#fff',
             borderWidth: inProgress ? 0 : 1,
             borderColor: colors.primary[600],
@@ -266,11 +266,11 @@ export function TaskCard({
           }}
         >
           <T
-            size={inProgress ? 16 : 12}
+            size={18}
             style={{
               color: inProgress ? '#fff' : colors.primary[600],
-              fontWeight: '700',
-              lineHeight: inProgress ? 24 : 16,
+              fontFamily: 'SNPro_800ExtraBold',
+              lineHeight: 24,
             }}
           >
             {action}
@@ -446,8 +446,8 @@ export function ClassCard({
   /** Suggested classes show a 32px "Tham gia" button instead of the role badge. */
   onJoin?: () => void;
 }) {
-  // Figma Card_class: #FFFFFF, 1px #96DFFF, radius 10, padding 8, card shadow, 72px
-  // image; Bold 16/24 title and Regular 12/18 captions, all in Text/secondary.
+  // Figma Card_class (1002:5103): #FFFFFF, 1px #96DFFF, radius 24, padding 12/8/14, card
+  // shadow, 72px image; Bold 18/24 title and Medium 14/18 captions, all in Text/secondary.
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -457,8 +457,10 @@ export function ClassCard({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 8,
-        borderRadius: 10,
+        paddingHorizontal: 8,
+        paddingTop: 12,
+        paddingBottom: 14,
+        borderRadius: 24,
         borderWidth: 1,
         borderColor: colors.primary[200],
         backgroundColor: colors.neutral[50],
@@ -470,8 +472,8 @@ export function ClassCard({
         style={{ width: 72, height: 72 }}
         resizeMode="contain"
       />
-      <View style={{ flex: 1, gap: 8 }}>
-        <T bold size={16} numberOfLines={1} style={{ lineHeight: 24, color: colors.primary[600] }}>
+      <View style={{ flex: 1, gap: 12 }}>
+        <T bold size={18} numberOfLines={1} style={{ lineHeight: 24, color: colors.primary[600] }}>
           {name}
         </T>
         <Row between style={{ alignItems: 'center', gap: 4 }}>
@@ -482,7 +484,10 @@ export function ClassCard({
             ].map(([icon, label]) => (
               <Row key={icon} style={{ gap: 4, height: 16 }}>
                 <Icon name={icon} size={16} color={colors.primary[600]} />
-                <T size={12} style={{ lineHeight: 18, color: colors.primary[600] }}>
+                <T
+                  size={14}
+                  style={{ lineHeight: 18, fontWeight: '500', color: colors.primary[600] }}
+                >
                   {label}
                 </T>
               </Row>
@@ -1154,8 +1159,8 @@ export function LessonItem({
   const isLocked = normalizedStatus === 'locked';
   const active = normalizedStatus === 'in_progress';
   const ink = isLocked ? colors.neutral[500] : colors.primary[600];
-  // Figma "Lesson" (Done / Default / Lock): 8/12 padding, r8, 1px border, 24px step marker with
-  // a Baloo 15 number, Quicksand 16/24 title. Done: white on Border/Light with the "card" shadow;
+  // Figma "Lesson" (Done / Default / Lock, 1002:5491): 8/12 padding, r24 pill, 1px border, 24px
+  // step marker with a Baloo 15 number, Quicksand Medium 18/24 title. Done: white on Border/Light with the "card" shadow;
   // current: Primary/100 on Border/Medium; locked: Neutral/200 on Border/Disable, grey ink.
   return (
     <Pressable
@@ -1168,7 +1173,7 @@ export function LessonItem({
         {
           paddingVertical: 8,
           paddingHorizontal: 12,
-          borderRadius: 8,
+          borderRadius: 24,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
@@ -1213,9 +1218,13 @@ export function LessonItem({
       </View>
       <View style={{ flex: 1 }}>
         <T
-          size={16}
+          size={18}
           numberOfLines={1}
-          style={{ color: isLocked ? colors.neutral[500] : colors.primary[900], lineHeight: 24 }}
+          style={{
+            color: isLocked ? colors.neutral[500] : colors.primary[800],
+            lineHeight: 24,
+            fontWeight: '500',
+          }}
         >
           {title}
         </T>

@@ -122,16 +122,28 @@
   window.addEventListener('orientationchange', () => setTimeout(fit, 300));
   fit();
 
-  // The pause menu (opened by the HUD's back and settings buttons) gets a way out of the game.
-  const row = pause && pause.querySelector('.pz-row');
-  if (row) {
-    const exit = document.createElement('button');
-    exit.type = 'button';
-    exit.className = 'lifelab-exit';
-    exit.textContent = 'Về bài 3';
-    exit.setAttribute('aria-label', 'Thoát game, về bài 3');
-    exit.addEventListener('click', () => post('back'));
-    row.append(exit);
+  // Figma "Game 3 · Tạm dừng" (2181:8487): the HUD's back button opens the shared pause popup
+  // (../shared/pause.js); the settings button keeps the game's sound settings card. The game's
+  // own pause still stops the films and voice clips underneath.
+  const HUD = window.LifeLabHUD;
+  if (HUD && window.LifeLabPause) {
+    const pauseGame = HUD.pause.bind(HUD);
+    const resumeGame = HUD.resume.bind(HUD);
+    HUD.pause = (settings) => {
+      if (settings) { pauseGame(true); return; }
+      if (HUD.paused) return;
+      pauseGame(false);
+      HUD.pz.classList.add('ll-hidden');
+      window.LifeLabPause.open({
+        resume: () => HUD.resume(),
+        restart: () => { const f = document.getElementById('fader'); if (f) f.classList.add('on'); setTimeout(() => location.reload(), 380); },
+        exit: () => post('back'),
+      });
+    };
+    HUD.resume = () => { window.LifeLabPause.close(); resumeGame(); setTimeout(() => HUD.pz.classList.remove('ll-hidden'), 280); };
+    const hide = document.createElement('style');
+    hide.textContent = '#pause.ll-hidden{visibility:hidden!important}';
+    document.head.append(hide);
   }
 
   // Rotate reminder ("Game 3" design): shown over the game's loading screen when the phone is
@@ -233,6 +245,57 @@
   };
   new MutationObserver(swapScreens).observe(ui, { childList: true });
   swapScreens();
+
+  // Figma "Game 3 · HUD" (1404:4552): the game menu on the sunny balcony, shown first. It is
+  // laid out on the 844 × 390 design and scaled 2× onto the stage. "Tiếp tục" opens the
+  // explanation popup as before; "Bắt đầu lại" starts the game straight away (the start button
+  // is pressed inside the tap, so sound and video unlock). The game keeps no saved progress.
+  const menu = document.createElement('div');
+  menu.id = 'll-menu';
+  menu.setAttribute('role', 'dialog');
+  menu.setAttribute('aria-label', 'LifeLab · Bài 3');
+  menu.innerHTML = `
+    <img class="m-bg" src="lifelab/menu/balcony.jpg" alt="" draggable="false">
+    <img class="m-sh-boy" src="lifelab/menu/shadow-boy.svg" alt="" draggable="false">
+    <img class="m-boy" src="lifelab/menu/boy.png" alt="" draggable="false">
+    <img class="m-sh-mascot" src="lifelab/menu/shadow-mascot.svg" alt="" draggable="false">
+    <img class="m-mascot" src="lifelab/menu/mascot.png" alt="" draggable="false">
+    <img class="m-logo" src="lifelab/menu/logo.svg" alt="LifeLab" draggable="false">
+    <div class="m-actions">
+      <button type="button" class="ll-pause-btn primary" data-m="go">Tiếp tục</button>
+      <button type="button" class="ll-pause-btn outline" data-m="again">Bắt đầu lại</button>
+    </div>
+    <button type="button" class="m-back" aria-label="Quay lại bài 3"><img src="lifelab/hud-back.svg" alt="" draggable="false"></button>
+    <i class="m-vignette"></i>`;
+  const menuCss = document.createElement('style');
+  menuCss.textContent = `
+    #ll-menu{position:absolute;left:0;top:0;width:844px;height:390px;transform:scale(2);transform-origin:0 0;
+      z-index:1003;overflow:hidden;background:#F7FCFF;transition:opacity .3s ease}
+    #ll-menu.out{opacity:0;pointer-events:none}
+    #ll-menu img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+    #ll-menu .m-bg{left:-155px;top:-55px;width:1103px;height:471px;object-fit:cover}
+    #ll-menu .m-sh-boy{left:561px;top:311.7px;width:103.8px;height:56.7px;transform:rotate(8.75deg)}
+    #ll-menu .m-boy{left:516px;top:97px;width:160px;height:263px;transform:scaleX(-1);clip-path:inset(0 0 13.6px 0)}
+    #ll-menu .m-sh-mascot{left:440.5px;top:322.5px;width:95.1px;height:45.4px}
+    #ll-menu .m-mascot{left:401px;top:221px;width:138px;height:130px;animation:llMenuBob 2.6s ease-in-out infinite}
+    #ll-menu .m-logo{left:113px;top:48px;width:317px;height:119px}
+    #ll-menu .m-actions{position:absolute;left:165px;top:213px;width:185px;display:flex;flex-direction:column;gap:12px}
+    #ll-menu .ll-pause-btn{height:48px;font-size:22px;line-height:28px;border-radius:24px;padding:0 24px 3px}
+    #ll-menu .m-back{position:absolute;left:48px;top:20px;width:32px;height:33px;padding:0;border:0;background:none;cursor:pointer}
+    #ll-menu .m-back img{position:static;width:100%;height:100%}
+    #ll-menu .m-vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px 24px rgba(0,0,0,.19)}
+    @keyframes llMenuBob{0%,100%{transform:none}50%{transform:translateY(-4px)}}`;
+  document.head.append(menuCss);
+  stage.append(menu);
+  const closeMenu = () => { menu.classList.add('out'); setTimeout(() => menu.remove(), 320); };
+  menu.querySelector('.m-back').addEventListener('click', (event) => { event.stopPropagation(); post('back'); });
+  menu.querySelector('[data-m="go"]').addEventListener('click', (event) => { event.stopPropagation(); closeMenu(); });
+  menu.querySelector('[data-m="again"]').addEventListener('click', (event) => {
+    event.stopPropagation();
+    closeMenu();
+    const go = ui.querySelector('.ll-pop button');
+    if (go && !go.disabled) go.click();
+  });
 
   // The result screen appears once the five situations and the outro are over. Its score line
   // reads "Chọn sai N lần" (or "Không chọn sai lần nào").

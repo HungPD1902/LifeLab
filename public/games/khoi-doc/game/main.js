@@ -882,6 +882,7 @@ async function run() {
 
 (async () => {
   HUD.build();
+  window.LifeLabHUD = HUD;   // lets lifelab-bridge.js open the shared pause popup
   const q = new URLSearchParams(location.search);
   if (q.get('dev') === 'result') { SFX.init(); await result(+q.get('m') || 0); }   // quick preview of the result screen
   await startScreen();

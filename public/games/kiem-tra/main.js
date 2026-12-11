@@ -374,7 +374,7 @@
     const b = e.target.closest("[data-act]");
     if (b && actions[b.dataset.act]) actions[b.dataset.act]();
   });
-  $("sound-on").addEventListener("change", (e) => (soundOn = e.target.checked));
+  $("sound-on")?.addEventListener("change", (e) => (soundOn = e.target.checked));
 
   // Bàn phím (máy tính): A–F hoặc 1–6 để chọn, Enter để tiếp tục, Esc để tạm dừng
   document.addEventListener("keydown", (e) => {
