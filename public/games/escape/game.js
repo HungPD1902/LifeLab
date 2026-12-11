@@ -3,13 +3,14 @@ const $=s=>document.querySelector(s), assets='assets/';
 // Three 4 × 5 maps (Figma "Board game 4", new level design). Cells are numbered row by row
 // from 0; edges are the barriers between a cell and the one below it: 'wall' (orange bar),
 // 'door' (wooden plank, check it first) or 'hot' (a door with fire behind it). The stairs are
-// under the exit cell, the lift (map 1 only) under the elevator cell. `fog` lists the rows
+// under the exit cell, the lift (maps 2 and 3) under the elevator cell. `fog` lists the rows
 // hidden under a "?" cover until the hint is used or the player walks into them. Shortest
-// routes: 10 + 10 + 9 = 29 steps (the last step down to the stairs counts); all three share 32.
+// routes (Figma 'Game 2 · Bản đồ 1–3'): 10 + 9 + 11 = 30 steps, the last step down to the stairs
+// and a step through smoke without the towel (+1) counted; all three share 35.
 const levels=[
  {title:'Tìm lối thang bộ',cols:4,rows:5,start:2,exit:19,fire:[4,11,18],smoke:[],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
- {title:'Cánh cửa nóng',cols:4,rows:5,start:2,exit:17,fog:[3,4],towel:1,fire:[0,3,4,12,13],smoke:[6,7,9,10,19],walls:[],edges:[[8,12,'hot'],[9,13,'wall'],[10,14,'wall'],[11,15,'door']]},
- {title:'Gọi cứu hộ 114',cols:4,rows:5,start:1,exit:19,towel:6,phone:13,fire:[0,3,9,15],smoke:[5,7,10,12,18],walls:[],edges:[[12,16,'wall'],[13,17,'door'],[14,18,'wall'],[15,19,'wall']]}
+ {title:'Cánh cửa nóng',cols:4,rows:5,start:2,exit:17,elevator:19,fog:[3,4],towel:1,fire:[0,3,4,12,13],smoke:[6,9,19],walls:[],edges:[[8,12,'hot'],[9,13,'wall'],[10,14,'wall'],[11,15,'door']]},
+ {title:'Gọi cứu hộ 114',cols:4,rows:5,start:1,exit:19,elevator:16,towel:11,phone:13,fire:[0,3,8,15],smoke:[10,12,17],walls:[],edges:[[12,16,'door'],[13,17,'wall'],[14,18,'wall'],[15,19,'wall']]}
 ];
 // Tutorial: the first two moves of map 1 (first time only), a hand on the button to press.
 const TUT_STEPS=[
@@ -17,7 +18,7 @@ const TUT_STEPS=[
  ['down','Giỏi lắm! Ấn thêm lần nữa nào!']];
 let tut=false,tutStep=0,tutDone=false;
 const L=()=>levels[stage];
-const MOVES=35,BEST=29;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
+const MOVES=35,BEST=30;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
 const dirs={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 let phonePenalty=0;
 let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,score=0,completed=new Set(),sound=false,audio,finished=false,visited=new Set();
@@ -31,7 +32,7 @@ function artPopup(kind,title,buttons){
  $('#modalBody').innerHTML=`<img class=popup-art src="${assets}popup-${kind}.svg?v=2" alt="${title}">`;
  $('#modalActions').className=buttons.length===2?'art-actions pair':'art-actions';
 }
-function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0;phonePenalty=0}finished=false;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn gần vị trí xuất phát.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
+function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0;phonePenalty=0}finished=false;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
 function type(i){let l=L();if(l.fire.includes(i))return['v2/fire.webp','Lửa'];if(l.smoke?.includes(i))return['v2/smoke.webp','Khói'];if(l.walls.includes(i))return[null,'Tường'];if(i===l.hot)return[hotSeen?'smoke.GIF':'door.PNG',hotSeen?'Cửa nóng':'Cửa'];if(i===l.towel&&!towel)return['v2/towel.png',stage===2?'Khăn ướt':'Khăn'];if(i===l.phone)return['v2/phone.png',called?'Đã gọi 114':'Điện thoại'];return[null,'']}
 // "Lượt đi" pill ("Button game 2"): its colour and icon follow the shared moves left. Each icon
 // keeps its place in the design file, hence its own viewBox.
@@ -65,7 +66,7 @@ function phone(after){
  }]]);
  $('#modalBody').querySelectorAll('.call-option').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
 }
-// Score: 100 for the shortest 27 steps, 10 less for each extra step (32 steps: 50).
+// Score: 100 for the shortest 30 steps, 10 less for each extra step (35 steps: 50).
 function points(){return Math.max(0,100-Math.max(0,MOVES-moves-BEST)*10)}
 // A lost move flies up from the "Lượt đi" pill.
 function losePenalty(text){say(text);const box=$('.moves');if(!box)return;const tag=document.createElement('span');tag.className='move-penalty';tag.textContent='−1';box.append(tag);setTimeout(()=>tag.remove(),1100);const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
