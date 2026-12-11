@@ -1,5 +1,7 @@
 /* =========================================================
    GAME 4 – ÔN TẬP TỔNG HỢP: 10 câu hỏi, xếp từ dễ đến khó
+   Nội dung theo bộ sách "Kĩ năng phòng cháy và chữa cháy cho
+   học sinh tiểu học" (lớp 1–5) — nguồn từng câu: docs/game4-cau-hoi.md
    Sửa nội dung câu hỏi ngay trong file này.
    - topic  : 1 = Game 1 (Nhận diện nguy cơ cháy)
               2 = Game 2 (Tìm đường thoát hiểm)
@@ -13,7 +15,7 @@
 window.QUESTIONS = [
   // ---------- Dễ ----------
   {
-    topic: 1,
+    topic: 1, // Lớp 4 Phụ lục tr. 24; Lớp 2 CĐ3 tr. 15
     q: "Bé thấy ổ điện đang bốc khói. Bé nên làm gì?",
     options: [
       "Tránh xa và gọi người lớn ngay",
@@ -24,104 +26,104 @@ window.QUESTIONS = [
     why: "Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!"
   },
   {
-    topic: 2,
-    q: "Nhà đang cháy mà thang máy vẫn chạy. Bé nên làm gì?",
-    options: [
-      "Đi xuống bằng thang bộ",
-      "Đi thang máy cho nhanh",
-      "Đứng chờ thang máy lên",
-      "Trèo ra ngoài cửa sổ"
-    ],
-    why: "Khi cháy, thang máy dễ bị kẹt. Bé nhớ đi thang bộ nha!"
-  },
-  {
-    topic: 2,
+    topic: 2, // Lớp 1 CĐ3 tr. 16, 18; Lớp 2 CĐ4 tr. 21
     q: "Bé thấy khói bốc ra từ nhà hàng xóm. Bé gọi số nào?",
     options: ["114", "113", "115", "111"],
     why: "114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!"
   },
+  {
+    topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 2 CĐ2 tr. 10, tr. 23
+    q: "Nhà đang cháy. Bé xuống tầng bằng đường nào?",
+    options: [
+      "Thang bộ không có khói",
+      "Thang máy cho nhanh",
+      "Trèo ra cửa sổ rồi nhảy xuống",
+      "Trốn vào nhà vệ sinh chờ"
+    ],
+    why: "Khi cháy, thang máy dễ mất điện và kẹt lại. Bé nhớ đi thang bộ nha!"
+  },
   // ---------- Trung bình ----------
   {
-    topic: 1,
-    q: "Sạc điện thoại qua đêm, bé nên để máy ở đâu?",
+    topic: 1, // Lớp 1 CĐ2 tr. 9–10; Lớp 4 CĐ4 tr. 19–20; Lớp 3 Bài 4 tr. 18; Lớp 5 CĐ3 tr. 15
+    q: "Điện thoại của bé đang sạc pin. Việc nào là đúng?",
     options: [
-      "Trên bàn, xa chăn gối",
-      "Dưới gối cho khỏi rơi",
-      "Trên giường, cạnh chỗ ngủ",
-      "Trong ngăn kéo đóng kín"
+      "Chờ sạc xong, rút sạc rồi mới dùng",
+      "Vừa sạc vừa xem phim",
+      "Cắm sạc qua đêm cạnh gối",
+      "Cắm chung ổ với thật nhiều đồ điện"
     ],
-    why: "Máy nóng lên khi sạc. Để gần chăn gối dễ gây cháy lắm!"
+    why: "Máy nóng lên khi sạc. Sạc xong mới dùng thì an toàn hơn!"
   },
   {
-    topic: 2,
-    q: "Quần áo của bé bị bén lửa. Bé nên làm gì?",
+    topic: 2, // Lớp 2 CĐ2 tr. 10
+    q: "Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé làm gì?",
     options: [
-      "Dừng lại, nằm xuống, lăn tròn",
-      "Chạy thật nhanh đi tìm nước",
-      "Đứng yên, vẫy tay cho lửa tắt",
-      "Hét to và chạy đi tìm mẹ"
+      "Không mở, tìm lối thoát khác",
+      "Mở thật nhanh rồi chạy qua",
+      "Đứng chờ cửa nguội rồi mở",
+      "Đạp mạnh cho cửa bật ra"
     ],
-    why: "Chạy làm lửa to hơn. Bé hãy dừng lại, nằm xuống, che mặt rồi lăn tròn nha!"
+    why: "Tay nắm nóng là lửa đang ở sau cửa. Bé tìm đường khác ngay!"
   },
   {
-    topic: 3,
+    topic: 3, // Lớp 2 Phụ lục câu 3 tr. 23; Lớp 1 CĐ4 tr. 21
     q: "Vì sao đi qua chỗ có khói, bé phải cúi thấp người?",
     options: [
-      "Khói bay lên cao, sát sàn dễ thở hơn",
+      "Sát sàn ít khói, dễ thở hơn",
       "Khói nằm sát sàn, cúi để nhìn rõ",
-      "Để lửa không bén vào tóc",
-      "Để chạy được nhanh hơn"
+      "Để chạy được nhanh hơn",
+      "Để lửa không bén vào tóc"
     ],
     why: "Khói bay lên cao, nên sát sàn ít khói và dễ thở hơn."
   },
   {
-    topic: 1,
-    q: "Chảo dầu trên bếp bị bốc cháy. Cách dập lửa đúng là gì?",
+    topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 5 CĐ1 tr. 5, 8; Lớp 2 tr. 22–23
+    q: "Lửa bén vào quần áo của bé. Bé nên làm gì?",
     options: [
-      "Tắt bếp, đậy kín nắp chảo",
-      "Đổ nước vào chảo",
-      "Bưng chảo ra bồn rửa",
-      "Rắc bột mì lên lửa"
+      "Dừng lại, nằm xuống, che mặt, lăn tròn",
+      "Chạy thật nhanh đi tìm nước",
+      "Chạy vòng quanh cho gió thổi tắt lửa",
+      "Đứng yên, lấy tay phủi lửa"
     ],
-    why: "Đổ nước làm lửa bùng to. Đậy nắp lại thì lửa sẽ tắt."
+    why: "Chạy làm lửa to hơn. Bé hãy dừng lại, nằm xuống, che mặt rồi lăn tròn nha!"
   },
   // ---------- Khó ----------
   {
-    topic: 1,
-    q: "Bé ngửi thấy mùi gas. Việc nào bé KHÔNG được làm?",
+    topic: 1, // Lớp 3 Phụ lục tr. 22; Lớp 4 CĐ4 tr. 19; Lớp 3 Bài 4 tr. 18; Lớp 5 CĐ3 tr. 15
+    q: "Bé ngửi thấy mùi gas trong bếp. Việc nào bé KHÔNG được làm?",
     options: [
-      "Bật đèn lên để tìm chỗ rò",
-      "Mở cửa sổ cho thoáng",
-      "Ra ngoài và gọi người lớn",
-      "Nhờ người lớn khóa bình gas"
+      "Bật đèn, bật quạt cho thoáng",
+      "Mở cửa cho gas bay ra",
+      "Báo ngay cho bố mẹ",
+      "Nhờ người lớn khóa van bình gas"
     ],
-    why: "Bật đèn có thể tạo tia lửa làm gas bốc cháy. Bé hãy ra ngoài ngay lập tức!"
+    why: "Bật đèn, quạt có thể tạo tia lửa làm gas bốc cháy. Bé hãy mở cửa và báo bố mẹ ngay!"
   },
   {
-    topic: 3,
+    topic: 3, // Lớp 2 CĐ4 tr. 18, 20; Lớp 2 Phụ lục câu 7, 9 tr. 23; Lớp 2 CĐ3 tr. 15
     multi: 2,
-    q: "Bé bị kẹt trong phòng, khói đang lọt vào. Bé nên làm gì?",
+    q: "Bé bị kẹt trong phòng, khói lọt qua khe cửa. Bé nên làm gì?",
     options: [
-      "Lấy khăn ướt chèn khe cửa",
+      "Chèn khăn, chăn ướt vào khe cửa",
       "Ra cửa sổ vẫy khăn, gọi to",
-      "Trốn vào tủ quần áo",
-      "Mở cửa cho khói bay ra",
+      "Trốn vào tủ hoặc gầm giường",
       "Nhảy từ cửa sổ xuống",
+      "Mở cửa cho khói bay ra",
       "Bật quạt thổi khói đi"
     ],
     why: "Chặn khói và ra hiệu để chú cứu hỏa thấy bé. Bé đừng trốn, cũng đừng nhảy xuống đâu!"
   },
   {
-    topic: 3,
+    topic: 3, // Lớp 1 CĐ4 tr. 21, tr. 24; Lớp 2 CĐ2 tr. 10, CĐ3 tr. 14, CĐ4 tr. 18, 21, tr. 23; Lớp 1 CĐ2 tr. 12
     multi: 2,
-    q: "Bé phải đi qua hành lang đầy khói. Bé nên làm gì?",
+    q: "Bé phải đi qua hành lang đầy khói để ra ngoài. Bé nên làm gì?",
     options: [
-      "Lấy khăn che mũi và miệng",
+      "Lấy khăn ướt che mũi và miệng",
       "Cúi thấp, đi men theo tường",
-      "Nín thở rồi chạy thật nhanh",
-      "Dừng lại tìm đồ chơi",
+      "Quay lại lấy đồ chơi",
       "Đi thang máy cho nhanh",
-      "Đứng thẳng để nhìn đường"
+      "Đứng thẳng để nhìn đường",
+      "Chen lấn, xô đẩy để ra trước"
     ],
     why: "Che mũi, cúi thấp để ít hít khói. Đi men tường để không lạc đường."
   }
