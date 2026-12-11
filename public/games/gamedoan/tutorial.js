@@ -15,14 +15,14 @@ const Tutorial=(()=>{
  // anywhere (once the notice is up) closes it and calls next().
  function focus(el,text,next){
   const f=document.createElement('div');f.className='tut-focus';
-  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop" role="dialog" aria-live="polite" hidden><div class="goal-row"><img src="assets/design-system/fire-mascot.png" alt=""><p></p></div></div><span class="tap-go" hidden>Ấn để tiếp tục</span>';
+  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop" role="dialog" aria-live="polite" hidden><div class="goal-row"><img src="assets/design-system/fire-mascot.png" alt=""><p></p></div><span class="tap-go">Ấn để tiếp tục</span></div>';
   f.querySelector('p').textContent=text;document.body.append(f);
-  const ring=f.querySelector('.tut-ring'),pop=f.querySelector('.goal-pop'),go=f.querySelector('.tap-go');
+  const ring=f.querySelector('.tut-ring'),pop=f.querySelector('.goal-pop');
   const place=()=>{const r=el().getBoundingClientRect(),pad=8;Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});hole(f,r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);
    if(pop.hidden)return;const below=r.bottom+pad+20,above=r.top-pad-pop.offsetHeight-20;
-   const top=below+pop.offsetHeight<innerHeight-60?below:Math.max(12,above);pop.style.top=top+'px';go.style.top=Math.min(innerHeight-40,top+pop.offsetHeight+24)+'px';};
+   const top=below+pop.offsetHeight<innerHeight-60?below:Math.max(12,above);pop.style.top=top+'px';};
   place();addEventListener('resize',place);
-  const timer=setTimeout(()=>{pop.hidden=false;go.hidden=false;place();pop.classList.add('in');f.classList.add('ready');},650);
+  const timer=setTimeout(()=>{pop.hidden=false;place();pop.classList.add('in');f.classList.add('ready');},650);
   f.onclick=()=>{if(!f.classList.contains('ready'))return;clearTimeout(timer);removeEventListener('resize',place);f.remove();next();};
  }
  // The cigarette: zoom in on it, light only it, and let only it be tapped.

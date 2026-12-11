@@ -9,10 +9,11 @@
 .goal-pop{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));padding:16px 20px;border:1px solid #ACDCFB;border-radius:16px;background:#F5FCFF;box-shadow:0 8px 24px rgba(0,25,45,.3)}
 .goal-pop[hidden]{display:none}
 .goal-pop.in{animation:goalIn .35s cubic-bezier(.3,1.5,.5,1) both}
-.goal-row{display:flex;align-items:center;gap:12px}
-.goal-row img{width:44px;height:44px;object-fit:contain;flex:none}
-.goal-row p{flex:1;margin:0;color:#03355F;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:center}
-.tut-focus .tap-go{position:fixed;left:0;right:0;text-align:center;color:#fff;font:700 18px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
+.goal-row{display:flex;align-items:center;gap:14px}
+.goal-row img{width:72px;height:72px;object-fit:contain;flex:none}
+.goal-row p{flex:1;margin:0;color:#03355F;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
+/* "Ấn để tiếp tục" sits in the card's bottom-right corner, blinking. */
+.tut-focus .tap-go{display:block;margin-top:8px;text-align:right;color:#0075B5;font:700 14px/20px LLQuicksand,Quicksand,Arial,sans-serif;animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
 .tut-focus .tap-go[hidden]{display:none}
 /* A white glove taps the cigarette, with a ripple; it shakes after a tap elsewhere. */
 .tut-hand{position:fixed;z-index:61;width:0;height:0;pointer-events:none}
