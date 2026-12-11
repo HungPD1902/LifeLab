@@ -1,14 +1,14 @@
 'use strict';
 // Positions are percentages of each room's original aligned artboard.
 const hazardText = {
- wire:{title:'Dây điện bị hở',icon:'⌁',why:'Dây điện bị hở có thể gây điện giật hoặc chập cháy.',prevention:'Tránh xa dây hỏng và báo người lớn ngắt điện, thay dây. Không tự chạm hay sửa dây điện.',hint:'Quan sát ổ điện trên tường cạnh ghế sofa.',captions:['Dây điện bị hở. Báo người lớn nhé!','Người lớn ngắt điện trước.','Người lớn thay dây điện bị hỏng.','Kiểm tra an toàn trước khi dùng lại.']},
- socket:{title:'Ổ cắm quá tải',icon:'ϟ',why:'Quá nhiều thiết bị dùng chung ổ cắm có thể làm ổ nóng lên và gây cháy.',prevention:'Báo người lớn ngắt điện và bố trí lại nguồn điện phù hợp. Không tự rút hay chạm vào ổ cắm bất thường.',hint:'Nhìn khu vực dây điện phía sau tivi và cạnh quạt.',captions:['Ổ điện đang bị quá tải.....','Mình báo người lớn ngắt điện trước.','Người lớn rút bớt phích cắm không cần dùng.','Ổ điện đã được sắp xếp lại.']},
- cigarette:{title:'Tàn thuốc chưa dập tắt',icon:'♨',why:'Tàn thuốc còn nóng rơi gần thảm và đồ dùng có thể gây cháy.',prevention:'Tránh xa tàn thuốc, báo người lớn xử lý và dập tắt hoàn toàn. Không tự nhặt tàn thuốc.',hint:'Quan sát mặt bàn và tấm thảm bên dưới bàn.',captions:['Có tàn thuốc. Báo người lớn nhé!','Người lớn dập bằng nước, chờ nguội hẳn.','Tàn thuốc đã nguội được bỏ vào thùng rác.','Đặt thùng rác lại dưới gầm bàn.']}
+ wire:{title:'Dây điện bị hở',icon:'⌁',why:'Dây điện hở có thể làm bé bị điện giật và gây chập cháy.',prevention:'Bé không chạm vào dây hở. Báo bố mẹ để sửa hoặc thay dây mới.',hint:'Quan sát ổ điện trên tường cạnh ghế sofa.',captions:['Dây điện bị hở. Báo người lớn nhé!','Người lớn ngắt điện trước.','Người lớn thay dây điện bị hỏng.','Kiểm tra an toàn trước khi dùng lại.']},
+ socket:{title:'Ổ cắm cắm quá nhiều đồ điện',icon:'ϟ',why:'Cắm nhiều đồ điện vào cùng một ổ cắm làm ổ nóng lên và dễ gây cháy.',prevention:'Nhắc người lớn rút bớt phích cắm không dùng. Bé không tự rút hay chạm vào ổ cắm.',hint:'Nhìn ổ cắm có nhiều dây phía sau tivi và cạnh quạt.',captions:['Ổ điện đang bị quá tải.....','Mình báo người lớn ngắt điện trước.','Người lớn rút bớt phích cắm không cần dùng.','Ổ điện đã được sắp xếp lại.']},
+ cigarette:{title:'Tàn thuốc lá còn cháy',icon:'♨',why:'Đầu thuốc lá còn lửa rơi xuống thảm có thể làm thảm bén lửa.',prevention:'Bé không nhặt tàn thuốc. Nhắc người lớn dập tắt hẳn trong gạt tàn.',hint:'Quan sát mặt bàn và tấm thảm bên dưới bàn.',captions:['Có tàn thuốc. Báo người lớn nhé!','Người lớn dập bằng nước, chờ nguội hẳn.','Tàn thuốc đã nguội được bỏ vào thùng rác.','Đặt thùng rác lại dưới gầm bàn.']}
 };
 const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
-const CONFIG = {duration:150,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
+const CONFIG = {duration:300,maxHints:1,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
  hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging','kitchen-towel'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
  normal:Object.values(ROOM_CATALOG).flatMap(room=>room.normal.map(n=>({...n,roomId:room.id})))
 };
@@ -123,7 +123,9 @@ function updateHud(){
   if(hints!==hudSnapshot.hints){
     hudSnapshot.hints=hints;
     $('hint-cost').textContent='−'+CONFIG.hintPenalty+'s';
-    $('hint').setAttribute('aria-label','Gợi ý, trừ '+CONFIG.hintPenalty+' giây mỗi lần');
+    $('hint').setAttribute('aria-label','Gợi ý, chỉ dùng được '+CONFIG.maxHints+' lần, trừ '+CONFIG.hintPenalty+' giây');
+    // One hint per run: once it is used the button leaves the HUD until the next run.
+    $('hint').hidden=hints>=CONFIG.maxHints;
   }
 }
 function mountObjects(){
@@ -150,14 +152,14 @@ function cropStyle(h){return `background-image:url("${h.sprite}");background-siz
 // Explanation popup ("Group 107"): a picture of the hazard in its room, the hazard's name and
 // what the child should do, then "Tiếp tục tìm".
 const HAZARD_POPUP={
- socket:['Ổ cắm điện quá tải','Em hãy nhắc người lớn rút bớt phích cắm không dùng nhé!'],
- cigarette:['Tàn thuốc rơi trên thảm','Em hãy nhắc người lớn dập tắt hẳn thuốc vào gạt tàn nhé!'],
- wire:['Dây điện bị hở, đứt gãy','Em không được chạm vào mà hãy gọi người lớn sửa ngay nhé!'],
- 'bedroom-charging':['Sạc thiết bị trên giường','Em hãy sạc máy trên bàn thoáng và rút điện khi đầy pin nhé!'],
- 'bedroom-iron':['Để quên bàn là đang bật','Em hãy nhắc người lớn tắt nút và rút phích cắm ngay nhé!'],
- 'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Em không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
- 'kitchen-pot':['Bếp bật không có người trông','Em hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
- 'kitchen-towel':['Đồ dễ cháy đặt gần bếp','Em hãy dọn khăn, đồ nhựa ra thật xa khu vực bếp nhé!'],
+ socket:['Ổ cắm cắm quá nhiều đồ điện','Nhiều phích cắm chung một ổ dễ gây cháy. Bé nhắc người lớn rút bớt nha!'],
+ cigarette:['Tàn thuốc lá còn cháy','Tàn thuốc còn lửa có thể làm cháy thảm. Bé nhắc người lớn dập tắt hẳn nhé!'],
+ wire:['Dây điện bị hở','Bé đừng chạm vào dây hở. Gọi người lớn sửa ngay!'],
+ 'bedroom-charging':['Sạc điện thoại trên giường','Sạc trên chăn gối dễ gây cháy. Bé sạc trên bàn và rút sạc khi đầy pin nha!'],
+ 'bedroom-iron':['Bàn là quên rút điện','Bàn là còn nóng dễ làm cháy quần áo. Bé nhắc người lớn rút phích cắm ngay!'],
+ 'kitchen-matches':['Hộp diêm trên bàn','Diêm không phải đồ chơi. Bé không nghịch, nhờ người lớn cất lên cao nhé!'],
+ 'kitchen-pot':['Bếp đang nấu không ai trông','Thấy bếp đang nấu mà không có ai, bé gọi bố mẹ ngay nha!'],
+ 'kitchen-towel':['Khăn để sát bếp lửa','Khăn vải sát bếp dễ bén lửa. Bé nhờ người lớn để khăn ra xa bếp nhé!'],
 };
 for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp`;}
 function showLesson(h,review=false){
@@ -191,7 +193,7 @@ function showLesson(h,review=false){
   $('skip-lesson').onclick=()=>complete();
   activeLesson=playLesson(h,complete);
 }
-function hint(){if(state!=='search')return;tick();if(state!=='search')return;const h=roomHazards().find(item=>!found.has(item.id));if(!h)return;hints++;remaining=Math.max(0,remaining-CONFIG.hintPenalty);updateHud();if(remaining<=0){finish(false);return;}setState('hint');const [x,y,w,height]=h.region;Object.assign($('hint-region').style,{left:x+'%',top:y+'%',width:w+'%',height:height+'%'});$('hint-region').hidden=false;$('announcer').textContent=h.hint+' Trừ '+CONFIG.hintPenalty+' giây.';const serial=runSerial;lessonTimers.push(setTimeout(()=>{if(serial===runSerial&&state==='hint'){setState('search');}},CONFIG.hintDuration));}
+function hint(){if(state!=='search'||hints>=CONFIG.maxHints)return;tick();if(state!=='search')return;const h=roomHazards().find(item=>!found.has(item.id));if(!h)return;hints++;remaining=Math.max(0,remaining-CONFIG.hintPenalty);updateHud();if(remaining<=0){finish(false);return;}setState('hint');const [x,y,w,height]=h.region;Object.assign($('hint-region').style,{left:x+'%',top:y+'%',width:w+'%',height:height+'%'});$('hint-region').hidden=false;$('announcer').textContent=h.hint+' Trừ '+CONFIG.hintPenalty+' giây.';const serial=runSerial;lessonTimers.push(setTimeout(()=>{if(serial===runSerial&&state==='hint'){setState('search');}},CONFIG.hintDuration));}
 function intro(){
  setState('intro');
  const serial=runSerial;
@@ -212,7 +214,7 @@ function pause(){
  // Figma "Game 1 · Tạm dừng" (2181:8467): the shared pause popup (../shared/pause.js).
  window.LifeLabPause.open({resume:()=>setState('search'),restart:()=>window.LearningApp?window.LearningApp.startGame():reset(),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:1},'*')});
 }
-function finish(won){clearLessonTimers();setState('result');remaining=Math.max(0,remaining);updateHud();const seconds=Math.ceil(remaining);const stars=won?(remaining>=70?3:remaining>=30?2:1):0;const reward=won?({1:10,2:15,3:20})[stars]:5;const added=Math.max(0,reward-profile.bestReward);const coin=won&&profile.bestReward>=20?1:0;profile.bestReward=Math.max(profile.bestReward,reward);profile.coins+=coin;profile.plays++;save();resultData={won,seconds,stars,added,coin,elapsed:gameElapsed,mistakes:wrongClicks};showResult();if(won){audio('correct');for(let i=0;i<35;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#ffc969','#e98757','#83b78d','#fff5cc'][i%4];c.style.animationDelay=Math.random()*.8+'s';$('scene').append(c);setTimeout(()=>c.remove(),4000);}}}
+function finish(won){clearLessonTimers();setState('result');remaining=Math.max(0,remaining);updateHud();const seconds=Math.ceil(remaining);const stars=won?(remaining>=140?3:remaining>=60?2:1):0;const reward=won?({1:10,2:15,3:20})[stars]:5;const added=Math.max(0,reward-profile.bestReward);const coin=won&&profile.bestReward>=20?1:0;profile.bestReward=Math.max(profile.bestReward,reward);profile.coins+=coin;profile.plays++;save();resultData={won,seconds,stars,added,coin,elapsed:gameElapsed,mistakes:wrongClicks};showResult();if(won){audio('correct');for(let i=0;i<35;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#ffc969','#e98757','#83b78d','#fff5cc'][i%4];c.style.animationDelay=Math.random()*.8+'s';$('scene').append(c);setTimeout(()=>c.remove(),4000);}}}
 function showResult(){if(window.LearningApp){window.LearningApp.showGameResult(resultData);return;}setState('result');const r=resultData;$('overlay').innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">${mascot}<p class="eyebrow">${r.won?'NGƯỜI HÙNG NHỎ CỦA CĂN NHÀ':'MỖI LẦN CHƠI, MỘT TIẾN BỘ'}</p><h2 id="result-title">${r.won?'Bé làm tốt lắm!':'Mình thử thêm lần nữa nhé!'}</h2>${r.won?`<div class="stars" aria-label="${r.stars} sao">${'★'.repeat(r.stars)}<span>${'☆'.repeat(3-r.stars)}</span></div>`:'<p>Hết giờ rồi! Bé đã tìm được '+found.size+'/'+CONFIG.hazards.length+' nguy cơ. Những bí mật còn lại đang đợi bé khám phá.</p>'}<div class="result-stats"><div><strong>${found.size}/${CONFIG.hazards.length}</strong><small>Nguy cơ phát hiện</small></div><div><strong>${r.seconds}s</strong><small>Thời gian còn lại</small></div></div><div class="reward">${r.coin?'＋1 xu cho Tí':'＋'+r.added+' EXP cho Tí'}<small>EXP của bài: ${profile.bestReward}/20${r.added===0?' · Bé đã nhận phần thưởng thành tích này':''}</small></div><button id="replay" class="primary ds-button ds-primary">Chơi lại · Tinh mắt hơn nữa →</button><div class="modal-actions"><button id="review" class="secondary ds-button ds-secondary">▤ Xem lại kiến thức</button><button id="next" class="secondary ds-button ds-secondary">Bài tiếp theo →</button></div></section>`;focusDialog();$('replay').onclick=reset;$('review').onclick=showReview;$('next').onclick=()=>showToast('Bé đã tìm đủ nguy cơ trong ba phòng. Cùng ôn lại kiến thức nhé!',3500);}
 function showReview(){window.LearningApp?.revealGame();setState('review');const discovered=CONFIG.hazards.filter(h=>found.has(h.id));const mistaken=CONFIG.normal.filter(n=>wrong.has(n.id));$('overlay').innerHTML=`<section class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title"><p class="eyebrow">SỔ TAY CỦA NGƯỜI HÙNG NHỎ</p><h2 id="review-title">Những điều bé đã học</h2>${discovered.length?discovered.map(h=>`<article class="review-item"><div class="review-photo" style="${cropStyle(h)}" role="img" aria-label="${esc(h.title)}"></div><h3>✓ ${esc(h.title)}</h3><p>${esc(h.why)}</p><p><strong>Phòng tránh:</strong> ${esc(h.prevention)}</p></article>`).join(''):'<p>Chưa có nguy cơ nào được phát hiện. Hãy thử lại để mở những bài học mới nhé!</p>'}${mistaken.length?'<p class="eyebrow">NHỮNG ĐỒ VẬT BÉ ĐÃ CHẠM NHẦM</p>'+mistaken.map(n=>`<article class="review-item"><h3>${esc(n.title)}</h3><p>${esc(n.reason)}</p></article>`).join(''):''}<button id="back-result" class="primary ds-button ds-primary">Quay lại kết quả</button></section>`;focusDialog();$('back-result').onclick=showResult;}
 function showNotebook(){if(state!=='search')return;tick();if(state!=='search')return;setState('notebook');const items=CONFIG.hazards.filter(h=>found.has(h.id));$('overlay').innerHTML=`<section class="modal notebook-modal" role="dialog" aria-modal="true" aria-labelledby="notebook-title"><p class="eyebrow">SỔ TAY KHÁM PHÁ</p><h2 id="notebook-title">Những nguy cơ bé đã tìm</h2>${items.length?items.map(h=>`<button class="notebook-entry ds-button ds-secondary ds-40" data-lesson="${h.id}">✓ ${esc(h.title)} →</button>`).join(''):'<p>Chạm vào những tình huống nguy hiểm trong căn phòng để mở bài học nhé!</p>'}<p>Đồng hồ đang dừng. Chạm một mục để ôn lại cùng Tí.</p><button id="close-notebook" class="primary ds-button ds-primary">Tiếp tục tìm →</button></section>`;focusDialog();$('close-notebook').onclick=()=>{$('overlay').replaceChildren();setState('search');};$('overlay').querySelectorAll('[data-lesson]').forEach(button=>{button.onclick=()=>showLesson(CONFIG.hazards.find(h=>h.id===button.dataset.lesson),true);});}

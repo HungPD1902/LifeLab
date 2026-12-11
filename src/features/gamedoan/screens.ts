@@ -7,7 +7,7 @@ export const games = {
     next: '/lesson-2',
     title: 'Truy tìm nguy cơ cháy',
     frameTitle: 'Game 1 · Truy tìm nguy cơ cháy',
-    description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 02:30.',
+    description: 'Ba căn phòng, tám nguy cơ. Tìm đủ trước khi hết 05:00.',
     // Colours behind the status bar and the home bar: the game's own top and bottom edge.
     background: '#ACDCFB',
     backgroundBottom: '#E9DDFF',
