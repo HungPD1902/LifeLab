@@ -1,0 +1,29 @@
+/* First-run tutorial (tutorial.js), after game 2's: the screen dims round one thing with a
+   pulsing white ring, a light notice card explains it, and "Ấn để tiếp tục" blinks below. */
+.tut-focus{position:fixed;inset:0;z-index:60;font-family:LLQuicksand,Quicksand,Arial,sans-serif;animation:tutFade .3s ease both}
+.tut-focus.ready{cursor:pointer}
+/* The cigarette step lets taps through to the object under the dimming. */
+.tut-focus.tut-pass{pointer-events:none}
+.tut-dim{position:fixed;inset:0;background:rgba(0,25,45,.8)}
+.tut-ring{position:fixed;border-radius:10px;outline:3px solid #fff;animation:tutRing 1.2s ease-in-out infinite}
+.goal-pop{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));padding:16px 20px;border:1px solid #ACDCFB;border-radius:16px;background:#F5FCFF;box-shadow:0 8px 24px rgba(0,25,45,.3)}
+.goal-pop[hidden]{display:none}
+.goal-pop.in{animation:goalIn .35s cubic-bezier(.3,1.5,.5,1) both}
+.goal-row{display:flex;align-items:center;gap:12px}
+.goal-row img{width:44px;height:44px;object-fit:contain;flex:none}
+.goal-row p{flex:1;margin:0;color:#03355F;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:center}
+.tut-focus .tap-go{position:fixed;left:0;right:0;text-align:center;color:#fff;font:700 18px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
+.tut-focus .tap-go[hidden]{display:none}
+/* A white glove taps the cigarette, with a ripple; it shakes after a tap elsewhere. */
+.tut-hand{position:fixed;z-index:61;width:0;height:0;pointer-events:none}
+.tut-hand img{position:absolute;left:-4px;top:-4px;width:64px;height:auto;transform-origin:4px 4px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));animation:tutTap 1s ease-in-out infinite}
+.tut-hand .tap-ripple{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.9);opacity:0;animation:tutRipple 1s ease-out infinite}
+.tut-hand.nudge img{animation:tutNudge .4s ease 2,tutTap 1s ease-in-out .8s infinite}
+@keyframes tutTap{0%,100%{transform:translate(12px,14px)}45%,55%{transform:translate(0,0) scale(.94)}}
+@keyframes tutRipple{0%,40%{transform:scale(.3);opacity:0}50%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+@keyframes tutNudge{25%{transform:translate(2px,14px) rotate(-10deg)}75%{transform:translate(22px,14px) rotate(10deg)}}
+@keyframes tutRing{50%{outline-offset:5px;outline-color:#ffe066}}
+@keyframes tutFade{from{opacity:0}}
+@keyframes goalIn{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes llBlink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.tut-ring,.tut-hand img,.tut-hand .tap-ripple,.goal-pop.in,.tut-focus{animation:none}}

@@ -199,12 +199,15 @@ function intro(){
  const serial=runSerial;
  missionPopup.show({total:CONFIG.hazards.length,duration:CONFIG.duration,mascot,onStart:()=>{
   if(serial!==runSerial||state!=='intro')return;
-  clearLessonTimers();setState('search');$('camera').focus({preventScroll:true});
+  clearLessonTimers();
+  // First run: the tutorial (tutorial.js) leads to the cigarette, then the clock starts.
+  const begin=()=>{setState('search');$('camera').focus({preventScroll:true});};
+  if(typeof Tutorial!=='undefined')Tutorial.start(begin);else begin();
  }});
 }
 
 function reset(){
- clearObjectFeedback();window.LearningApp?.revealGame();gameElapsed=0;wrongClicks=0;runSerial++;clearLessonTimers();clearTimeout(toastTimer);
+ if(typeof Tutorial!=='undefined')Tutorial.clear();clearObjectFeedback();window.LearningApp?.revealGame();gameElapsed=0;wrongClicks=0;runSerial++;clearLessonTimers();clearTimeout(toastTimer);
  remaining=CONFIG.duration;found=new Set();wrong=new Set();hints=0;resultData=null;resolved.clear();
  document.querySelectorAll('.confetti,.penalty,.hazard-outline').forEach(n=>n.remove());
  renderRoom('living');updateHud();updateNotebook();intro();
