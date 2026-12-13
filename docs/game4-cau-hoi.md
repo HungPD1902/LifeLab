@@ -19,23 +19,23 @@ Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
 
 - ✅ Tránh xa và gọi người lớn ngay — khi thiết bị điện cháy, việc đầu tiên là gọi người lớn. *Lớp 4, Phụ lục mục 1, tr. 24.*
 - ✗ Lấy nước dội vào ổ điện — tuyệt đối không dùng nước khi thiết bị điện cháy. *Lớp 4, Phụ lục mục 1, tr. 24.*
-- ✗ Rút phích cắm ra xem — *(đáp án nhiễu)* chạm vào ổ điện đang bốc khói rất nguy hiểm; ngắt điện là việc của người lớn.
+- ✗ Rút phích cắm ra — *(đáp án nhiễu)* chạm vào ổ điện đang bốc khói rất nguy hiểm; ngắt điện là việc của người lớn.
 - ✗ Thổi mạnh cho hết khói — không được thổi hoặc quạt cho khói bay đi. *Lớp 2, CĐ3, tr. 15.*
 
 **Giải thích:** Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!
 
 ### Câu 2 · Game 2 · Thoát hiểm
-**Câu hỏi:** Bé thấy khói bốc ra từ nhà hàng xóm. Bé gọi số nào?
+**Câu hỏi:** Bé thấy khói bốc ra từ nhà hàng xóm. Bé sẽ gọi số nào?
 
 - ✅ 114 — số của đội cảnh sát PCCC. *Lớp 1, CĐ3, tr. 16 và 18; Lớp 2, CĐ4, tr. 21.*
-- ✗ 113 — *(đáp án nhiễu)* công an.
+- ✗ 117 — *(đáp án nhiễu)* không phải số báo cháy.
 - ✗ 115 — *(đáp án nhiễu)* cấp cứu y tế.
 - ✗ 111 — *(đáp án nhiễu)* tổng đài bảo vệ trẻ em.
 
 **Giải thích:** 114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!
 
 ### Câu 3 · Game 2 · Thoát hiểm
-**Câu hỏi:** Nhà đang cháy. Bé xuống tầng bằng đường nào?
+**Câu hỏi:** Nhà đang cháy. Bé nên xuống tầng bằng đường nào?
 
 - ✅ Thang bộ không có khói. *Lớp 1, CĐ4, tr. 22.*
 - ✗ Thang máy cho nhanh — thang máy ngừng chạy, khói có thể bay vào. *Lớp 2, CĐ2, tr. 10; Phụ lục câu 2, tr. 23.*
@@ -49,7 +49,7 @@ Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
 ## Trung bình
 
 ### Câu 4 · Game 1 · Nhận diện nguy cơ
-**Câu hỏi:** Điện thoại của bé đang sạc pin. Việc nào là đúng?
+**Câu hỏi:** Điện thoại của bé đang sạc pin. Việc nào sau đây là đúng?
 
 - ✅ Chờ sạc xong, rút sạc rồi mới dùng. *Lớp 1, CĐ2, tr. 10; Lớp 4, CĐ4, tr. 19–20.*
 - ✗ Vừa sạc vừa xem phim — nguyên nhân gây cháy. *Lớp 1, CĐ2, tr. 9; Lớp 3, Bài 4, tr. 18.*
@@ -59,7 +59,7 @@ Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
 **Giải thích:** Máy nóng lên khi sạc. Sạc xong mới dùng thì an toàn hơn!
 
 ### Câu 5 · Game 2 · Thoát hiểm
-**Câu hỏi:** Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé làm gì?
+**Câu hỏi:** Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé nên làm gì?
 
 - ✅ Không mở, tìm lối thoát khác. *Lớp 2, CĐ2, tr. 10.*
 - ✗ Mở thật nhanh rồi chạy qua — trái với lời dặn ở *Lớp 2, CĐ2, tr. 10.*
@@ -79,7 +79,7 @@ Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
 **Giải thích:** Khói bay lên cao, nên sát sàn ít khói và dễ thở hơn.
 
 ### Câu 7 · Game 2 · Thoát hiểm
-**Câu hỏi:** Lửa bén vào quần áo của bé. Bé nên làm gì?
+**Câu hỏi:** Nếu lửa bén vào quần áo, bé nên làm gì?
 
 - ✅ Dừng lại, nằm xuống, che mặt, lăn tròn. *Lớp 1, CĐ4, tr. 22; Lớp 5, CĐ1, tr. 5.*
 - ✗ Chạy thật nhanh đi tìm nước — chạy làm lửa to hơn, dễ hít khói độc. *Lớp 2, Phụ lục câu 4, tr. 23; Lớp 5, CĐ1, tr. 8.*

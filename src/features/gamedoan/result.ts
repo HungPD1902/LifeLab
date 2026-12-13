@@ -1,5 +1,7 @@
 // One finished game run, shown on the "Kết quả" screen. Every finished run (win or loss)
 // opens that screen; the run travels as a JSON route param.
+import type { Reward } from './rewards';
+
 export type GameRun = {
   game: 1 | 2 | 3 | 4;
   won: boolean;
@@ -8,6 +10,8 @@ export type GameRun = {
   best: number;
   /** The three stat tiles: [value, caption]. */
   stats: [string, string][];
+  /** What the run paid, for the games in rewards.ts. */
+  reward?: Reward;
 };
 
 type Payload = Record<string, unknown>;
@@ -19,7 +23,12 @@ const clock = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 /** Builds the run from a `lifelab:game:result` message; `best` is the best score before it. */
-export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, best: number): GameRun {
+export function makeRun(
+  game: 1 | 2 | 3 | 4,
+  data: Payload,
+  seconds: number,
+  best: number,
+): GameRun {
   const won = Boolean(data.won);
   const time = clock(Math.max(0, Math.round(num(data, 'elapsed') ?? seconds)));
   if (game === 1) {
@@ -75,8 +84,8 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number, bes
     };
   }
   // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 29
-  // steps, −10 per extra step, out of 32 shared moves.
-  const total = num(data, 'total') ?? 32;
+  // steps, −10 per extra step, out of 34 shared moves.
+  const total = num(data, 'total') ?? 34;
   const left = num(data, 'moves') ?? 0;
   const score = won ? Math.max(0, Math.min(100, num(data, 'score') ?? 0)) : 0;
   return {

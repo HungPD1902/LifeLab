@@ -6,12 +6,13 @@ import { go } from '../../navigation';
 import { useDemo } from '../../state/demo';
 import GameDoanEmbed from './GameDoanEmbed';
 import { parseRun } from './result';
+import { hasRewards } from './rewards';
 import { games, type GameNumber } from './screens';
 
 // Hosts one of the four HTML games inside the LifeLab lesson flow.
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
-  const { completeLesson } = useDemo();
+  const { completeLesson, claimReward } = useDemo();
   const [active, setActive] = useState(true);
   useFocusEffect(
     useCallback(() => {
@@ -34,14 +35,20 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   // A won run finishes this lesson and unlocks the next one.
   const onResult = useCallback(
     async (run: string) => {
-      if (parseRun(run)?.won) completeLesson(game);
+      const result = parseRun(run);
+      if (result?.won) completeLesson(game);
       if (pending.current) return;
+      // The reward is paid once, here; the result screen only shows it.
+      if (result && hasRewards(game)) {
+        result.reward = claimReward(game, result.score);
+        run = JSON.stringify(result);
+      }
       pending.current = setTimeout(
         () => go('result', { title: 'An toàn khi có cháy', run }, true),
         1200,
       );
     },
-    [completeLesson, game],
+    [completeLesson, claimReward, game],
   );
 
   const [edges, setEdges] = useState<[string, string]>([info.background, info.backgroundBottom]);

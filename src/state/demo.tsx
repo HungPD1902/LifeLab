@@ -1,6 +1,7 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useState } from 'react';
+import { createContext, PropsWithChildren, useCallback, useContext, useRef, useState } from 'react';
 import { Task, tasks } from '../data/content';
 import { DEMO_ACCOUNT } from '../data/demo-account';
+import { rewardFor, type Reward, type RewardRecord } from '../features/gamedoan/rewards';
 
 // Everything below lasts one session: on the web, the browser tab (sessionStorage, so a reload
 // keeps it and a new visit starts over); on a phone, as long as the app runs.
@@ -27,6 +28,19 @@ function loadLessonsDone() {
 }
 function saveLessonsDone(value: number) {
   saveSession(LESSONS_KEY, String(value));
+}
+
+// Stars and mascot pieces earned in this session, and what each game has paid (rewards.ts).
+const REWARDS_KEY = 'lifelab.rewards';
+type Earned = { stars: number; pieces: number; games: Record<string, RewardRecord> };
+const NOTHING_EARNED: Earned = { stars: 0, pieces: 0, games: {} };
+function loadEarned(): Earned {
+  try {
+    const saved = JSON.parse(loadSession(REWARDS_KEY) ?? 'null') as Earned | null;
+    return saved ? { ...NOTHING_EARNED, ...saved } : NOTHING_EARNED;
+  } catch {
+    return NOTHING_EARNED;
+  }
 }
 
 // A session starts as a brand-new learner: Home shows its "empty" design and every learning
@@ -59,6 +73,10 @@ type DemoState = {
   lessonsDone: number;
   /** Marks lesson `lesson` finished (never lowers the progress). */
   completeLesson: (lesson: number) => void;
+  /** Stars and mascot pieces earned from games in this session. */
+  earned: { stars: number; pieces: number };
+  /** Pays the reward of a finished run of `game` and returns it. */
+  claimReward: (game: number, score: number) => Reward;
   /** A brand-new learner (first login of the session): empty Home, every progress at 0%. */
   fresh: boolean;
   reset: () => void;
@@ -100,6 +118,27 @@ export function DemoProvider({ children }: PropsWithChildren) {
       return next;
     });
   }, []);
+  const [earned, setEarned] = useState(loadEarned);
+  // The latest value, so that a claim returns its reward at once.
+  const earnedRef = useRef(earned);
+  const storeEarned = useCallback((value: Earned) => {
+    earnedRef.current = value;
+    setEarned(value);
+    saveSession(REWARDS_KEY, JSON.stringify(value));
+  }, []);
+  const claimReward = useCallback(
+    (game: number, score: number) => {
+      const now = earnedRef.current;
+      const { reward, record } = rewardFor(game, score, now.games[game], new Date().toDateString());
+      storeEarned({
+        stars: now.stars + reward.stars,
+        pieces: now.pieces + reward.pieces,
+        games: { ...now.games, [game]: record },
+      });
+      return reward;
+    },
+    [storeEarned],
+  );
   const [fresh, setFresh] = useState(() => loadSession(RETURNING_KEY) !== '1');
   const reset = () => {
     setName(DEMO_ACCOUNT.name);
@@ -113,6 +152,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setPendingMembers(['Nguyễn Minh Anh', 'Trần Gia Huy', 'Lê Bảo Ngọc']);
     setLessonsDone(0);
     saveLessonsDone(0);
+    storeEarned(NOTHING_EARNED);
     // Logged out: the next login in this session is a returning learner.
     setFresh(false);
     saveSession(RETURNING_KEY, '1');
@@ -141,6 +181,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
         setPendingMembers,
         lessonsDone,
         completeLesson,
+        earned,
+        claimReward,
         fresh,
         reset,
       }}

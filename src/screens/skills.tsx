@@ -320,8 +320,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     const score = run?.score ?? 80;
     const done = run ? Math.max(lessonsDone, run.won ? run.game : run.game - 1) : 3;
     const rewards: [string, number][] = [
-      ['star', 20],
-      ['piece', run && !run.won ? 5 : 20],
+      ['star', run?.reward?.stars ?? 20],
+      ['piece', run?.reward?.pieces ?? (run && !run.won ? 5 : 20)],
     ];
     return (
       <Screen
@@ -388,9 +388,16 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           </View>
           <View style={{ gap: 12 }}>
             <View style={{ gap: 4 }}>
-              <T bold size={16} style={{ lineHeight: 24 }}>
-                Phần thưởng
-              </T>
+              <Row between>
+                <T bold size={16} style={{ lineHeight: 24 }}>
+                  Phần thưởng
+                </T>
+                {run?.reward && (
+                  <T bold size={14} style={{ lineHeight: 24, color: colors.primary[600] }}>
+                    {run.reward.rating}
+                  </T>
+                )}
+              </Row>
               <Row style={{ gap: 16 }}>
                 {rewards.map(([kind, value]) => (
                   <Row
@@ -412,6 +419,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                   </Row>
                 ))}
               </Row>
+              {run?.reward?.note ? (
+                <T center size={14} style={{ lineHeight: 18 }}>
+                  {run.reward.note}
+                </T>
+              ) : null}
             </View>
             <View style={{ gap: 4 }}>
               <T bold size={16} style={{ lineHeight: 24 }}>
@@ -472,7 +484,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   // Values follow the real games.
   const time = [
     { value: '5 phút', label: 'Thời gian' },
-    { value: '35 lượt', label: 'Lượt đi' },
+    { value: '34 lượt', label: 'Lượt đi' },
     { value: '5 phút', label: 'Thời gian' },
     { value: '5 phút', label: 'Thời gian' },
   ][step - 1];

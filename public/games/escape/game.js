@@ -3,14 +3,14 @@ const $=s=>document.querySelector(s), assets='assets/';
 // Three 4 × 5 maps (Figma "Board game 4", new level design). Cells are numbered row by row
 // from 0; edges are the barriers between a cell and the one below it: 'wall' (orange bar),
 // 'door' (wooden plank, check it first) or 'hot' (a door with fire behind it). The stairs are
-// under the exit cell, the lift (maps 2 and 3) under the elevator cell. `fog` lists the rows
+// under the exit cell, the lift under the elevator cell. `fog` lists the rows
 // hidden under a "?" cover until the hint is used or the player walks into them. Shortest
-// routes (Figma 'Game 2 · Bản đồ 1–3'): 10 + 9 + 11 = 30 steps, the last step down to the stairs
-// and a step through smoke without the towel (+1) counted; all three share 35.
+// routes (Figma 1890:8605): 9 + 10 + 10 = 29 steps, the step down to the stairs being free;
+// all three share 34. Fire always blocks the way, smoke blocks it until the towel is picked up.
 const levels=[
- {title:'Tìm lối thang bộ',cols:4,rows:5,start:2,exit:19,fire:[4,11,18],smoke:[],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
- {title:'Cánh cửa nóng',cols:4,rows:5,start:2,exit:17,elevator:19,fog:[3,4],towel:1,fire:[0,3,4,12,13],smoke:[6,9,19],walls:[],edges:[[8,12,'hot'],[9,13,'wall'],[10,14,'wall'],[11,15,'door']]},
- {title:'Gọi cứu hộ 114',cols:4,rows:5,start:1,exit:19,elevator:16,towel:11,phone:13,fire:[0,3,8,15],smoke:[10,12,17],walls:[],edges:[[12,16,'door'],[13,17,'wall'],[14,18,'wall'],[15,19,'wall']]}
+ {title:'Gọi cứu hộ 114',cols:4,rows:5,start:2,exit:19,elevator:16,fog:[3,4],phone:6,fire:[4,11,18],smoke:[],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
+ {title:'Vượt qua khói',cols:4,rows:5,start:1,exit:19,elevator:16,fog:[3,4],towel:2,fire:[4,11,15],smoke:[6,9,12,18],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
+ {title:'Cánh cửa nóng',cols:4,rows:5,start:2,exit:16,elevator:19,fog:[3,4],towel:1,fire:[3,4,12,13],smoke:[7,9,10,19],walls:[],edges:[[8,12,'hot'],[9,13,'wall'],[10,14,'wall'],[11,15,'door']]}
 ];
 // Tutorial: the first two moves of map 1 (first time only), a hand on the button to press.
 const TUT_STEPS=[
@@ -18,9 +18,10 @@ const TUT_STEPS=[
  ['down','Giỏi lắm! Ấn thêm lần nữa nào!']];
 let tut=false,tutStep=0,tutDone=false;
 const L=()=>levels[stage];
-const MOVES=35,BEST=30;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
+const MOVES=34,BEST=29;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
 const dirs={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
-let phonePenalty=0;
+// Runs once the 114 call is answered (the tutorial goes on from there).
+let afterCall=null;
 let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,score=0,completed=new Set(),sound=false,audio,finished=false,visited=new Set();
 try{sound=localStorage.getItem('rescue-sound')==='true'}catch{}
 function beep(){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.frequency.value=520;o.start();o.stop(audio.currentTime+.1)}catch{}}
@@ -32,7 +33,7 @@ function artPopup(kind,title,buttons){
  $('#modalBody').innerHTML=`<img class=popup-art src="${assets}popup-${kind}.svg?v=2" alt="${title}">`;
  $('#modalActions').className=buttons.length===2?'art-actions pair':'art-actions';
 }
-function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0;phonePenalty=0}finished=false;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
+function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
 function type(i){let l=L();if(l.fire.includes(i))return['v2/fire.webp','Lửa'];if(l.smoke?.includes(i))return['v2/smoke.webp','Khói'];if(l.walls.includes(i))return[null,'Tường'];if(i===l.hot)return[hotSeen?'smoke.GIF':'door.PNG',hotSeen?'Cửa nóng':'Cửa'];if(i===l.towel&&!towel)return['v2/towel.png',stage===2?'Khăn ướt':'Khăn'];if(i===l.phone)return['v2/phone.png',called?'Đã gọi 114':'Điện thoại'];return[null,'']}
 // "Lượt đi" pill ("Button game 2"): its colour and icon follow the shared moves left. Each icon
 // keeps its place in the design file, hence its own viewBox.
@@ -52,39 +53,39 @@ function win(){
 }
 const callAnswers=['Thông báo về tình trạng đám cháy','Địa chỉ nơi xảy ra cháy','Tình trạng người mắc kẹt','Nguyên nhân gây cháy'];
 // "map3 Lựa chọn gọi 114": six answers in two columns; a chosen one turns solid blue. Right
-// answers: Tình trạng cháy, Địa chỉ, Số người mắc kẹt, Nguyên nhân cháy. A wrong pick costs a
-// move ("map3 gọi sai") and sends the player back to the board, to step on the phone again.
+// answers: Tình trạng cháy, Địa chỉ, Số người mắc kẹt, Nguyên nhân cháy. A wrong pick
+// costs nothing: the player just chooses again.
 function callCard(title,body,buttons){modal(title,body,buttons,null);document.querySelector('.modal').classList.add('call-modal');$('#modalIcon').innerHTML='<span class="call-chip">Liên hệ 114</span>'}
 function phone(after){
  const choices=['Tình trạng cháy','Giá trị tài sản','Địa chỉ','Số người mắc kẹt','Vật đang cháy','Nguyên nhân cháy'];
  callCard('Bạn sẽ nói gì?','<div class="call-grid">'+choices.map((v,i)=>`<button type="button" class="call-option" data-i="${i}" aria-pressed="false">${v}</button>`).join('')+'</div>',[['Xác nhận',()=>{
   const picks=[...$('#modalBody').querySelectorAll('.call-option[aria-pressed="true"]')].map(n=>+n.dataset.i);
-  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');checkEnd()}]],'phone.PNG');document.querySelector('.modal').classList.add('call-modal','call-ok');return}
-  phonePenalty++;moves=Math.max(0,moves-1);render();
-  callCard('-1 lượt','<img class="call-mascot" src="assets/v2/mascot-sad.webp" alt=""><p>Câu trả lời chưa chính xác rồi,<br>hãy thử lại nhé!</p>',[['Thử lại',()=>{losePenalty('Gọi sai: mất 1 lượt. Hãy chọn lại.');if(moves===0){checkEnd();return}phone(after)}]]);
+  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]],'phone.PNG');document.querySelector('.modal').classList.add('call-modal','call-ok');return}
+  callCard('Chưa đúng rồi!','<img class="call-mascot" src="assets/v2/mascot-sad.webp" alt=""><p>Bé hãy đọc kỹ<br>và chọn lại nhé!</p>',[['Thử lại',()=>phone(after)]]);
   document.querySelector('.modal').classList.add('call-wrong');
  }]]);
  $('#modalBody').querySelectorAll('.call-option').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
 }
-// Score: 100 for the shortest 30 steps, 10 less for each extra step (35 steps: 50).
+// Score: 100 for the shortest 29 steps (5 left), 10 less for each extra step (34 steps: 50).
 function points(){return Math.max(0,100-Math.max(0,MOVES-moves-BEST)*10)}
-// A lost move flies up from the "Lượt đi" pill.
-function losePenalty(text){say(text);const box=$('.moves');if(!box)return;const tag=document.createElement('span');tag.className='move-penalty';tag.textContent='−1';box.append(tag);setTimeout(()=>tag.remove(),1100);const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
-function checkEnd(){if(moves===0&&$('#overlay').hidden)lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.')}
-function move(d){if(!$('#overlay').hidden||finished||$('.tut-focus')||window.LifeLabPause?.isOpen)return;if(tut){tutMove(d);return}if(moves<=0){checkEnd();return}let l=L(),[dx,dy]=dirs[d],x=pos%l.cols+dx,y=Math.floor(pos/l.cols)+dy,n=y*l.cols+x;if(d==='down'&&y===l.rows){leave(x);return}if(x<0||x>=l.cols||y<0||y>=l.rows){say('Bạn đang ở mép bản đồ. Hãy chọn hướng khác.');return}if(!passEdge(pos,n,d))return;if(l.walls.includes(n)){say('Có tường chắn. Hãy tìm đường vòng.');return}if(l.fire.includes(n)){pos=n;visited.add(n);moves--;render();lose('Bạn đã chạm vào lửa! Hành trình kết thúc. Hãy tránh các ô lửa khi thử lại.');return}if(n===l.hot){hotSeen++;render();if(hotSeen>1){lose('Bạn tiếp tục chọn cửa nóng. Hãy kiểm tra cửa và tìm lối ra khác.');return}modal('Cánh cửa đang nóng!','<p>Không mở cửa này. Có khói phía sau cửa; hãy lùi lại và chọn cửa còn lại.</p>',[['Tìm lối khác']], 'smoke.GIF');return}pos=n;visited.add(n);moves--;hinted=-1;beep();if(inFog(n))fogged=false;const choked=l.smoke?.includes(n)&&!towel&&n!==l.towel;if(choked){moves=Math.max(0,moves-1);losePenalty('Đi qua khói khi chưa có khăn: mất thêm 1 lượt!')}const foundTowel=n===l.towel&&!towel;if(foundTowel){towel=true;say('Đã nhặt khăn! Tiếp tục quan sát lối thoát.')}else if(!choked)say(towel?'Đã có khăn · '+(called?'Đã gọi 114':'Tiếp tục tìm lối thoát.'):'Quan sát các ô và tránh khu vực có lửa.');render();if(foundTowel&&stage!==1&&!seenPop.has('towel')){onceArt('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',checkEnd]]);return}if(n===l.phone&&!called){onceArt('phone','ĐIỆN THOẠI. Hãy sử dụng điện thoại để liên hệ 114 sớm nhất!',[['Xác nhận',()=>phone()]],()=>phone());return}if(n===l.exit)say('Thang bộ ở ngay bên dưới. Nhấn xuống để ra khỏi board.');checkEnd()}
-function hint(){if(tut){tutShow();return}if(fogged){fogged=false;render();say('Đã mở phần bản đồ bị che. Quan sát kỹ trước khi chọn cửa!');return}let l=L(),target=stage>0&&!towel?l.towel:stage===2&&!called?l.phone:l.exit;if(pos===target&&target===l.exit){$('#stairExit').classList.add('hinted');say('Nhấn xuống để đến thang bộ bên dưới board.');return}let q=[[pos,[]]],seen=new Set([pos]);while(q.length){let [p,path]=q.shift();if(p===target&&path.length){hinted=path[0];render();say('Ô viền xanh là bước tiếp theo. '+(target===l.towel?'Hãy lấy khăn trước.':target===l.phone?'Đến điện thoại để gọi 114.':'Tiến đến lối thoát an toàn.'));return}for(let [dx,dy] of Object.values(dirs)){let x=p%l.cols+dx,y=Math.floor(p/l.cols)+dy,n=y*l.cols+x;if(x<0||x>=l.cols||y<0||y>=l.rows||seen.has(n)||l.walls.includes(n)||l.fire.includes(n)||n===l.hot||['wall','hot'].includes(edgeAt(p,n)))continue;seen.add(n);q.push([n,[...path,n]])}}say('Bạn đã đến mục tiêu. Hãy hoàn thành tương tác tại đây.')}
+// A cell that cannot be entered: no move is spent, a notice on the board says why.
+function blocked(text){say(text);$('.move-toast')?.remove();const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
+// Standing above the stairs with no moves left is not a loss: the step down is free.
+function checkEnd(){if(moves===0&&pos!==L().exit&&$('#overlay').hidden)lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.')}
+function move(d){if(!$('#overlay').hidden||finished||$('.tut-focus')||window.LifeLabPause?.isOpen)return;if(tut){tutMove(d);return}if(moves<=0&&pos!==L().exit){checkEnd();return}let l=L(),[dx,dy]=dirs[d],x=pos%l.cols+dx,y=Math.floor(pos/l.cols)+dy,n=y*l.cols+x;if(d==='down'&&y===l.rows){leave(x);return}if(x<0||x>=l.cols||y<0||y>=l.rows){say('Bạn đang ở mép bản đồ. Hãy chọn hướng khác.');return}if(moves<=0){say('Bé đã hết lượt. Hãy nhấn xuống để ra thang bộ.');return}if(!passEdge(pos,n,d))return;if(l.walls.includes(n)){say('Có tường chắn. Hãy tìm đường vòng.');return}if(l.fire.includes(n)){blocked('Có lửa, không đi qua được! Hãy tìm đường vòng nhé.');return}if(l.smoke?.includes(n)&&!towel){blocked('Khói độc! Hãy nhặt khăn rồi mới đi qua nhé.');return}if(n===l.hot){hotSeen++;render();if(hotSeen>1){lose('Bạn tiếp tục chọn cửa nóng. Hãy kiểm tra cửa và tìm lối ra khác.');return}modal('Cánh cửa đang nóng!','<p>Không mở cửa này. Có khói phía sau cửa; hãy lùi lại và chọn cửa còn lại.</p>',[['Tìm lối khác']], 'smoke.GIF');return}pos=n;visited.add(n);moves--;hinted=-1;beep();if(inFog(n))fogged=false;const foundTowel=n===l.towel&&!towel;if(foundTowel){towel=true;say('Đã nhặt khăn! Tiếp tục quan sát lối thoát.')}else say(towel?'Đã có khăn · '+(called?'Đã gọi 114':'Tiếp tục tìm lối thoát.'):'Quan sát các ô và tránh khu vực có lửa.');render();if(foundTowel&&stage!==1&&!seenPop.has('towel')){onceArt('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',checkEnd]]);return}if(n===l.phone&&!called){onceArt('phone','ĐIỆN THOẠI. Hãy sử dụng điện thoại để liên hệ 114 sớm nhất!',[['Xác nhận',()=>phone()]],()=>phone());return}if(n===l.exit)say('Thang bộ ở ngay bên dưới. Nhấn xuống để ra khỏi board.');checkEnd()}
+function hint(){if(tut){tutShow();return}if(fogged){fogged=false;render();say('Đã mở phần bản đồ bị che. Quan sát kỹ trước khi chọn cửa!');return}let l=L(),target=l.towel!=null&&!towel?l.towel:l.phone!=null&&!called?l.phone:l.exit;if(pos===target&&target===l.exit){$('#stairExit').classList.add('hinted');say('Nhấn xuống để đến thang bộ bên dưới board.');return}let q=[[pos,[]]],seen=new Set([pos]);while(q.length){let [p,path]=q.shift();if(p===target&&path.length){hinted=path[0];render();say('Ô viền xanh là bước tiếp theo. '+(target===l.towel?'Hãy lấy khăn trước.':target===l.phone?'Đến điện thoại để gọi 114.':'Tiến đến lối thoát an toàn.'));return}for(let [dx,dy] of Object.values(dirs)){let x=p%l.cols+dx,y=Math.floor(p/l.cols)+dy,n=y*l.cols+x;if(x<0||x>=l.cols||y<0||y>=l.rows||seen.has(n)||l.walls.includes(n)||l.fire.includes(n)||(!towel&&l.smoke.includes(n))||n===l.hot||['wall','hot'].includes(edgeAt(p,n)))continue;seen.add(n);q.push([n,[...path,n]])}}say('Bạn đã đến mục tiêu. Hãy hoàn thành tương tác tại đây.')}
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>move(b.dataset.dir));$('#hint').onclick=hint;document.addEventListener('keydown',e=>{if(!$('#overlay').hidden){if(e.key==='Tab'){let f=[...$('#overlay').querySelectorAll('button,input')],a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}return}let d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];if(d){e.preventDefault();move(d)}});start(0);
 
 function leave(col){
  if(finished||!$('#overlay').hidden)return;
  const l=L();
  if(Math.floor(pos/l.cols)!==l.rows-1||pos%l.cols!==col){say('Di chuyển đến ô hàng cuối phía trên lối ra rồi nhấn xuống.');return}
- if(l.elevator!=null&&col===l.elevator%l.cols){finished=true;modal('Thử lại nhé!','<p>Không sử dụng thang máy khi xảy ra cháy: thang máy có thể mất điện và bị kẹt giữa các tầng. Hãy đi thang bộ.</p>',[['Chơi lại hành trình',()=>start(0)]],'elevator.PNG');return}
+ if(l.elevator!=null&&col===l.elevator%l.cols){modal('Không đi thang máy!','<p>Khi có cháy, thang máy có thể mất điện và bị kẹt giữa các tầng. Bé hãy quay lại tìm thang bộ nhé!</p>',[['Tìm thang bộ',()=>{say('Hãy tìm đường đến thang bộ.');checkEnd()}]],'elevator.PNG');return}
  if(col!==l.exit%l.cols){say('Không có lối ra ở đây. Hãy đến ô phía trên thang bộ.');return}
- // At the last exit without the 114 call, ask the call here; a right answer then wins at once.
- if(stage===2&&!called){phone(()=>leave(col));return}
- if(moves<=0){checkEnd();return}
- moves--;beep();if(stage<2&&moves===0){render();checkEnd();return}win();
+ // At the exit without the 114 call, ask the call here; a right answer then leaves at once.
+ if(l.phone!=null&&!called){phone(()=>leave(col));return}
+ // The step down is free, but the next map cannot start without moves.
+ beep();if(stage<levels.length-1&&moves<=0){lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.');return}win();
 }
 $('#elevatorExit').onclick=()=>{const l=L();if(l.elevator!=null)leave(l.elevator%l.cols)};
 $('#stairExit').onclick=()=>leave(L().exit%L().cols);
@@ -138,8 +139,8 @@ function introduceStage(n){
  if(n===0){seenPop.add('intro');artPopup('intro','TÌM ĐƯỜNG THOÁT HIỂM. Hãy quan sát và tìm đường ngắn nhất để thoát hiểm an toàn nhé!',[['Bắt đầu nào!',()=>{explain();if(!tutDone)tutBegin()}]])}
  // A new mechanic gets its own intro card first (popping in), then the spotlight shows where
  // it is on the board. Replaying a map skips both.
- else if(n===1){if(seenPop.has('towel')){explain();return}seenPop.add('towel');const l=levels[1],cell=i=>()=>$('#board').children[i];artPopup('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',()=>{say('Hãy nhặt khăn trước nhé.');focusTour([cell(l.towel),cell(l.smoke[0])],'Có khăn ướt che mũi, bé đi qua được ô có khói. Hãy nhặt khăn trước nhé!',explain)}]])}
- else{if(seenPop.has('phone')){explain();return}seenPop.add('phone');const l=levels[2];artPopup('phone','ĐIỆN THOẠI. Hãy sử dụng điện thoại để liên hệ 114 sớm nhất!',[['Xác nhận',()=>{say('Hãy đến ô điện thoại.');focusTour([()=>$('#board').children[l.phone]],'Đi đến ô điện thoại để gọi 114 báo cháy nhé!',explain)}]])}
+ else if(n===1){if(seenPop.has('towel')){explain();return}seenPop.add('towel');const l=levels[1],cell=i=>()=>$('#board').children[i];artPopup('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',()=>{say('Hãy nhặt khăn trước nhé.');focusTour([cell(l.towel),cell(l.smoke[0])],'Có khăn ướt che mũi, bé mới đi qua được ô có khói. Hãy nhặt khăn trước nhé!',explain)}]])}
+ else explain();
 }
 
 
@@ -166,7 +167,11 @@ function tutPause(){document.body.classList.remove('tut');$('#status').removeAtt
 function tutEnd(){tut=false;tutDone=true;document.body.classList.remove('tut');$('#status').removeAttribute('style');const h=$('.tut-hand');if(h)h.hidden=true;const sp=$('.tut-spot');if(sp)sp.hidden=true}
 function tutMove(d){const [want]=TUT_STEPS[tutStep];if(d!==want){say('Chưa đúng rồi! Hãy ấn vào nút có bàn tay chỉ nhé.');tutPlace();const h=$('.tut-hand');if(h){h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge')}return}
  tut=false;move(d);if(finished){tutEnd();return}
+ // The first step lands on the phone: the tutorial goes on after the 114 call.
+ if(L().phone===pos&&!called){tutPause();afterCall=tutNext;return}
+ tutNext()}
+function tutNext(){
  if(++tutStep<TUT_STEPS.length){tut=true;if(tutStep===1){tutPause();const box=$('.moves');say('Mỗi bước tốn 1 lượt.');focusTour([()=>box],'Mỗi ô bé đi sẽ bị trừ 1 lượt đi. Hãy tìm đường ngắn nhất để không hết lượt nhé!',()=>{document.body.classList.add('tut');tutShow()});return}tutShow();return}
- tutEnd();const l=L(),c=l.cols,fire=l.fire.find(i=>Math.abs(i-pos)===c||(Math.abs(i-pos)===1&&Math.floor(i/c)===Math.floor(pos/c)))??l.fire[0];say('Cẩn thận ngọn lửa!');focusTour([()=>$('#board').children[fire]],'Đi vào ô có lửa là bé sẽ thua đó! Hãy tránh xa ngọn lửa nhé.',()=>say('Tự tìm đường nhé! Tránh ô có lửa, đi qua cửa gỗ và thoát ra bằng thang bộ.'))}
+ tutEnd();const l=L(),c=l.cols,fire=l.fire.find(i=>Math.abs(i-pos)===c||(Math.abs(i-pos)===1&&Math.floor(i/c)===Math.floor(pos/c)))??l.fire[0];say('Cẩn thận ngọn lửa!');focusTour([()=>$('#board').children[fire]],'Ô có lửa sẽ chặn đường, bé không đi qua được. Hãy tìm đường vòng nhé!',()=>say('Tự tìm đường nhé! Tránh ô có lửa, đi qua cửa gỗ và thoát ra bằng thang bộ.'))}
 // Swipe on the board moves too (one step per swipe).
 (()=>{let p=null;const w=$('.board-wrap');w.style.touchAction='none';w.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY]});w.addEventListener('pointerup',e=>{if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});w.addEventListener('pointercancel',()=>{p=null})})();

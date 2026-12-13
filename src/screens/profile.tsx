@@ -40,7 +40,7 @@ import { colors, figma } from '../design-system/tokens';
 
 export function ProfileScreen() {
   const demo = useDemo();
-  const { name, fresh } = demo;
+  const { name, fresh, earned } = demo;
   const [logout, setLogout] = useState(false);
   // Figma final "Profile" (1002:5835): "Tài khoản" header, name card, "Thành tích học tập"
   // stats and separate menu rows ("card 2" shadow). Opened from the home avatar.
@@ -98,7 +98,7 @@ export function ProfileScreen() {
               // A brand-new learner (first login of the session) has not learnt anything yet.
               {
                 art: starArt,
-                value: fresh ? '0' : '245',
+                value: String((fresh ? 0 : 245) + earned.stars),
                 unit: '',
                 label: 'Sao',
                 target: 'ranking',
@@ -667,7 +667,7 @@ const mascotArtwork = [
   skillGroups[3].mascot,
 ];
 function Mascot({ detail }: { detail: boolean }) {
-  const { equipped, setEquipped } = useDemo();
+  const { equipped, setEquipped, earned } = useDemo();
   const { mascot } = useLocalSearchParams<{ mascot?: string }>();
   const initial = Number(mascot);
   const [selected, setSelected] = useState(
@@ -675,6 +675,9 @@ function Mascot({ detail }: { detail: boolean }) {
   );
   const [notice, setNotice] = useState(false);
   const names = ['Tự lập', 'An toàn', 'Sức khoẻ', 'Xã hội'];
+  // The sample progress, plus the pieces earned in the fire-safety games for "An toàn".
+  const pieces = Math.min(100, 70 + (selected === 1 ? earned.pieces : 0));
+  const stage = pieces >= 100 ? 3 : 2;
   return (
     <Screen
       title={detail ? names[selected] : 'Mascot'}
@@ -736,9 +739,9 @@ function Mascot({ detail }: { detail: boolean }) {
               size={14}
               style={{ textAlign: 'right', lineHeight: 18, color: colors.primary[800] }}
             >
-              70/100
+              {pieces}/100
             </T>
-            <Progress value={70} height={6} />
+            <Progress value={pieces} height={6} />
           </View>
         </>
       </View>
@@ -811,9 +814,10 @@ function Mascot({ detail }: { detail: boolean }) {
             Tiến trình phát triển
           </T>
           <MascotEvolutionRow
-            currentStage={2}
-            onSelectStage={(stage) =>
-              stage <= 2 ? go('mascot-detail', { mascot: String(selected) }) : setNotice(true)
+            currentStage={stage}
+            pieces={pieces}
+            onSelectStage={(picked) =>
+              picked <= stage ? go('mascot-detail', { mascot: String(selected) }) : setNotice(true)
             }
           />
         </>

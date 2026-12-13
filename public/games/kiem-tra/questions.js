@@ -20,20 +20,20 @@ window.QUESTIONS = [
     options: [
       "Tránh xa và gọi người lớn ngay",
       "Lấy nước dội vào ổ điện",
-      "Rút phích cắm ra xem",
+      "Rút phích cắm ra",
       "Thổi mạnh cho hết khói"
     ],
     why: "Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!"
   },
   {
     topic: 2, // Lớp 1 CĐ3 tr. 16, 18; Lớp 2 CĐ4 tr. 21
-    q: "Bé thấy khói bốc ra từ nhà hàng xóm. Bé gọi số nào?",
-    options: ["114", "113", "115", "111"],
+    q: "Bé thấy khói bốc ra từ nhà hàng xóm. Bé sẽ gọi số nào?",
+    options: ["114", "117", "115", "111"],
     why: "114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!"
   },
   {
     topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 2 CĐ2 tr. 10, tr. 23
-    q: "Nhà đang cháy. Bé xuống tầng bằng đường nào?",
+    q: "Nhà đang cháy. Bé nên xuống tầng bằng đường nào?",
     options: [
       "Thang bộ không có khói",
       "Thang máy cho nhanh",
@@ -45,7 +45,7 @@ window.QUESTIONS = [
   // ---------- Trung bình ----------
   {
     topic: 1, // Lớp 1 CĐ2 tr. 9–10; Lớp 4 CĐ4 tr. 19–20; Lớp 3 Bài 4 tr. 18; Lớp 5 CĐ3 tr. 15
-    q: "Điện thoại của bé đang sạc pin. Việc nào là đúng?",
+    q: "Điện thoại của bé đang sạc pin. Việc nào sau đây là đúng?",
     options: [
       "Chờ sạc xong, rút sạc rồi mới dùng",
       "Vừa sạc vừa xem phim",
@@ -56,7 +56,7 @@ window.QUESTIONS = [
   },
   {
     topic: 2, // Lớp 2 CĐ2 tr. 10
-    q: "Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé làm gì?",
+    q: "Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé nên làm gì?",
     options: [
       "Không mở, tìm lối thoát khác",
       "Mở thật nhanh rồi chạy qua",
@@ -78,7 +78,7 @@ window.QUESTIONS = [
   },
   {
     topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 5 CĐ1 tr. 5, 8; Lớp 2 tr. 22–23
-    q: "Lửa bén vào quần áo của bé. Bé nên làm gì?",
+    q: "Nếu lửa bén vào quần áo, bé nên làm gì?",
     options: [
       "Dừng lại, nằm xuống, che mặt, lăn tròn",
       "Chạy thật nhanh đi tìm nước",

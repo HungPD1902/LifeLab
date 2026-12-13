@@ -1335,15 +1335,22 @@ export function ItemDetailCard({
 
 export function MascotEvolutionRow({
   currentStage = 2,
+  pieces = 70,
   onSelectStage,
 }: {
   currentStage?: number;
+  /** Pieces collected so far; stage 3 needs 100. */
+  pieces?: number;
   onSelectStage?: (stage: number) => void;
 }) {
   const stages = [
     { stage: 1, shards: '8', note: 'Trạng thái ban đầu' },
     { stage: 2, shards: '50', note: 'Đã thu thập' },
-    { stage: 3, shards: '100', note: 'Cần thêm 30 mảnh' },
+    {
+      stage: 3,
+      shards: '100',
+      note: pieces >= 100 ? 'Đã thu thập' : `Cần thêm ${100 - pieces} mảnh`,
+    },
   ];
   // Figma final "Stage cards": default (white, Border/Light), focus (#D0F0FF, Border/Medium)
   // and disabled (#F7FCFF, #909090) cards; 72px image, 14/22 title, chip, shards, caption.

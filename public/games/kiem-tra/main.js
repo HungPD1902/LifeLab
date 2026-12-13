@@ -250,10 +250,11 @@
 
   // ---------- result ----------
   function rating(n) {
-    if (n === 10) return { stars: 3, label: "XUẤT SẮC", exp: 20 };
-    if (n >= 8) return { stars: 2, label: "TỐT", exp: 15 };
-    if (n >= 5) return { stars: 1, label: "HOÀN THÀNH", exp: 10 };
-    return { stars: 0, label: "CẦN CẢI THIỆN", exp: 5 };
+    // Cùng mức với src/features/gamedoan/rewards.ts của app (10 điểm mỗi câu đúng).
+    if (n >= 9) return { stars: 3, label: "XUẤT SẮC", exp: 15 };
+    if (n >= 7) return { stars: 2, label: "TỐT", exp: 12 };
+    if (n >= 5) return { stars: 1, label: "HOÀN THÀNH", exp: 8 };
+    return { stars: 0, label: "CẦN CẢI THIỆN", exp: 2 };
   }
 
   function finish() {
