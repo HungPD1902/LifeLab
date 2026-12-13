@@ -59,7 +59,7 @@ const Tutorial=(()=>{
  function start(begin){
   if(done()){begin();return;}
   setState('tutorial');
-  focus(()=>$('timer').closest('.timer-block'),'Bé có 5 phút để tìm 8 nguy cơ gây cháy trong nhà. Chạm nhầm đồ vật sẽ bị trừ 5 giây!',
+  focus(()=>$('timer').closest('.timer-block'),'Bé có 3 phút để tìm 8 nguy cơ gây cháy trong nhà. Chạm nhầm đồ vật sẽ bị trừ 5 giây!',
    ()=>focus(()=>$('hint'),'Nút gợi ý chỉ dùng được 1 lần và bị trừ 30 giây. Hãy dùng khi thật cần nhé!',tapCigarette));
  }
  return {start,clear,get done(){return done()}};

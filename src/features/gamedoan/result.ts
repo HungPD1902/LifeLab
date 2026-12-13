@@ -32,11 +32,16 @@ export function makeRun(
   const won = Boolean(data.won);
   const time = clock(Math.max(0, Math.round(num(data, 'elapsed') ?? seconds)));
   if (game === 1) {
-    // Same score as the game's own course screen: share of hazards found, −10 per wrong tap.
+    // Scored on the time left when every hazard is found, in steps of 15 seconds: 1:30 → 100,
+    // 1:15 → 90, 1:00 → 80, 0:45 → 70, 0:30 → 60, less → 50. Wrong taps and the hint already
+    // cost seconds. A lost run scores its share of 50.
     const found = num(data, 'found') ?? 0;
     const total = Math.max(1, num(data, 'total') ?? 1);
     const mistakes = num(data, 'mistakes') ?? 0;
-    const score = Math.max(0, Math.round((found / total) * 100) - mistakes * 10);
+    const left = Math.max(0, num(data, 'left') ?? 0);
+    const score = won
+      ? Math.min(100, Math.max(50, 40 + Math.floor(left / 15) * 10))
+      : Math.floor((found / total) * 50);
     return {
       game,
       won,
@@ -45,7 +50,7 @@ export function makeRun(
       stats: [
         [`${found}/${total}`, 'Nguy cơ thấy'],
         [String(mistakes), 'Chạm nhầm'],
-        [time, 'Thời gian'],
+        [clock(left), 'Còn lại'],
       ],
     };
   }

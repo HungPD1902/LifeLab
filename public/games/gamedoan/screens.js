@@ -68,7 +68,9 @@ window.LearningApp = (() => {
     root.querySelector('h1')?.focus({preventScroll:true});
   }
   function showGameResult(r) {
-    const score = Math.max(0, Math.round(found.size / CONFIG.hazards.length * 100) - r.mistakes * 10);
+    // Same as the app's result.ts: by the time left, 1:30 → 100 down to
+    // 50 under 0:30 in steps of 15 seconds; a lost run scores its share of 50.
+    const score = r.won ? Math.min(100, Math.max(50, 40 + Math.floor(r.seconds / 15) * 10)) : Math.floor(found.size / CONFIG.hazards.length * 50);
     course.gameBestScore = Math.max(course.gameBestScore,score);
     try { localStorage.setItem(courseKey, JSON.stringify(course)); } catch {}
     currentResult = {score,best:course.gameBestScore,correct:found.size,total:CONFIG.hazards.length,mistakes:r.mistakes,elapsed:Math.round(r.elapsed),xp:r.added,coin:r.coin,stars:r.stars,completed:r.won,foundIDs:[...found],wrongIDs:[...wrong]};

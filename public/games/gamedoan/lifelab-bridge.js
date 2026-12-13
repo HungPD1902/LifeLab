@@ -34,6 +34,7 @@
       won: Boolean(result.won),
       stars: result.stars,
       mistakes: result.mistakes,
+      left: result.seconds,
       elapsed: Math.round(result.elapsed),
     });
   };
