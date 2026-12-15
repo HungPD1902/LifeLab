@@ -66,15 +66,20 @@ export function OtpField({
               borderWidth: 1,
               borderRadius: 6,
               backgroundColor: '#FFFFFF',
-              // Figma Border/medium (#20B3F3) on every box, empty or filled.
-              borderColor: error ? themeColors.errorRed : colors.primary[400],
+              // Figma (1048:9609, 1048:9637): Border/medium on the filled boxes and the next one,
+              // Border/disable on the rest.
+              borderColor: error
+                ? themeColors.errorRed
+                : i <= value.length
+                  ? colors.primary[600]
+                  : colors.neutral[400],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
             <Text
               testID="otp-digit"
-              style={{ fontFamily: numberFont, fontSize: 24, color: colors.primary[400] }}
+              style={{ fontFamily: numberFont, fontSize: 24, color: colors.primary[600] }}
             >
               {value[i] || ''}
             </Text>

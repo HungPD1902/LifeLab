@@ -29,7 +29,8 @@ const wireframe = {
   border: '#dedede',
 };
 const design = {
-  ink: colors.primary[900],
+  // Figma Text/primary (#004571).
+  ink: colors.primary[800],
   // Figma "Text/caption": Text/primary at 70% opacity (#00304EB2).
   muted: 'rgba(0,48,78,0.7)',
   line: colors.primary[100],
@@ -66,14 +67,15 @@ export function useDesign() {
 export function usePalette() {
   return useDesign() ? design : wireframe;
 }
-// Figma (Design System 2026-12) draws all text in Quicksand: Caption Light, Body Regular 400, Chip Medium 500,
-// Label SemiBold 600, Heading and Button Bold 700. Numbers stay in Baloo 2. Each weight is its
+// Figma (Design System 2026-12) draws all text in Quicksand: Caption Light, Body, Label and Chip
+// Medium 500, Title SemiBold 600, Heading and Button Bold 700. It has no Regular text any more, so
+// the default weight (400) is drawn in Medium. Numbers stay in Baloo 2. Each weight is its
 // own bundled file (assets/fonts/quicksand, SIL OFL), picked by family name so phones never
 // synthesise a fake bold.
 export type FontWeight = 300 | 400 | 500 | 600 | 700;
 export const designFonts: Record<FontWeight, string> = {
   300: 'Quicksand_300Light',
-  400: 'Quicksand_400Regular',
+  400: 'Quicksand_500Medium',
   500: 'Quicksand_500Medium',
   600: 'Quicksand_600SemiBold',
   700: 'Quicksand_700Bold',

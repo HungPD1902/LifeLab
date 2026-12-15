@@ -256,3 +256,68 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 .ans.sel .cb::after{content:"✓"}
 .ans:disabled .cb{display:none}
 .answers.multi .ans{min-height:56px;padding:12px 16px}
+
+/* ---------- Câu hỏi theo Figma "Game 4 · Quiz" (1948:10355 chưa chọn, 10511 đã chọn,
+   10602 sai, 10714 đúng), 390 × 844. Đặt cuối file để thắng các luật phía trên. ---------- */
+#scr-quiz{background:#F7FCFF;font-family:LLPauseQuicksand,Quicksand,system-ui,sans-serif}
+#scr-quiz .topbar{height:53px;padding:0 18px;border-bottom:0}
+#scr-quiz .topbar h1{font:600 18px/26px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:#004571}
+/* Thiết kế không có hai ô "Câu đúng" / "Thời gian"; game vẫn đếm để gửi kết quả. */
+#scr-quiz .hud{display:none}
+#scr-quiz .dots{gap:5px;padding:8px 20px 0}
+#scr-quiz .dots i{background:#D7D7D7}
+#scr-quiz .dots i.cur{background:#64CEFC;box-shadow:none}
+#scr-quiz .dots i.ok{background:#8CBC4D}
+#scr-quiz .dots i.bad{background:#DF2F1F}
+#scr-quiz .quiz-body{padding:20px 20px 16px}
+
+/* Mascot 109 × 102 và bóng thoại 240 × 89 (giãn theo câu hỏi dài). */
+#scr-quiz .ask{--mw:107px;align-items:flex-start;gap:0;margin:0 0 20px;padding:0;min-height:102px}
+#scr-quiz .ask-mascot{filter:none;margin-right:2px}
+#scr-quiz .bubble{min-width:0;min-height:89px;display:flex;flex-direction:column;justify-content:center;
+  padding:12px 8px 12px 22px;border:0;border-radius:0;background:url(img/bubble.svg) center/calc(100% + 3px) calc(100% + 3px) no-repeat}
+#scr-quiz .bubble::before,#scr-quiz .bubble::after{content:none}
+#scr-quiz .qtext{font:600 18px/26px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:#004571}
+#scr-quiz .qhint{margin:2px 0 0;font:500 14px/18px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:rgba(0,48,78,.7)}
+#scr-quiz .ask-win{left:calc(var(--mw)*-.438)}
+#scr-quiz .ask-sad{left:calc(var(--mw)*-.158)}
+
+/* Thẻ đáp án: cao 56, bo 16, cách nhau 8, gờ dưới 4px nằm trong thẻ. */
+#scr-quiz .answers{gap:8px}
+#scr-quiz .ans,#scr-quiz .answers.multi .ans{min-height:56px;padding:10px 18px;gap:12px;border:2px solid #DCE4F1;border-radius:16px;
+  background:#fff;box-shadow:inset 0 -4px 0 #DCE3EF;font:500 16px/24px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:#00304E}
+#scr-quiz .ans:not(:disabled):active{transform:translateY(1px);box-shadow:inset 0 -2px 0 #DCE3EF}
+#scr-quiz .ans.sel,#scr-quiz .answers.multi .ans.sel{padding:11px 19px;border:1px solid #0075B5;background:#D0F0FF;box-shadow:inset 0 -2px 0 #0075B5;color:#00304E}
+#scr-quiz .ans.ok,#scr-quiz .answers.multi .ans.ok{background:#DBFFDA;border-color:#41A900;box-shadow:inset 0 -4px 0 #41A900;color:#00304E}
+#scr-quiz .ans.bad,#scr-quiz .answers.multi .ans.bad{background:#FFE1DF;border-color:#DF2F1F;box-shadow:inset 0 -4px 0 #DF2F1F;color:#00304E}
+#scr-quiz .ans.dim{opacity:1}
+#scr-quiz .ans .m{width:36px;height:36px;margin:-6px 0;border-radius:0;font-size:0}
+#scr-quiz .ans.ok .m{background:url(img/check36.svg) center/36px no-repeat}
+#scr-quiz .ans.bad .m{background:url(img/close36.svg) center/36px no-repeat}
+#scr-quiz .ans .cb{border-color:#96DFFF;border-radius:6px}
+#scr-quiz .ans.sel .cb{background:#0075B5;border-color:#0075B5}
+
+/* Chân màn: nút 48px; khi chấm xong thì nền đỏ / xanh kèm lời giải thích. */
+#scr-quiz .quiz-foot{display:flex;flex-direction:column;gap:4px;padding:8px 20px calc(20px + var(--sab));border-top:0}
+#scr-quiz .quiz-foot.good{background:#DBFFDA}
+#scr-quiz .quiz-foot.wrong{background:#FFE1DF}
+#scr-quiz .fb{display:flex;flex-direction:column;gap:4px;padding:0}
+#scr-quiz .fb[hidden]{display:none}
+#scr-quiz .fb-title{gap:4px;margin:0;padding-left:4px;font:700 20px/28px LLPauseQuicksand,Quicksand,system-ui,sans-serif}
+#scr-quiz .good .fb-title{color:#3D6B00}
+#scr-quiz .wrong .fb-title{color:#DF2F1F}
+#scr-quiz .fb-ico{width:28px;height:28px;border-radius:0;font-size:0}
+#scr-quiz .good .fb-ico{background:url(img/check28.svg) center/28px no-repeat}
+#scr-quiz .wrong .fb-ico{background:url(img/close28.svg) center/28px no-repeat}
+#scr-quiz .fb-why{font:500 16px/24px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:#004571}
+#scr-quiz .btn.check{height:48px;min-height:48px;padding:0 24px 3px;border-radius:24px;background:#20B3F3;color:#fff;box-shadow:inset 0 -3px 0 #0075B5;
+  font:800 22px/28px LLButtonSNPro,LLPauseQuicksand,sans-serif;letter-spacing:.44px}
+#scr-quiz .btn.check:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 -3px 0 #0075B5}
+#scr-quiz .btn.check:disabled{background:#D7D7D7;color:#7A7A7A;box-shadow:inset 0 -3px 0 #7A7A7A}
+#scr-quiz .quiz-foot.good .btn.check{background:#69992A;box-shadow:inset 0 -3px 0 #3D6B00}
+#scr-quiz .quiz-foot.wrong .btn.check{background:#DF2F1F;box-shadow:inset 0 -3px 0 #920C00}
+@media (max-height:700px){
+  #scr-quiz .ask{--mw:84px;min-height:80px;margin-bottom:12px}
+  #scr-quiz .bubble{min-height:72px}
+  #scr-quiz .quiz-body{padding-top:12px}
+}

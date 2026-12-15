@@ -15,7 +15,7 @@ test('game 1 opens with the new design and its back button returns to lesson 1',
   await expect(game.locator('#game-screen')).toBeVisible();
   await expect(game.locator('.hud-title')).toHaveText('Bài 1: Nhận biết');
   await expect(game.locator('#timer')).toHaveText('01:30');
-  await game.getByRole('button', { name: /Bắt đầu nào/i }).click();
+  await game.getByRole('button', { name: /Bắt đầu/i }).click();
   await expect(game.locator('#pause')).toBeEnabled();
   await game.getByRole('button', { name: 'Về bài 1', exact: true }).click();
   await expect(page).toHaveURL(/lesson-1/);
@@ -106,7 +106,7 @@ test('playing all three game 2 stages opens the result screen; back returns to l
   await expect(page).toHaveURL(/lesson-3/);
 
   await page.goto('/game-2');
-  await page.frameLocator(game2).getByRole('button', { name: 'Bắt đầu nào!' }).click();
+  await page.frameLocator(game2).getByRole('button', { name: 'Bắt đầu' }).click();
   await page.frameLocator(game2).getByRole('button', { name: 'Về bài 2', exact: true }).click();
   await expect(page).toHaveURL(/lesson-2/);
   expect(errors).toEqual([]);
@@ -127,7 +127,7 @@ test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be pa
 }) => {
   await page.goto('/game');
   const game = page.frameLocator(game1);
-  await game.getByRole('button', { name: /Bắt đầu nào/i }).click();
+  await game.getByRole('button', { name: /Bắt đầu/i }).click();
   await expect(game.locator('#pause')).toBeEnabled();
   const result = await game.locator('body').evaluate(async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -198,7 +198,7 @@ test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be pa
 test('game 1 double-tap and the zoom button zoom without costing time', async ({ page }) => {
   await page.goto('/game');
   const game = page.frameLocator(game1);
-  await game.getByRole('button', { name: /Bắt đầu nào/i }).click();
+  await game.getByRole('button', { name: /Bắt đầu/i }).click();
   await expect(game.locator('#pause')).toBeEnabled();
   const result = await game.locator('body').evaluate(async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

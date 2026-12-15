@@ -152,14 +152,14 @@ function cropStyle(h){return `background-image:url("${h.sprite}");background-siz
 // Explanation popup ("Group 107"): a picture of the hazard in its room, the hazard's name and
 // what the child should do, then "Tiếp tục tìm".
 const HAZARD_POPUP={
- socket:['Ổ cắm cắm quá nhiều đồ điện','Nhiều phích cắm chung một ổ dễ gây cháy. Bé nhắc người lớn rút bớt nha!'],
- cigarette:['Tàn thuốc lá còn cháy','Tàn thuốc còn lửa có thể làm cháy thảm. Bé nhắc người lớn dập tắt hẳn nhé!'],
- wire:['Dây điện bị hở','Bé đừng chạm vào dây hở. Gọi người lớn sửa ngay!'],
- 'bedroom-charging':['Sạc điện thoại trên giường','Sạc trên chăn gối dễ gây cháy. Bé sạc trên bàn và rút sạc khi đầy pin nha!'],
- 'bedroom-iron':['Bàn là quên rút điện','Bàn là còn nóng dễ làm cháy quần áo. Bé nhắc người lớn rút phích cắm ngay!'],
- 'kitchen-matches':['Hộp diêm trên bàn','Diêm không phải đồ chơi. Bé không nghịch, nhờ người lớn cất lên cao nhé!'],
- 'kitchen-pot':['Bếp đang nấu không ai trông','Thấy bếp đang nấu mà không có ai, bé gọi bố mẹ ngay nha!'],
- 'kitchen-towel':['Khăn để sát bếp lửa','Khăn vải sát bếp dễ bén lửa. Bé nhờ người lớn để khăn ra xa bếp nhé!'],
+ socket:['Ổ cắm điện quá tải','Hãy nhắc người lớn rút bớt phích cắm không dùng nhé!'],
+ cigarette:['Tàn thuốc rơi trên thảm','Hãy nhắc người lớn dập tắt hẳn thuốc vào gạt tàn nhé!'],
+ wire:['Dây điện bị hở, đứt gãy','Không được chạm vào mà hãy gọi người lớn sửa ngay nhé!'],
+ 'bedroom-charging':['Sạc thiết bị trên giường','Hãy sạc máy trên bàn thoáng và rút điện khi đầy pin nhé!'],
+ 'bedroom-iron':['Để quên bàn là đang bật','Hãy nhắc người lớn tắt nút và rút phích cắm ngay nhé!'],
+ 'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
+ 'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
+ 'kitchen-towel':['Đồ dễ cháy đặt gần bếp','Hãy dọn khăn, đồ nhựa ra thật xa khu vực bếp nhé!'],
 };
 for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp`;}
 function showLesson(h,review=false){

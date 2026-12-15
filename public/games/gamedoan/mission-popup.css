@@ -1,17 +1,16 @@
-/* Mission popup: the Figma "Explanation popup" card (350x204) with a live button over its
-   "Bắt đầu nào!" artwork (x 20, y 136, 310x48 in the design). */
-.scene .overlay.mission-overlay{padding:22px;background:#123a65a6;backdrop-filter:blur(3px);animation:mission-overlay-in .2s ease-out both}
+/* Mission popup: the shared "Game/Intro popup" card (../shared/popup.css) and its way in and out. */
+.scene .overlay.mission-overlay{padding:22px;background:#212121bf;animation:mission-overlay-in .2s ease-out both}
 .scene .mission-overlay.mission-leaving{animation:mission-overlay-out .16s ease-in both}
 .overlay.mission-leaving .modal.mission-dialog{animation:mission-popup-out .16s ease-in both}
 @keyframes mission-popup-in{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes mission-popup-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.96)}}
-@keyframes mission-overlay-in{from{background-color:#123a6500}to{background-color:#123a65a6}}
-@keyframes mission-overlay-out{from{background-color:#123a65a6}to{background-color:#123a6500}}
-.overlay .modal.mission-dialog{position:relative;width:min(400px,100%);max-height:none;aspect-ratio:350/220;padding:0;border:0;border-radius:16px;background:none;box-shadow:0 18px 50px #082b5259;overflow:visible;text-align:left;outline:none;animation:mission-popup-in .24s cubic-bezier(.2,.8,.2,1) both}
-.mission-dialog .mission-art{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
-.mission-dialog .mission-go{position:absolute;left:5.714%;top:71.4%;width:88.571%;height:20.9%;padding:0;border:0;border-radius:12px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .1s,transform .1s}
-.mission-dialog .mission-go:active:not(:disabled){background:#00304e24;transform:translateY(2px)}
-.mission-dialog .mission-go:focus-visible{outline:3px solid #0075b5;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.scene .overlay.mission-overlay,.overlay .modal.mission-dialog,.overlay.mission-leaving .modal.mission-dialog{animation-duration:1ms}.mission-dialog .mission-go{transition:none}}
+@keyframes mission-overlay-in{from{background-color:#21212100}to{background-color:#212121bf}}
+@keyframes mission-overlay-out{from{background-color:#212121bf}to{background-color:#21212100}}
+.overlay .modal.mission-dialog{position:relative;width:min(350px,100%);max-height:none;padding:0;border:0;border-radius:16px;background:none;box-shadow:none;overflow:visible;text-align:left;outline:none;animation:mission-popup-in .24s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.scene .overlay.mission-overlay,.overlay .modal.mission-dialog,.overlay.mission-leaving .modal.mission-dialog{animation-duration:1ms}}
 /* portrait.css styles every modal as a padded white card (with !important); not this one. */
-body .app .scene .overlay .modal.mission-dialog{max-width:400px!important;width:min(400px,100%)!important;padding:0!important;border:0!important;border-radius:16px!important;background:none!important;box-shadow:0 18px 50px #082b5259!important;overflow:visible!important;max-height:none!important}
+body .app .scene .overlay .modal.mission-dialog{max-width:350px!important;width:100%!important;padding:0!important;border:0!important;border-radius:16px!important;background:none!important;box-shadow:none!important;overflow:visible!important;max-height:none!important}
+body .app .scene .overlay.mission-overlay{grid-template-columns:minmax(0,350px)!important;justify-content:center!important;padding:20px!important;background:#212121bf!important;backdrop-filter:none!important}
+.scene .mission-dialog .llx-card .llx-text{font-size:16px;line-height:24px}
+body .app .scene .mission-dialog #start{height:48px;padding:0 24px 3px;font:800 22px/28px LLButtonSNPro,sans-serif!important}
+.scene .mission-dialog .llx-card .llx-text b{color:#20B3F3}

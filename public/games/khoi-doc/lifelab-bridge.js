@@ -31,19 +31,18 @@
     .ll-pop .ll-load{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;
       font:700 30px/1 LLQuicksand,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
     .ll-pop.ready .ll-load{display:none}
-    .ll-pop button:disabled{cursor:default;background:rgba(255,255,255,.35)}
+    .ll-pop button:disabled{cursor:default;opacity:.6}
+    .scr.start.ll .st-bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);box-shadow:inset 0 0 80px 68px rgba(0,0,0,.19)}
     .scr.intro .ll-room{position:absolute;inset:0;background-size:cover;background-position:center;
       opacity:0;animation:llRoomIn .45s ease forwards}
     .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.7)}
     @keyframes llRoomIn{to{opacity:1}}
     .scr.intro .tap-hint{display:none}
-    .ll-pop{position:absolute;left:494px;top:178px;width:700px;height:440px;
-      background:url(lifelab/start-popup.webp) center/100% 100% no-repeat;
-      filter:drop-shadow(0 12px 32px rgba(0,48,78,.35));
-      animation:llPop .45s cubic-bezier(.3,1.5,.5,1) both}
-    .ll-pop button{position:absolute;left:40px;top:312px;width:620px;height:94px;padding:0;border:0;
-      border-radius:16px;background:transparent;cursor:pointer;transition:background .12s,transform .12s}
-    .ll-pop button:active{background:rgba(0,48,78,.14);transform:translateY(3px)}
+    /* "Game/Intro popup" (1802:6942): the shared 350px card at (247, 89), drawn 2× on the stage. */
+    .ll-pop{position:absolute;left:494px;top:178px;width:700px;animation:llPop .45s cubic-bezier(.3,1.5,.5,1) both}
+    .ll-pop .ll-card-fit{width:350px;height:220px;zoom:2}
+    .ll-pop .llx-card.llx-intro .llx-title{font-size:22px;padding-left:96px;margin-right:-4px;white-space:nowrap}
+    .ll-pop .llx-card.llx-intro .llx-text b{color:#1989E2}
     @keyframes llPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
     #ll-rotate{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
       font-family:LLQuicksand,'Nunito',sans-serif;color:#00304E;
@@ -51,9 +50,9 @@
       padding:var(--ll-top,env(safe-area-inset-top)) 0 var(--ll-bottom,env(safe-area-inset-bottom));
       transition:opacity .3s;-webkit-tap-highlight-color:transparent;user-select:none}
     #ll-rotate.out{opacity:0;pointer-events:none}
-    #ll-rotate header{display:flex;align-items:center;gap:12px;height:48px;padding:0 20px;flex:none}
+    #ll-rotate header{display:flex;align-items:center;height:48px;padding:0 20px;flex:none}
     #ll-rotate .back{width:28px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
-    #ll-rotate h1{margin:0;font-size:18px;line-height:26px;font-weight:700}
+    #ll-rotate h1{flex:1;margin:0 28px 0 0;font-size:18px;line-height:26px;font-weight:700;color:#004571;text-align:center}
     #ll-rotate .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 15px}
     #ll-rotate .art img{width:100%;max-width:360px;max-height:100%;object-fit:contain;
       animation:llFloat 2.6s ease-in-out infinite}
@@ -139,6 +138,8 @@
         restart: () => { const f = document.getElementById('fader'); if (f) f.classList.add('on'); setTimeout(() => location.reload(), 380); },
         exit: () => post('back'),
       });
+      // Inside the (possibly turned) viewport, so the popup stands the same way as the game.
+      viewport.append(document.querySelector('.ll-pause'));
     };
     HUD.resume = () => { window.LifeLabPause.close(); resumeGame(); setTimeout(() => HUD.pz.classList.remove('ll-hidden'), 280); };
     const hide = document.createElement('style');
@@ -158,7 +159,7 @@
       <header>
         <button class="back" type="button" aria-label="Quay lại bài 3">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M17 7l-7 7 7 7"
-            stroke="#00304E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            stroke="#004571" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <h1>Bài 3: Xử lý tình huống</h1>
       </header>
@@ -191,7 +192,7 @@
 
   // Explanation popup ("Explanation popup" design) in place of the game's start page: the
   // page's own text, mascot and "BẮT ĐẦU" button are hidden behind the blurred room, and the
-  // popup's "Bắt đầu nào!" presses that button (inside the tap, so sound and video unlock).
+  // popup's "Bắt đầu" presses that button (inside the tap, so sound and video unlock).
   // Until the game has loaded the button waits and the popup shows the progress. Everything
   // after it (intro film, Reddy's greeting, the situations) is the game's own.
   // main.js builds the start page before this file runs, so it is handled once right away too.
@@ -204,7 +205,11 @@
       pop.setAttribute('role', 'dialog');
       pop.setAttribute('aria-label', 'Xử lý tình huống khi cháy. Xem tình huống và chọn cách xử lý ' +
         'chính xác khi xảy ra hoả hoạn nhé!');
-      pop.innerHTML = '<button type="button" aria-label="Bắt đầu nào!" disabled></button>' +
+      pop.innerHTML = '<div class="ll-card-fit"><div class="llx-card llx-intro">' +
+        '<img class="llx-mascot" src="../shared/img/intro-mascot.png" alt="" draggable="false">' +
+        '<h2 class="llx-title">XỬ LÝ TÌNH HUỐNG<br>KHI CHÁY</h2>' +
+        '<p class="llx-text">Xem tình huống và <b>chọn cách xử lý chính xác</b> khi xảy ra hoả hoạn nhé!</p>' +
+        '<button type="button" class="ll-pause-btn primary" disabled>Bắt đầu</button></div></div>' +
         '<span class="ll-load">Đang tải…</span>';
       start.append(pop);
       const go = pop.querySelector('button');

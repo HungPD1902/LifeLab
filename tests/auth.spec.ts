@@ -53,8 +53,9 @@ test('registration accepts arbitrary fields and verifies only OTP 123456 for its
 }) => {
   await page.goto('/register');
   await page.getByLabel('Họ và tên', { exact: true }).fill('');
-  await page.getByLabel('Email', { exact: true }).fill('email-demo-bat-ky');
-  await page.getByLabel('Số điện thoại', { exact: true }).fill('0912 345 678');
+  // Figma "Đăng ký": one field takes the email or the phone number.
+  await page.getByLabel('Email', { exact: true }).fill('0912 345 678');
+  await page.getByLabel('Độ tuổi', { exact: true }).fill('12');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('abc');
   await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('khac-mat-khau');
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
@@ -63,9 +64,6 @@ test('registration accepts arbitrary fields and verifies only OTP 123456 for its
     page.getByText('******5678', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await page.screenshot({ path: 'docs/preview/verify.png' });
-  await expect(
-    page.getByText('email-demo-bat-ky', { exact: true }).filter({ visible: true }),
-  ).toHaveCount(0);
   for (const code of ['', '12345']) {
     await page.getByLabel('Mã xác thực', { exact: true }).fill(code);
     await expect(page.getByRole('button', { name: 'Xác nhận', exact: true })).toBeDisabled();
@@ -95,7 +93,7 @@ test('blank and short registration phones never block the preview or expose all 
     ['123', '*23'],
   ]) {
     await page.goto('/register');
-    await page.getByLabel('Số điện thoại', { exact: true }).fill(phone);
+    await page.getByLabel('Email', { exact: true }).fill(phone);
     await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
     await expect(page.getByText(masked, { exact: true }).filter({ visible: true })).toBeVisible();
     await page.getByLabel('Mã xác thực', { exact: true }).fill('123456');

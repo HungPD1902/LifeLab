@@ -26,12 +26,22 @@ let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,
 try{sound=localStorage.getItem('rescue-sound')==='true'}catch{}
 function beep(){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.frequency.value=520;o.start();o.stop(audio.currentTime+.1)}catch{}}
 function say(s){$('#status').textContent=s}
-function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeElement;document.querySelector('.modal').classList.remove('art-modal','call-modal','call-wrong');$('#modalActions').className='';$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalIcon').innerHTML=icon?`<img src="${assets+icon}" alt="">`:'';$('#modalActions').replaceChildren();buttons.forEach(([label,fn,secondary])=>{let b=document.createElement('button');b.textContent=label;b.className=secondary?'secondary':'';b.onclick=()=>{$('#overlay').hidden=true;fn?.();if($('#overlay').hidden)prev?.focus()};$('#modalActions').append(b)});$('#overlay').hidden=false;$('#overlay button, #overlay input')?.focus()}
+function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeElement;document.querySelector('.modal').classList.remove('art-modal','call-modal','call-wrong','call-ok','llx-card','llx-intro');$('#modalActions').className='';$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalIcon').innerHTML=icon?`<img src="${assets+icon}" alt="">`:'';$('#modalActions').replaceChildren();buttons.forEach(([label,fn,secondary])=>{let b=document.createElement('button');b.textContent=label;b.className=secondary?'secondary':'';b.onclick=()=>{$('#overlay').hidden=true;fn?.();if($('#overlay').hidden)prev?.focus()};$('#modalActions').append(b)});$('#overlay').hidden=false;$('#overlay button, #overlay input')?.focus()}
+// Figma popups (Intro 1890:9347, Khăn ẩm 1522:7256, Gọi 114 1522:7273, Cửa nóng 1922:9060): the
+// shared card of ../shared/popup.css with its title, picture, text and one button.
+const POPUPS={
+ intro:['TÌM ĐƯỜNG<br>THOÁT HIỂM','../shared/img/intro-mascot.png','Hãy quan sát và <b>tìm đường ngắn nhất</b> để thoát hiểm an toàn nhé!'],
+ towel:['KHĂN TAY',assets+'v2/pop-towel.webp','Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!'],
+ phone:['ĐIỆN THOẠI',assets+'v2/pop-phone.webp','Hãy sử dụng điện thoại để liên hệ<br>114 sớm nhất!'],
+ hotdoor:['Cửa rất nóng, bạn đừng đi tiếp nhé!',assets+'v2/hand-stop.svg','']
+};
+for(const src of [...Object.values(POPUPS).map(p=>p[1]),assets+'v2/pop-sad.webp'])new Image().src=src;
 function artPopup(kind,title,buttons){
  modal(title,'',buttons,null);
- const panel=document.querySelector('.modal');panel.classList.add('art-modal');panel.dataset.popup=kind;
- $('#modalBody').innerHTML=`<img class=popup-art src="${assets}popup-${kind}.svg?v=2" alt="${title}">`;
- $('#modalActions').className=buttons.length===2?'art-actions pair':'art-actions';
+ const panel=document.querySelector('.modal'),[heading,art,text]=POPUPS[kind];
+ panel.classList.add('art-modal','llx-card');panel.classList.toggle('llx-intro',kind==='intro');panel.dataset.popup=kind;
+ $('#modalTitle').innerHTML=heading;$('#modalIcon').innerHTML=`<img class="popup-art" src="${art}" alt="">`;
+ $('#modalBody').innerHTML=text?`<p class="llx-text">${text}</p>`:'';
 }
 function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
 function type(i){let l=L();if(l.fire.includes(i))return['v2/fire.webp','Lửa'];if(l.smoke?.includes(i))return['v2/smoke.webp','Khói'];if(l.walls.includes(i))return[null,'Tường'];if(i===l.hot)return[hotSeen?'smoke.GIF':'door.PNG',hotSeen?'Cửa nóng':'Cửa'];if(i===l.towel&&!towel)return['v2/towel.png',stage===2?'Khăn ướt':'Khăn'];if(i===l.phone)return['v2/phone.png',called?'Đã gọi 114':'Điện thoại'];return[null,'']}
@@ -60,8 +70,8 @@ function phone(after){
  const choices=['Tình trạng cháy','Giá trị tài sản','Địa chỉ','Số người mắc kẹt','Vật đang cháy','Nguyên nhân cháy'];
  callCard('Bạn sẽ nói gì?','<div class="call-grid">'+choices.map((v,i)=>`<button type="button" class="call-option" data-i="${i}" aria-pressed="false">${v}</button>`).join('')+'</div>',[['Xác nhận',()=>{
   const picks=[...$('#modalBody').querySelectorAll('.call-option[aria-pressed="true"]')].map(n=>+n.dataset.i);
-  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]],'phone.PNG');document.querySelector('.modal').classList.add('call-modal','call-ok');return}
-  callCard('Chưa đúng rồi!','<img class="call-mascot" src="assets/v2/mascot-sad.webp" alt=""><p>Bé hãy đọc kỹ<br>và chọn lại nhé!</p>',[['Thử lại',()=>phone(after)]]);
+  if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]],'v2/pop-phone.webp');document.querySelector('.modal').classList.add('call-modal','call-ok');return}
+  callCard('Chưa đúng rồi!','<img class="call-mascot" src="assets/v2/pop-sad.webp" alt=""><p>Câu trả lời chưa chính xác rồi,<br>hãy thử lại nhé!</p>',[['Thử lại',()=>phone(after)]]);
   document.querySelector('.modal').classList.add('call-wrong');
  }]]);
  $('#modalBody').querySelectorAll('.call-option').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
@@ -119,10 +129,10 @@ function renderEdges(){
  for(const [a,b,type] of l.edges){
   const edge=document.createElement('div'),col=a%l.cols,row=Math.floor(a/l.cols)+1;
   edge.className='barrier '+type+(type==='door'&&checked?' opened':'');edge.setAttribute('aria-label',type==='wall'?'Tường ngăn':type==='hot'?'Cửa nóng':'Cửa đi');
-  // #board has 7px padding and 7px gaps (board-v2.css): each piece spans its column and
-  // half of each gap beside it, on the line between the two rows.
-  edge.style.left=`calc(3.5px + (100% - 7px) * ${col/l.cols})`;edge.style.width=`calc((100% - 7px) / ${l.cols})`;edge.style.top=`calc(3.5px + (100% - 7px) * ${row/l.rows})`;
-  edge.innerHTML='<img class="wall-bar" src="assets/v2/wall.svg" alt="">'+(type==='wall'?'':'<img class="gate-plank" src="assets/v2/door.png" alt="">');
+  // #board's padding equals its gaps (--gx, --gy in board-v2.css): each piece spans its column
+  // and half of each gap beside it, on the line between the two rows.
+  edge.style.left=`calc(var(--gx,7px)/2 + (100% - var(--gx,7px)) * ${col/l.cols})`;edge.style.width=`calc((100% - var(--gx,7px)) / ${l.cols})`;edge.style.top=`calc(var(--gy,7px)/2 + (100% - var(--gy,7px)) * ${row/l.rows})`;
+  edge.innerHTML='<img class="wall-bar" src="assets/v2/wall.svg?v=2" alt="">'+(type==='wall'?'':'<img class="gate-plank" src="assets/v2/door.png" alt="">');
   if(type==='hot'&&hotSeen)edge.innerHTML+='<img class="gate-smoke" src="assets/smoke.GIF" alt="">';
   $('#board').append(edge);
  }
@@ -136,7 +146,7 @@ function introduceStage(n){
  const explain=checkEnd;
  // The opening card shows once; after a loss the replay starts straight away.
  if(n===0&&seenPop.has('intro')){explain();return}
- if(n===0){seenPop.add('intro');artPopup('intro','TÌM ĐƯỜNG THOÁT HIỂM. Hãy quan sát và tìm đường ngắn nhất để thoát hiểm an toàn nhé!',[['Bắt đầu nào!',()=>{explain();if(!tutDone)tutBegin()}]])}
+ if(n===0){seenPop.add('intro');artPopup('intro','TÌM ĐƯỜNG THOÁT HIỂM. Hãy quan sát và tìm đường ngắn nhất để thoát hiểm an toàn nhé!',[['Bắt đầu',()=>{explain();if(!tutDone)tutBegin()}]])}
  // A new mechanic gets its own intro card first (popping in), then the spotlight shows where
  // it is on the board. Replaying a map skips both.
  else if(n===1){if(seenPop.has('towel')){explain();return}seenPop.add('towel');const l=levels[1],cell=i=>()=>$('#board').children[i];artPopup('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',()=>{say('Hãy nhặt khăn trước nhé.');focusTour([cell(l.towel),cell(l.smoke[0])],'Có khăn ướt che mũi, bé mới đi qua được ô có khói. Hãy nhặt khăn trước nhé!',explain)}]])}

@@ -323,3 +323,35 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st-row input::-moz-range-track{height:16px;border-radius:8px;background:#96dfff}
 .st-row input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-12px;border:4px solid #00304e;border-radius:50%;background:#e3eef6;box-shadow:0 2px 3px rgba(0,0,0,.25)}
 .st-row input::-moz-range-thumb{width:32px;height:32px;border:4px solid #00304e;border-radius:50%;background:#e3eef6}
+
+/* ---- Figma "Game 3 · Xử lý tình huống" (stage px = 2 × design px) ---- */
+@font-face{font-family:LLQuicksand;font-weight:600;src:url(../lifelab/Quicksand_600SemiBold.ttf)}
+#hud .h-num{font-size:40px}
+/* Choice cards: white, 3px #47A5ED, radius 24; picture 184 × 120, text Medium 16/24. */
+#dim.on{background:rgba(33,33,33,.75)}
+.card,.card .ci{border-radius:48px}
+.card .ci{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 32px 24px;border:6px solid #47A5ED;background:#fff}
+.card .ci::before,.card .ci::after{inset:-2px;border-radius:46px}
+.card .ci img{display:block;width:368px;height:240px;border-radius:16px;pointer-events:none;user-select:none}
+.card .ci p{margin:0 -20px;font:500 32px/48px LLQuicksand,var(--font);color:#00304E;text-align:center;white-space:nowrap}
+/* Question bubble: 600 × 74 at (172, 281), SemiBold 18/26, tilted like the drawing. */
+.q-bubble{position:absolute;left:344px;top:562px;width:1200px;height:148px;box-sizing:border-box;padding:16px 48px 16px 64px;display:flex;align-items:center;
+  background:url(../lifelab/choice-bubble.svg) center/100.58% 104.72% no-repeat}
+.q-bubble p{margin:0;font:600 36px/52px LLQuicksand,var(--font);color:#00304E;transform:rotate(-.61deg)}
+.fb2 .fbox p{font:600 36px/52px LLQuicksand,var(--font)}
+.fb2 .tap-hint{font-family:LLQuicksand,var(--font-title);letter-spacing:0}
+
+/* Settings ("Game/setting", 320 × 244). */
+.st-card{padding:40px;border:2px solid #96DFFF;background:#fff;box-shadow:none;box-sizing:border-box}
+.st-head{height:72px;margin:0;padding:0 32px 0 0}
+.st-head b{font-size:48px;line-height:64px}
+.st-mute{right:38px;top:38px;padding:16px;border:0;background:#F5FCFF;box-shadow:inset 0 0 0 4px #0F63A9,inset 0 -6px 0 2px #0F63A9}
+.st-mute.press{box-shadow:inset 0 0 0 4px #0F63A9}
+.st-row{margin-top:24px}
+.st-l{font-size:40px;line-height:56px}
+.st-v{font-size:28px;line-height:44px;color:rgba(0,48,78,.7)}
+.st-row input{margin:0 0 -8px}
+.st-row input::-webkit-slider-thumb{border-color:#004571;background:#E3EEF5;box-shadow:0 0 2px rgba(3,53,95,.7)}
+.st-row input::-moz-range-thumb{border-color:#004571;background:#E3EEF5}
+/* The mascot sits a little lower than the drawing, so its bob stays off the first card's text. */
+.choice .m-in{margin-top:20px}

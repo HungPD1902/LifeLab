@@ -155,7 +155,7 @@
     foot.classList.remove("good", "wrong"); void foot.offsetWidth;
     foot.classList.add(ok ? "good" : "wrong");
     $("fb-ico").textContent = ok ? "✓" : "✕";
-    $("fb-title").textContent = ok ? "Chính xác!" : "Chưa đúng rồi!";
+    $("fb-title").textContent = ok ? "Chính xác" : "Chưa đúng rồi!";
     $("fb-why").textContent = q.why;
     $("fb").hidden = false;
     const btn = $("btn-check");

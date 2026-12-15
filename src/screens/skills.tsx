@@ -10,14 +10,21 @@ import {
   Chips,
   Empty,
   SearchField,
-  Progress,
+  PercentBar,
   Row,
   Screen,
+  StatBox,
   T,
 } from '../components/ui';
 import { colors, figma, themeColors } from '../design-system/tokens';
 import { skills } from '../data/skills';
-import { CategoryGrid, skillGroups, LessonItem, SkillCard } from '../components/content';
+import {
+  CategoryGrid,
+  skillGroups,
+  skillMascots,
+  LessonItem,
+  SkillCard,
+} from '../components/content';
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
@@ -50,7 +57,6 @@ export function LibraryScreen() {
               key={skill.title}
               {...skill}
               progress={learner(skill.progress)}
-              outlined
               onPress={() => go('skill-detail', { title: skill.title })}
             />
           ))}
@@ -84,6 +90,7 @@ function SkillSearch() {
         placeholder="Tìm kỹ năng"
         value={query}
         onChangeText={setQuery}
+        spacing={20}
       />
       <Chips
         options={['Tất cả', 'Tự lập', 'An toàn', 'Sức khỏe', 'Xã hội']}
@@ -111,8 +118,8 @@ function SkillSearch() {
   );
 }
 // Figma "Tìm kiếm kỹ năng" Card_task (1002:5773): white r16, 1px Border/light, padding 16,
-// gap 4; chip, then a Bold 18/24 title over a 32-high pill button (Bold 16/24, padding 20,
-// radius 24) beside an 80 mascot.
+// gap 4; chip, then a Bold 18/24 title over a 40-high pill button (SN Pro 20/26, padding 20)
+// beside an 80 mascot.
 function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: () => void }) {
   const learner = useLearnerProgress();
   const progress = learner(task.progress);
@@ -129,7 +136,7 @@ function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: 
           borderWidth: 1,
           borderColor: colors.primary[200],
           borderRadius: 16,
-          padding: 16,
+          padding: 15,
           gap: 4,
           ...figma.cardShadow,
         },
@@ -140,13 +147,15 @@ function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: 
         <Badge>{task.category === 'Sức khỏe' ? 'Sức khoẻ' : task.category}</Badge>
       </Row>
       <Row style={{ gap: 8, alignItems: 'stretch' }}>
-        <View style={{ flex: 1, justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View
+          style={{ flex: 1, gap: 8, justifyContent: 'space-between', alignItems: 'flex-start' }}
+        >
           <T bold size={18} style={{ lineHeight: 24 }}>
             {task.title}
           </T>
           <View
             style={{
-              height: 32,
+              height: 40,
               paddingHorizontal: 20,
               borderRadius: 24,
               justifyContent: 'center',
@@ -159,9 +168,9 @@ function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: 
           >
             <T
               bold
-              size={16}
+              size={20}
               style={{
-                lineHeight: 24,
+                lineHeight: 26,
                 fontFamily: 'SNPro_800ExtraBold',
                 color: started ? '#fff' : colors.primary[600],
               }}
@@ -211,44 +220,51 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     return (
       <Screen title="Kỹ năng" tabs="skills" onBack={() => go('skills', {}, true)}>
         {/* Figma "Nhóm An toàn" (1002:5705) / "Nhóm Sức khỏe, Xã hội, Tự lập" (1951:6759, 6813,
-            6867): the overview card shows the group's progress bar once a skill in it has begun. */}
+            6867): the overview card shows the group's progress out of 100. */}
         <View
           style={{
             backgroundColor: '#fff',
             borderWidth: 1,
             borderColor: themeColors.primaryBorder,
             borderRadius: 12,
-            padding: 12,
+            paddingTop: 13,
+            paddingBottom: 17,
+            paddingHorizontal: 15,
             gap: 12,
           }}
         >
-          <Row style={{ gap: 8 }}>
+          <Row style={{ gap: 12 }}>
             <Image
-              source={(skillGroups.find((g) => g.name === category.name) ?? skillGroups[0]).mascot}
+              source={
+                skillMascots[
+                  Math.max(
+                    0,
+                    skillGroups.findIndex((g) => g.name === category.name),
+                  )
+                ]
+              }
               style={{ width: 62, height: 62 }}
             />
             <View style={{ flex: 1 }}>
-              {/* Figma Heading/Title: Quicksand SemiBold 18/26. */}
-              <T size={18} style={{ fontWeight: '600', lineHeight: 26 }}>
+              <T bold size={20}>
                 {category.name}
               </T>
-              <T muted size={12} style={{ lineHeight: 18 }}>
+              <T muted size={14}>
                 {category.fullDescription}
               </T>
             </View>
           </Row>
-          {groupProgress > 0 && <Progress value={groupProgress} height={6} />}
+          <PercentBar value={groupProgress} />
         </View>
         <Gap size={20} />
-        <T bold size={16}>
+        <T bold size={20}>
           Danh sách kỹ năng
         </T>
-        <View style={{ gap: 8, marginTop: 8 }}>
+        <View style={{ gap: 8, marginTop: 12 }}>
           {visible.map((skill) => (
             <SkillCard
               key={skill.title}
               {...skill}
-              outlined
               onPress={() => go('skill-detail', { title: skill.title, category: category.name })}
             />
           ))}
@@ -279,12 +295,9 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           </T>
           <Row style={{ gap: 8 }}>
             <View style={{ flex: 1 }}>
-              <Progress value={(lessonsDone / 4) * 100} height={4} />
+              <PercentBar value={(lessonsDone / 4) * 100} height={16} label={false} />
             </View>
-            <T
-              size={14}
-              style={{ color: themeColors.primaryNavy, fontWeight: '600', lineHeight: 22 }}
-            >
+            <T bold size={14} style={{ color: themeColors.primaryNavy, lineHeight: 22 }}>
               {lessonsDone}/4 bài
             </T>
           </Row>
@@ -331,6 +344,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           <>
             <Button
               label="Tiếp tục"
+              size="medium"
               onPress={() =>
                 router.dismissTo({
                   pathname: '/[screen]',
@@ -338,14 +352,16 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                 })
               }
             />
-            <Button
-              label="Chơi lại"
-              variant="outline"
-              icon="rotate-ccw"
-              onPress={() =>
-                run ? router.replace(games[run.game].route) : go('lesson-1', { title }, true)
-              }
-            />
+            {/* Figma's result has one button; a lost run also offers another try. */}
+            {run && !run.won && (
+              <Button
+                label="Chơi lại"
+                size="medium"
+                variant="outline"
+                icon="rotate-ccw"
+                onPress={() => router.replace(games[run.game].route)}
+              />
+            )}
           </>
         }
       >
@@ -353,15 +369,13 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         <View style={{ gap: 20 }}>
           <View style={{ gap: 8 }}>
             <View style={{ alignItems: 'center' }}>
-              {/* Figma: Baloo 2 Bold 96/1.2, Yellow/500. */}
-              <T num={700} size={96} style={{ lineHeight: 115, color: figma.yellow[500] }}>
+              {/* Figma: Quicksand Bold 96/1.2, Yellow/400. */}
+              <T bold size={96} style={{ lineHeight: 115, color: figma.yellow[400] }}>
                 {score}
               </T>
               <Row style={{ gap: 5, height: 16 }}>
                 <Icon name="trophy" size={16} color={colors.primary[800]} />
-                <T size={14} style={{ lineHeight: 18 }}>
-                  Điểm tốt nhất: {run?.best ?? 80}/100
-                </T>
+                <T size={16}>Điểm tốt nhất: {run?.best ?? 80}/100</T>
               </Row>
             </View>
             <Row style={{ gap: 8, alignItems: 'flex-start' }}>
@@ -372,17 +386,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                   ['04:30', 'Thời gian'],
                 ]
               ).map(([value, label]) => (
-                <View
-                  key={label}
-                  style={[L.box, { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4 }]}
-                >
-                  <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
-                    {value}
-                  </T>
-                  <T center size={14} style={{ lineHeight: 18 }}>
-                    {label}
-                  </T>
-                </View>
+                <StatBox key={label} value={value} label={label} />
               ))}
             </Row>
           </View>
@@ -405,7 +409,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                     style={[
                       L.box,
                       figma.cardShadow,
-                      { flex: 1, justifyContent: 'center', gap: 4, paddingVertical: 16 },
+                      { flex: 1, justifyContent: 'center', gap: 4, paddingVertical: 15 },
                     ]}
                   >
                     <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
@@ -457,10 +461,10 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                       <Icon
                         name={i <= done ? 'check' : 'lock'}
                         size={18}
-                        color={i <= done ? colors.primary[100] : colors.primary[700]}
+                        color={i <= done ? '#fff' : colors.primary[700]}
                       />
                     </View>
-                    <T size={14} style={{ fontWeight: '600', lineHeight: 22 }}>
+                    <T size={14} style={{ lineHeight: 22 }}>
                       Bài {i}
                     </T>
                   </View>
@@ -509,7 +513,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           source={lessonArt[step - 1]}
           accessibilityLabel={lessonArtLabels[step - 1]}
           resizeMode="contain"
-          style={{ width: '100%', height: step === 4 ? 156 : 126, borderRadius: 8 }}
+          style={{ width: '100%', height: step === 4 ? 136 : 126, borderRadius: 8 }}
         />
         <View style={{ gap: 12 }}>
           <View style={{ gap: 4 }}>

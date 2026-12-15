@@ -22,7 +22,7 @@
     chevron.replaceWith(back);
     const style = document.createElement('style');
     style.textContent =
-      '.header .lifelab-back{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:inherit;cursor:pointer}';
+      '.header .lifelab-back{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;color:inherit;cursor:pointer}';
     document.head.append(style);
   }
 
@@ -41,15 +41,19 @@
     document.body.append(probe);
     const fit = () => {
       game.style.transform = '';
+      game.style.minHeight = '';
       // The iOS app passes its insets in (its web view reports 0 to CSS env()).
       const inset = getComputedStyle(probe);
       const app = window.lifelabSafeArea || {};
       const top = app.top ?? (parseFloat(inset.paddingTop) || 0);
       const bottom = app.bottom ?? (parseFloat(inset.paddingBottom) || 0);
       const room = window.innerHeight - top - bottom;
-      const scale = Math.min(1, room / game.getBoundingClientRect().height);
+      // The game is always laid out 390 wide (board-v2.css), so narrower phones scale it too.
+      const scale = Math.min(1, room / game.offsetHeight, window.innerWidth / game.offsetWidth);
       const shrink = scale < 0.995;
-      const adjust = shrink || top > 0 || bottom > 0;
+      // Scaled by the width, the game would end above the screen's bottom edge: keep it full height.
+      if (shrink) game.style.minHeight = `${Math.max(784, room / scale)}px`;
+      const adjust = shrink || top > 0 || bottom > 0 || window.innerWidth > game.offsetWidth;
       game.style.transformOrigin = 'top center';
       game.style.transform = adjust
         ? `translateY(${top}px)${shrink ? ` scale(${scale})` : ''}`

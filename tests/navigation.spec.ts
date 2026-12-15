@@ -76,7 +76,7 @@ test('task filter and lessons open the game before the assessment preview', asyn
   await expect(page.frameLocator('iframe').locator('#game-screen')).toBeVisible();
   await page
     .frameLocator('iframe')
-    .getByRole('button', { name: /Bắt đầu nào/i })
+    .getByRole('button', { name: /Bắt đầu/i })
     .click();
   await page.frameLocator('iframe').getByRole('button', { name: 'Về bài 1', exact: true }).click();
   await expect(page).toHaveURL(/lesson-1/);
@@ -191,7 +191,7 @@ test('every route renders without runtime errors or horizontal overflow', async 
     await page.goto(id === 'splash' ? '/' : '/' + id);
     if (id === 'game' || id === 'game-2') {
       await expect(
-        page.frameLocator('iframe').getByRole('button', { name: /Bắt đầu nào/i }),
+        page.frameLocator('iframe').getByRole('button', { name: /Bắt đầu/i }),
       ).toBeVisible();
     } else {
       await expect(page.locator('#root')).not.toBeEmpty();

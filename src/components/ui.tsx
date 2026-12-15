@@ -57,7 +57,7 @@ export const C = {
   white: '#fff',
 };
 const ButtonSizeContext = createContext<keyof typeof buttonSizes>('large');
-// Header icons are #00304E in Figma; elsewhere icons default to #20B3F3.
+// Header icons are Text/primary (#004571) in Figma; elsewhere icons default to #20B3F3.
 const IconColorContext = createContext<string | undefined>(undefined);
 
 export type IconName = ComponentProps<typeof Feather>['name'];
@@ -165,7 +165,7 @@ const lineHeights: Record<number, number> = {
   11: 16,
   12: 18,
   13: 20,
-  14: 21,
+  14: 18,
   15: 22,
   16: 24,
   17: 24,
@@ -304,8 +304,8 @@ export function Button({
   const soft = variant === 'soft';
   const textVariant = variant === 'text';
   // Figma "Button new" (2026-12): pill buttons with SN Pro ExtraBold labels: 48 (b22, 22/28,
-  // +0.44 tracking), 40 (18/24) and 32 (16/24).
-  const fontSize = dimension === 'large' ? 22 : dimension === 'medium' ? 18 : 16;
+  // +0.44 tracking), 40 (20/26) and 32 (16/24).
+  const fontSize = dimension === 'large' ? 22 : dimension === 'medium' ? 20 : 16;
   const iconSize = dimension === 'large' ? 24 : dimension === 'medium' ? 20 : 16;
   const btnRadius = buttonSizes[dimension] / 2;
   const fg = disabled
@@ -329,7 +329,7 @@ export function Button({
             S.button,
             {
               minHeight: buttonSizes[dimension],
-              paddingHorizontal: dimension === 'small' ? 20 : 24,
+              paddingHorizontal: dimension === 'large' ? 24 : 20,
               borderRadius: btnRadius,
               borderWidth: 0,
               // Inner shadow 0,-3 of the Figma buttons, drawn as a bottom edge.
@@ -377,7 +377,7 @@ export function Button({
             ...(design
               ? {
                   fontFamily: 'SNPro_800ExtraBold',
-                  lineHeight: dimension === 'large' ? 28 : 24,
+                  lineHeight: dimension === 'large' ? 28 : dimension === 'medium' ? 26 : 24,
                   letterSpacing: dimension === 'large' ? 0.44 : 0,
                 }
               : null),
@@ -501,7 +501,7 @@ export function Header({
   const design = useDesign();
   const frame = useScreenFrame();
   // Figma Header: 48 high, 20 side padding, 28px icons, title Quicksand Bold 20/28 centred.
-  // The "Skill" header (lessons) is 56 high with a left-aligned Bold 18/26 title.
+  // The "Skill" header (lessons) is 56 high with a left-aligned Bold 20/28 title.
   if (design)
     return (
       <View
@@ -515,15 +515,15 @@ export function Header({
           borderBottomColor: colors.primary[200],
         }}
       >
-        <IconColorContext.Provider value={colors.primary[900]}>
+        <IconColorContext.Provider value={colors.primary[800]}>
           <View style={{ width: 28 }}>
             {!hideBack && (
-              <IconButton name="chevron-left" onPress={onBack ?? (() => back())} label="Quay lại" />
+              <IconButton name="header-left" onPress={onBack ?? (() => back())} label="Quay lại" />
             )}
           </View>
           {subtitle ? (
             <View style={{ flex: 1, marginLeft: 4 }}>
-              <T bold size={18} numberOfLines={1} style={{ lineHeight: 26 }}>
+              <T bold size={20} numberOfLines={1} style={{ lineHeight: 28 }}>
                 {title}
               </T>
             </View>
@@ -667,9 +667,9 @@ export function Screen({
 export function BottomTabs({ active }: { active: string }) {
   const design = useDesign();
   if (design)
-    // Figma final Navigation Bar: white, radius 28, navi shadow 0 -2 4 #20B3F3 @ 22%,
-    // 32px side padding, three 64x64 items, 28px icons, 10/16 labels
-    // (#00304E active, #20B3F3 otherwise). Profile opens from the home avatar.
+    // Figma final Navigation Bar: white, radius 28, navi shadow 0 -2 4 #4388F0 @ 22%,
+    // 32px side padding, three 64x64 items, 28px icons, Medium 14/18 labels
+    // (Primary/700 active, Primary/500 otherwise). Profile opens from the home avatar.
     return (
       <SafeAreaView
         edges={['bottom']}
@@ -677,11 +677,7 @@ export function BottomTabs({ active }: { active: string }) {
           backgroundColor: '#fff',
           borderTopLeftRadius: 28,
           borderTopRightRadius: 28,
-          shadowColor: '#20B3F3',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.22,
-          shadowRadius: 4,
-          elevation: 6,
+          boxShadow: '0px -2px 4px 0px rgba(67,136,240,0.22)',
         }}
       >
         <Row between style={{ height: 64, paddingHorizontal: 32 }}>
@@ -693,7 +689,6 @@ export function BottomTabs({ active }: { active: string }) {
             ] as const
           ).map(([id, label, icon]) => {
             const selected = active === id;
-            // Figma Navigation Bar: active Primary/700, inactive Primary/500, Note/Chip Medium 10.
             const color = selected ? colors.primary[700] : colors.primary[500];
             return (
               <Pressable
@@ -705,7 +700,8 @@ export function BottomTabs({ active }: { active: string }) {
                 style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name={icon} filled={selected} size={28} color={color} />
-                <T size={10} style={{ color, fontWeight: '500', lineHeight: 16 }} numberOfLines={1}>
+                {/* Wider than its 64 slot, as in Figma. */}
+                <T center size={14} style={{ color, lineHeight: 18, width: 80, flexShrink: 0 }}>
                   {label}
                 </T>
               </Pressable>
@@ -751,13 +747,13 @@ export function Section({
   title: string;
   action?: string;
   onPress?: () => void;
-  /** Figma uses 18/26 on Home and 16/24 on the library pages. */
+  /** Figma Button/B18 (18/24). */
   size?: 16 | 18;
 }) {
   const design = useDesign();
   return (
     <Row between style={{ marginBottom: design ? 4 : 12 }}>
-      <T bold size={design ? (size ?? 18) : 17}>
+      <T bold size={design ? (size ?? 18) : 17} style={design ? { lineHeight: 24 } : undefined}>
         {title}
       </T>
       {action && onPress && (
@@ -767,7 +763,7 @@ export function Section({
             muted={!design}
             style={
               design
-                ? { color: size === 16 ? colors.primary[400] : colors.primary[900] }
+                ? { color: size === 16 ? colors.primary[400] : colors.primary[800] }
                 : undefined
             }
           >
@@ -783,7 +779,10 @@ export function Chips({
   value,
   onChange,
   small = false,
+  large = false,
 }: {
+  /** Figma "Thông báo": Bold 16/24 labels. */
+  large?: boolean;
   options: readonly string[];
   value: string;
   onChange: (value: string) => void;
@@ -815,15 +814,15 @@ export function Chips({
               backgroundColor:
                 option === value ? palette.strong : design ? themeColors.primaryLight : C.light,
             },
+            design && option === value && figma.card2Shadow,
           ]}
         >
           <T
-            size={design ? 14 : small ? 12 : 13}
-            bold={!design && option === value}
+            size={design ? (large ? 16 : 14) : small ? 12 : 13}
+            bold={design ? large : option === value}
             style={{
-              // Figma "item": Note/Label SemiBold 14/22; inactive Text/secondary on Primary/100.
-              lineHeight: design ? 22 : undefined,
-              fontWeight: design ? '600' : undefined,
+              // Figma "item": Note/Label Medium 14/22; inactive Text/secondary on Primary/100.
+              lineHeight: design ? (large ? 24 : 22) : undefined,
               color: option === value ? palette.white : design ? colors.primary[600] : palette.ink,
             }}
           >
@@ -839,8 +838,14 @@ export function Segments({
   value,
   onChange,
   variant = 'pill',
+  counts,
+  spacing = 12,
 }: {
   variant?: 'pill' | 'underline';
+  /** Number badges beside the labels (Figma "Chờ duyệt"). */
+  counts?: Partial<Record<string, number>>;
+  /** Space under the underline tabs. */
+  spacing?: number;
   options: string[];
   value: string;
   onChange: (v: string) => void;
@@ -852,11 +857,11 @@ export function Segments({
       <Row
         style={{
           gap: 0,
-          marginBottom: 12,
+          marginBottom: spacing,
           paddingTop: 8,
           alignItems: 'flex-end',
           borderBottomWidth: 1,
-          borderBottomColor: colors.primary[100],
+          borderBottomColor: colors.primary[200],
         }}
       >
         {options.map((option) => (
@@ -867,21 +872,35 @@ export function Segments({
             onPress={() => onChange(option)}
             style={{ flex: 1, alignItems: 'stretch', gap: 4 }}
           >
-            <T
-              center
-              size={14}
-              style={{
-                lineHeight: 22,
-                color: value === option ? colors.primary[400] : palette.muted,
-              }}
-            >
-              {option}
-            </T>
+            <Row style={{ justifyContent: 'center', gap: 8 }}>
+              <T
+                size={14}
+                style={{ lineHeight: 22, color: value === option ? palette.ink : palette.muted }}
+              >
+                {option}
+              </T>
+              {!!counts?.[option] && (
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.primary[500],
+                  }}
+                >
+                  <T bold size={12} style={{ lineHeight: 16, color: '#fff' }}>
+                    {counts[option]}
+                  </T>
+                </View>
+              )}
+            </Row>
             <View
               style={{
                 height: 1,
                 borderRadius: 2,
-                backgroundColor: value === option ? colors.primary[400] : 'transparent',
+                backgroundColor: value === option ? palette.ink : 'transparent',
               }}
             />
           </Pressable>
@@ -946,6 +965,8 @@ export function Progress({
         height: barHeight,
         borderRadius: 18,
         backgroundColor: design ? colors.primary[100] : '#e8e8e8',
+        borderWidth: design ? 1 : 0,
+        borderColor: colors.primary[600],
         overflow: 'hidden',
       }}
     >
@@ -953,7 +974,7 @@ export function Progress({
         style={{
           height: '100%',
           width: `${safe}%`,
-          backgroundColor: design ? colors.primary[600] : '#343434',
+          backgroundColor: design ? colors.primary[500] : '#343434',
           borderRadius: 28,
         }}
       />
@@ -963,12 +984,11 @@ export function Progress({
     return (
       <Row style={{ gap: 8, flex: 1 }}>
         {bar}
-        {/* Figma Note/Label: Quicksand SemiBold 14/22, Primary/600. */}
+        {/* Figma Note/Label: Quicksand Medium 14/22, Primary/600. */}
         <T
           size={14}
           style={{
             color: design ? colors.primary[600] : palette.ink,
-            fontWeight: '600',
             lineHeight: 22,
           }}
         >
@@ -997,15 +1017,67 @@ export function Progress({
     </View>
   );
 }
-// Figma "chip" (Radius=4): 2/8 padding, Capriola 10/16, colour by skill group.
-const chipStyles: Record<string, { bg: string; color: string; border?: string }> = {
-  default: { bg: colors.primary[100], color: colors.primary[400] },
-  focus: { bg: colors.primary[400], color: '#fff' },
+/**
+ * Figma "Percent" (422:12774): a pill bar, Primary/100 with a 1px Border/medium outline and a
+ * Primary/500 fill, with "70/100" in Bold 14/18 over its middle (white once the fill is under it).
+ */
+export function PercentBar({
+  value,
+  height = 17,
+  label = true,
+}: {
+  value: number;
+  height?: number;
+  label?: boolean;
+}) {
+  const safe = Math.round(Math.min(100, Math.max(0, value)));
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: safe }}
+      style={{
+        height,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: colors.primary[600],
+        backgroundColor: colors.primary[100],
+        justifyContent: 'center',
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: `${safe}%`,
+          borderRadius: 28,
+          backgroundColor: colors.primary[500],
+        }}
+      />
+      {label && (
+        <T
+          bold
+          center
+          size={14}
+          style={{ lineHeight: 18, color: safe >= 50 ? '#fff' : colors.primary[600] }}
+        >
+          {safe}/100
+        </T>
+      )}
+    </View>
+  );
+}
+// Figma "chip" (Radius=4): 2/8 padding, Note/Chip Medium 10/16, colour by skill group.
+const chipStyles: Record<string, { bg: string; color: string }> = {
+  default: { bg: colors.primary[100], color: colors.primary[600] },
+  focus: { bg: colors.primary[700], color: '#fff' },
   yellow: { bg: figma.yellow[100], color: figma.yellow[500] },
   green: { bg: figma.green[100], color: figma.green[500] },
   red: { bg: figma.red[100], color: figma.red[400] },
   purple: { bg: figma.purple[100], color: figma.purple[500] },
-  disable: { bg: 'transparent', color: colors.neutral[500], border: colors.neutral[400] },
+  disable: { bg: colors.neutral[200], color: colors.neutral[500] },
 };
 export function chipTone(text: string) {
   const t = text.toLowerCase();
@@ -1021,7 +1093,19 @@ export function Badge({
   children,
   dark,
   tone,
-}: PropsWithChildren<{ dark?: boolean; tone?: keyof typeof chipStyles }>) {
+  size = 'chip',
+  pill,
+  width,
+}: PropsWithChildren<{
+  dark?: boolean;
+  tone?: keyof typeof chipStyles;
+  /** Figma text style: Note/Chip 10/16, Note/Caption Light 12/15 or Note/Label 14/22. */
+  size?: 'chip' | 'caption' | 'label';
+  /** Fully rounded (Figma chip Radius=10). */
+  pill?: boolean;
+  /** Fixed width, the text centred (status chips in lists). */
+  width?: number;
+}>) {
   const design = useDesign();
   const palette = usePalette();
   const text = typeof children === 'string' ? children : '';
@@ -1030,16 +1114,25 @@ export function Badge({
     return (
       <View
         style={{
-          paddingHorizontal: 8,
-          paddingVertical: 2,
-          borderRadius: 4,
+          height: 20,
+          width,
+          paddingHorizontal: width ? 4 : 8,
+          borderRadius: pill ? 10 : 4,
           backgroundColor: c.bg,
-          borderWidth: c.border ? 1 : 0,
-          borderColor: c.border,
-          alignSelf: 'flex-start',
+          alignSelf: width ? undefined : 'flex-start',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <T size={10} style={{ color: c.color, fontWeight: '400', lineHeight: 16 }}>
+        <T
+          size={size === 'label' ? 14 : size === 'caption' ? 12 : 10}
+          numberOfLines={1}
+          style={{
+            color: c.color,
+            fontWeight: size === 'caption' ? '300' : '500',
+            lineHeight: size === 'label' ? 22 : size === 'caption' ? 15 : 16,
+          }}
+        >
           {children}
         </T>
       </View>
@@ -1118,7 +1211,7 @@ export function Avatar({ name, size = 42 }: { name?: string; size?: number }) {
       }}
     >
       {design && !name ? (
-        // Figma "Avatar" (1147:6126): bear face on Primary/300.
+        // Figma "Avatar" (1147:6126): bear face on Primary/200.
         <Image
           source={require('../../assets/figma/avatar.png')}
           style={{ width: size, height: size }}
@@ -1147,7 +1240,6 @@ export function Field({
   error,
   caption,
   onInfoPress,
-  strong,
   spacing,
   tone,
   secureTextEntry,
@@ -1158,8 +1250,6 @@ export function Field({
 }: TextInputProps & {
   /** "auth": the updated Figma palette of the "Đăng nhập/Đăng ký" frames. */
   tone?: 'auth';
-  /** Figma Input-Text with the Border/stronger (#00304E) outline on a white fill. */
-  strong?: boolean;
   /** Space under the field (default 12 in design mode). */
   spacing?: number;
   label?: string;
@@ -1190,13 +1280,13 @@ export function Field({
       {label && (
         <Row style={{ gap: 4 }}>
           <T
-            size={tone ? 16 : design ? 14 : 13}
+            size={tone ? (props.multiline ? 16 : 18) : design ? 14 : 13}
             bold={!design || !!tone}
             style={
               hasError
                 ? { color: design ? figma.red[400] : themeColors.errorRed }
                 : design
-                  ? // Figma "02 · Tài khoản" labels: Quicksand Bold 16/24, Text/primary.
+                  ? // Figma Input-Text labels: Quicksand Bold 18/24 (Text area: 16/24), Text/primary.
                     tone
                     ? { lineHeight: 24, color: authColors.text }
                     : { lineHeight: 22 }
@@ -1233,11 +1323,9 @@ export function Field({
               ? figma.red[400]
               : focused
                 ? colors.primary[200]
-                : strong
-                  ? colors.primary[900]
-                  : tone
-                    ? authColors.border
-                    : colors.primary[200],
+                : tone
+                  ? authColors.border
+                  : colors.primary[200],
             borderRadius: 8,
             backgroundColor: '#FFFFFF',
             ...(focused ? { boxShadow: '0px 2px 8px -4px rgba(0,48,78,0.7)' } : null),
@@ -1257,9 +1345,7 @@ export function Field({
         )}
         <TextInput
           accessibilityLabel={label ?? props.placeholder}
-          placeholderTextColor={
-            design ? (tone ? authColors.placeholder : 'rgba(0,48,78,0.5)') : colors.neutral[400]
-          }
+          placeholderTextColor={design ? authColors.placeholder : colors.neutral[400]}
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry && !visible}
@@ -1282,14 +1368,14 @@ export function Field({
               outlineWidth: 0,
               outlineColor: 'transparent',
               fontFamily,
-              // Figma Input-Text value: Body/B16 in the account frames.
-              fontSize: tone ? 16 : 14,
+              // Figma Input-Text value: Body/B16; Text area: Body/B14.
+              fontSize: tone && !props.multiline ? 16 : 14,
               color: palette.ink,
               paddingHorizontal: 0,
               paddingVertical: 12,
               minHeight: 45,
             },
-            props.multiline && { minHeight: design ? 94 : 86, textAlignVertical: 'top' },
+            props.multiline && { minHeight: design ? 117 : 86, textAlignVertical: 'top' },
             style,
           ]}
         />
@@ -1422,7 +1508,10 @@ export function SearchField({
   label = 'Tìm kiếm',
   placeholder = label,
   clearable = true,
+  spacing = 12,
 }: {
+  /** Space under the field. */
+  spacing?: number;
   value: string;
   onChangeText: (value: string) => void;
   label?: string;
@@ -1433,18 +1522,18 @@ export function SearchField({
   const fontFamily = useDesignFont();
   return (
     <Row
-      // Figma Search: 40 high, 1.5px #00304E outline, fully rounded, 20px icon.
+      // Figma Search: 40 high, 1.5px Border/medium outline, fully rounded, 20px icon.
       style={{
         height: 40,
         paddingHorizontal: 12,
         borderWidth: 1.5,
-        borderColor: colors.primary[900],
+        borderColor: colors.primary[600],
         borderRadius: 60,
         gap: 8,
-        marginBottom: 12,
+        marginBottom: spacing,
       }}
     >
-      <Icon name="search" size={20} color={colors.primary[400]} />
+      <Icon name="search" size={20} color={colors.primary[800]} />
       <TextInput
         accessibilityLabel={label}
         placeholder={placeholder}
@@ -1452,7 +1541,7 @@ export function SearchField({
         onChangeText={onChangeText}
         autoCapitalize="none"
         returnKeyType="search"
-        placeholderTextColor="rgba(160,194,255,0.5)"
+        placeholderTextColor="rgba(0,88,144,0.5)"
         style={{
           flex: 1,
           minWidth: 0,
@@ -1500,11 +1589,13 @@ export function MenuRow({
     <Row
       style={{
         minHeight: 48,
-        padding: 8,
+        paddingVertical: 8,
+        // Rows without an icon (Row_toggle, class info rows): 16 side padding, "card" shadow.
+        paddingHorizontal: icon ? 8 : 16,
         gap: 8,
         borderRadius: 8,
         backgroundColor: '#fff',
-        ...figma.card2Shadow,
+        ...(icon ? figma.card2Shadow : figma.cardShadow),
       }}
     >
       {icon && (
@@ -1523,16 +1614,16 @@ export function MenuRow({
       </T>
       {detail && (
         <T
-          size={12}
+          size={14}
           numberOfLines={1}
-          style={{ color: figma.muted, maxWidth: 180, lineHeight: 18 }}
+          style={{ opacity: 0.8, maxWidth: 180, lineHeight: 18, marginRight: -6 }}
         >
           {detail}
         </T>
       )}
       {children ??
         (onPress && (
-          <Icon name="chevron-right" size={20} color={danger ? red : colors.primary[700]} />
+          <Icon name="chevron-right" size={20} color={danger ? red : colors.primary[800]} />
         ))}
     </Row>
   ) : (
@@ -1605,7 +1696,7 @@ export function MenuGroup({
   if (!title) return group;
   return (
     <View style={{ gap: 4 }}>
-      <T bold={design} size={design ? 16 : 14} style={{ lineHeight: design ? 24 : 22 }}>
+      <T bold={design} size={design ? 18 : 14} style={{ lineHeight: design ? 24 : 22 }}>
         {title}
       </T>
       {group}
@@ -1652,8 +1743,8 @@ export function Toggle({
     </Pressable>
   );
 }
-// Figma "stat_box": #FFFFFF, 1px #96DFFF, radius 8, padding 8/12, Baloo 500 20/28 + 12/18 label.
-function StatBox({
+// Figma "stat_box": #FFFFFF, 1px #96DFFF, radius 24, padding 8/0, Bold 20/28 + Medium 14/18 label.
+export function StatBox({
   value,
   label,
   onPress,
@@ -1671,18 +1762,18 @@ function StatBox({
       style={{
         flex: 1,
         alignItems: 'center',
-        paddingVertical: 8,
-        paddingHorizontal: 4,
+        gap: 4,
+        paddingVertical: 7,
         backgroundColor: colors.neutral[50],
         borderWidth: 1,
         borderColor: colors.primary[200],
-        borderRadius: 8,
+        borderRadius: 24,
       }}
     >
-      <T num={500} size={20}>
+      <T bold size={20}>
         {value}
       </T>
-      <T center size={12}>
+      <T center size={14} numberOfLines={1}>
         {label}
       </T>
     </Pressable>
@@ -1769,13 +1860,11 @@ export function TabSegments({
     <Row
       style={[
         {
-          // Figma Tab: #D0F0FF track, 4px padding, r20, 32px r16 segments.
+          // Figma Tab (1002:6008): 40 high #D0F0FF track, r20; the active segment fills it.
           backgroundColor: colors.primary[100],
-          padding: 4,
           borderRadius: 20,
           gap: 4,
-          marginTop: 4,
-          marginBottom: 14,
+          marginBottom: 16,
         },
         style,
       ]}
@@ -1791,19 +1880,17 @@ export function TabSegments({
             onPress={() => onChange(option)}
             style={{
               flex: 1,
-              height: 32,
-              borderRadius: 16,
+              height: 40,
+              borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: isSelected ? colors.primary[600] : 'transparent',
+              backgroundColor: isSelected ? colors.primary[800] : 'transparent',
             }}
           >
             <T
               bold={isSelected}
-              size={14}
-              style={{
-                color: isSelected ? '#fff' : themeColors.primaryNavy,
-              }}
+              size={16}
+              style={{ lineHeight: 24, color: isSelected ? '#fff' : colors.primary[800] }}
             >
               {option}
             </T>
@@ -1927,7 +2014,8 @@ export function Empty({
 }) {
   const palette = usePalette();
   const design = useDesign();
-  // Figma empty state: 64px #D0F0FF circle with a 28px icon, 18/26 title, 14/21 muted text.
+  // Figma empty state (1002:4831): 64px Primary/200 circle with a 28px icon, SemiBold 18/26
+  // title, Medium 14/18 muted text.
   if (design)
     return (
       <View
@@ -1938,15 +2026,15 @@ export function Empty({
             width: 64,
             height: 64,
             borderRadius: 32,
-            backgroundColor: colors.primary[100],
+            backgroundColor: colors.primary[200],
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon name={icon} size={28} />
+          <Icon name={icon} size={28} color={figma.muted} />
         </View>
         <View style={{ gap: 10 }}>
-          <T bold center size={18}>
+          <T center size={18} style={{ fontWeight: '600' }}>
             {title}
           </T>
           {description && (
@@ -1991,7 +2079,7 @@ export function Dialog({
   const design = useDesign();
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <View style={[S.overlay, design && { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
+      <View style={[S.overlay, design && { backgroundColor: 'rgba(33,33,33,0.75)' }]}>
         <Pressable
           accessibilityLabel="Đóng hộp thoại"
           onPress={onClose}
@@ -2001,23 +2089,29 @@ export function Dialog({
           accessibilityViewIsModal
           style={[
             S.dialog,
-            // Figma dialog Card: #FFFFFF, 1px #96DFFF, radius 16, padding 20, gap 12, 320 wide.
+            // Figma dialog Card: #FFFFFF, "card" shadow, radius 16, padding 20, gap 12, 320 wide.
             design && {
               padding: 20,
               gap: 12,
               borderRadius: 16,
               backgroundColor: colors.neutral[50],
-              borderWidth: 1,
-              borderColor: colors.primary[200],
               maxWidth: 320,
+              ...figma.cardShadow,
             },
           ]}
         >
           {image}
           <View style={{ gap: design ? 4 : 14 }}>
-            <T bold size={18} center={design}>
-              {title}
-            </T>
+            {!!title && (
+              <T
+                bold={!design}
+                size={18}
+                center={design}
+                style={design ? { fontWeight: '600' } : undefined}
+              >
+                {title}
+              </T>
+            )}
             {description && (
               <T
                 muted={!design}
@@ -2066,7 +2160,7 @@ export function Radio({
 }) {
   const palette = usePalette();
   const design = useDesign();
-  // Figma "Radius - text": 24px radio (18px ring, 1.5 #0075B5), Medium 12/18 label, 10/15 note.
+  // Figma "Radius - text": 24px radio (18px ring, 1.5 #0075B5), Medium 14/18 label, 10/15 note.
   const ring = design ? colors.primary[600] : selected ? themeColors.primary : palette.ink;
   return (
     <Pressable
@@ -2103,7 +2197,7 @@ export function Radio({
           </View>
         </View>
         <View style={{ flex: 1 }}>
-          <T size={design ? 12 : 13} bold={design || selected} style={{ color: palette.ink }}>
+          <T size={design ? 14 : 13} bold={!design && selected} style={{ color: palette.ink }}>
             {label}
           </T>
           {description && (

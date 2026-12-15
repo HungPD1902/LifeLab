@@ -412,24 +412,155 @@
 #game .barrier.opened .wall-bar { display: none; }
 #game .barrier.opened .gate-plank { opacity: 1; transform-origin: 50% 50%; transform: translate(47%, -21px) rotate(76deg); }
 
-/* Hot door: Popup.svg (350 × 153), its "Xác nhận" button at 20–330 × 85–131. */
-.art-modal[data-popup="hotdoor"] #modalActions { left: 5.7%; right: 5.7%; top: 55.6%; bottom: auto; height: 30%; }
+/* ---- Figma "Game 2 · Map 1/2" (1890:9198, 1890:7642), below the 36px status bar: header 48,
+   pills 72, 20 gap, play area 464 (board 308 × 460), 20 gap, D-pad 172 × 160, 24 to the edge. ---- */
+#game { width: 390px; max-width: none; flex: none; grid-template-rows: 48px 72px 22px 460px 22px 160px 1fr; }
+#game .toolbar { grid-row: 2; }
+#game .board-wrap { grid-row: 4; }
+#game #exits { grid-row: 5; }
+#game .controls { grid-row: 6; }
+#game .header { height: 48px; padding: 0 20px; }
+#game .header .lifelab-back,
+#game .header > span,
+#game .header button#instructions { width: 28px; height: 28px; display: grid; place-items: center; flex: none; }
+#game .header img { display: block; width: 28px; height: 28px; }
 
-/* 114 call ("map3 Lựa chọn gọi 114", "map3 gọi sai"): white-blue card, red "Liên hệ 114" chip,
-   six answers in two columns (#E0F3FF, chosen ones solid #0075B5), a full-width blue button. */
-.modal.call-modal { width: min(350px, 100%); padding: 16px 16px 18px; border: 1px solid #a0c2ff; border-radius: 16px; background: #f5fbff; text-align: center; font-family: LLQuicksand, var(--font-ui); }
-.call-modal #modalIcon { display: flex; justify-content: center; margin: 0 0 6px; }
-.call-modal .call-chip { padding: 2px 8px; border-radius: 4px; background: #ffd9d6; color: #df2f1f; font: 700 11px/16px LLQuicksand, var(--font-ui); }
-.call-modal #modalTitle { margin: 0 0 14px; font: 700 22px/30px LLQuicksand, var(--font-ui); color: #03355f; }
-.call-modal.call-wrong #modalTitle { margin-bottom: 6px; color: #b42318; }
-.call-modal #modalBody { margin: 0; }
-.call-modal .call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.call-modal .call-option { min-height: 38px; margin: 0; padding: 4px 6px; border: 1px solid #a8d8f5; border-radius: 6px; background: #e0f3ff; box-shadow: none; color: #03355f; font: 500 13px/18px LLQuicksand, var(--font-ui); }
-.call-modal .call-option[aria-pressed="true"] { border-color: #0075b5; background: #0075b5; color: #fff; font-weight: 700; }
-.call-modal .call-mascot { display: block; width: 140px; height: 140px; margin: -6px auto 4px; object-fit: contain; }
-.call-modal #modalBody p { margin: 0; font: 500 13px/20px LLQuicksand, var(--font-ui); color: #31536e; }
-.call-modal #modalActions { display: flex; margin-top: 14px; }
-.call-modal #modalActions button { flex: 1; margin: 0; min-height: 40px; border: 0; border-radius: 10px; background: #20b3f3; box-shadow: 0 3px 0 #0a7fc4; color: #fff; font: 700 17px/24px LLQuicksand, var(--font-ui); }
+/* Pills: 16 apart, centred; padding 8/24, label Medium 14/18, number Bold 28/38. */
+#game .toolbar { height: 72px; display: flex; justify-content: center; gap: 16px; }
+#game .toolbar #stages,
+#game .toolbar .moves { position: relative; left: auto; top: 0; width: auto; height: 72px; }
+#game .toolbar #stages button.active,
+#game .toolbar .moves {
+  height: 72px;
+  padding: 8px 24px;
+  box-shadow: inset 0 -5px 2px 1px var(--shade), inset 0 0 0 2px var(--ring), 0 3px 0 var(--ledge);
+}
+#game .toolbar #stages button.active { display: flex; font: 500 14px/18px LLQuicksand, var(--font-ui); }
+#game .toolbar .moves .moves-text { flex: none; }
+#game .toolbar .moves .moves-text .moves-label { font: 500 14px/18px LLQuicksand, var(--font-ui); }
+#game .toolbar .moves > span.moves-divider { height: 32px; }
 
-/* Intro popup (350 x 220): "Bắt đầu nào!" at 20-330 x 157-203. */
-.art-modal[data-popup="intro"] #modalActions { left: 5.7%; right: 5.7%; top: 71.4%; bottom: auto; height: 20.9%; }
+/* Board: 308 × 460, its 56px tiles 7.47 / 9.33 apart from (33, 88.8); #board also holds half a
+   gutter all round, so the door and wall pieces can sit on the lines between the rows. */
+#game .board-wrap { width: min(308px, calc(100% - 40px)); aspect-ratio: 308 / 460; max-height: 460px; }
+#game #board {
+  --gx: 7.467px;
+  --gy: 9.333px;
+  left: 8.29%;
+  top: 17.28%;
+  width: 84.87%;
+  height: 73.04%;
+  padding: var(--gy) var(--gx);
+  gap: var(--gy) var(--gx);
+}
+#game .cell,
+#game .cell.player:not(.visited) {
+  border-radius: 3.73px;
+  background: #fff;
+  box-shadow: 0 3.36px 0.37px rgba(0, 0, 0, 0.25);
+}
+#game #board .fog { inset: -4px -1px; }
+#game .barrier .gate-plank { bottom: -4px; }
+
+/* Lift 59 × 58 and stairs 54 × 58 on the board's lower rim. */
+#game #exits { width: min(258px, calc((100% - 40px) * 0.838)); padding: 0 0 0 1px; transform: translate(4px, -58px); }
+#game #exits button { height: 58px; }
+#game #exits svg { width: 59px; height: 58px; }
+
+/* D-pad: 62 × 64 buttons in a 172 × 160 diamond (the art rises 1.5px above its box). */
+#game .controls { width: 172px; height: 160px; }
+#game .controls button { width: 62px; height: 65.5px; margin-top: -1.5px; }
+#game .controls .up { left: 55px; top: 0; }
+#game .controls .left { left: 0; top: 48px; }
+#game .controls .right { left: 110px; top: 48px; }
+#game .controls .down { left: 55px; top: 96px; }
+
+/* ---- Popups: one card (350 wide, radius 16, #F7FCFF, 1px #96DFFF), the app's buttons. ---- */
+#overlay { background: rgba(33, 33, 33, 0.75); }
+.modal,
+.modal.call-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(350px, 100%);
+  max-width: 350px;
+  padding: 20px;
+  border: 1px solid #96dfff;
+  border-radius: 16px;
+  background: #f7fcff;
+  box-shadow: none;
+  text-align: center;
+  font-family: LLQuicksand, var(--font-ui);
+}
+.modal #modalIcon:empty,
+.modal #modalBody:empty { display: none; }
+.modal #modalIcon { display: flex; justify-content: center; margin: 0; }
+.modal #modalIcon img { display: block; width: auto; height: 72px; margin: 0; object-fit: contain; }
+.modal #modalTitle,
+.call-modal #modalTitle { margin: 0; font: 700 24px/32px LLQuicksand, var(--font-ui); color: #004571; }
+.modal #modalBody { margin: 0; }
+.modal #modalBody p,
+.call-modal #modalBody p { margin: 0; font: 500 16px/24px LLQuicksand, var(--font-ui); color: #00304e; }
+.modal #modalActions,
+.call-modal #modalActions { position: static; display: flex; flex-direction: column; gap: 12px; width: 100%; height: auto; margin: 0; }
+.modal #modalActions button,
+.call-modal #modalActions button {
+  flex: none;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 24px 3px;
+  border: 0;
+  border-radius: 24px;
+  background: #20b3f3;
+  box-shadow: inset 0 -3px 0 #0075b5;
+  color: #fff;
+  font: 800 22px/28px LLButtonSNPro, LLQuicksand, sans-serif;
+  letter-spacing: 0.44px;
+  white-space: nowrap;
+}
+.modal #modalActions button.secondary { background: #fff; color: #0075b5; box-shadow: inset 0 0 0 1px #0075b5, inset 0 -2px 0 1px #0075b5; }
+.modal #modalActions button:active { transform: translateY(2px); }
+
+/* Picture popups: title, picture, text, button. */
+.modal.art-modal { overflow: visible; padding: 20px; border: 1px solid #96dfff; background: #f7fcff; }
+.modal.art-modal #modalTitle { order: 0; position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #1989e2; }
+.modal.art-modal #modalIcon { order: 1; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.modal.art-modal #modalBody { order: 2; }
+.modal.art-modal #modalActions { order: 3; }
+.modal.art-modal #modalActions button:hover { background: #20b3f3; }
+.modal.art-modal #modalIcon .popup-art { width: auto; height: 114px; max-height: none; }
+.modal.art-modal[data-popup="phone"] #modalIcon .popup-art { height: 132px; }
+.modal.art-modal.llx-intro { gap: 16px; padding: 24px 20px 16px; }
+.modal.art-modal.llx-intro #modalTitle { padding-left: 64px; }
+@media (max-width: 360px) { .modal.art-modal.llx-intro #modalTitle { padding-left: 88px; font-size: 21px; } }
+.modal.art-modal.llx-intro #modalIcon { position: absolute; left: 16px; top: 3px; }
+.modal.art-modal.llx-intro #modalIcon .popup-art { width: 99px; height: 94px; }
+.modal.art-modal.llx-intro #modalBody p { font-size: 14px; line-height: 18px; }
+.modal.art-modal[data-popup="hotdoor"] { display: grid; grid-template-columns: 28px 1fr; gap: 8px; }
+.modal.art-modal[data-popup="hotdoor"] #modalIcon { order: 0; align-self: center; }
+.modal.art-modal[data-popup="hotdoor"] #modalIcon .popup-art { width: 29.6px; height: 34.3px; animation: none; }
+.modal.art-modal[data-popup="hotdoor"] #modalTitle { order: 1; font-size: 20px; line-height: 28px; color: #004571; }
+.modal.art-modal[data-popup="hotdoor"] #modalActions { grid-column: 1 / -1; }
+
+/* 114 call (1954:8000/8054, wrong 1522:7309): chip, title, six 151 × 46 answers, 16 apart. */
+.modal.call-modal { gap: 16px; }
+.call-modal #modalIcon { margin: 0 0 -12px; }
+.call-modal .call-chip { padding: 2px 8px; border-radius: 4px; background: #ffe1df; color: #df2f1f; font: 700 12px/16px LLQuicksand, var(--font-ui); }
+.call-modal .call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.call-modal .call-option { min-height: 46px; padding: 11px 4px; border: 1px solid #96dfff; border-radius: 8px; background: #d0f0ff; box-shadow: none; color: #005890; font: 500 14px/22px LLQuicksand, var(--font-ui); letter-spacing: 0; margin: 0; }
+.call-modal .call-option[aria-pressed="true"] { border-color: #0075b5; background: #0075b5; color: #fff; font-weight: 500; }
+.modal.call-modal.call-wrong { gap: 8px; }
+.modal.call-modal.call-wrong #modalIcon { margin-bottom: -4px; }
+.modal.call-modal.call-wrong #modalTitle { margin: 0; color: #ab261c; }
+.call-modal .call-mascot { display: block; object-fit: contain; width: 124px; height: 113px; margin: 0 auto 8px; }
+.modal.call-modal.call-ok { gap: 12px; }
+.modal.call-modal.call-ok #modalIcon { margin: 0; }
+.modal.call-modal.call-ok #modalTitle { margin: 0; color: #004571; }
+.modal.call-modal.call-ok #modalBody > p { margin: 0 0 12px; }
+.modal.call-modal.call-ok .answer-list li { padding: 11px 12px; border: 1px solid #96dfff; background: #d0f0ff; color: #005890; font: 500 14px/22px LLQuicksand, sans-serif; }
+
+/* The notices of the first-run tour use the same button and text. */
+.move-toast, .board-wrap .move-toast { font: 500 14px/18px LLQuicksand, var(--font-ui); background: rgba(0, 48, 78, 0.9); }

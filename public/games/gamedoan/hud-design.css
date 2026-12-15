@@ -1,49 +1,55 @@
-/* LifeLab "Game 2" HUD design (390 × 844 frame, status bar left out): header with a 1px divider,
-   two soft stat cards, two 36px round tools on the left and the room at full width. Loaded after
+/* Figma "Game 1 · đang chơi" (1890:6738, 390 × 844, status bar left out): 48px header, two stat
+   cards, two 48px round tools on the left and the room at full width. Loaded after
    portrait.css, so its !important rules are matched with the same selectors and win by order. */
 body .app .scene{background:linear-gradient(180deg,#ACDCFB 0%,#B8D8FC 25%,#C4D3FD 50%,#D8D6FF 75%,#E9DDFF 100%)!important}
 
-/* Header: back chevron, title, settings; divider under it. */
+/* Header: 48px, 28px back and settings icons 20px from the sides (40px tap areas). */
 body .app .scene .compact-hud{height:172px!important}
-body .app .scene .compact-hud::after{content:'';position:absolute;left:0;right:0;top:55px;height:1px;background:#ACDCFB;pointer-events:none}
-/* Zoomed in, the room runs behind the header: the divider would cut across it, so it goes. The
-   game fills the whole screen in the app (under the status bar and the home bar too), so the
-   room runs to the screen's edges. */
-body .app .scene.zoomed .compact-hud::after{display:none}
-body .app .scene #house-back,body .app .scene .compact-hud #pause{top:8px!important}
-body .app .scene #house-back{left:12px!important}
-body .app .scene .compact-hud #pause{right:12px!important}
-body .app .scene .compact-hud #pause img{width:24px!important;height:24px!important}
-body .app .scene .hud-title{top:10px!important;font:600 18px/36px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+body .app .scene #house-back,body .app .scene .compact-hud #pause{top:4px!important;padding:6px!important}
+body .app .scene #house-back{left:14px!important}
+body .app .scene .compact-hud #pause{right:14px!important}
+body .app .scene #house-back img,body .app .scene .compact-hud #pause img{width:28px!important;height:28px!important}
+body .app .scene .hud-title{top:10px!important;font:700 20px/28px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
 
-/* Stat cards ("Button game 1"): 62px, radius 16, #F5FCFF with a 2px #0075B5 inner ring, a soft
-   5px inner shade at the bottom and a solid 3px #005890 ledge under the card. Icon and value
-   centred 21px from the top, the caption 47px; 8px above and below. */
-body .app .scene .compact-hud .progress-block,body .app .scene .compact-hud .timer-block{top:56px!important;width:calc(50% - 24px)!important;height:62px!important;padding:8px 8px 8px!important;gap:6px!important;row-gap:6px!important;background:#F5FCFF!important;border:0!important;border-radius:16px!important;box-shadow:inset 0 0 0 2px #0075B5,inset 0 -5px 2px -1px rgba(6,125,190,.25),0 3px 0 #005890!important}
+/* Stat cards ("Button game 1"): 171 × 62, radius 16, #F5FCFF with a 2px #0075B5 inner ring, a
+   soft inner shade at the bottom and a solid 3px #005890 ledge. 32px icon and value 8px apart,
+   the caption under them. */
+body .app .scene .compact-hud .progress-block,body .app .scene .compact-hud .timer-block{top:48px!important;width:calc(50% - 24px)!important;height:62px!important;padding:4px 8px 8px!important;gap:0!important;row-gap:0!important;background:#F5FCFF!important;border:0!important;border-radius:16px!important;box-shadow:inset 0 -5px 2px 1px rgba(6,125,190,.25),inset 0 0 0 2px #0075B5,0 3px 0 #005890!important}
 body .app .scene .compact-hud .progress-block{left:20px!important;column-gap:8px!important}
 body .app .scene .compact-hud .timer-block{right:20px!important}
-body .app .scene .compact-hud .hazard-emblem{width:21px!important;height:26px!important}
-body .app .scene .compact-hud .timer-stopwatch{width:24px!important;height:24px!important}
-body .app .scene .compact-hud .timer-capsule{gap:12px!important}
-body .app .scene .compact-hud #progress,body .app .scene .compact-hud #timer{font:700 20px/26px 'Be Vietnam Pro',Arial,sans-serif!important;color:#0F63A9!important;letter-spacing:0}
-body .app .scene .compact-hud .progress-block small,body .app .scene .compact-hud .timer-caption{font:400 11px/14px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+body .app .scene .compact-hud .hazard-emblem,body .app .scene .compact-hud .timer-stopwatch{width:32px!important;height:32px!important}
+body .app .scene .compact-hud .timer-capsule{gap:8px!important}
+body .app .scene .compact-hud #progress,body .app .scene .compact-hud #timer{font:700 20px/28px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important;letter-spacing:0!important}
+body .app .scene .compact-hud .progress-block small,body .app .scene .compact-hud .timer-caption{font:500 14px/18px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
 
-/* Round tools: notebook (with its count) and hint, 44px, 8px apart. The hint costs 30 s; that
-   stays in its label, the design shows no price tag. Zoom is taught by the opening zoom-in and
-   done with two fingers or a double tap, so its button is not shown. */
-body .app .scene .game-tools{left:20px!important;top:130px!important}
-body .app .scene #hint{left:20px!important;top:182px!important}
-body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:#F5FCFF!important;border:1.35px solid #0F63A9!important;box-shadow:inset 0 -3.6px 0 #0F63A9!important}
+/* Round tools ("icon button"): notebook (with its count) and hint, 48px, 7px apart, 16px under
+   the cards. The hint costs 30 s; that stays in its label, the design shows no price tag. Zoom
+   is taught by the opening zoom-in and done with two fingers or a double tap, so its button is
+   not shown. */
+body .app .scene .game-tools{left:20px!important;top:126px!important}
+body .app .scene #hint{left:20px!important;top:181px!important}
+body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:8px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+body .app .scene .game-tools #notebook-button::before,body .app .scene #hint::before{content:"";position:absolute;inset:0 0 -3px;z-index:-1;background:url(assets/design-system/round-button.svg) center/100% 100% no-repeat}
+body .app .scene .game-tools #notebook-button,body .app .scene #hint{isolation:isolate}
 body .app .scene .game-tools #notebook-button:active,body .app .scene #hint:active{transform:translateY(1px)}
-body .app .scene .game-tools .notebook-art{width:28px!important;height:28px!important}
-body .app .scene #hint img{width:31px!important;height:31px!important}
-body .app .scene .tool-badge{top:-3px!important;right:-3px!important;width:16px!important;height:16px!important;min-width:16px!important;background:#F5FCFF!important;border:.9px solid #0F63A9!important;color:#0F63A9!important;font:700 10px/1 'Be Vietnam Pro',Arial,sans-serif!important}
+body .app .scene .game-tools .notebook-art,body .app .scene #hint img{width:32px!important;height:32px!important}
+body .app .scene .tool-badge{top:-1px!important;right:0!important;width:16px!important;height:16px!important;min-width:16px!important;background:#F5FCFF!important;border:1px solid #0075B5!important;color:#004571!important;font:700 10px/12px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important}
 body .app .scene #hint small,body .app .scene .lifelab-zoom{display:none!important}
 
+/* Side arrows: 40px, 20px from the screen's sides, 24px under the middle of the scene. */
+.room-arrow{top:calc(50% + 34px)!important}
+.room-arrow-left{left:16px!important}
+.room-arrow-right{right:16px!important}
+.room-arrow{display:grid!important;place-items:center!important}
+.room-arrow img,.room-arrow-left img{width:40px!important;height:40px!important;filter:none!important}
+
+.room-arrow-left img{transform:scaleX(-1)!important}
+
 /* The room in its overview fills the width less 20px each side; the side arrows stay. */
-body .app .scene .scene-art{width:calc(100% - 40px)!important;top:calc(50% + 9px)!important}
-body .app .scene .scene-footer strong{font:700 14px/20px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
-body .app .scene .scene-footer .camera-tip{font:500 12px/16px 'Be Vietnam Pro',Arial,sans-serif!important;color:#03355F!important}
+body .app .scene .scene-art{width:calc(100% - 40px)!important;top:calc(50% + 30px)!important}
+body .app .scene .scene-footer>div{gap:4px!important}
+body .app .scene .scene-footer strong{font:700 16px/24px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
+body .app .scene .scene-footer .camera-tip{font:500 14px/18px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
 
 /* A wrong tap shows no "… · Chưa phải nguy cơ" note on screen, only the lifted object and the
    −5s; the note stays for screen readers. */
@@ -58,9 +64,9 @@ body .app .scene .penalty{width:44px;height:44px;padding:0!important;margin:-22p
 @font-face{font-family:LLQuicksand;font-weight:600;src:url(assets/fonts/Quicksand_600SemiBold.ttf)}
 @font-face{font-family:LLQuicksand;font-weight:700;src:url(assets/fonts/Quicksand_700Bold.ttf)}
 body .app .overlay .modal.pause-menu,body .app .overlay .modal.pause-menu *{font-family:LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;letter-spacing:0!important}
-body .app .overlay .pause-menu .pause-heading h2{font-size:18px!important;line-height:26px!important;font-weight:700!important;color:#03355F!important}
-body .app .overlay .pause-menu .pause-heading p{font-size:12px!important;line-height:18px!important;font-weight:500!important;color:#0F63A9!important}
-body .app .overlay .pause-menu .volume-row{font-size:14px!important;line-height:20px!important;font-weight:700!important;color:#03355F!important}
-body .app .overlay .pause-menu .volume-row output{font-size:12px!important;font-weight:600!important;color:#0F63A9!important}
+body .app .overlay .pause-menu .pause-heading h2{font-size:18px!important;line-height:26px!important;font-weight:700!important;color:#004571!important}
+body .app .overlay .pause-menu .pause-heading p{font-size:12px!important;line-height:18px!important;font-weight:500!important;color:#0075B5!important}
+body .app .overlay .pause-menu .volume-row{font-size:14px!important;line-height:20px!important;font-weight:700!important;color:#004571!important}
+body .app .overlay .pause-menu .volume-row output{font-size:12px!important;font-weight:600!important;color:#0075B5!important}
 body .app .overlay .pause-menu #resume{font-size:16px!important;font-weight:700!important}
 body .app .overlay .pause-menu #restart{font-size:14px!important;font-weight:700!important}

@@ -9,6 +9,7 @@ import { useDemo } from '../state/demo';
 import { DEMO_ACCOUNT, DEMO_OTP } from '../data/demo-account';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { skillGroups } from '../components/content';
+import { MascotGrid } from '../components/mascot-grid';
 import { authColors, colors, themeColors } from '../design-system/tokens';
 
 export function SplashScreen() {
@@ -160,7 +161,7 @@ function OnboardingStage({ step }: { step: number }) {
             height: lettering.height,
           }}
         />
-        {/* Figma Body/B16: Quicksand Regular 16/24, Primary/800, 288 wide, centred. */}
+        {/* Figma Body/B16: Quicksand Medium 16/24, Primary/800, 288 wide, centred. */}
         <T
           size={16}
           center
@@ -238,7 +239,7 @@ function SocialButton({
       })}
     >
       <Icon name={icon} size={24} />
-      <T size={14} style={{ color: authColors.text }}>
+      <T size={16} style={{ color: authColors.text }}>
         {label}
       </T>
     </Pressable>
@@ -257,7 +258,7 @@ function AuthSwitch({ register }: { register: boolean }) {
         onPress={() => go(register ? 'login' : 'register', {}, true)}
         hitSlop={8}
       >
-        <T bold size={14} style={{ lineHeight: 22, color: authColors.link }}>
+        <T size={14} style={{ lineHeight: 22, color: authColors.link }}>
           {register ? 'Đăng nhập' : 'Đăng ký'}
         </T>
       </Pressable>
@@ -271,7 +272,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('');
+  const [age, setAge] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
@@ -343,7 +344,6 @@ export function AuthScreen({ id }: { id: ScreenId }) {
     return (
       // Figma "Quên mật khẩu" (1557:7410): one field, then "Gửi mã xác nhận" 24 below.
       <Screen title="Quên mật khẩu">
-        <Gap size={10} />
         <Field
           label="Email hoặc số điện thoại"
           tone="auth"
@@ -363,17 +363,16 @@ export function AuthScreen({ id }: { id: ScreenId }) {
         />
       </Screen>
     );
-  // Figma "Đặt lại mật khẩu" (1947:8953): the new password twice (with the eye), 16 apart,
-  // then "Lưu mật khẩu mới" 24 below. The demo account keeps its password; this only checks the
+  // Figma "Đặt lại mật khẩu" (1947:8953): the new password twice (with the eye), 20 apart,
+  // then "Lưu mật khẩu mới" 20 below. The demo account keeps its password; this only checks the
   // two match and goes back to the login.
   if (id === 'reset-password')
     return (
       <Screen title="Đặt lại mật khẩu" onBack={() => go('login', {}, true)}>
-        <Gap size={6} />
         <Field
           label="Mật khẩu mới"
           tone="auth"
-          spacing={16}
+          spacing={20}
           placeholder="Nhập mật khẩu mới"
           secureTextEntry
           autoComplete="off"
@@ -386,7 +385,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
         <Field
           label="Nhập lại mật khẩu mới"
           tone="auth"
-          spacing={loginError ? 8 : 24}
+          spacing={loginError ? 8 : 20}
           placeholder="Nhập lại mật khẩu mới"
           secureTextEntry
           autoComplete="off"
@@ -419,7 +418,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   if (id === 'verify')
     return (
       <Screen>
-        <Gap size={31} />
+        <Gap size={28} />
         <AuthHeading title="Xác thực" kind="verify" />
         <Gap size={48} />
         <View style={{ gap: 16, paddingHorizontal: 4 }}>
@@ -429,8 +428,8 @@ export function AuthScreen({ id }: { id: ScreenId }) {
                 ? 'Vui lòng nhập mã xác thực được gửi đến email của bạn.'
                 : 'Vui lòng nhập mã xác thực được gửi đến số điện thoại/email của bạn.'}
             </T>
-            <T bold size={14} style={{ lineHeight: 22, color: authColors.text }}>
-              {mode === 'reset' ? demo.email : maskPhoneNumber(demo.registrationPhone)}
+            <T size={14} style={{ lineHeight: 22, color: authColors.text }}>
+              {mode === 'reset' ? demo.email : maskContact(demo.registrationPhone)}
             </T>
           </View>
           <OtpField
@@ -478,8 +477,10 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const submit = () => {
     if (register) {
       demo.setName(name.trim() || DEMO_ACCOUNT.name);
-      demo.setEmail(email.trim() || DEMO_ACCOUNT.email);
-      demo.setRegistrationPhone(phone);
+      // One field takes either an email or a phone number.
+      const contact = email.trim();
+      demo.setEmail(contact.includes('@') ? contact : DEMO_ACCOUNT.email);
+      demo.setRegistrationPhone(contact);
       go('verify');
       return;
     }
@@ -498,12 +499,12 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   };
   const emailField = (
     <Field
-      label={register ? 'Email' : 'Email /Số điện thoại'}
-      required={register}
+      label="Email /Số điện thoại"
+      required
       tone="auth"
       spacing={16}
       accessibilityLabel="Email"
-      placeholder={register ? 'Nhập địa chỉ email' : 'Nhập email/số điện thoại'}
+      placeholder="Nhập email/số điện thoại"
       keyboardType="email-address"
       autoCapitalize="none"
       value={email}
@@ -535,18 +536,9 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   if (register)
     return (
       <Screen footer={<AuthSwitch register />}>
-        <Gap size={31} />
+        <Gap size={4} />
         <AuthHeading title="Đăng ký" kind="register" />
         <Gap size={20} />
-        <Field
-          label="Số điện thoại"
-          tone="auth"
-          spacing={16}
-          placeholder="Nhập số điện thoại"
-          keyboardType="phone-pad"
-          value={phone}
-          onChangeText={setPhone}
-        />
         {emailField}
         <Field
           label="Họ và tên"
@@ -556,6 +548,16 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           onChangeText={setName}
           spacing={16}
           autoComplete="name"
+        />
+        <Field
+          label="Độ tuổi"
+          tone="auth"
+          placeholder="Nhập số tuổi"
+          keyboardType="number-pad"
+          maxLength={2}
+          value={age}
+          onChangeText={(value) => setAge(value.replace(/\D/g, ''))}
+          spacing={16}
         />
         {passwordField}
         <Field
@@ -617,7 +619,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       {passwordField}
       <Row style={{ justifyContent: 'flex-end', marginBottom: 16 }}>
         <Pressable accessibilityRole="button" onPress={() => go('forgot-password')} hitSlop={8}>
-          <T bold size={14} style={{ lineHeight: 22, color: authColors.link }}>
+          <T size={14} style={{ lineHeight: 22, color: authColors.link }}>
             Quên mật khẩu?
           </T>
         </Pressable>
@@ -658,7 +660,9 @@ export function AuthScreen({ id }: { id: ScreenId }) {
     </Screen>
   );
 }
-function maskPhoneNumber(value: string) {
+/** "0912345678" → "******5678"; "an@mail.com" → "******@mail.com". */
+function maskContact(value: string) {
+  if (value.includes('@')) return `******${value.slice(value.indexOf('@'))}`;
   const digits = value.replace(/\D/g, '');
   if (!digits.length) return '******';
   const visibleCount = Math.min(4, digits.length - 1);
@@ -667,67 +671,8 @@ function maskPhoneNumber(value: string) {
   );
 }
 
-// Figma "Chọn mascot" (1987:8904) and "Xem trước mascot" (1993:7176): four mascot cards in a
-// 2×2 grid, each on its own coloured blob. Before a pick, a grey face and a hint sit above
-// the grid; after it, a 224px preview of the chosen mascot, and its card turns white with a
-// Border/medium outline and a blue check.
-const mascotBlobs = [
-  {
-    color: '#FFE1DF',
-    box: '0 0 113.623 51.6467',
-    d: 'M75.3901 6.41997C90.6828 -3.40209 113.623 -2.58234 113.623 23.4921C113.623 49.5665 94.4101 53.5243 74.8337 48.5536C55.2572 43.583 42.4731 52.4421 30.9416 51.5882C19.4101 50.7343 -1.82437 46.6719 0.125562 20.5646C2.0755 -5.54272 30.7526 -1.39483 44.0413 4.09851C57.33 9.59186 60.0974 16.242 75.3901 6.41997Z',
-  },
-  {
-    color: '#FFEAC5',
-    box: '0 0 108.458 46.482',
-    d: 'M35.8919 4.32202C21.2431 -4.35396 -1.78347 4.51254 0.109776 26.5305C2.79303 57.7363 32.398 41.1662 40.7086 41.1662C55.2422 41.1662 53.8632 46.482 86.4907 46.482C100.336 46.482 110.842 34.1336 107.988 16.8162C105.133 -0.501171 78.6501 -2.58092 65.9209 2.27144C53.1917 7.12379 50.5408 12.998 35.8919 4.32202Z',
-  },
-  {
-    color: '#96DFFF',
-    box: '0 0 108.458 51.6467',
-    flip: true,
-    d: 'M71.9229 6.56497C86.5366 -2.82425 108.458 -5.76604 108.458 22.8847C108.458 51.5355 82.6852 54.4942 63.978 49.7427C45.2707 44.9911 35.2509 52.644 20.2863 51.5354C5.32172 50.4269 0.000289394 40.0656 2.14607e-09 20.0863C-0.000289389 0.106904 29.2673 -0.905447 41.9659 4.34581C54.6646 9.59707 57.3091 15.9542 71.9229 6.56497Z',
-  },
-  {
-    color: '#C8BCFF',
-    box: '0 0 103.293 46.482',
-    flip: true,
-    d: 'M34.1271 4.28177C20.1985 -4.31341 -1.69577 4.47051 0.104378 26.2834C2.6557 57.1985 28.5979 41.3486 36.5001 41.3486C51.6538 41.3486 59.4019 50.9784 85.8942 43.8594C99.0112 40.3345 105.392 33.8157 102.678 16.6596C99.964 -0.496503 74.7829 -2.55688 62.6796 2.25028C50.5763 7.05745 48.0557 12.877 34.1271 4.28177Z',
-  },
-];
-function MascotOnBlob({ index, size }: { index: number; size: number }) {
-  const blob = mascotBlobs[index];
-  return (
-    <View style={{ width: size, height: size }}>
-      {/* The blob fills the lower 42% (Figma inset 58.33% 4–6% 0). */}
-      <Svg
-        viewBox={blob.box}
-        preserveAspectRatio="none"
-        style={{
-          position: 'absolute',
-          left: size * 0.05,
-          right: size * 0.05,
-          top: size * 0.5833,
-          bottom: 0,
-          transform: blob.flip ? [{ scaleX: -1 }] : undefined,
-        }}
-      >
-        <Path d={blob.d} fill={blob.color} />
-      </Svg>
-      <Image
-        source={skillGroups[index].mascot}
-        resizeMode="contain"
-        style={{
-          position: 'absolute',
-          left: size * 0.02,
-          top: 0,
-          width: size * 0.96,
-          height: size * 0.92,
-        }}
-      />
-    </View>
-  );
-}
+// Figma "Chọn mascot" (1987:8904) and "Xem trước mascot" (1993:7176): before a pick, a grey face
+// and a hint sit above the four mascots; after it, a 224px preview of the chosen one.
 function ChooseMascot() {
   const [picked, setPicked] = useState<number | null>(null);
   return (
@@ -738,75 +683,32 @@ function ChooseMascot() {
         <Button label="Lưu" disabled={picked === null} onPress={() => go('login', {}, true)} />
       }
     >
-      <View style={{ alignItems: 'center', gap: 12, paddingTop: 12 }}>
-        <View style={{ height: 252, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ alignItems: 'center', gap: 12 }}>
+        <View style={{ height: 252, alignItems: 'center', paddingTop: picked === null ? 65 : 14 }}>
           {picked === null ? (
-            <View style={{ alignItems: 'center', gap: 16 }}>
-              <Svg width={40} height={40} viewBox="0 0 40 40">
-                <Circle cx={20} cy={20} r={20} fill={colors.neutral[300]} />
-                <Circle cx={14} cy={16} r={2.4} fill={colors.neutral[50]} />
-                <Circle cx={26} cy={16} r={2.4} fill={colors.neutral[50]} />
-                <Path d="M12.5 23h15s0 6.5-7.5 6.5S12.5 23 12.5 23z" fill={colors.neutral[50]} />
+            <View style={{ alignItems: 'center', gap: 12 }}>
+              {/* Figma "mascot" (1993:7250), 47×47. */}
+              <Svg width={47} height={47} viewBox="0 0 47 47">
+                <Circle cx={23.5} cy={23.5} r={19.1} fill={colors.neutral[200]} />
+                <Circle cx={16.65} cy={18.6} r={2.45} fill={colors.primary[50]} />
+                <Circle cx={30.35} cy={18.6} r={2.45} fill={colors.primary[50]} />
+                <Path
+                  d="M17.625 27.4167H29.375C29.375 27.4167 29.375 33.2917 23.5 33.2917C17.625 33.2917 17.625 27.4167 17.625 27.4167Z"
+                  fill={colors.primary[50]}
+                  stroke={colors.primary[50]}
+                  strokeWidth={2.9375}
+                  strokeLinejoin="round"
+                />
               </Svg>
-              <T center size={16} style={{ lineHeight: 24, color: colors.neutral[400] }}>
+              <T center size={16} style={{ lineHeight: 24, color: colors.neutral[300] }}>
                 {'Chọn nhân vật bạn yêu thích\nđể đồng hành'}
               </T>
             </View>
           ) : (
-            <MascotOnBlob index={picked} size={224} />
+            <Image source={skillGroups[picked].mascot} style={{ width: 224, height: 224 }} />
           )}
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 12,
-            width: 318,
-            justifyContent: 'center',
-          }}
-        >
-          {skillGroups.map((group, i) => {
-            const on = picked === i;
-            return (
-              <Pressable
-                key={group.name}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={`Mascot ${group.name}`}
-                onPress={() => setPicked(i)}
-                style={{
-                  width: 153,
-                  height: 150,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 7,
-                  borderWidth: 1,
-                  borderColor: on ? colors.primary[600] : colors.primary[200],
-                  backgroundColor: on ? colors.neutral[50] : 'transparent',
-                }}
-              >
-                <MascotOnBlob index={i} size={124} />
-                {on && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 8,
-                      right: 9,
-                      width: 22,
-                      height: 22,
-                      borderRadius: 11,
-                      backgroundColor: colors.primary[500],
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Icon name="check" size={14} color={colors.neutral[50]} />
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
-        </View>
+        <MascotGrid picked={picked} onPick={setPicked} />
       </View>
     </Screen>
   );

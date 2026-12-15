@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Badge, Chips, IconButton, Button, Dialog, Icon, Row, Screen, T } from '../components/ui';
 import { skillGroups, TaskCard } from '../components/content';
 import { groupLettering } from '../components/group-art';
-import { colors } from '../design-system/tokens';
+import { TaskCarousel } from '../components/task-carousel';
+import { colors, figma } from '../design-system/tokens';
 import { tasks } from '../data/content';
 import { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
@@ -15,22 +16,25 @@ import { useDemo } from '../state/demo';
 const homeTiles = [
   {
     group: skillGroups[0],
+    mascot: require('../../assets/figma/home-an-toan.png'),
     art: groupLettering.anToan,
     w: 83.6,
     h: 20.1,
     bg: '#FFE1DF',
-    shadow: '#DF2F1F',
+    shadow: '#DF2F1F80',
   },
   {
     group: skillGroups[2],
+    mascot: require('../../assets/figma/home-suc-khoe.png'),
     art: groupLettering.sucKhoe,
     w: 86.3,
     h: 23,
     bg: '#D0F0FF',
-    shadow: '#0075B5',
+    shadow: '#0075B58A',
   },
   {
     group: skillGroups[1],
+    mascot: require('../../assets/figma/home-tu-lap.png'),
     art: groupLettering.tuLap,
     w: 69,
     h: 25,
@@ -39,6 +43,7 @@ const homeTiles = [
   },
   {
     group: skillGroups[3],
+    mascot: require('../../assets/figma/home-xa-hoi.png'),
     art: groupLettering.xaHoi,
     w: 74,
     h: 25,
@@ -55,7 +60,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
   // Figma final "Home" (1571:9772) and "Home - empty" (1002:6353).
   return (
     <Screen tabs="home">
-      <View style={{ gap: 20 }}>
+      <View style={{ gap: empty ? 16 : 20 }}>
         <Row style={{ gap: 8 }}>
           <Pressable
             accessibilityRole="button"
@@ -69,7 +74,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
                 source={require('../../assets/figma/profile-avatar-mascot.png')}
                 style={{ width: 40, height: 40 }}
               />
-              {/* Figma: Bold 20/28; on "Home" the greeting is Primary/500 at 50%. */}
+              {/* Figma: Bold 20/28, Primary/500. */}
               <Row style={{ flex: 1, gap: 4 }}>
                 <T
                   bold
@@ -84,7 +89,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
             </Row>
           </Pressable>
           {!empty && (
-            // Figma "Home" streak pill: white, 1px Border/light, radius 23, 32 high, "7" + fire.
+            // Figma "Home" streak pill: Bgr/surface, "card" shadow, radius 12, 32 high, "7" + fire.
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Chuỗi 7 ngày học"
@@ -92,10 +97,9 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
               style={{
                 height: 32,
                 paddingHorizontal: 8,
-                borderRadius: 23,
-                borderWidth: 1,
-                borderColor: colors.primary[200],
-                backgroundColor: '#fff',
+                borderRadius: 12,
+                backgroundColor: colors.primary[50],
+                ...figma.cardShadow,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 4,
@@ -116,7 +120,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
             hitSlop={10}
             onPress={() => go('notifications')}
           >
-            <Icon name="bell" size={24} />
+            <Icon name="bell" size={24} color={colors.primary[800]} />
           </Pressable>
         </Row>
         {empty ? (
@@ -138,22 +142,8 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
                 Nhiệm vụ
               </T>
             </Pressable>
-            {/* Figma "Trang chủ · Đang học" (1571:9772): the tasks slide sideways, the next
-                card peeking in at the edge. */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              snapToInterval={312}
-              decelerationRate="fast"
-              style={{ marginHorizontal: -20 }}
-              contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 4, gap: 12 }}
-            >
-              {tasks.slice(0, 3).map((task) => (
-                <View key={task.id} style={{ width: 300 }}>
-                  <TaskCard compact task={task} />
-                </View>
-              ))}
-            </ScrollView>
+            {/* The task to continue opens in the middle, with a neighbour on each side. */}
+            <TaskCarousel tasks={[tasks[2], tasks[0], tasks[1]]} start={1} />
           </View>
         )}
         <View style={{ gap: 8 }}>
@@ -161,7 +151,7 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
             Bắt đầu hành trình
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 13 }}>
-            {homeTiles.map(({ group, art, w, h, bg, shadow }) => (
+            {homeTiles.map(({ group, mascot, art, w, h, bg, shadow }) => (
               <Pressable
                 key={group.name}
                 accessibilityRole="button"
@@ -178,16 +168,12 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: bg,
-                    shadowColor: shadow,
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.5,
-                    shadowRadius: 6,
-                    elevation: 3,
+                    boxShadow: `0px 2px 8px -2px ${shadow}`,
                   },
                   pressed && { opacity: 0.85 },
                 ]}
               >
-                <Image source={group.mascot} style={{ width: 120, height: 120 }} />
+                <Image source={mascot} style={{ width: 120, height: 120 }} />
                 <SvgXml xml={art} width={w} height={h} />
               </Pressable>
             ))}
@@ -279,14 +265,14 @@ const notificationItems: {
     id: 'study',
     icon: 'clock',
     title: 'Đến giờ học rồi!',
-    body: 'Dành 5 phút để giữ chuỗi 7 ngày học nhé.',
+    body: 'Dành 5 phút để giữ chuỗi 7 ngày học.',
     time: '2 giờ trước',
   },
   {
     id: 'class',
     icon: 'multi-user',
     title: 'Lớp mình cùng tiến bộ!',
-    body: 'Lớp 7A đã xong 12 nhiệm vụ tuần này. Bạn đang đứng thứ 4 trong lớp!',
+    body: 'Lớp 7A đã xong 12 nhiệm vụ tuần này.\nBạn đang đứng thứ 4 trong lớp!',
     time: 'Hôm qua · 17:30',
   },
 ];
@@ -311,7 +297,8 @@ function Notifications({ empty }: { empty: boolean }) {
         />
       }
     >
-      <Chips options={['Tất cả', 'Chưa đọc']} value={filter} onChange={setFilter} />
+      <Chips options={['Tất cả', 'Chưa đọc']} value={filter} onChange={setFilter} large />
+      <View style={{ height: 4 }} />
       {visible.length ? (
         <View style={{ gap: 8 }}>
           {visible.map((item, index) => {
@@ -338,25 +325,17 @@ function Notifications({ empty }: { empty: boolean }) {
                     if (item.id === 'task') setTaskOpen(true);
                   }}
                   style={{
-                    paddingVertical: 12,
-                    paddingHorizontal: 16,
+                    paddingVertical: 11,
+                    paddingHorizontal: 15,
                     borderRadius: 8,
                     borderWidth: 1,
                     borderColor: isUnread ? colors.primary[600] : colors.primary[200],
                     backgroundColor: isUnread && item.id === 'task' ? colors.primary[100] : '#fff',
-                    ...(isUnread && item.id !== 'task'
-                      ? {
-                          shadowColor: '#64CEFC',
-                          shadowOffset: { width: 0, height: 2 },
-                          shadowOpacity: 0.5,
-                          shadowRadius: 6,
-                          elevation: 2,
-                        }
-                      : null),
+                    ...(isUnread && item.id !== 'task' ? figma.cardShadow : null),
                   }}
                 >
                   <Row style={{ gap: 8 }}>
-                    <Icon name={item.icon} size={24} color={colors.primary[900]} />
+                    <Icon name={item.icon} size={24} color={colors.primary[800]} />
                     <View style={{ flex: 1, gap: 4 }}>
                       <T bold size={18} style={{ lineHeight: 24 }}>
                         {item.title}

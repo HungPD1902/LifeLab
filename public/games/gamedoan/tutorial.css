@@ -6,12 +6,12 @@
 .tut-focus.tut-pass{pointer-events:none}
 .tut-dim{position:fixed;inset:0;background:rgba(0,25,45,.8)}
 .tut-ring{position:fixed;border-radius:10px;outline:3px solid #fff;animation:tutRing 1.2s ease-in-out infinite}
-.goal-pop{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));padding:16px 20px;border:1px solid #ACDCFB;border-radius:16px;background:#F5FCFF;box-shadow:0 8px 24px rgba(0,25,45,.3)}
+.goal-pop{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));padding:16px 20px;border:1px solid #96DFFF;border-radius:16px;background:#F7FCFF;box-shadow:0 8px 24px rgba(0,25,45,.3)}
 .goal-pop[hidden]{display:none}
 .goal-pop.in{animation:goalIn .35s cubic-bezier(.3,1.5,.5,1) both}
 .goal-row{display:flex;align-items:center;gap:14px}
 .goal-row img{width:72px;height:72px;object-fit:contain;flex:none}
-.goal-row p{flex:1;margin:0;color:#03355F;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
+.goal-row p{flex:1;margin:0;color:#004571;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
 /* "Ấn để tiếp tục" sits in the card's bottom-right corner, blinking. */
 .tut-focus .tap-go{display:block;margin-top:8px;text-align:right;color:#0075B5;font:700 14px/20px LLQuicksand,Quicksand,Arial,sans-serif;animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
 .tut-focus .tap-go[hidden]{display:none}

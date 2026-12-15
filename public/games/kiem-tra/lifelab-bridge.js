@@ -23,20 +23,16 @@
     const css = document.createElement('style');
     css.textContent =
       '.ll-intro{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:20px;background:rgba(33,33,33,.75)}' +
-      '.ll-intro-card{position:relative;box-sizing:border-box;width:350px;max-width:100%;display:flex;flex-direction:column;gap:16px;padding:24px 20px 16px;' +
-      'background:#F7FCFF;border:1px solid #96DFFF;border-radius:16px;animation:llIntroIn .35s cubic-bezier(.3,1.5,.5,1)}' +
-      '.ll-intro-card img{position:absolute;left:16px;top:3px;width:99px;height:94px;pointer-events:none}' +
-      '.ll-intro-card h2{margin:0;padding-left:64px;font:700 24px/32px LLPauseQuicksand,Quicksand,sans-serif;color:#1989E2;text-align:center}' +
-      '.ll-intro-card p{margin:0;font:500 14px/18px Quicksand,sans-serif;color:#03355F;text-align:center}' +
+      '.ll-intro .llx-card{animation:llIntroIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '@keyframes llIntroIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}';
     document.head.append(css);
     const layer = document.createElement('div');
     layer.className = 'll-intro';
     layer.innerHTML =
-      '<div class="ll-intro-card" role="dialog" aria-modal="true" aria-labelledby="ll-intro-title">' +
-      '<img src="img/intro-mascot.png" alt="">' +
-      '<h2 id="ll-intro-title">KIỂM TRA<br>KIẾN THỨC</h2>' +
-      '<p>Đọc câu hỏi, chọn một đáp án rồi bấm Kiểm tra. Hãy hoàn thành các câu hỏi trước khi hết giờ nhé!</p>' +
+      '<div class="llx-card llx-intro" role="dialog" aria-modal="true" aria-labelledby="ll-intro-title">' +
+      '<img class="llx-mascot" src="../shared/img/intro-mascot.png" alt="">' +
+      '<h2 class="llx-title" id="ll-intro-title">KIỂM TRA<br>KIẾN THỨC</h2>' +
+      '<p class="llx-text">Đọc câu hỏi, chọn một đáp án rồi bấm Kiểm tra. Hãy hoàn thành các câu hỏi trước khi hết giờ nhé!</p>' +
       '<button type="button" class="ll-pause-btn primary">Bắt đầu nào!</button></div>';
     const go = layer.querySelector('button');
     go.addEventListener('click', (event) => {

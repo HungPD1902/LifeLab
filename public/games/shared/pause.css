@@ -19,8 +19,8 @@
 .ll-pause-btn.outline { background: #fff; color: #0075B5; box-shadow: inset 0 0 0 1px #0075B5, inset 0 -2px 0 1px #0075B5; }
 .ll-pause-btn.text { background: none; color: #0075B5; padding-bottom: 0; }
 .ll-pause-btn:focus-visible { outline: 3px solid #96DFFF; outline-offset: 2px; }
-/* Landscape phones (game 3, 844×390): the card stays inside the short screen. */
-@media (max-height: 420px) { .ll-pause-card { width: 192px; padding: 12px; gap: 8px; }
+/* Figma 2181:8488 keeps the same card on landscape phones (844×390); it only shrinks on shorter screens. */
+@media (max-height: 310px) { .ll-pause-card { width: 192px; padding: 12px; gap: 8px; }
   .ll-pause-title { min-height: 0; font-size: 16px; line-height: 24px; }
   .ll-pause-actions { gap: 8px; } .ll-pause-btn { height: 30px; font-size: 14px; line-height: 20px; border-radius: 15px; padding: 0 12px 2px; } }
 .ll-pause[hidden] { display: none; }

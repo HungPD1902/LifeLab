@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('six-box OTP supports paste and deletion on a small screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/register');
-  await page.getByLabel('Số điện thoại', { exact: true }).fill('0912345678');
+  await page.getByLabel('Email', { exact: true }).fill('0912345678');
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await expect(page.getByText('******5678').filter({ visible: true })).toBeVisible();
   const otp = page.getByLabel('Mã xác thực', { exact: true });

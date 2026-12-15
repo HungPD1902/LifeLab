@@ -39,7 +39,18 @@ const LESSON_ICON = [
   '<svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 12l6 6 6-6" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   '<svg viewBox="0 0 24 24"><path d="M5 2.5v19" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3.5c4-2 7 2 13 0v9c-6 2-9-2-13 0z" fill="#fff"/></svg>',
 ];
-const CARD_K = 0.9, CARD_TOP = 156;        // choice cards sit under the HUD
+// Choice popup (Figma "TH1–TH5", 1410:4745/4574/4725/4594/4616): the question and, per answer, its
+// picture (lifelab/choices/<situation><a|b|c>.webp) and text. 222 × 210 cards, 24 apart from x 65;
+// the design puts them at y 30, here at y 60 so that they stay clear of the HUD.
+const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 120;
+const CHOICES = [
+  ['Có khói lọt qua khe cửa rồi! Nam nên làm gì bây giờ nhỉ?', 'Mở hé cửa kiểm tra<br>hành lang', 'Giữ cửa đóng,<br>lùi ra xa và gọi 114', 'Lấy bình cứu hỏa<br>dập khói'],
+  ['Không ổn rồi! Khói vẫn đang lọt qua khe cửa nhiều quá, Nam nên làm gì bây giờ?', 'Dùng khăn hoặc vải ẩm<br>bịt kín khe cửa', 'Lấy đồ chơi yêu thích<br>bỏ vào balo mang đi', 'Chui xuống gầm bàn<br>trốn và đợi người đến'],
+  ['Đường tới ban công vẫn còn đi được. Nam nên di chuyển thế nào?', 'Đứng thẳng và chạy<br>nhanh tới ban công', 'Cúi thấp người theo lối<br>an toàn tới ban công', 'Bật quạt để xua bớt<br>khói trong phòng'],
+  ['Khói đang theo qua cửa ra ban công! Nam nên làm gì bây giờ?', 'Đóng cửa kính chặn<br>khói tràn ra ban công', 'Leo qua lan can<br>tìm đường xuống dưới', 'Mở rộng cửa để khói<br>trong nhà bay ra'],
+  ['Sau khi báo vị trí qua 114, Nam nên ra hiệu bằng cách nào?', 'Trốn vào góc tường<br>ngồi chờ người tới', 'Vẫy khăn sáng màu<br>và hô to', 'Thả đồ vật xuống dưới<br>để gây chú ý'],
+];
+const choiceArt = (i, letter) => `lifelab/choices/${i + 1}${letter.toLowerCase()}.webp`;
 const TRIM ={ [INTRO]: 1.15 };            // seconds of black tail to cut from a video
 const A = window.ASSETS;
 
@@ -642,21 +653,22 @@ async function mascotIntro() {
   dim.classList.remove('black');
 }
 
+for (let i = 0; i < CHOICES.length; i++) for (const l of LETTERS) new Image().src = choiceArt(i, l);   // ready before each choice
+
 /** Pop up choice — resolves with the picked letter */
 function choice(i, off) {
   return new Promise(resolve => {
     const C = A['c' + (i + 1)], sit = SITS[i];
     const s = makeScreen('choice locked');
-    const cards = C.cards.map((L, k) => {
+    const cards = C.cards.map((_, k) => {
       const c = document.createElement('div');
       const letter = LETTERS[k];
       c.className = 'card' + (off.has(letter) ? ' off' : '');
-      const k2 = CARD_K, cw = L.w * U * k2, ch = L.h * U * k2;   // slightly smaller and lower: clears the HUD title
-      c.style.cssText = `left:${(L.x + L.w / 2) * U - cw / 2}px;top:${CARD_TOP}px;width:${cw}px;height:${ch}px;--d:${80 + k * 90}ms;--r:${(k - 1) * 5}deg`;
-      c.innerHTML = `<div class="ci">${L.svg}</div><span class="no">${ICON.x}</span>`;
+      c.style.cssText = `left:${CARD_X + k * CARD_STEP}px;top:${CARD_TOP}px;width:${CARD_W}px;height:${CARD_H}px;--d:${80 + k * 90}ms;--r:${(k - 1) * 5}deg`;
+      c.innerHTML = `<div class="ci"><img src="${choiceArt(i, letter)}" alt="" draggable="false"><p>${CHOICES[i][k + 1]}</p></div><span class="no">${ICON.x}</span>`;
       c.tabIndex = 0;
       c.setAttribute('role', 'button');
-      c.setAttribute('aria-label', 'Lựa chọn ' + (k + 1));
+      c.setAttribute('aria-label', `Lựa chọn ${k + 1}: ${CHOICES[i][k + 1].replace('<br>', ' ')}`);
       s.appendChild(c);
       c.addEventListener('pointerenter', e => {
         if (c.classList.contains('off') || s.classList.contains('locked')) return;
@@ -672,7 +684,10 @@ function choice(i, off) {
     const mw = layerEl(C.mascot, 'm-in');
     mw.innerHTML = `<div class="idle" style="position:absolute;inset:0">${C.mascot.svg}</div>`;
     s.appendChild(mw);
-    s.appendChild(layerEl(C.bubble, 'b-in'));
+    const q = document.createElement('div');
+    q.className = 'q-bubble b-in';
+    q.innerHTML = `<p>${CHOICES[i][0]}</p>`;
+    s.appendChild(q);
 
     let focus = -1, done = false;
     function hot(k) {

@@ -1,0 +1,16 @@
+/* Figma "Game/Intro popup" (1002:6238, used by 1890:8973/9347, 1802:6942, 2181:8544) and the game
+   notice cards: the one popup look of the 4 games. Buttons are .ll-pause-btn (pause.css). */
+@font-face { font-family: LLPauseQuicksand; font-weight: 500; src: url(fonts/Quicksand_500Medium.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: LLPauseQuicksand; font-weight: 600; src: url(fonts/Quicksand_600SemiBold.ttf) format('truetype'); font-display: swap; }
+.llx-card { position: relative; box-sizing: border-box; width: 350px; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  padding: 20px; background: #F7FCFF; border: 1px solid #96DFFF; border-radius: 16px; text-align: center; font-family: LLPauseQuicksand, Quicksand, sans-serif; }
+.llx-card .llx-title { margin: 0; padding: 0; font: 700 24px/32px LLPauseQuicksand, Quicksand, sans-serif; letter-spacing: 0; color: #1989E2; text-align: center; text-shadow: none; }
+.llx-card .llx-text { margin: 0; font: 500 16px/24px LLPauseQuicksand, Quicksand, sans-serif; color: #00304E; text-align: center; }
+.llx-card .llx-text b { font-weight: 700; color: #20B3F3; }
+.llx-card.llx-intro { gap: 16px; padding: 24px 20px 16px; }
+.llx-card.llx-intro .llx-title { padding-left: 64px; }
+.llx-card.llx-intro .llx-text { font-size: 14px; line-height: 18px; }
+.llx-card.llx-intro .llx-text b { color: #0096DC; }
+.llx-card.llx-intro .llx-mascot { position: absolute; left: 16px; top: 3px; width: 99px; height: 94px; pointer-events: none; }
+@media (max-width: 360px) { .llx-card.llx-intro .llx-title { padding-left: 88px; font-size: 21px; } }
+@media (max-width: 330px) { .llx-card.llx-intro .llx-title { font-size: 18px; } }
