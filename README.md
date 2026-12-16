@@ -20,15 +20,11 @@ Xem bằng trình duyệt:
 npm run web
 ```
 
-App bắt đầu từ splash → 3 màn onboarding → đăng nhập. Tài khoản demo cố định:
+App bắt đầu từ splash → 3 màn onboarding → đăng nhập.
 
-| Tài khoản | Mật khẩu |
-| --- | --- |
-| `doan2026` | `123456` |
+Đăng nhập bằng tài khoản và mật khẩu bất kỳ đều vào được trang chủ (bản demo không có máy chủ xác thực). Tên và email hiển thị sau khi đăng nhập đặt tại `src/data/demo-account.ts`.
 
-Đăng nhập chỉ chuyển vào trang chủ khi khớp tài khoản/mật khẩu. Tài khoản bỏ qua khoảng trắng đầu/cuối và không phân biệt chữ hoa/thường; mật khẩu phải khớp chính xác. Đổi tài khoản mẫu tại `src/data/demo-account.ts`.
-
-Luồng đăng ký/OTP vẫn để xem wireframe, không tạo tài khoản mới; sau thành công quay về đăng nhập bằng tài khoản cố định. Quên mật khẩu không thay đổi mật khẩu mẫu. Google/Apple chỉ mở thông báo, không tự đăng nhập. Đây là kiểm tra ở frontend cho demo, không phải cơ chế bảo vệ dữ liệu hay xác thực trên server. Mã lớp mẫu: **ABC123**.
+Luồng đăng ký/OTP vẫn để xem wireframe, không tạo tài khoản mới; sau thành công quay về đăng nhập. Google/Apple chỉ mở thông báo, không tự đăng nhập. Đây là kiểm tra ở frontend cho demo, không phải cơ chế bảo vệ dữ liệu hay xác thực trên server. Mã lớp mẫu: **ABC123**.
 
 **Đăng ký:** nhập tùy ý ở các ô, không kiểm tra định dạng hay yêu cầu mật khẩu xác nhận phải khớp. Màn OTP lấy số điện thoại từ form đăng ký, bỏ khoảng trắng/dấu phân cách khi hiển thị và che các số đầu, chỉ hiện tối đa 4 số cuối, ví dụ `0912345678` → `******5678`. Để trống hoặc nhập số ngắn vẫn xem tiếp được; trường hợp số ngắn luôn che ít nhất một số đầu. **OTP đúng là `123456`** (áp dụng cả luồng quên mật khẩu), mã trống/sai sẽ báo lỗi. Nút Gửi lại mã vẫn dùng OTP cố định này. Có thể đổi OTP tại `src/data/demo-account.ts`.
 
@@ -128,6 +124,6 @@ Cấu hình này chuẩn bị **hosting bản web**. Project hiện chưa có ma
 - Giữ bảng màu trắng/xám/đen và bố cục wireframe. Chưa triển khai bộ màu giao diện chính thức.
 - Đã xem ảnh tổng quan toàn trang và ảnh chi tiết Home, Skill, Class; Auth/Profile dựng từ metadata và ảnh tổng quan vì Figma Starter hết lượt đọc. Những phần này cần đối chiếu ảnh chi tiết thêm khi có lượt truy cập; chưa coi là bản khớp pixel cuối cùng.
 - Icon ở thanh điều hướng được thêm trong các vòng tròn placeholder để dễ nhận diện tab. Mascot trang chủ được vẽ lại bằng SVG theo minh họa wireframe; hình game/onboarding giữ placeholder.
-- Không backend, xác thực thật, email/OTP thật, camera/QR thật, thông báo đẩy hay mini-game. Dữ liệu thay đổi chỉ ở bộ nhớ và mất khi tải lại app. Không lưu mật khẩu người dùng nhập; tài khoản demo cố định nằm trong mã nguồn.
+- Không backend, xác thực thật, email/OTP thật, camera/QR thật, thông báo đẩy hay mini-game. Dữ liệu thay đổi chỉ ở bộ nhớ và mất khi tải lại app. Không lưu và không kiểm tra mật khẩu người dùng nhập.
 - App name là **DoAn2026**; logo trong giao diện là chữ LifeLab. Các file icon/splash native trong `assets/` hiện là asset khởi tạo Expo để thay bằng logo chính thức sau.
 - `npm audit` có cảnh báo ở chuỗi dependency của Expo/Metro và công cụ native. Không dùng `audit fix --force` vì đề xuất hạ Expo/React Native sang các phiên bản không tương thích; kiểm tra lại dependency trước giai đoạn phát hành.

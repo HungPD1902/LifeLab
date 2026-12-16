@@ -276,7 +276,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   const [agreed, setAgreed] = useState(false);
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
-  const [loginError, setLoginError] = useState('');
+  const [resetError, setResetError] = useState('');
   const [otpError, setOtpError] = useState('');
   const [socialProvider, setSocialProvider] = useState('');
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -379,25 +379,25 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           value={password}
           onChangeText={(value) => {
             setPassword(value);
-            setLoginError('');
+            setResetError('');
           }}
         />
         <Field
           label="Nhập lại mật khẩu mới"
           tone="auth"
-          spacing={loginError ? 8 : 20}
+          spacing={resetError ? 8 : 20}
           placeholder="Nhập lại mật khẩu mới"
           secureTextEntry
           autoComplete="off"
           value={name}
           onChangeText={(value) => {
             setName(value);
-            setLoginError('');
+            setResetError('');
           }}
         />
-        {!!loginError && (
+        {!!resetError && (
           <T size={12} style={{ color: themeColors.errorRed, marginBottom: 16 }}>
-            {loginError}
+            {resetError}
           </T>
         )}
         <Button
@@ -405,7 +405,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           disabled={!password || !name}
           onPress={() => {
             if (password !== name) {
-              setLoginError('Hai mật khẩu chưa giống nhau.');
+              setResetError('Hai mật khẩu chưa giống nhau.');
               return;
             }
             setPassword('');
@@ -484,15 +484,8 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       go('verify');
       return;
     }
-    if (
-      email.trim().toLowerCase() !== DEMO_ACCOUNT.username ||
-      password !== DEMO_ACCOUNT.password
-    ) {
-      setLoginError('Email hoặc mật khẩu không đúng.');
-      return;
-    }
+    // Demo without a server: any account and password sign in.
     setPassword('');
-    setLoginError('');
     demo.setName(DEMO_ACCOUNT.name);
     demo.setEmail(DEMO_ACCOUNT.email);
     go('home', {}, true);
@@ -508,10 +501,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       keyboardType="email-address"
       autoCapitalize="none"
       value={email}
-      onChangeText={(value) => {
-        setEmail(value);
-        setLoginError('');
-      }}
+      onChangeText={setEmail}
       autoComplete="email"
     />
   );
@@ -524,10 +514,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       placeholder="Nhập mật khẩu"
       secureTextEntry
       value={password}
-      onChangeText={(value) => {
-        setPassword(value);
-        setLoginError('');
-      }}
+      onChangeText={setPassword}
       autoComplete="off"
     />
   );
@@ -624,11 +611,6 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           </T>
         </Pressable>
       </Row>
-      {!!loginError && (
-        <T style={{ color: themeColors.errorRed, marginBottom: 8 }} size={12}>
-          {loginError}
-        </T>
-      )}
       <Button label="Đăng nhập" tint={authButton} onPress={submit} />
       <Gap size={32} />
       <Row style={{ gap: 12 }}>
@@ -654,7 +636,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
       <Notice
         visible={!!socialProvider}
         title={`Đăng nhập với ${socialProvider}`}
-        description="Vui lòng dùng tài khoản demo bằng email và mật khẩu."
+        description="Vui lòng đăng nhập bằng email và mật khẩu."
         onClose={() => setSocialProvider('')}
       />
     </Screen>

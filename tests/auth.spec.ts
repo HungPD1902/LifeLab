@@ -1,31 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test('login rejects empty and incorrect credentials before accepting the demo account', async ({
-  page,
-}) => {
+test('login accepts any account and password', async ({ page }) => {
   for (const [email, password] of [
     ['', ''],
-    ['duchung@example.com', '123456'],
-    ['other', '123456'],
-    ['doan2026', 'wrong-password'],
-    ['doan2026', ' 123456 '],
+    ['be.an@example.com', 'abc'],
+    ['0912345678', 'bat-ky'],
   ]) {
     await page.goto('/login');
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    await expect(page).toHaveURL(/\/login$/);
-    await expect(
-      page.getByText('Email hoặc mật khẩu không đúng.', { exact: true }).filter({ visible: true }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/home$/);
   }
-  await page.getByLabel('Email', { exact: true }).fill(' DOAN2026 ');
-  await expect(
-    page.getByText('Email hoặc mật khẩu không đúng.', { exact: true }).filter({ visible: true }),
-  ).toHaveCount(0);
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('123456');
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
   await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).last().click();
@@ -39,7 +25,7 @@ test('login rejects empty and incorrect credentials before accepting the demo ac
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveValue('');
 });
 
-test('social sign-in placeholders do not bypass the fixed login', async ({ page }) => {
+test('social sign-in placeholders do not sign in', async ({ page }) => {
   await page.goto('/login');
   for (const provider of ['Google', 'Apple']) {
     await page.getByRole('button', { name: `Tiếp tục với ${provider}`, exact: true }).click();
