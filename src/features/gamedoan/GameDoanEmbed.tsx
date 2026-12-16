@@ -62,21 +62,13 @@ export default function GameDoanEmbed({
           ) as [number, number] | null;
           if (counts) [data.found, data.total] = counts;
         } catch {}
-        const key = `lifelab.bestScore.${game}`;
-        let best = 0;
-        try {
-          best = Number(localStorage.getItem(key)) || 0;
-        } catch {}
-        const run = makeRun(number, data, (Date.now() - started) / 1000, best);
-        try {
-          localStorage.setItem(key, String(run.best));
-        } catch {}
+        const run = makeRun(number, data, (Date.now() - started) / 1000);
         void onResult(JSON.stringify(run));
       }
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [game, number, onContinue, onResult, onBack]);
+  }, [number, onContinue, onResult, onBack]);
 
   // The bands behind the status bar and the home bar follow the game's edges, so they dim with
   // its popups too: every layer showing at the edge is blended into one colour. That includes

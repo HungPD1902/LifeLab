@@ -31,7 +31,7 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   // Every finished run opens the "Kết quả" screen, after a moment on the game's last frame.
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(pending.current ?? undefined), []);
-  // A won run finishes this lesson and unlocks the next one.
+  // A finished (won) run completes this lesson and unlocks the next one.
   const onResult = useCallback(
     async (run: string) => {
       const result = parseRun(run);
@@ -39,7 +39,8 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
       if (pending.current) return;
       // The reward is paid once, here; the result screen only shows it.
       if (result) {
-        result.reward = claimReward(game, result.score);
+        result.reward = claimReward(game, result.score, result.won);
+        result.best = result.reward.best;
         run = JSON.stringify(result);
       }
       pending.current = setTimeout(

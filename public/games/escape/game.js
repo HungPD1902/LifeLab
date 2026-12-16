@@ -64,14 +64,16 @@ function win(){
 const callAnswers=['Thông báo về tình trạng đám cháy','Địa chỉ nơi xảy ra cháy','Tình trạng người mắc kẹt','Nguyên nhân gây cháy'];
 // "map3 Lựa chọn gọi 114": six answers in two columns; a chosen one turns solid blue. Right
 // answers: Tình trạng cháy, Địa chỉ, Số người mắc kẹt, Nguyên nhân cháy. A wrong pick
-// costs nothing: the player just chooses again.
+// costs one move, then the player chooses again.
 function callCard(title,body,buttons){modal(title,body,buttons,null);document.querySelector('.modal').classList.add('call-modal');$('#modalIcon').innerHTML='<span class="call-chip">Liên hệ 114</span>'}
 function phone(after){
  const choices=['Tình trạng cháy','Giá trị tài sản','Địa chỉ','Số người mắc kẹt','Vật đang cháy','Nguyên nhân cháy'];
  callCard('Bạn sẽ nói gì?','<div class="call-grid">'+choices.map((v,i)=>`<button type="button" class="call-option" data-i="${i}" aria-pressed="false">${v}</button>`).join('')+'</div>',[['Xác nhận',()=>{
   const picks=[...$('#modalBody').querySelectorAll('.call-option[aria-pressed="true"]')].map(n=>+n.dataset.i);
   if(picks.length===4&&[0,2,3,5].every(i=>picks.includes(i))){called=true;render();modal('CHÍNH XÁC!','<p>Bạn đã cung cấp đủ thông tin cho cứu hộ.</p><ul class="answer-list">'+callAnswers.map(v=>`<li>${v}</li>`).join('')+'</ul>',[['Tiếp tục',()=>{if(after){after();return}say('Đã gọi 114. Hãy đến thang bộ.');const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]],'v2/pop-phone.webp');document.querySelector('.modal').classList.add('call-modal','call-ok');return}
-  callCard('Chưa đúng rồi!','<img class="call-mascot" src="assets/v2/pop-sad.webp" alt=""><p>Câu trả lời chưa chính xác rồi,<br>hãy thử lại nhé!</p>',[['Thử lại',()=>phone(after)]]);
+  moves=Math.max(0,moves-1);render();
+  if(moves===0&&pos!==L().exit){lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.');return}
+  callCard('Chưa đúng rồi!','<img class="call-mascot" src="assets/v2/pop-sad.webp" alt=""><p>Chưa chính xác, bé mất 1 lượt rồi.<br>Hãy thử lại nhé!</p>',[['Thử lại',()=>phone(after)]]);
   document.querySelector('.modal').classList.add('call-wrong');
  }]]);
  $('#modalBody').querySelectorAll('.call-option').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));

@@ -208,7 +208,7 @@
       pop.innerHTML = '<div class="ll-card-fit"><div class="llx-card llx-intro">' +
         '<img class="llx-mascot" src="../shared/img/intro-mascot.png" alt="" draggable="false">' +
         '<h2 class="llx-title">XỬ LÝ TÌNH HUỐNG<br>KHI CHÁY</h2>' +
-        '<p class="llx-text">Xem tình huống và <b>chọn cách xử lý chính xác</b> khi xảy ra hoả hoạn nhé!</p>' +
+        '<p class="llx-text">Xem tình huống và <b>chọn cách xử lý chính xác</b> khi xảy ra hoả hoạn nhé! Bé có <b>5 mạng</b>, mỗi lần chọn sai mất 1 mạng.</p>' +
         '<button type="button" class="ll-pause-btn primary" disabled>Bắt đầu</button></div></div>' +
         '<span class="ll-load">Đang tải…</span>';
       start.append(pop);
@@ -302,8 +302,7 @@
     if (go && !go.disabled) go.click();
   });
 
-  // The result screen appears once the five situations and the outro are over. Its score line
-  // reads "Chọn sai N lần" (or "Không chọn sai lần nào").
+  // The result screen appears after the outro, or as soon as the five lives are gone.
   const started = Date.now();
   let sent = null;
   new MutationObserver(() => {
@@ -314,11 +313,10 @@
     }
     if (sent === screen) return;
     sent = screen;
-    const line = screen.querySelector('.rscore')?.textContent ?? '';
-    const mistakes = Number(/Chọn sai (\d+)/.exec(line)?.[1] ?? 0);
     post('result', {
-      won: true,
-      mistakes,
+      won: screen.dataset.won === 'true',
+      mistakes: Number(screen.dataset.mistakes) || 0,
+      done: Number(screen.dataset.done) || 0,
       total: 5,
       elapsed: (Date.now() - started) / 1000,
     });

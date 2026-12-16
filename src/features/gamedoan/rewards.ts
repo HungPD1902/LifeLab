@@ -1,9 +1,10 @@
-// Rewards of a finished game. "Sao" (leaderboard) follow the score, 1 point = 1 star; "mảnh"
-// (the mascot's growth pieces) follow the rating. A replay pays only what it adds to the best
-// run so far; a run that adds nothing pays a few stars, a limited number of times a day.
+// Rewards of a finished game, as set out in the project report (section 2.4.3, tables 2.8 and
+// 2.9). "Sao" (leaderboard): only the points above the lesson's best score, so a lesson's stars
+// always equal its best score. "Mảnh" (the mascot's growth pieces): by rating, once, the first
+// time the lesson is finished. An unfinished run pays nothing and leaves the best score alone.
 
-export type Rating = { label: string; from: number };
-/** Best first; `from` is the lowest score of the rating. */
+type Rating = { label: string; from: number };
+/** Best first; `from` is the lowest score of the rating. Only Bài 4 can finish below 50. */
 const RATINGS: Rating[] = [
   { label: 'Xuất sắc', from: 90 },
   { label: 'Tốt', from: 70 },
@@ -13,10 +14,10 @@ const RATINGS: Rating[] = [
 /** Pieces for each rating, in the order of RATINGS; the first is the reward shown on the lesson's
  *  start screen. */
 export const PIECES: Record<number, number[]> = {
-  1: [8, 6, 4, 2],
-  2: [12, 9, 6, 2],
-  3: [20, 15, 10, 2],
-  4: [15, 12, 8, 2],
+  1: [8, 6, 4],
+  2: [12, 9, 6],
+  3: [20, 15, 10],
+  4: [15, 12, 8, 5],
 };
 
 /** Pieces a mascot needs for stages 1, 2 and 3. */
@@ -27,47 +28,51 @@ export function mascotStage(pieces: number): { stage: number; target: number } {
   return { stage, target: MASCOT_STAGES[Math.min(stage, MASCOT_STAGES.length - 1)] };
 }
 
-const CHEER_STARS = 5;
-const CHEERS_PER_DAY = 3;
+/** What a finished lesson has paid so far: `stars` is also its best score. */
+export type RewardRecord = { stars: number; pieces: number };
+export type Reward = { stars: number; pieces: number; rating: string; note: string; best: number };
 
-/** What one game has paid so far. */
-export type RewardRecord = { stars: number; pieces: number; day: string; cheers: number };
-export type Reward = { stars: number; pieces: number; rating: string; note: string };
-
-/** The reward of a run scoring `score`, and the game's record after it. */
+/** The reward of a run scoring `score`, and the lesson's record after it. */
 export function rewardFor(
   game: number,
   score: number,
+  finished: boolean,
   record: RewardRecord | undefined,
-  day: string,
-): { reward: Reward; record: RewardRecord } {
-  const tier = RATINGS.findIndex((r) => score >= r.from);
-  const rating = RATINGS[tier].label;
-  const paid = record ?? { stars: 0, pieces: 0, day, cheers: 0 };
-  const stars = Math.max(0, score - paid.stars);
-  const pieces = Math.max(0, PIECES[game][tier] - paid.pieces);
-  if (stars || pieces)
+): { reward: Reward; record: RewardRecord | undefined } {
+  if (!finished)
     return {
       reward: {
-        stars,
-        pieces,
-        rating,
-        note: !record
-          ? ''
-          : stars
-            ? 'Kỷ lục mới! Bé nhận thêm phần thưởng.'
-            : 'Bé tiến bộ rồi! Nhận thêm mảnh nhé.',
+        stars: 0,
+        pieces: 0,
+        rating: 'Chưa hoàn thành',
+        note: 'Bé hãy hoàn thành bài để nhận sao và mảnh nhé!',
+        best: record?.stars ?? 0,
       },
-      record: { ...paid, stars: paid.stars + stars, pieces: paid.pieces + pieces },
+      record,
     };
-  const cheers = paid.day === day ? paid.cheers : 0;
-  if (cheers >= CHEERS_PER_DAY)
+  const tier = RATINGS.findIndex((r) => score >= r.from);
+  const rating = RATINGS[tier].label;
+  if (!record) {
+    const pieces = PIECES[game][tier] ?? 0;
     return {
-      reward: { stars: 0, pieces: 0, rating, note: 'Hôm nay bé đã nhận hết sao khích lệ.' },
-      record: paid,
+      reward: { stars: score, pieces, rating, note: '', best: score },
+      record: { stars: score, pieces },
     };
+  }
+  const stars = Math.max(0, score - record.stars);
+  const best = record.stars + stars;
   return {
-    reward: { stars: CHEER_STARS, pieces: 0, rating, note: 'Sao khích lệ vì bé đã luyện tập lại.' },
-    record: { ...paid, day, cheers: cheers + 1 },
+    reward: {
+      stars,
+      pieces: 0,
+      rating,
+      note: stars
+        ? 'Kỷ lục mới! Bé nhận thêm sao.'
+        : best >= 100
+          ? 'Bé đã đạt điểm tối đa của bài này!'
+          : 'Vượt điểm tốt nhất để nhận thêm sao nhé!',
+      best,
+    },
+    record: { ...record, stars: best },
   };
 }

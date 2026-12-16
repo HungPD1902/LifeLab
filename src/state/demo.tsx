@@ -31,7 +31,7 @@ function saveLessonsDone(value: number) {
 }
 
 // Stars and mascot pieces earned in this session, and what each game has paid (rewards.ts).
-const REWARDS_KEY = 'lifelab.rewards';
+const REWARDS_KEY = 'lifelab.rewards.v2';
 type Earned = { stars: number; pieces: number; games: Record<string, RewardRecord> };
 const NOTHING_EARNED: Earned = { stars: 0, pieces: 0, games: {} };
 function loadEarned(): Earned {
@@ -76,7 +76,7 @@ type DemoState = {
   /** Stars and mascot pieces earned from games in this session. */
   earned: { stars: number; pieces: number };
   /** Pays the reward of a finished run of `game` and returns it. */
-  claimReward: (game: number, score: number) => Reward;
+  claimReward: (game: number, score: number, finished: boolean) => Reward;
   /** A brand-new learner (first login of the session): empty Home, every progress at 0%. */
   fresh: boolean;
   reset: () => void;
@@ -127,13 +127,13 @@ export function DemoProvider({ children }: PropsWithChildren) {
     saveSession(REWARDS_KEY, JSON.stringify(value));
   }, []);
   const claimReward = useCallback(
-    (game: number, score: number) => {
+    (game: number, score: number, finished: boolean) => {
       const now = earnedRef.current;
-      const { reward, record } = rewardFor(game, score, now.games[game], new Date().toDateString());
+      const { reward, record } = rewardFor(game, score, finished, now.games[game]);
       storeEarned({
         stars: now.stars + reward.stars,
         pieces: now.pieces + reward.pieces,
-        games: { ...now.games, [game]: record },
+        games: record ? { ...now.games, [game]: record } : now.games,
       });
       return reward;
     },

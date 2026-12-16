@@ -444,6 +444,8 @@ function showBackdrop() {
 
 /* ---------------------------------------------------- HUD (from Asset/HUD/HUD game 3.svg) */
 let MUTE = false;
+// A wrong choice costs a life; none left ends the run unfinished.
+const LIVES = 5;
 // Settings popup ("setting.svg"): film sound (Nhạc nền), synthesised effects (Hiệu ứng) and the
 // mascot's voice clips (Giọng đọc), 0–1 each, plus the mute button.
 const VOL = { music: 1, fx: 1, voice: 1 };
@@ -458,7 +460,7 @@ const HUD = {
       b.innerHTML = L.svg;
       return b;
     };
-    // "HUD game mới": back at the left; the situations-left pill (Nam's face and the number) and
+    // "HUD game mới": back at the left; the lives pill (Nam's face and the number) and
     // settings at the right, 33px high on the 844 × 390 design.
     const back = mk({ x: 48, y: 22, w: 32, h: 33, svg: '<img src="lifelab/hud-back.svg" alt="" draggable="false">' }, 'h-back', 'Quay lại');
     const cnt = document.createElement('div');
@@ -468,7 +470,7 @@ const HUD = {
     this.num = document.createElement('b');
     this.num.className = 'h-num';
     this.num.style.cssText = `left:${(670 + 50.5) * U}px;top:${(22 + 15) * U}px`;
-    this.num.textContent = '5';
+    this.num.textContent = LIVES;
     const set = mk({ x: 765, y: 22, w: 31, h: 33, svg: '<img src="lifelab/hud-settings.svg" alt="" draggable="false">' }, 'h-set', 'Cài đặt');
     this.root.append(back, cnt, this.num, set);
     for (const b of [back, set]) {
@@ -805,13 +807,16 @@ function waitAnywhere(scr) {
   });
 }
 
-/** Màn hình kết quả */
-async function result(mistakes) {
-  const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : mistakes <= 5 ? 1 : 0;
-  const title = ['CẦN CẢI THIỆN', 'HOÀN THÀNH!', 'TỐT LẮM!', 'XUẤT SẮC!'][stars];
-  const safety = Math.max(0, 100 - 10 * mistakes);
+/** Màn hình kết quả. `done`: situations solved; fewer than all five means no life was left.
+ *  Points as in the app's result.ts: 100, less 10 per lost life; same ratings (90, 70, 50). */
+async function result(mistakes, done = SITS.length) {
+  const won = done === SITS.length;
+  const safety = won ? Math.max(0, 100 - 10 * mistakes) : 0;
+  const stars = !won ? 0 : safety >= 90 ? 3 : safety >= 70 ? 2 : 1;
+  const title = ['CHƯA HOÀN THÀNH', 'HOÀN THÀNH!', 'TỐT LẮM!', 'XUẤT SẮC!'][stars];
   setDim(true, true);
   const s = makeScreen('res');
+  Object.assign(s.dataset, { won, done, mistakes });   // read by lifelab-bridge.js
   s.innerHTML = `
     <div class="card-r">
       <div class="ribbon${stars ? '' : ' warn'}">${title}</div>
@@ -823,7 +828,7 @@ async function result(mistakes) {
       <div class="rbtns"><button class="btn retry" type="button">${ICON.retry}Chơi lại</button></div>
     </div>
     <div class="rm"><div class="layer m-in idle">${A.c1.mascot.svg}</div></div>
-    <div class="rbub">Nam an toàn rồi! Cảm ơn bạn nhé!</div>`;
+    <div class="rbub">${won ? 'Nam an toàn rồi! Cảm ơn bạn nhé!' : 'Hết mạng rồi! Mình thử lại nhé!'}</div>`;
   SFX.play('whoosh');
   await sleep(550);
   const st = [...s.querySelectorAll('.rstars .st')];
@@ -855,6 +860,8 @@ async function situation(i, state) {
     if (ok) return;
     off.add(letter);
     state.mistakes++;
+    HUD.count(LIVES - state.mistakes);
+    if (state.mistakes >= LIVES) return;
     showBackdrop();                              // back to the scene before the decision
   }
 }
@@ -862,13 +869,14 @@ async function situation(i, state) {
 async function run() {
   const state = { mistakes: 0 };
   clearUI(); setDim(false);
-  HUD.count(SITS.length, false);
+  HUD.count(LIVES, false);
   HUD.show(true);
   let el = await V.play(INTRO);
   snap(el);
   await mascotIntro();
   clearUI();
   showBackdrop();
+  let done = 0;
   for (let i = 0; i < SITS.length; i++) {
     if (i > 0) {
       const p = V.play(SITS[i].lead);
@@ -878,13 +886,16 @@ async function run() {
       showBackdrop();
     }
     await situation(i, state);
-    HUD.count(SITS.length - i - 1);
+    if (state.mistakes >= LIVES) break;
+    done++;
   }
-  const p = V.play(OUTRO);
-  setDim(false);
-  await p;
+  if (done === SITS.length) {
+    const p = V.play(OUTRO);
+    setDim(false);
+    await p;
+  }
   HUD.show(false);
-  await result(state.mistakes);
+  await result(state.mistakes, done);
   clearUI();
   const f = $('#fader');
   f.classList.add('on');

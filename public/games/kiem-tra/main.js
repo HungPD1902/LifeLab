@@ -254,7 +254,8 @@
     if (n >= 9) return { stars: 3, label: "XUẤT SẮC", exp: 15 };
     if (n >= 7) return { stars: 2, label: "TỐT", exp: 12 };
     if (n >= 5) return { stars: 1, label: "HOÀN THÀNH", exp: 8 };
-    return { stars: 0, label: "CẦN CẢI THIỆN", exp: 2 };
+    if (n >= 3) return { stars: 0, label: "CẦN CẢI THIỆN", exp: 5 };
+    return { stars: 0, label: "CHƯA HOÀN THÀNH", exp: 0 };
   }
 
   function finish() {
@@ -274,7 +275,7 @@
     $("rs-ok").textContent = `${nOk}/10`;
     $("rs-bad").textContent = 10 - nOk;
     $("rs-time").textContent = fmt(seconds);
-    $("rw-star").textContent = `+${score} sao`;
+    $("rw-star").textContent = `+${nOk >= 3 ? score : 0} sao`;
     $("rw-exp").textContent = `+${r.exp} mảnh`;
 
     // Kết quả học tập theo từng nhóm kiến thức: đúng hết nhóm thì tích xanh

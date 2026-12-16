@@ -76,7 +76,7 @@
     const [correct, total] = ($('rs-ok')?.textContent ?? '0/10').split('/').map(Number);
     const [mm, ss] = ($('rs-time')?.textContent ?? '00:00').split(':').map(Number);
     post('result', {
-      won: correct >= 5,
+      won: correct >= 3,
       correct,
       total: total || 10,
       elapsed: mm * 60 + ss,
