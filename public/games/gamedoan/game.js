@@ -24,7 +24,8 @@ function syncRoomNavigation(){
  if($('notebook-button'))$('notebook-button').disabled=!searching;
  document.querySelector('.hud-room-label').textContent=currentRoom.title.toLocaleUpperCase('vi')+(roomHazards().every(h=>found.has(h.id))?' ✓':'');
 }
-function renderRoom(id){
+// `zoom`: how far the new room starts zoomed in (1 shows it whole).
+function renderRoom(id,zoom=1){
  const room=ROOMS.find(r=>r.id===id);if(!room)return;
  clearObjectFeedback();endCameraDrag();cameraPinch=null;pinchSequence=false;roomZoom=1;
  currentRoom=room;
@@ -36,12 +37,14 @@ function renderRoom(id){
  $('repairs').replaceChildren();mountObjects();
  for(const h of roomHazards())if(resolved.has(h.id))renderResolutionPatch(h);
  $('hint-region').hidden=true;$('scene-toast').hidden=true;syncRoomNavigation();centerCamera();
+ // Given a point, the zoom jumps there instead of gliding from the previous room.
+ if(zoom>1){const view=$('camera').getBoundingClientRect();setRoomZoom(zoom,view.left+view.width/2,view.top+view.height/2);}
 }
 function switchRoom(target){
  if(state!=='search')return;tick();if(state!=='search')return;
  const index=typeof target==='number'?ROOMS.indexOf(currentRoom)+target:ROOMS.findIndex(r=>r.id===target);
  if(index<0||index>=ROOMS.length||ROOMS[index]===currentRoom)return;
- renderRoom(ROOMS[index].id);$('announcer').textContent='Đã sang '+currentRoom.title+'. Tiến độ và thời gian được giữ nguyên.';
+ renderRoom(ROOMS[index].id,roomZoom);$('announcer').textContent='Đã sang '+currentRoom.title+'. Tiến độ và thời gian được giữ nguyên.';
 }
 function styleHighlight(button,item){
   button.style.setProperty('--object-sprite',`url("${item.sprite}")`);
