@@ -51,7 +51,7 @@
     const scene = document.getElementById('scene');
     const art = document.querySelector('.scene-art');
     if (!camera || !art) return;
-    const MIN = 1, MAX = 3, TAP_ZOOM = 2.4, OPEN_ZOOM = 1.8, EDGE = 24;
+    const MIN = 1, MAX = 5, TAP_ZOOM = 2.4, OPEN_ZOOM = 1.8, EDGE = 24;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let panX = 0, panY = 0, applied = roomZoom, glide = 0, lastPinchCenter = null;
     camera.style.setProperty('touch-action', 'none', 'important');

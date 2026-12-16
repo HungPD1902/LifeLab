@@ -156,8 +156,8 @@ test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be pa
     const start = width();
     const anchor = point();
     const widths: number[] = [];
-    fire('pointerdown', 1, 150, cy);
-    fire('pointerdown', 2, 220, cy);
+    fire('pointerdown', 1, 166, cy);
+    fire('pointerdown', 2, 204, cy);
     for (let d = 100; d <= 250; d += 30) {
       fire('pointermove', 1, 185 - d / 2, cy);
       fire('pointermove', 2, 185 + d / 2, cy);
@@ -167,7 +167,7 @@ test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be pa
     const after = point();
     fire('pointerup', 2, 310, cy);
     fire('pointerup', 1, 60, cy);
-    // An overshooting pinch springs back to the 3× limit.
+    // An overshooting pinch springs back to the 5× limit.
     await sleep(450);
     const settled = width();
     const left = art.getBoundingClientRect().left;
@@ -184,12 +184,12 @@ test('game 1 pinch zoom follows the fingers smoothly and a zoomed room can be pa
       dragged,
     };
   });
-  // Every step of the pinch grows the room; past 3× it only gives a little.
+  // Every step of the pinch grows the room; past 5× it only gives a little.
   for (let i = 1; i < result.widths.length; i++) {
     expect(result.widths[i]).toBeGreaterThanOrEqual(result.widths[i - 1]);
   }
-  expect(result.widths.at(-1)! / result.start).toBeLessThan(3.5);
-  expect(result.settled / result.start).toBeCloseTo(3, 1);
+  expect(result.widths.at(-1)! / result.start).toBeLessThan(5.6);
+  expect(result.settled / result.start).toBeCloseTo(5, 1);
   expect(result.drift).toBeLessThan(0.01);
   // The drag follows the finger once it passes the 8px tap threshold.
   expect(result.dragged).toBeCloseTo(80, 0);

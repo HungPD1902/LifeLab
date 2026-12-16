@@ -247,7 +247,7 @@ function setRoomZoom(value,clientX,clientY){
  const camera=$('camera'),art=document.querySelector('.scene-art'),before=art.getBoundingClientRect(),viewport=camera.getBoundingClientRect();
  const anchorX=clientX??viewport.left+viewport.width/2,anchorY=clientY??viewport.top+viewport.height/2;
  const x=(anchorX-before.left)/before.width,y=(anchorY-before.top)/before.height;
- roomZoom=Math.max(1,Math.min(3,value));
+ roomZoom=Math.max(1,Math.min(5,value));
  $('scene').classList.toggle('zoomed',roomZoom>1);
  const overviewWidth=camera.clientWidth*(camera.clientWidth>camera.clientHeight?.62:1);
  art.style.width=roomZoom===1?'':overviewWidth*roomZoom+'px';
