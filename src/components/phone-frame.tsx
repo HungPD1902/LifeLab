@@ -46,31 +46,62 @@ export function usePhoneFrame() {
   return canFrame && width >= 600;
 }
 
+/** iOS draws the status bar in plain black on light screens. */
+const BAR_INK = '#000';
+
+/** "9:41" drawn in the shape of SF Pro Semibold 17pt, which only Apple devices have. */
+function StatusTime() {
+  return (
+    <svg width="33" height="12" viewBox="0 0 33 12" fill="none" stroke={BAR_INK} aria-label="9:41">
+      <g strokeWidth="2" strokeLinejoin="round">
+        <ellipse cx="4.7" cy="4" rx="3.6" ry="3" />
+        <path d="M8.3 4.2C8.4 8.6 7 11 4.5 11 2.9 11 1.8 10.2 1.4 8.8" />
+        <path d="M22 1 16.4 8.6H25.4M22.6 .2V12" />
+        <path d="M27.4 3.3 30.6 1V12" />
+      </g>
+      <g fill={BAR_INK} stroke="none">
+        <circle cx="12.6" cy="3.9" r="1.25" />
+        <circle cx="12.6" cy="9.2" r="1.25" />
+      </g>
+    </svg>
+  );
+}
+
+/** One band of the wifi fan, centred on (cx, cy), between two radii. */
+function fan(cx: number, cy: number, inner: number, outer: number) {
+  const sin = Math.sin(0.8);
+  const cos = Math.cos(0.8);
+  const at = (r: number, side: 1 | -1) => `${cx + side * r * sin} ${cy - r * cos}`;
+  return `M${at(inner, -1)}L${at(outer, -1)}A${outer} ${outer} 0 0 1 ${at(outer, 1)}L${at(inner, 1)}A${inner} ${inner} 0 0 0 ${at(inner, -1)}z`;
+}
+
 function StatusIcons() {
   return (
-    <svg width="68" height="12" viewBox="0 0 68 12" fill="#00304E" aria-hidden>
-      {/* signal */}
-      <rect x="0" y="8" width="3" height="4" rx="1" />
-      <rect x="4.5" y="6" width="3" height="6" rx="1" />
-      <rect x="9" y="3.5" width="3" height="8.5" rx="1" />
-      <rect x="13.5" y="1" width="3" height="11" rx="1" />
-      {/* wifi */}
-      <path d="M30 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0z" />
-      <path d="M32.6 6.1a6 6 0 0 1 7.8 0L39 7.6a4 4 0 0 0-5 0z" />
-      <path d="M35.2 9a2 2 0 0 1 2.6 0L36.5 10.4z" />
-      {/* battery */}
+    <svg width="78" height="13" viewBox="0 0 78 13" fill={BAR_INK} aria-hidden>
+      {/* signal, 18pt wide */}
+      <rect x="0" y="8.3" width="3.2" height="4.2" rx="1" />
+      <rect x="4.9" y="6.2" width="3.2" height="6.3" rx="1" />
+      <rect x="9.8" y="3.5" width="3.2" height="9" rx="1" />
+      <rect x="14.7" y="0.7" width="3.2" height="11.8" rx="1" />
+      {/* wifi, 17pt wide */}
+      <g stroke={BAR_INK} strokeWidth="0.5" strokeLinejoin="round">
+        <path d={fan(34, 12.2, 9.2, 11.2)} />
+        <path d={fan(34, 12.2, 5.5, 7.5)} />
+        <path d={fan(34, 12.2, 0.2, 3.8)} />
+      </g>
+      {/* battery, 27pt wide */}
       <rect
-        x="45.5"
+        x="50.5"
         y="0.5"
-        width="20"
-        height="11"
-        rx="3"
+        width="24"
+        height="12"
+        rx="3.8"
         fill="none"
-        stroke="#00304E"
-        opacity="0.4"
+        stroke={BAR_INK}
+        opacity="0.35"
       />
-      <rect x="47.5" y="2.5" width="16" height="7" rx="1.6" />
-      <path d="M66.8 4v4a2 2 0 0 0 0-4z" opacity="0.4" />
+      <rect x="52" y="2" width="21" height="9" rx="2.5" />
+      <path d="M76 4.4v4.2a2.3 2.3 0 0 0 0-4.2z" opacity="0.4" />
     </svg>
   );
 }
@@ -104,6 +135,20 @@ export function PhoneFrame() {
           boxShadow: '0 0 0 2px #3A3A3C, 0 0 0 4px #121214, 0 30px 60px rgba(0, 48, 78, 0.35)',
         }}
       >
+        {/* earpiece: the thin slit between the bezel and the notch */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 8,
+            left: (FRAME_W - 52) / 2,
+            width: 52,
+            height: 5,
+            borderRadius: 3,
+            background: '#0B0B0C',
+            boxShadow: 'inset 0 0 0 0.5px #333336',
+            zIndex: 1,
+          }}
+        />
         {/* side buttons */}
         {[
           { left: -6, top: 150, h: 32 },
@@ -167,36 +212,40 @@ export function PhoneFrame() {
               left: 0,
               right: 0,
               height: INSETS.top,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '4px 30px 0 46px',
-              boxSizing: 'border-box',
-              fontFamily: '-apple-system, "SF Pro Text", "Segoe UI", sans-serif',
-              fontWeight: 600,
-              fontSize: 16,
-              color: '#00304E',
               pointerEvents: 'none',
             }}
           >
-            <span>9:41</span>
-            <StatusIcons />
+            {/* each side is centred in its "ear" beside the notch */}
+            <div style={{ position: 'absolute', left: 38, top: 18.5, display: 'flex' }}>
+              <StatusTime />
+            </div>
+            <div style={{ position: 'absolute', right: 26, top: 18, display: 'flex' }}>
+              <StatusIcons />
+            </div>
           </div>
-          {/* notch: the bezel's own colour, so it reads as one piece with the frame */}
-          <div
+          {/* notch: the bezel's own colour, so it reads as one piece with the frame. 162pt wide,
+              33pt deep, with the small outward curves where it meets the top edge. */}
+          <svg
+            width="174"
+            height="33"
+            viewBox="0 0 174 33"
+            aria-hidden
             style={{
               position: 'absolute',
               top: 0,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 162,
-              height: 32,
-              background: '#1B1B1D',
-              borderBottomLeftRadius: 20,
-              borderBottomRightRadius: 20,
+              left: (SCREEN_W - 174) / 2,
               pointerEvents: 'none',
             }}
-          />
+          >
+            <path
+              fill="#1B1B1D"
+              d="M0 0H174V1C170 1 168 3 168 7V11C168 25 160 33 146 33H28C14 33 6 25 6 11V7C6 3 4 1 0 1z"
+            />
+            {/* front camera, left of the middle as on the 13 */}
+            <circle cx="38" cy="15" r="5.5" fill="#101013" />
+            <circle cx="38" cy="15" r="3.2" fill="#15233B" />
+            <circle cx="36.9" cy="13.9" r="1" fill="#4A6A9A" />
+          </svg>
           {/* home indicator, over the app's bottom safe area */}
           <div
             style={{
@@ -207,7 +256,7 @@ export function PhoneFrame() {
               width: 134,
               height: 5,
               borderRadius: 3,
-              background: '#00304E',
+              background: BAR_INK,
               pointerEvents: 'none',
             }}
           />
