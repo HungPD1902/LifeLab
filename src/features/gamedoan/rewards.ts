@@ -11,8 +11,21 @@ const RATINGS: Rating[] = [
   { label: 'Cần cải thiện', from: 0 },
 ];
 /** Pieces for each rating, in the order of RATINGS; the first is the reward shown on the lesson's
- *  start screen. Games 2 and 3 still pay a fixed reward. */
-const PIECES: Record<number, number[]> = { 1: [8, 6, 4, 1], 4: [15, 12, 8, 2] };
+ *  start screen. */
+export const PIECES: Record<number, number[]> = {
+  1: [8, 6, 4, 2],
+  2: [12, 9, 6, 2],
+  3: [20, 15, 10, 2],
+  4: [15, 12, 8, 2],
+};
+
+/** Pieces a mascot needs for stages 1, 2 and 3. */
+export const MASCOT_STAGES = [0, 80, 200];
+/** The stage reached with `pieces`, and the pieces of the next one (of the last one at the end). */
+export function mascotStage(pieces: number): { stage: number; target: number } {
+  const stage = MASCOT_STAGES.filter((from) => pieces >= from).length;
+  return { stage, target: MASCOT_STAGES[Math.min(stage, MASCOT_STAGES.length - 1)] };
+}
 
 const CHEER_STARS = 5;
 const CHEERS_PER_DAY = 3;
@@ -20,8 +33,6 @@ const CHEERS_PER_DAY = 3;
 /** What one game has paid so far. */
 export type RewardRecord = { stars: number; pieces: number; day: string; cheers: number };
 export type Reward = { stars: number; pieces: number; rating: string; note: string };
-
-export const hasRewards = (game: number) => game in PIECES;
 
 /** The reward of a run scoring `score`, and the game's record after it. */
 export function rewardFor(

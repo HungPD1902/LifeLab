@@ -10,7 +10,7 @@ export type GameRun = {
   best: number;
   /** The three stat tiles: [value, caption]. */
   stats: [string, string][];
-  /** What the run paid, for the games in rewards.ts. */
+  /** What the run paid (rewards.ts). */
   reward?: Reward;
 };
 

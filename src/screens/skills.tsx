@@ -27,6 +27,7 @@ import {
 } from '../components/content';
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
+import { PIECES } from '../features/gamedoan/rewards';
 import { back, go } from '../navigation';
 import { useDemo, useLearnerProgress } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
@@ -334,7 +335,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     const done = run ? Math.max(lessonsDone, run.won ? run.game : run.game - 1) : 3;
     const rewards: [string, number][] = [
       ['star', run?.reward?.stars ?? 20],
-      ['piece', run?.reward?.pieces ?? (run && !run.won ? 5 : 20)],
+      ['piece', run?.reward?.pieces ?? 20],
     ];
     return (
       <Screen
@@ -492,7 +493,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     { value: '5 phút', label: 'Thời gian' },
     { value: '5 phút', label: 'Thời gian' },
   ][step - 1];
-  const reward = [8, 12, 20, 15][step - 1];
+  const reward = PIECES[step][0];
   const lessonTitle = ['Nhận biết', lessons[1], lessons[2], lessons[3]][step - 1];
   return (
     <Screen

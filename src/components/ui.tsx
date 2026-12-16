@@ -1023,18 +1023,21 @@ export function Progress({
  */
 export function PercentBar({
   value,
+  max = 100,
   height = 17,
   label = true,
 }: {
   value: number;
+  max?: number;
   height?: number;
   label?: boolean;
 }) {
-  const safe = Math.round(Math.min(100, Math.max(0, value)));
+  const safe = Math.round(Math.min(max, Math.max(0, value)));
+  const percent = (safe / max) * 100;
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: safe }}
+      accessibilityValue={{ min: 0, max, now: safe }}
       style={{
         height,
         borderRadius: 18,
@@ -1051,7 +1054,7 @@ export function PercentBar({
           left: 0,
           top: 0,
           bottom: 0,
-          width: `${safe}%`,
+          width: `${percent}%`,
           borderRadius: 28,
           backgroundColor: colors.primary[500],
         }}
@@ -1061,9 +1064,9 @@ export function PercentBar({
           bold
           center
           size={14}
-          style={{ lineHeight: 18, color: safe >= 50 ? '#fff' : colors.primary[600] }}
+          style={{ lineHeight: 18, color: percent >= 50 ? '#fff' : colors.primary[600] }}
         >
-          {safe}/100
+          {safe}/{max}
         </T>
       )}
     </View>

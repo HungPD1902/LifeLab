@@ -6,7 +6,6 @@ import { go } from '../../navigation';
 import { useDemo } from '../../state/demo';
 import GameDoanEmbed from './GameDoanEmbed';
 import { parseRun } from './result';
-import { hasRewards } from './rewards';
 import { games, type GameNumber } from './screens';
 
 // Hosts one of the four HTML games inside the LifeLab lesson flow.
@@ -39,7 +38,7 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
       if (result?.won) completeLesson(game);
       if (pending.current) return;
       // The reward is paid once, here; the result screen only shows it.
-      if (result && hasRewards(game)) {
+      if (result) {
         result.reward = claimReward(game, result.score);
         run = JSON.stringify(result);
       }

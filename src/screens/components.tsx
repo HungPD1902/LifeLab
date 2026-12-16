@@ -50,7 +50,8 @@ export function ComponentsShowcaseScreen() {
   return (
     <Screen title="Design System (Node 8:2)" onBack={() => back('home')}>
       <T muted size={12}>
-        Bộ sưu tập chuẩn xác các UI Components thiết kế từ Figma Design System Node 8:2, bao gồm đổ bóng 3D, Card elevation và trạng thái tương tác.
+        Bộ sưu tập chuẩn xác các UI Components thiết kế từ Figma Design System Node 8:2, bao gồm đổ
+        bóng 3D, Card elevation và trạng thái tương tác.
       </T>
 
       <Gap size={20} />
@@ -124,11 +125,7 @@ export function ComponentsShowcaseScreen() {
         <T bold size={12} style={{ color: colors.primary[600], marginTop: 4 }}>
           Card_class (Lớp học)
         </T>
-        <ClassCard
-          name="Lớp Kỹ năng sinh tồn"
-          role="owner"
-          onPress={() => {}}
-        />
+        <ClassCard name="Lớp Kỹ năng sinh tồn" role="owner" onPress={() => {}} />
       </View>
 
       <Gap size={24} />
@@ -220,11 +217,7 @@ export function ComponentsShowcaseScreen() {
       <Section title="5. Stats Row & Tabs (❖ stats_row & ❖ tab)" />
       <StatsRow completed={12} inProgress={3} notStarted={5} />
       <Gap size={12} />
-      <TabSegments
-        options={['Tuần này', 'Tháng này', 'Tất cả']}
-        value={tab}
-        onChange={setTab}
-      />
+      <TabSegments options={['Tuần này', 'Tháng này', 'Tất cả']} value={tab} onChange={setTab} />
 
       <Gap size={24} />
       <Section title="6. Notifications & Banners (❖ Notification 4 Màu Chuẩn)" />
@@ -278,15 +271,9 @@ export function ComponentsShowcaseScreen() {
 
       <Gap size={24} />
       <Section title="8. Tiến trình Mascot (❖ Mascot 3 Giai đoạn)" />
-      <MascotEvolutionRow currentStage={2} />
+      <MascotEvolutionRow pieces={120} />
       <Gap size={12} />
-      <MascotStageCard
-        category="An toàn"
-        stage={2}
-        maxStage={3}
-        currentExp={50}
-        maxExp={100}
-      />
+      <MascotStageCard category="An toàn" stage={2} maxStage={3} currentExp={120} maxExp={200} />
 
       <Gap size={24} />
       <Section title="9. Gamification & Tình huống (Streak, Star, Quiz)" />

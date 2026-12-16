@@ -5,6 +5,7 @@ import { go } from '../navigation';
 import { useLearnerProgress } from '../state/demo';
 import { useDesign, usePalette } from '../design-system/theme';
 import { colors, figma, radius, themeColors } from '../design-system/tokens';
+import { MASCOT_STAGES, mascotStage } from '../features/gamedoan/rewards';
 import { Avatar, Badge, Button, C, Card, Icon, PercentBar, Progress, Row, S, T } from './ui';
 
 // Figma skill groups, in the order and colours of the Home/Library grids.
@@ -722,8 +723,8 @@ export function MascotStageCard({
   category = 'An toàn',
   stage = 2,
   maxStage = 3,
-  currentExp = 70,
-  maxExp = 100,
+  currentExp = 120,
+  maxExp = 200,
   onPress,
 }: {
   category?: string;
@@ -1309,24 +1310,24 @@ export function ItemDetailCard({
 }
 
 export function MascotEvolutionRow({
-  currentStage = 2,
-  pieces = 70,
+  pieces = 120,
   onSelectStage,
 }: {
-  currentStage?: number;
-  /** Pieces collected so far; stage 3 needs 100. */
+  /** Pieces collected so far; they set the stage (MASCOT_STAGES). */
   pieces?: number;
   onSelectStage?: (stage: number) => void;
 }) {
-  const stages = [
-    { stage: 1, shards: '8', note: 'Trạng thái ban đầu' },
-    { stage: 2, shards: '50', note: 'Đã thu thập' },
-    {
-      stage: 3,
-      shards: '100',
-      note: pieces >= 100 ? 'Đã thu thập' : `Cần thêm ${100 - pieces} mảnh`,
-    },
-  ];
+  const currentStage = mascotStage(pieces).stage;
+  const stages = MASCOT_STAGES.map((from, i) => ({
+    stage: i + 1,
+    shards: String(from),
+    note:
+      i === 0
+        ? 'Trạng thái ban đầu'
+        : pieces >= from
+          ? 'Đã thu thập'
+          : `Cần thêm ${from - pieces} mảnh`,
+  }));
   // Figma final "Stage cards": default (white, Border/Light), focus (#D0F0FF, Border/Medium)
   // and disabled (#F7FCFF, #909090) cards; 72px image, 14/22 title, chip, shards, caption.
   return (

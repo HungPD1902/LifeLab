@@ -28,6 +28,7 @@ import { ItemDetailCard, RankingContent, babyMascot, skillGroups } from '../comp
 import { categories, items } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
+import { mascotStage } from '../features/gamedoan/rewards';
 import { useDemo } from '../state/demo';
 import { bookArt, fireArt, starArt } from '../components/figma-art';
 import { MascotGrid } from '../components/mascot-grid';
@@ -704,8 +705,9 @@ function Mascot({ detail }: { detail: boolean }) {
     mascot !== undefined && Number.isInteger(initial) && initial >= 0 && initial < 4 ? initial : 1,
   );
   const names = ['Tự lập', 'An toàn', 'Sức khoẻ', 'Xã hội'];
-  // The sample progress, plus the pieces earned in the fire-safety games for "An toàn".
-  const pieces = Math.min(100, 70 + (selected === 1 ? earned.pieces : 0));
+  // Pieces grow only their own group's mascot; the games so far are all "An toàn".
+  const pieces = selected === 1 ? earned.pieces : 0;
+  const { stage, target } = mascotStage(pieces);
   return (
     <Screen
       title={names[selected]}
@@ -720,7 +722,7 @@ function Mascot({ detail }: { detail: boolean }) {
       }
     >
       {/* Figma "Trang bị mascot" (1002:6108) and "Chọn mascot" (2351:10109): the mascot
-          between 28px arrows, dots, its name and a 20px "70/100" bar; then the items to equip,
+          between 28px arrows, dots, its name and a 20px bar of the pieces towards the next stage; then the items to equip,
           or the four mascots to choose from. */}
       <View style={{ gap: 8 }}>
         <Row between style={{ paddingHorizontal: 8 }}>
@@ -772,7 +774,12 @@ function Mascot({ detail }: { detail: boolean }) {
             >
               {names[selected]}
             </T>
-            <PercentBar value={pieces} height={20} />
+            <PercentBar value={pieces} max={target} height={20} />
+            <T center size={14} style={{ lineHeight: 22, marginTop: 4 }}>
+              {pieces < target
+                ? `Giai đoạn ${stage} · Cần thêm ${target - pieces} mảnh để lên giai đoạn ${stage + 1}`
+                : `Giai đoạn ${stage} · Mascot đã lớn hết cỡ!`}
+            </T>
           </View>
         </>
       </View>
