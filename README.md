@@ -45,7 +45,7 @@ Các thao tác mẫu: đổi tab, lọc nhiệm vụ/danh mục, nhập form, ch
 
 ## Hai game An toàn khi có cháy
 
-Kỹ năng **An toàn khi có cháy** chơi xuyên suốt: **Bài 1 → Game 1** (`/game`, tìm 8 nguy cơ trong 3 phòng,
+Kỹ năng **An toàn khi có cháy** chơi xuyên suốt: **Bài 1 → Game 1** (`/game`, tìm 9 nguy cơ trong 3 phòng,
 bản design mới) → thắng thì **Tiếp tục Bài 2** → **Bài 2 → Game 2** (`/game-2`, mê cung thoát hiểm 3 màn)
 → thắng thì **Tiếp tục Bài 3**. Danh sách hai game: **Thư viện → Game An toàn khi có cháy** (`/gamedoan`).
 

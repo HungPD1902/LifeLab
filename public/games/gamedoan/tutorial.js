@@ -43,7 +43,8 @@ const Tutorial=(()=>{
    Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});hole(f,r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);
    hand.style.left=(r.left+r.width/2)+'px';hand.style.top=(r.top+r.height/2)+'px';
    const below=r.bottom+pad+90;pop.style.top=(below+pop.offsetHeight<innerHeight-20?below:Math.max(12,r.top-pad-pop.offsetHeight-20))+'px';};
-  requestAnimationFrame(place);addEventListener('resize',place);camera.addEventListener('scroll',place);
+  // The room glides to its zoom (lifelab-bridge.js), so the box follows the cigarette every frame.
+  let frame=requestAnimationFrame(function follow(){place();frame=requestAnimationFrame(follow);});
   // A tap anywhere in the lit box counts as the cigarette (its own hit shape is two thin
   // pieces, and the glove points between them); any other tap is swallowed, with no
   // penalty, and the glove nudges.
@@ -52,14 +53,14 @@ const Tutorial=(()=>{
    if(hit){if(e.type==='click')finish();return;}
    hand.classList.remove('nudge');void hand.offsetWidth;hand.classList.add('nudge');};
   document.addEventListener('click',guard,true);document.addEventListener('pointerdown',guard,true);
-  cleanup.push(()=>{removeEventListener('resize',place);camera.removeEventListener('scroll',place);document.removeEventListener('click',guard,true);document.removeEventListener('pointerdown',guard,true);});
+  cleanup.push(()=>{cancelAnimationFrame(frame);document.removeEventListener('click',guard,true);document.removeEventListener('pointerdown',guard,true);});
   // The run starts on this tap and opens the cigarette's lesson, as a normal find would.
   const finish=()=>{const el=target();clear();zoomRoom(false);profile.tutorialDone=true;save();setState('search');el.click();};
  }
  function start(begin){
   if(done()){begin();return;}
   setState('tutorial');
-  focus(()=>$('timer').closest('.timer-block'),'Bé có 3 phút để tìm 8 nguy cơ gây cháy trong nhà. Chạm nhầm đồ vật sẽ bị trừ 5 giây!',
+  focus(()=>$('timer').closest('.timer-block'),'Bé có 3 phút để tìm 9 nguy cơ gây cháy trong nhà. Chạm nhầm đồ vật sẽ bị trừ 5 giây!',
    ()=>focus(()=>$('hint'),'Nút gợi ý chỉ dùng được 1 lần và bị trừ 30 giây. Hãy dùng khi thật cần nhé!',tapCigarette));
  }
  return {start,clear,get done(){return done()}};

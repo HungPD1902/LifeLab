@@ -5,7 +5,7 @@ const hazardText = {
  socket:{title:'Ổ cắm cắm quá nhiều đồ điện',icon:'ϟ',why:'Cắm nhiều đồ điện vào cùng một ổ cắm làm ổ nóng lên và dễ gây cháy.',prevention:'Nhắc người lớn rút bớt phích cắm không dùng. Bé không tự rút hay chạm vào ổ cắm.',hint:'Nhìn ổ cắm có nhiều dây phía sau tivi và cạnh quạt.',captions:['Ổ điện đang bị quá tải.....','Mình báo người lớn ngắt điện trước.','Người lớn rút bớt phích cắm không cần dùng.','Ổ điện đã được sắp xếp lại.']},
  cigarette:{title:'Tàn thuốc lá còn cháy',icon:'♨',why:'Đầu thuốc lá còn lửa rơi xuống thảm có thể làm thảm bén lửa.',prevention:'Bé không nhặt tàn thuốc. Nhắc người lớn dập tắt hẳn trong gạt tàn.',hint:'Quan sát mặt bàn và tấm thảm bên dưới bàn.',captions:['Có tàn thuốc. Báo người lớn nhé!','Người lớn dập bằng nước, chờ nguội hẳn.','Tàn thuốc đã nguội được bỏ vào thùng rác.','Đặt thùng rác lại dưới gầm bàn.']}
 };
-const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
+const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png?v=2',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
 const CONFIG = {duration:180,maxHints:1,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
@@ -161,17 +161,18 @@ const HAZARD_POPUP={
  'bedroom-charging':['Sạc thiết bị trên giường','Hãy sạc máy trên bàn thoáng và rút điện khi đầy pin nhé!'],
  'bedroom-iron':['Để quên bàn là đang bật','Hãy nhắc người lớn tắt nút và rút phích cắm ngay nhé!'],
  'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
+ 'kitchen-kettle':['Bình đun nước chưa rút điện','Không được chạm vào mà hãy nhắc người lớn rút phích cắm nhé!'],
  'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
  'kitchen-towel':['Đồ dễ cháy đặt gần bếp','Hãy dọn khăn, đồ nhựa ra thật xa khu vực bếp nhé!'],
 };
-for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp`;}
+for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp?v=2`;}
 function showLesson(h,review=false){
   const [popupTitle,popupText]=HAZARD_POPUP[h.id]||[h.title,(h.captions&&h.captions[0])||h.why||''];
   if(h.roomId!==currentRoom.id)renderRoom(h.roomId);
   clearLessonTimers();setState('lesson');$('scene-toast').hidden=true;
   $('overlay').innerHTML=`<section class="modal animation-lesson hz-pop" role="dialog" aria-modal="true" aria-labelledby="lesson-title" aria-describedby="lesson-desc">
     <div class="lesson-head"><span class="lesson-found-pill">${review?'↺':found.size+'/'+CONFIG.hazards.length}</span><h2 id="lesson-title">${esc(popupTitle)}</h2></div>
-    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp" alt="" draggable="false">
+    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp?v=2" alt="" draggable="false">
     ${lessonSceneMarkup(h)}
     <div class="lesson-meter" aria-hidden="true" style="display:none"><span id="lesson-fill"></span></div>
     <p class="lesson-desc" id="lesson-desc">${esc(popupText)}</p>

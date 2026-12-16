@@ -28,13 +28,13 @@
       <div class="chapter"><span class="chapter-dot"></span> BÀI 01 <span>/</span> Ngôi nhà của bé</div>
     </header>
     <main id="game-screen">
-      <section class="heading"><div><p class="eyebrow">BIỆT ĐỘI AN TOÀN</p><h1>Ba căn phòng. <em>Tám nguy cơ.</em></h1></div><p>Quan sát thật kỹ.<br>Mỗi phát hiện là một bài học nhỏ!</p></section>
+      <section class="heading"><div><p class="eyebrow">BIỆT ĐỘI AN TOÀN</p><h1>Ba căn phòng. <em>Chín nguy cơ.</em></h1></div><p>Quan sát thật kỹ.<br>Mỗi phát hiện là một bài học nhỏ!</p></section>
       <div class="game-layout">
         <section class="play-panel" aria-label="Màn chơi căn nhà ba phòng">
           <div id="scene" class="scene">
             <div id="camera" class="scene-camera" aria-label="Căn phòng, kéo hoặc vuốt ngang và dọc để quan sát" tabindex="0">
             <div class="scene-art">
-            <img id="kitchen" src="assets/visual/final.png" alt="Phòng khách isometric có sofa, bàn, tivi, quạt và các nguy cơ gây cháy. Chạm vào đồ vật có nguy cơ gây cháy." draggable="false">
+            <img id="kitchen" src="assets/visual/final.png?v=2" alt="Phòng khách isometric có sofa, bàn, tivi, quạt và các nguy cơ gây cháy. Chạm vào đồ vật có nguy cơ gây cháy." draggable="false">
             <div id="repairs" class="scene-repairs" aria-hidden="true"></div>
             <div id="objects" class="objects"></div>
             <div id="hint-region" class="hint-region" hidden></div>
@@ -45,7 +45,7 @@
               <h2 class="hud-title">Bài 1: Nhận biết</h2>
               <div class="hud-avatar" aria-hidden="true"><img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true"></div>
               <div class="timer-block" role="timer" aria-label="Thời gian còn lại"><span class="hud-room-label">PHÒNG KHÁCH</span><div class="timer-capsule"><img class="timer-mascot" src="assets/design-system/fire-mascot.png" width="48" height="48" alt=""><img class="timer-stopwatch" src="assets/design-system/hud-alarm.svg?v=2" width="32" height="32" alt=""><strong id="timer">03:00</strong></div><small class="timer-caption">Thời gian còn lại</small><span id="timer-penalty"></span></div>
-              <div class="progress-block" aria-label="Nguy cơ đã tìm"><img class="hazard-emblem" src="assets/design-system/hud-flame.svg?v=2" width="32" height="32" alt=""><div><strong id="progress">0 <span>/ 8</span></strong><small>Nguy cơ đã tìm</small></div><div id="progress-dots" class="progress-dots" hidden></div></div>
+              <div class="progress-block" aria-label="Nguy cơ đã tìm"><img class="hazard-emblem" src="assets/design-system/hud-flame.svg?v=2" width="32" height="32" alt=""><div><strong id="progress">0 <span>/ 9</span></strong><small>Nguy cơ đã tìm</small></div><div id="progress-dots" class="progress-dots" hidden></div></div>
               <button id="pause" class="icon-button ds-button ds-secondary ds-icon" disabled aria-label="Tạm dừng"><img class="ds-icon-image" src="assets/design-system/hud-settings.svg" width="28" height="28" alt=""></button>
             </div>
             <div class="game-tools">
@@ -53,14 +53,14 @@
             </div>
             <button id="hint" class="hint-button ds-button ds-secondary" disabled aria-label="Gợi ý, chỉ dùng được 1 lần, trừ 30 giây"><img class="ds-icon-image" src="assets/design-system/hud-bulb.svg?v=2" width="32" height="32" alt=""><small id="hint-cost">−30s</small></button>
             <nav class="room-navigation" aria-label="Chuyển phòng"><button id="room-prev" class="room-arrow room-arrow-left" aria-label="Phòng trước" disabled><img src="assets/design-system/arrow-nav-left.svg" width="40" height="40" alt=""></button><button id="room-next" class="room-arrow room-arrow-right" aria-label="Phòng tiếp theo" disabled><img src="assets/design-system/arrow-nav-right.svg" width="40" height="40" alt=""></button></nav>
-            <div class="scene-footer"><img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true"><div><strong>Chạm vào nguy cơ cháy để xử lý.</strong><span class="camera-tip">←&nbsp;&nbsp;Di chuyển để khám phá ngôi nhà&nbsp;&nbsp;→</span><span id="state-label" class="sr-only">Sẵn sàng khám phá</span></div><span class="mission-target">Tìm 8 nguy cơ</span></div>
+            <div class="scene-footer"><img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true"><div><strong>Chạm vào nguy cơ cháy để xử lý.</strong><span class="camera-tip">←&nbsp;&nbsp;Di chuyển để khám phá ngôi nhà&nbsp;&nbsp;→</span><span id="state-label" class="sr-only">Sẵn sàng khám phá</span></div><span class="mission-target">Tìm 9 nguy cơ</span></div>
             <div id="scene-toast" class="scene-toast" role="status" hidden></div>
             <div id="overlay" class="overlay"></div>
           </div>
         </section>
         <aside class="sidebar">
-          <div class="mission-card"><span class="pill">NHIỆM VỤ CỦA BÉ</span><h2>Trở thành<br>người hùng nhỏ.</h2><p>Tìm <strong id="target-count">8 nguy cơ gây cháy</strong> đang ẩn trong căn nhà.</p><div class="mascot-wrap"><span class="mascot-spark s1">✦</span><img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true"><span class="mascot-spark s2">✧</span></div><div class="speech">“Mắt tinh, bình tĩnh.<br>Chúng mình cùng tìm nhé!”</div><div class="mascot-name">ĐỘI TRƯỞNG TÍ <span>Người bạn đồng hành</span></div></div>
-          <div class="notebook"><div class="notebook-title"><span>▤</span><h3>Sổ tay khám phá</h3><small id="notebook-count">0/8</small></div><div id="discoveries" class="discoveries"></div><p class="notebook-note">Phát hiện một nguy cơ để mở bài học.</p></div>
+          <div class="mission-card"><span class="pill">NHIỆM VỤ CỦA BÉ</span><h2>Trở thành<br>người hùng nhỏ.</h2><p>Tìm <strong id="target-count">9 nguy cơ gây cháy</strong> đang ẩn trong căn nhà.</p><div class="mascot-wrap"><span class="mascot-spark s1">✦</span><img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true"><span class="mascot-spark s2">✧</span></div><div class="speech">“Mắt tinh, bình tĩnh.<br>Chúng mình cùng tìm nhé!”</div><div class="mascot-name">ĐỘI TRƯỞNG TÍ <span>Người bạn đồng hành</span></div></div>
+          <div class="notebook"><div class="notebook-title"><span>▤</span><h3>Sổ tay khám phá</h3><small id="notebook-count">0/9</small></div><div id="discoveries" class="discoveries"></div><p class="notebook-note">Phát hiện một nguy cơ để mở bài học.</p></div>
           <div class="tip"><span>✧</span><p><strong>Chậm một chút, tinh mắt hơn.</strong>Chạm nhầm một đồ vật sẽ mất 5 giây.</p></div>
         </aside>
       </div>
@@ -69,16 +69,16 @@
     <section id="learning-app" class="learning-shell" hidden aria-label="Kết quả trò chơi"></section>
   </div>
   <div id="announcer" class="sr-only" aria-live="polite"></div>
-  <script src="visual-data.js"></script>
-  <script src="room-data.js"></script>
-  <script src="room-content.js"></script>
+  <script src="visual-data.js?v=2"></script>
+  <script src="room-data.js?v=2"></script>
+  <script src="room-content.js?v=2"></script>
   <script src="audio.js"></script>
   <script src="voice.js"></script>
   <script src="lessons.js?v=2"></script>
   <script src="mission-popup.js?v=2"></script>
   <script src="../shared/pause.js"></script>
-  <script src="game.js?v=10"></script><script src="tutorial.js?v=7"></script>
-  <script src="screens.js?v=4"></script>
+  <script src="game.js?v=11"></script><script src="tutorial.js?v=9"></script>
+  <script src="screens.js?v=5"></script>
 <script src="lifelab-bridge.js?v=3"></script>
 </body>
 </html>
