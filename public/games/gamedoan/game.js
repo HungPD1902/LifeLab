@@ -9,7 +9,7 @@ const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',ima
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
 const CONFIG = {duration:180,maxHints:1,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
- hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging','kitchen-towel'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
+ hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
  normal:Object.values(ROOM_CATALOG).flatMap(room=>room.normal.map(n=>({...n,roomId:room.id})))
 };
 function roomHazards(){return CONFIG.hazards.filter(h=>h.roomId===currentRoom.id);}
@@ -163,16 +163,15 @@ const HAZARD_POPUP={
  'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
  'kitchen-kettle':['Bình đun nước chưa rút điện','Không được chạm vào mà hãy nhắc người lớn rút phích cắm nhé!'],
  'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
- 'kitchen-towel':['Đồ dễ cháy đặt gần bếp','Hãy dọn khăn, đồ nhựa ra thật xa khu vực bếp nhé!'],
 };
-for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp?v=2`;}
+for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp?v=3`;}
 function showLesson(h,review=false){
   const [popupTitle,popupText]=HAZARD_POPUP[h.id]||[h.title,(h.captions&&h.captions[0])||h.why||''];
   if(h.roomId!==currentRoom.id)renderRoom(h.roomId);
   clearLessonTimers();setState('lesson');$('scene-toast').hidden=true;
   $('overlay').innerHTML=`<section class="modal animation-lesson hz-pop" role="dialog" aria-modal="true" aria-labelledby="lesson-title" aria-describedby="lesson-desc">
     <div class="lesson-head"><span class="lesson-found-pill">${review?'↺':found.size+'/'+CONFIG.hazards.length}</span><h2 id="lesson-title">${esc(popupTitle)}</h2></div>
-    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp?v=2" alt="" draggable="false">
+    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp?v=3" alt="" draggable="false">
     ${lessonSceneMarkup(h)}
     <div class="lesson-meter" aria-hidden="true" style="display:none"><span id="lesson-fill"></span></div>
     <p class="lesson-desc" id="lesson-desc">${esc(popupText)}</p>
