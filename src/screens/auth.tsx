@@ -283,19 +283,19 @@ export function AuthScreen({ id }: { id: ScreenId }) {
   if (id.startsWith('onboarding-')) {
     const step = Number(id.split('-')[1]);
     // Figma "On boarding 1–3": the stage centred, progress dots 16 above the 48px "Tiếp tục"
-    // button, then a 48px "Bỏ qua" row (kept empty on the last step so the button stays put).
+    // button, then a 48px "Bỏ qua" row. The last step has only "Bắt đầu học", at the bottom.
     return (
       <Screen
         scroll={false}
         footer={
           <View>
             <Button
-              label="Tiếp tục"
+              label={step < 3 ? 'Tiếp tục' : 'Bắt đầu học'}
               onPress={() =>
                 go(step < 3 ? (`onboarding-${step + 1}` as ScreenId) : 'login', {}, true)
               }
             />
-            {step < 3 ? (
+            {step < 3 && (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => go('login', {}, true)}
@@ -305,8 +305,6 @@ export function AuthScreen({ id }: { id: ScreenId }) {
                   Bỏ qua
                 </T>
               </Pressable>
-            ) : (
-              <View style={{ height: 48 }} />
             )}
           </View>
         }
