@@ -53,7 +53,12 @@
     const scene = document.getElementById('scene');
     const art = document.querySelector('.scene-art');
     if (!camera || !art) return;
-    const MIN = 1, MAX = 5, TAP_ZOOM = 2.4, OPEN_ZOOM = 1.8, EDGE = 24;
+    const MIN = 1, MAX = 5, TAP_ZOOM = 2.4, EDGE = 24;
+    // Children of 7-10 only tap (and drag): there is no zoom by hand. The run opens on the whole
+    // room for 3 s, then zooms in until the room fills the screen's height, and every room keeps
+    // that zoom.
+    let lockZoom = 0;
+    const fitZoom = () => Math.max(MIN, Math.min(MAX, camera.clientHeight / art.offsetHeight));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let panX = 0, panY = 0, applied = roomZoom, glide = 0, lastPinchCenter = null;
     camera.style.setProperty('touch-action', 'none', 'important');
@@ -119,13 +124,23 @@
       apply(animate);
     };
     // Double-tap / the zoom button: in towards a point, or back to the whole room.
-    const toggleAt = (x, y) => {
-      if (roomZoom > MIN + 0.05) { stopGlide(); roomZoom = MIN; apply(true); }
-      else zoomAt(TAP_ZOOM, x, y, true);
-    };
+    const toggleAt = () => {};
     window.setRoomZoom = (value, x, y) => {
       const c = center();
       zoomAt(value, x ?? c.x, y ?? c.y, x === undefined);
+    };
+    window.zoomRoom = (value) => {
+      if (!lockZoom) { window.setRoomZoom(value ? TAP_ZOOM : MIN); window.centerCamera(); return; }
+      stopGlide(); roomZoom = lockZoom; panX = 0; panY = 0; apply(true);
+    };
+    // The opening: the whole room for 3 s, then the zoom in (1.1 s), then go on.
+    window.llOpenZoom = (next) => {
+      stopGlide(); roomZoom = MIN; panX = 0; panY = 0; apply(false);
+      setTimeout(() => {
+        lockZoom = fitZoom(); roomZoom = lockZoom;
+        apply(true, '1.1s cubic-bezier(.45,0,.2,1)');
+        setTimeout(next, reduced.matches ? 0 : 1150);
+      }, 3000);
     };
     window.centerCamera = () => {
       stopGlide();
@@ -161,6 +176,7 @@
     tools.parentElement.insertBefore(button, tools.nextSibling);
     const style = document.createElement('style');
     style.textContent = `body .app .scene .lifelab-zoom{position:absolute;left:16px;top:calc(252px + var(--lifelab-safe-top, 0px));z-index:4;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;border:1.8px solid #0f5b99;box-shadow:0 2px 0 #0f5b99;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body .app .scene .lifelab-zoom{display:none!important}
 body .app .scene .lifelab-zoom:active{transform:translateY(2px);box-shadow:none}
 body .app .scene .lifelab-zoom:disabled{opacity:.45;cursor:default}
 body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b99;stroke-width:2.2;stroke-linecap:round}`;
@@ -184,23 +200,6 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
       toggleAt(c.x, c.y);
     });
 
-    // Opening ("Game 2" design): the room first shows whole, with the arrows to the other rooms,
-    // then slowly zooms in by itself, so the player sees that the room can be zoomed in and out.
-    let opened = false;
-    const setState0 = window.setState;
-    window.setState = (next) => {
-      setState0(next);
-      if (next !== 'search' || opened) return;
-      opened = true;
-      setTimeout(() => {
-        if (state !== 'search' || roomZoom > MIN + 0.05) return;
-        stopGlide();
-        panX = 0;
-        panY = 0;
-        roomZoom = OPEN_ZOOM;
-        apply(true, '1.1s cubic-bezier(.45,0,.2,1)');
-      }, 1400);
-    };
 
     // Momentum after a drag, then spring back inside the edges.
     const coast = (vx, vy) => {
@@ -250,6 +249,7 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
     window.addEventListener('pointerdown', (event) => {
       if (!inCamera(event) || state !== 'search' || (event.pointerType === 'mouse' && event.button !== 0)) return;
       swallow(event);
+      if (pointers.size) return;   // a second finger does nothing (no pinch)
       stopGlide();
       if (!pointers.size) { ignoreCameraClick = false; ignoreTouchClick = false; gesture = null; lastPinchCenter = null; }
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });

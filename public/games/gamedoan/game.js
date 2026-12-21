@@ -203,12 +203,13 @@ function intro(){
  const serial=runSerial;
  const begin=()=>{setState('search');$('camera').focus({preventScroll:true});};
  // "Chơi lại" on the end popup (shared/end.js) starts straight away: no popup, no tutorial.
- if(window.llReplay){clearLessonTimers();begin();return;}
+ const opening=next=>(window.llOpenZoom||(f=>f()))(next);   // lifelab-bridge.js loads after game.js
+ if(window.llReplay){clearLessonTimers();opening(()=>{if(serial===runSerial)begin();});return;}
  missionPopup.show({total:CONFIG.hazards.length,duration:CONFIG.duration,mascot,onStart:()=>{
   if(serial!==runSerial||state!=='intro')return;
   clearLessonTimers();
   // First run: the tutorial (tutorial.js) leads to the cigarette, then the clock starts.
-  if(typeof Tutorial!=='undefined')Tutorial.start(begin);else begin();
+  opening(()=>{if(serial!==runSerial||state!=='intro')return;if(typeof Tutorial!=='undefined')Tutorial.start(begin);else begin();});
  }});
 }
 
@@ -259,6 +260,7 @@ function setRoomZoom(value,clientX,clientY){
 }
 function zoomRoom(value){setRoomZoom(value?2.4:1);centerCamera();}
 $('camera').addEventListener('wheel',event=>{
+ event.preventDefault();if(window.llOpenZoom)return;   // no zoom by hand in LifeLab
  if(state!=='search')return;
  event.preventDefault();
  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?$('camera').clientHeight:1);
