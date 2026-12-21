@@ -5,7 +5,7 @@ Mọi đáp án đối chiếu với bộ sách *Kĩ năng phòng cháy và ch�
 
 - ✅ đáp án đúng, ✗ đáp án sai; mỗi đáp án ghi lí do và trang sách làm căn cứ.
 - *(đáp án nhiễu)*: lựa chọn sai do mình đặt ra, sách không nhắc trực tiếp.
-- Câu 9 và 10 là câu **tích nhiều ô**, mỗi câu có 2 đáp án đúng.
+- Cả 10 câu đều chọn 1 đáp án (khảo sát cho thấy bé loay hoay với dạng tích nhiều ô). Câu 9, 10 khó nhờ đáp án nhiễu gần giống đáp án đúng.
 - Số trang là số in ở chân trang sách. Lớp 1, 2, 4, 5 chia theo Chủ đề (CĐ), lớp 3 chia theo Bài.
 
 Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
@@ -102,27 +102,23 @@ Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
 
 **Giải thích:** Bật đèn, quạt có thể tạo tia lửa làm gas bốc cháy. Bé hãy mở cửa và báo bố mẹ ngay!
 
-### Câu 9 · Game 3 · Xử lý khói · Tích nhiều ô
-**Câu hỏi:** Bé bị kẹt trong phòng, khói lọt qua khe cửa. Bé nên làm gì? *(Tích vào tất cả đáp án đúng)*
+### Câu 9 · Game 3 · Xử lý khói
+**Câu hỏi:** Khói lọt qua khe cửa, bé không ra ngoài được. Bé nên làm gì?
 
-- [ ] ✅ Chèn khăn, chăn ướt vào khe cửa. *Lớp 2, CĐ4, tr. 18.*
-- [ ] ✅ Ra cửa sổ vẫy khăn, gọi to. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
-- [ ] ✗ Trốn vào tủ hoặc gầm giường — không ngăn được khói, khó được tìm thấy. *Lớp 2, CĐ4, tr. 20; Phụ lục câu 7, tr. 23.*
-- [ ] ✗ Nhảy từ cửa sổ xuống — tuyệt đối không nhảy. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
-- [ ] ✗ Mở cửa cho khói bay ra — *(đáp án nhiễu)* khói và lửa ùa vào phòng.
-- [ ] ✗ Bật quạt thổi khói đi — không được thổi, quạt khói. *Lớp 2, CĐ3, tr. 15.*
+- ✅ Chèn khăn ướt vào khe, ra cửa sổ gọi to. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
+- ✗ Chèn khăn khô vào khe rồi trốn vào tủ — khăn phải thấm nước; không trốn trong tủ. *Lớp 2, CĐ4, tr. 18 và 20; Phụ lục câu 7, tr. 23.*
+- ✗ Mở cửa xem lửa ở đâu rồi mới chạy ra — *(đáp án nhiễu)* khói và lửa ùa vào phòng. *Lớp 2, CĐ2, tr. 10.*
+- ✗ Ra cửa sổ rồi trèo xuống tầng dưới — tuyệt đối không leo, nhảy từ trên cao. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
 
-**Giải thích:** Chặn khói và ra hiệu để chú cứu hỏa thấy bé. Bé đừng trốn, cũng đừng nhảy xuống đâu!
+**Giải thích:** Khăn ướt chặn khói ở khe cửa. Ra cửa sổ vẫy khăn, gọi to để chú cứu hỏa thấy bé!
 
-### Câu 10 · Game 3 · Xử lý khói · Tích nhiều ô
-**Câu hỏi:** Bé phải đi qua hành lang đầy khói để ra ngoài. Bé nên làm gì? *(Tích vào tất cả đáp án đúng)*
+### Câu 10 · Game 3 · Xử lý khói
+**Câu hỏi:** Bé đi qua hành lang đầy khói. Cách nào an toàn nhất?
 
-- [ ] ✅ Lấy khăn ướt che mũi và miệng. *Lớp 1, CĐ4, tr. 21; Lớp 2, CĐ3, tr. 14 và CĐ4, tr. 18.*
-- [ ] ✅ Cúi thấp, đi men theo tường. *Lớp 1, CĐ4, tr. 21 và Ghi nhớ tr. 24.*
-- [ ] ✗ Quay lại lấy đồ chơi — không quay lại lấy đồ. *Lớp 2, CĐ3, tr. 14 và CĐ4, tr. 21.*
-- [ ] ✗ Đi thang máy cho nhanh. *Lớp 2, CĐ2, tr. 10.*
-- [ ] ✗ Đứng thẳng để nhìn đường — khói dày ở phía trên. *Lớp 2, Phụ lục câu 3, tr. 23.*
-- [ ] ✗ Chen lấn, xô đẩy để ra trước. *Lớp 1, CĐ2, tr. 12; Lớp 2, CĐ3, tr. 14.*
+- ✅ Khăn ướt che mũi, cúi thấp, men tường. *Lớp 1, CĐ4, tr. 21 và Ghi nhớ tr. 24.*
+- ✗ Khăn khô che mũi, cúi thấp, men tường — khăn phải thấm nước. *Lớp 2, CĐ3, tr. 15; Phụ lục câu 6, tr. 23.*
+- ✗ Khăn ướt che mũi, đứng thẳng chạy ra — khói dày ở phía trên. *Lớp 2, Phụ lục câu 3, tr. 23.*
+- ✗ Cúi thấp, chạy vào thang máy cho nhanh — thang máy không phải lối thoát an toàn. *Lớp 2, CĐ2, tr. 10.*
 
 **Giải thích:** Che mũi, cúi thấp để ít hít khói. Đi men tường để không lạc đường.
 

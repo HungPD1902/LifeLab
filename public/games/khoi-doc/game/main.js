@@ -732,22 +732,24 @@ function choice(i, off) {
 /* Pop up giải thích ("Tình huống 1 - đúng / sai", "Component 3"): the scene dims, the mascot
    (happy on a right answer, sad on a wrong one) loops in the middle, and a white box at the
    bottom explains the choice: green with a tick when it is right, red with a cross when not. */
+// Short, two lines at most in the box; each follows the book "Kĩ năng phòng cháy và chữa cháy
+// cho học sinh tiểu học" (NXB Giáo dục Việt Nam): L = lớp, CĐ = chủ đề, tr. = trang.
 const FB_TEXT = {
-  '1A': 'Đừng mở cửa nhé! Chỉ cần hé cửa ra là khói độc và hơi nóng bên ngoài sẽ ùa thẳng vào phòng, làm Nam bị ngạt đấy. Chọn lại nào!',
-  '1B': 'Chính xác! Giữ cửa đóng giúp ngăn lửa và khói bên ngoài, còn gọi 114 sẽ báo ngay địa chỉ để các chú cứu hỏa tới cứu Nam!',
-  '1C': 'Bình chữa cháy không dập được khói đâu! Trẻ nhỏ cũng không nên tự chữa cháy mà phải gọi người lớn giúp. Chọn lại nhé!',
-  '2A': 'Chính xác! Khăn ẩm sẽ giữ khói độc lại bên ngoài và không dễ bắt lửa, giúp Nam kéo dài thời gian an toàn chờ cứu hộ đấy!',
-  '2B': 'Đồ chơi có thể mua lại được, còn an toàn của mình thì không! Đừng nấn ná thu dọn kẻo khói độc tràn vào nhé, thử chọn lại nào!',
-  '2C': 'Nguy hiểm lắm! Khói độc vẫn sẽ luồn vào gầm bàn, lại làm các chú cứu hỏa khó nhìn thấy Nam khi vào cứu. Chọn lại nhé!',
-  '3A': 'Khói nóng luôn bay lên cao! Đứng thẳng dậy sẽ làm mặt Nam chui thẳng vào lớp khói độc phía trên đấy. Chọn lại nhé!',
-  '3B': 'Chính xác! Khói bay lên cao nên sát sàn vẫn thoáng khí. Cúi thấp người giúp Nam tránh hít phải khói độc đấy!',
-  '3C': 'Quạt không làm khói biến mất mà còn thổi khói lan khắp phòng, lại tốn thời gian thoát hiểm nữa! Bạn chọn lại nhé!',
-  '4A': 'Chính xác! Đóng chặt cửa giúp ngăn khói độc từ trong nhà tràn ra, giữ an toàn cho Nam chờ cứu hộ.',
-  '4B': 'Nguy hiểm lắm! Tuyệt đối không được leo trèo hay nhảy từ trên cao xuống. Nam hãy ở yên trên ban công và chọn cách khác nhé!',
-  '4C': 'Mở rộng cửa sẽ làm khói độc ùa thẳng ra chỗ Nam đứng, lấy mất khoảng không khí sạch duy nhất đấy! Bạn thử chọn lại nhé!',
-  '5A': 'Ngồi trốn ở góc khuất sẽ làm các chú cứu hỏa không thấy Nam đâu! Hãy ra hiệu cho các chú biết nhé!',
-  '5B': 'Chính xác! Khăn sáng màu rất dễ nhìn thấy từ xa. Đứng gọn trong lan can vẫy khăn và hô to giúp cứu hộ tìm ra Nam ngay!',
-  '5C': 'Nguy hiểm quá! Đồ vật rơi từ tầng cao xuống có lực rất mạnh, dễ làm bị thương các chú cứu hỏa và người bên dưới. Chọn lại nhé!',
+  '1A': 'Không mở cửa nhé! Cửa đóng giúp chặn khói độc và hơi nóng tràn vào phòng. Chọn lại nào!', // L2 CĐ2 tr.11
+  '1B': 'Chính xác! Giữ cửa đóng để chặn khói, rồi gọi ngay 114 để báo cháy nhé!',                      // L2 CĐ4 tr.21
+  '1C': 'Bé không tự dập lửa nhé! Hãy tránh xa và gọi người lớn hoặc gọi 114. Chọn lại nào!',          // L3; L4 Phụ lục tr.24
+  '2A': 'Chính xác! Dùng khăn, vải thấm nước chèn vào khe hở để ngăn khói lọt vào.',                    // L2 CĐ4 tr.18
+  '2B': 'Không tiếc đồ chơi nhé! Quay lại lấy đồ sẽ làm lỡ thời gian thoát nạn. Chọn lại nào!',         // L2 CĐ3 tr.12; L4 tr.25
+  '2C': 'Không trốn dưới gầm bàn! Khói vẫn lọt vào và người khác khó tìm thấy Nam. Chọn lại nào!',      // L1 CĐ4; L2 Phụ lục tr.23
+  '3A': 'Không đứng thẳng nhé! Khói và hơi nóng bay lên cao, rất dễ hít phải. Chọn lại nào!',           // L2 Phụ lục tr.23
+  '3B': 'Chính xác! Cúi thấp người, men theo bờ tường để tránh hít phải khói độc.',                     // L1 CĐ4 tr.22
+  '3C': 'Không được quạt cho khói bay đi! Hãy cúi thấp người và di chuyển ngay. Chọn lại nào!',        // L2 CĐ3 tr.15
+  '4A': 'Chính xác! Đóng cửa phía sau lưng giúp chặn khói tràn ra ban công.',                           // L5 tr.26
+  '4B': 'Tuyệt đối không leo trèo hay nhảy xuống từ trên cao, rất nguy hiểm! Chọn lại nào!',            // L2 CĐ4 tr.18, tr.21
+  '4C': 'Không mở rộng cửa nhé! Khói sẽ tràn ra ban công chỗ Nam đang đứng. Chọn lại nào!',            // L5 tr.26
+  '5A': 'Không trốn vào góc nhé! Trốn sẽ khiến lính cứu hoả khó tìm thấy Nam. Chọn lại nào!',          // L2 Phụ lục tr.23
+  '5B': 'Chính xác! Vẫy khăn và gọi to để lính cứu hoả dễ nhìn thấy Nam.',                              // L2 CĐ4 tr.18
+  '5C': 'Chưa phải cách tốt nhất! Vẫy khăn và gọi to giúp mọi người thấy Nam dễ hơn. Chọn lại nào!',    // L2 Phụ lục tr.23
 };
 const FB_MARK = {
   good: '<svg viewBox="689 20 54 54"><path d="M706 48.3095L714.489 56L725 37" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>',

@@ -57,7 +57,8 @@
   // ---------- game flow ----------
   function start() {
     order = QS.map((q) => {
-      const opts = shuffle(q.options.map((text, i) => ({ text, correct: i < (q.multi || 1) })));
+      const n = q.multi || 1;
+      const opts = shuffle(q.options.map((text, i) => ({ text, correct: i < n, why: i < n ? q.why : (q.wrong || [])[i - n] || q.why })));
       return { ...q, opts };
     });
     idx = 0; answers = []; seconds = 0; paused = false;
@@ -130,7 +131,7 @@
       else if (picked.includes(k)) { b.classList.add("bad"); b.querySelector(".m").textContent = "✕"; }
       else b.classList.add("dim");
     });
-    answers.push({ q, picked, correct, ok });
+    answers.push({ q, picked, correct, ok, why: explain(q, picked, ok) });
 
     const m = document.querySelector(".ask-mascot");
     m.classList.remove("happy", "sad"); void m.offsetWidth; m.classList.add(ok ? "happy" : "sad");
@@ -144,11 +145,19 @@
       st.classList.remove("bump"); void st.offsetWidth; st.classList.add("bump");
     } else sfx.bad();
 
-    showFeedback(q, ok);
+    showFeedback(q, ok, explain(q, picked, ok));
+  }
+
+  // Lời giải thích: đúng → lời chung; sai → lời của đáp án sai đầu tiên bé chọn
+  // (câu tích nhiều ô chỉ thiếu đáp án đúng → lời chung).
+  function explain(q, picked, ok) {
+    if (ok) return q.why;
+    const bad = picked.find((k) => !q.opts[k].correct);
+    return bad === undefined ? q.why : q.opts[bad].why;
   }
 
   // Thanh phản hồi ở đáy màn hình (thay cho popup giải thích)
-  function showFeedback(q, ok) {
+  function showFeedback(q, ok, why) {
     reviewing = true;
     paused = true; // không tính giờ khi đọc giải thích
     const foot = $("qfoot");
@@ -156,7 +165,7 @@
     foot.classList.add(ok ? "good" : "wrong");
     $("fb-ico").textContent = ok ? "✓" : "✕";
     $("fb-title").textContent = ok ? "Chính xác" : "Chưa đúng rồi!";
-    $("fb-why").textContent = q.why;
+    $("fb-why").textContent = why;
     $("fb").hidden = false;
     const btn = $("btn-check");
     btn.textContent = idx < order.length - 1 ? "Tiếp tục" : "Xem kết quả";
@@ -319,7 +328,7 @@
       const c = document.createElement("p");
       c.innerHTML = `Đáp án đúng: <span class="c"></span>`;
       c.querySelector(".c").textContent = a.correct.map((k) => a.q.opts[k].text).join("; "); d.appendChild(c);
-      const w = document.createElement("p"); w.textContent = "💡 " + a.q.why; d.appendChild(w);
+      const w = document.createElement("p"); w.textContent = "💡 " + a.why; d.appendChild(w);
       $("rv-list").appendChild(d);
     });
     $("review").hidden = false;
