@@ -38,7 +38,7 @@ function createGameAudio(){
  }
  function sync(){
   music.volume=settings.muted?0:settings.music*(state==='lesson'?.22:1)*(performance.now()<duckUntil?.45:1);
-  const active=['intro','search','hint','lesson','pause','notebook'].includes(state);
+  const active=['intro','tutorial','search','hint','lesson','pause','notebook'].includes(state);
   if(active&&!hidden&&!settings.muted&&settings.music>0&&unlocked){if(music.paused)music.play().catch(()=>{});}else music.pause();
   if(!active||settings.muted||hidden){playing.forEach(sound=>{if(sound.stop){try{sound.stop();}catch{}}else sound.pause();});playing.clear();}
   syncCountdown();
@@ -67,7 +67,7 @@ function createGameAudio(){
   sync();return resumed;
  }
  function duck(duration){duckUntil=Math.max(duckUntil,performance.now()+duration*1000);clearTimeout(duckTimer);sync();duckTimer=setTimeout(sync,Math.max(0,duckUntil-performance.now())+30);}
- function allowed(){return !settings.muted&&settings.effects>0&&!hidden&&['intro','search','hint','lesson','pause','notebook'].includes(state);}
+ function allowed(){return !settings.muted&&settings.effects>0&&!hidden&&['intro','tutorial','search','hint','lesson','pause','notebook'].includes(state);}
  function startBuffer(buffer){
   if(!allowed())return false;
   const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;gain.gain.value=settings.effects;

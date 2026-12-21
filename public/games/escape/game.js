@@ -156,7 +156,7 @@ $('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').
 
 // Spotlight tour: the screen dims, a ring glides from one place to the next (`els` give the
 // elements), then a notice popup explains; "Xác nhận" closes it and runs `done`.
-function focusTour(els,text,done){const f=document.createElement('div');f.className='tut-focus';f.innerHTML='<div class="tut-ring"></div><div class="goal-pop" role="dialog" hidden><div class="goal-row"><img src="'+assets+'v2/fire-mascot.png" alt=""><p></p></div><span class="tap-go" hidden>Ấn để tiếp tục</span></div>';f.querySelector('p').innerHTML=text;document.body.append(f);
+function focusTour(els,text,done){const f=document.createElement('div');f.className='tut-focus';f.innerHTML='<div class="tut-ring"></div><div class="goal-pop" role="dialog" hidden><div class="goal-row"><img src="'+assets+'v2/fire-mascot.png" alt=""><p></p></div></div><span class="tap-go" hidden>Ấn để tiếp tục</span>';f.querySelector('p').innerHTML=text;document.body.append(f);
  const ring=f.firstChild,p=f.querySelector('.goal-pop'),timers=[];let k=0;
  const place=()=>{const el=els[k]();if(!el)return;const r=el.getBoundingClientRect(),pad=8;Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});if(!p.hidden){const up=r.top-pad-p.offsetHeight-20;p.style.top=(up>=12&&r.top>innerHeight*.45?up:r.bottom+pad+20)+'px';}};
  ring.style.transition='none';place();void ring.offsetWidth;ring.style.transition='';addEventListener('resize',place);

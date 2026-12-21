@@ -13,12 +13,12 @@
 .goal-row img{width:72px;height:72px;object-fit:contain;flex:none}
 .goal-row p{flex:1;margin:0;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
 .goal-row p b{font-weight:700;color:#20B3F3}
-/* The hazard step's label, like the explanation popup's "1/8" tag. */
-.goal-tag{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:6px;background:#96DFFF;color:#0075B5;font:700 12px/16px LLQuicksand,Quicksand,Arial,sans-serif;text-transform:uppercase}
 .tut-focus.tut-pass.ready{pointer-events:auto;cursor:pointer}
 .tut-hand[hidden]{display:none}
-/* "Ấn để tiếp tục" sits in the card's bottom-right corner, blinking. */
-.tut-focus .tap-go{display:block;margin-top:8px;text-align:right;color:#0075B5;font:700 14px/20px LLQuicksand,Quicksand,Arial,sans-serif;animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
+/* "Ấn để tiếp tục" blinks at the bottom of the phone, in the footer's navy. */
+.tut-focus .tap-go{position:fixed;z-index:2;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#004571;font:700 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;animation:tapGoBlink 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes tapGoBlink{50%{opacity:.7}}
+.tut-focus:not(.ready) .tap-go{visibility:hidden}
 .tut-focus .tap-go[hidden]{display:none}
 /* A white glove taps the cigarette, with a ripple; it shakes after a tap elsewhere. */
 .tut-hand{position:fixed;z-index:61;width:0;height:0;pointer-events:none}
@@ -39,3 +39,4 @@
 body .app .scene-toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:min(350px,calc(100% - 40px));padding:10px 16px 10px 10px;border:1px solid #96DFFF;border-radius:16px;background:#F7FCFF;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,25,45,.25)}
 body .app .scene-toast[hidden]{display:none}
 body .app .scene-toast::before{content:"";flex:none;width:44px;height:44px;background:url(assets/design-system/fire-mascot.png) center/contain no-repeat}
+body:has(.tut-focus.ready .tap-go) .scene-footer>div{visibility:hidden}
