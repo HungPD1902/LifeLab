@@ -1,0 +1,23 @@
+/* The ad a hint costs (ad.js). The question before it is a .llx-card (popup.css) on the pause
+   popup's veil; the ad fills the screen. */
+.ll-ad-ask .llx-card { width: 320px; transform: scale(.9); transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.ll-ad-ask.on .llx-card { transform: none; }
+.ll-ad { position: fixed; inset: 0; z-index: 2147483050; display: flex; flex-direction: column; box-sizing: border-box;
+  padding: calc(16px + max(env(safe-area-inset-top), var(--lifelab-safe-top, 0px))) 20px calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #ACDCFB, #E9DDFF); color: #004571; opacity: 0; transition: opacity .2s ease;
+  font-family: LLPauseQuicksand, Quicksand, sans-serif; }
+.ll-ad.on { opacity: 1; }
+.ll-ad-top { display: flex; align-items: center; gap: 12px; }
+.ll-ad-tag { margin-right: auto; padding: 4px 12px; border-radius: 8px; background: #fff; font-weight: 700; font-size: 14px; line-height: 18px; }
+.ll-ad-count, .ll-ad-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #004571; font: 700 18px/1 LLPauseQuicksand, Quicksand, sans-serif; }
+.ll-ad-count[hidden] { display: none; }
+.ll-ad-x { padding: 0 0 3px; border: 0; font-size: 28px; cursor: pointer; touch-action: manipulation; }
+.ll-ad-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ll-ad-body img { width: 200px; height: auto; }
+.ll-ad-body h2 { margin: 16px 0 4px; font-weight: 700; font-size: 32px; line-height: 40px; color: #1989E2; }
+.ll-ad-body p { margin: 0; font-weight: 500; font-size: 18px; line-height: 26px; }
+.ll-ad-foot { width: 100%; max-width: 350px; margin: 0 auto; }
+.ll-ad-bar { height: 8px; margin-bottom: 16px; border-radius: 4px; background: #fff; overflow: hidden; }
+.ll-ad-bar i { display: block; width: 0; height: 100%; background: #20B3F3; transition: width .1s linear; }
+.ll-ad .ll-pause-btn:disabled { opacity: .45; cursor: default; }
+

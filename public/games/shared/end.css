@@ -1,18 +1,35 @@
 /* Figma "Hoàn thành" (1:2226) and "Chưa ht" (1:2272): the popup that ends every game.
-   Shared by the 4 games; end.js builds it. Pictures in img/end (ribbons built from the Figma
-   pieces). Fonts: Quicksand Bold and SN Pro ExtraBold (fonts/LICENSE_FONT). */
+   Shared by the 4 games; end.js builds it. Pictures in img/end: ribbons without SVG
+   filters (browsers draw those blurred when the page is scaled); star and piece at 6x. Fonts: Quicksand Bold and SN Pro ExtraBold (fonts/LICENSE_FONT). */
 @font-face { font-family: LLEndQuicksand; font-weight: 700; src: url(fonts/Quicksand_700Bold.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: LLEndSNPro; font-weight: 800; src: url(fonts/SNPro_800ExtraBold.ttf) format('truetype'); font-display: swap; }
-.ll-end { position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 20px;
+.ll-end { outline: none; position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 20px;
   background: rgba(33, 33, 33, .75); opacity: 0; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent;
   font-family: LLEndQuicksand, Quicksand, system-ui, sans-serif; }
 .ll-end.on { opacity: 1; }
-.ll-end-box { position: relative; width: 350px; max-width: 100%; padding-top: 41px; transform: scale(.85);
-  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+/* Fireworks (end.js) fly over the card; taps go through them. */
+.ll-end-party { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.ll-end-box { position: relative; width: 350px; max-width: 100%; padding-top: 41px; opacity: 0; }
 .ll-end.fail .ll-end-box { padding-top: 43px; }
-.ll-end.on .ll-end-box { transform: none; }
+/* The card drops from in front of the screen and slams down: it lands at 300 ms (SLAM_MS in
+   end.js), is pressed flat, bounces and settles; the landing also sends out a ring of light. */
+.ll-end.on .ll-end-box { opacity: 1; animation: llEndSlam .72s both; }
+@keyframes llEndSlam {
+  0% { transform: scale(3) rotate(-7deg); opacity: 0; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  20% { opacity: 1; }
+  42% { transform: scale(.88); animation-timing-function: ease-out; }
+  62% { transform: scale(1.06); animation-timing-function: ease-in-out; }
+  82% { transform: scale(.98); animation-timing-function: ease-in-out; }
+  100% { transform: none; opacity: 1; } }
+.ll-end-box::before { content: ''; position: absolute; inset: 41px 0 0; border-radius: 16px; opacity: 0; pointer-events: none;
+  box-shadow: 0 0 0 6px #FFF3C4, 0 0 40px 14px rgba(255, 212, 92, .8); }
+.ll-end.fail .ll-end-box::before { box-shadow: 0 0 0 6px rgba(255, 255, 255, .8); }
+.ll-end.landed .ll-end-box::before { animation: llEndRing .55s ease-out; }
+@keyframes llEndRing { from { transform: none; opacity: .9; } to { transform: scale(1.35, 1.5); opacity: 0; } }
+.ll-end.landed .ll-end-ribbon { animation: llEndRibbon .5s .1s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes llEndRibbon { 0% { transform: none; } 40% { transform: translateY(-7px) scale(1.05); } 100% { transform: none; } }
 .ll-end-ribbon { position: absolute; left: 50%; top: 0; z-index: 1; width: 284.272px; margin-left: -142.136px; pointer-events: none; }
-.ll-end-card { box-sizing: border-box; height: 233px; border-radius: 16px; background: #F5F8FF; padding: 42px 21px 0;
+.ll-end-card { position: relative; box-sizing: border-box; height: 233px; border-radius: 16px; background: #F5F8FF; padding: 42px 21px 0;
   display: flex; flex-direction: column; align-items: center; }
 .ll-end.fail .ll-end-card { height: 243px; padding-top: 35px; }
 /* Score: Quicksand Bold 64/48, green 400. */
@@ -41,4 +58,6 @@
 .ll-end-btn.green { background: #69992A; color: #fff; box-shadow: inset 0 -3px 0 #3D6B00; }
 .ll-end-btn.blue { background: #1989E2; color: #fff; box-shadow: inset 0 -3px 0 #004571; }
 .ll-end-btn:focus-visible { outline: 3px solid #FFD45C; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .ll-end, .ll-end-box { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ll-end { transition: none; }
+  .ll-end .ll-end-box, .ll-end .ll-end-box::before, .ll-end .ll-end-ribbon { animation: none !important; } }

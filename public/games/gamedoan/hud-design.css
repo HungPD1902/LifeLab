@@ -22,19 +22,16 @@ body .app .scene .compact-hud .timer-capsule{gap:8px!important}
 body .app .scene .compact-hud #progress,body .app .scene .compact-hud #timer{font:700 20px/28px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important;letter-spacing:0!important}
 body .app .scene .compact-hud .progress-block small,body .app .scene .compact-hud .timer-caption{font:500 14px/18px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
 
-/* Round tools ("icon button"): notebook (with its count) and hint, 48px, 7px apart, 16px under
-   the cards. The hint costs 30 s; that stays in its label, the design shows no price tag. Zoom
-   is taught by the opening zoom-in and done with two fingers or a double tap, so its button is
-   not shown. */
+/* Round tools ("icon button"): notebook (with its count) and hint (with the hints left), 56px,
+   6px apart, 16px under the cards. Each SVG is the whole button (disc, ring, ledge and icon) with
+   no SVG filter: filters are drawn as a low-resolution bitmap and looked broken up on phones. */
 body .app .scene .game-tools{left:20px!important;top:126px!important}
-body .app .scene #hint{left:20px!important;top:181px!important}
-body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:8px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-body .app .scene .game-tools #notebook-button::before,body .app .scene #hint::before{content:"";position:absolute;inset:0 0 -3px;z-index:-1;background:url(assets/design-system/round-button.svg) center/100% 100% no-repeat}
-body .app .scene .game-tools #notebook-button,body .app .scene #hint{isolation:isolate}
+body .app .scene #hint{left:20px!important;top:192px!important}
+body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:56px!important;height:60px!important;min-width:56px!important;min-height:60px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 body .app .scene .game-tools #notebook-button:active,body .app .scene #hint:active{transform:translateY(1px)}
-body .app .scene .game-tools .notebook-art,body .app .scene #hint img{width:32px!important;height:32px!important}
-body .app .scene .tool-badge{top:-1px!important;right:0!important;width:16px!important;height:16px!important;min-width:16px!important;background:#F5FCFF!important;border:1px solid #0075B5!important;color:#004571!important;font:700 10px/12px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important}
-body .app .scene #hint small,body .app .scene .lifelab-zoom{display:none!important}
+body .app .scene .game-tools .notebook-art,body .app .scene #hint img{display:block!important;width:56px!important;height:60px!important;margin:0!important;filter:none!important}
+body .app .scene .tool-badge{position:absolute!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;top:-1px!important;right:0!important;width:19px!important;height:19px!important;min-width:19px!important;padding:0!important;border-radius:50%!important;background:#fff!important;border:1.5px solid #0075B5!important;color:#004571!important;font:700 12px/16px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important}
+body .app .scene .lifelab-zoom{display:none!important}
 
 /* Side arrows: 40px, 20px from the screen's sides, 24px under the middle of the scene. */
 .room-arrow{top:calc(50% + 34px)!important}

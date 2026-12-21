@@ -61,7 +61,6 @@ export const screenMeta = {
   'class-task-detail': { title: 'Chi tiết nv — quản lý', node: '287:7578', group: 'classes' },
   'class-task-progress': { title: 'Tiến độ nv', node: '287:7635', group: 'classes' },
   'class-tasks-member': { title: 'Nhiệm vụ lớp', node: '287:7327', group: 'classes' },
-  'class-task-member': { title: 'Chi tiết nv', node: '313:1105', group: 'classes' },
   'class-progress': { title: 'Tiến độ cá nhân', node: '287:7515', group: 'classes' },
   'class-settings': { title: 'Cài đặt lớp', node: '287:7239', group: 'classes' },
   'class-invite': { title: 'Mời vào lớp', node: '1975:8152', group: 'classes' },

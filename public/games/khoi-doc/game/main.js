@@ -531,6 +531,23 @@ const HUD = {
     this.num.textContent = n;
     if (bump) { this.num.classList.remove('bump'); void this.num.offsetWidth; this.num.classList.add('bump'); }
   },
+  /** A wrong choice: "−1 lượt" pops up beside the mascot, flies into the lives pill, and the
+   *  number there drops to `n` (.h-minus in style.css). */
+  lose(n) {
+    const el = document.createElement('div');
+    el.className = 'h-minus';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', `Trừ 1 lượt, còn ${n} lượt`);
+    el.textContent = '−1 lượt';
+    this.root.append(el);
+    const pill = $('.h-count', this.root);
+    setTimeout(() => {
+      this.count(n);
+      SFX.play('nope');
+      for (const e of [pill, this.num]) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
+    }, 1500);
+    setTimeout(() => el.remove(), 1700);
+  },
   paintSound() {
     this.mute.classList.toggle('off', MUTE);
     this.mute.setAttribute('aria-label', MUTE ? 'Bật âm thanh' : 'Tắt âm thanh');
@@ -749,7 +766,7 @@ function choice(i, off) {
 }
 
 /* Pop up giải thích ("Tình huống 1 - đúng / sai", "Component 3"): the scene dims, the mascot
-   (happy on a right answer, sad on a wrong one) loops in the middle, and a white box at the
+   (happy on a right answer, sad on a wrong one) stands still in the middle, and a white box at the
    bottom explains the choice: green with a tick when it is right, red with a cross when not. */
 // Short, two lines at most in the box; each follows the book "Kĩ năng phòng cháy và chữa cháy
 // cho học sinh tiểu học" (NXB Giáo dục Việt Nam): L = lớp, CĐ = chủ đề, tr. = trang.
@@ -774,11 +791,11 @@ const FB_MARK = {
   good: '<svg viewBox="689 20 54 54"><path d="M706 48.3095L714.489 56L725 37" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/></svg>',
   bad: '<svg viewBox="689 154 54 54"><path d="M707.485 189.456L724.456 172.485M724.456 189.456L707.485 172.485" stroke-width="5" stroke-linecap="round" stroke="currentColor" fill="none"/></svg>',
 };
-const FB_ART = { good: 'game/assets/img/mascot-happy.webp', bad: 'game/assets/img/mascot-sad.webp' };
+const FB_ART = { good: 'game/assets/img/mascot-happy-cut.webp', bad: 'game/assets/img/mascot-sad-cut.webp' };
 for (const src of Object.values(FB_ART)) { const im = new Image(); im.src = src; }   // ready before the first answer
 
 /** Pop up giải thích. Resolves when the player taps anywhere. */
-async function feedback(i, letter, ok) {
+async function feedback(i, letter, ok, left) {
   const kind = ok ? 'good' : 'bad';
   setDim(true, true);
   dim.classList.add('fbshade');
@@ -805,6 +822,7 @@ async function feedback(i, letter, ok) {
   s.classList.add('in');
   SFX.play('whoosh');
   if (ok) setTimeout(() => FX.burst(W / 2, 250, 110), 200);
+  else HUD.lose(left);
   await sleep(700);
   $('.tap-hint', s).classList.add('show');
   await waitAnywhere(s);
@@ -849,7 +867,7 @@ async function result(mistakes, done = SITS.length) {
       <div class="rbtns"><button class="btn retry" type="button">${ICON.retry}Chơi lại</button></div>
     </div>
     <div class="rm"><div class="layer m-in idle">${A.c1.mascot.svg}</div></div>
-    <div class="rbub">${won ? 'Nam an toàn rồi! Cảm ơn bạn nhé!' : 'Hết mạng rồi! Mình thử lại nhé!'}</div>`;
+    <div class="rbub">${won ? 'Nam an toàn rồi! Cảm ơn bạn nhé!' : 'Hết lượt rồi! Mình thử lại nhé!'}</div>`;
   SFX.play('whoosh');
   await sleep(550);
   const st = [...s.querySelectorAll('.rstars .st')];
@@ -876,12 +894,11 @@ async function situation(i, state) {
     await sleep(260);
     clearUI(); setDim(false);
     await playing;
-    await feedback(i, letter, ok);
+    await feedback(i, letter, ok, LIVES - state.mistakes - 1);
     clearUI();
     if (ok) return;
     off.add(letter);
-    state.mistakes++;
-    HUD.count(LIVES - state.mistakes);
+    state.mistakes++;                            // HUD.lose() has already shown it
     if (state.mistakes >= LIVES) return;
     showBackdrop();                              // back to the scene before the decision
   }

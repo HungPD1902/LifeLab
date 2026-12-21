@@ -35,8 +35,8 @@ body.tut #game #status b{font-weight:700;color:#20B3F3}
 @keyframes goalIn{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 /* Notices close with a tap anywhere; "Ấn để tiếp tục" blinks at the bottom of the phone. */
 .tut-focus.ready{cursor:pointer}
-.tut-focus .tap-go{position:fixed;z-index:2;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#004571;font:700 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;animation:tapGoBlink 1.4s ease-in-out infinite;pointer-events:none}
-@keyframes tapGoBlink{50%{opacity:.7}}
+.tut-focus .tap-go{position:fixed;z-index:2;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,25,45,.6);font:700 18px/26px LLQuicksand,Quicksand,Arial,sans-serif;animation:tapGoBlink 1.1s ease-in-out infinite;pointer-events:none}
+@keyframes tapGoBlink{50%{opacity:.15}}
 .tut-focus:not(.ready) .tap-go{visibility:hidden}
 .goal-pop{padding:16px 20px}
 /* The fire flares up on the board once the tutorial has explained the HUD. */

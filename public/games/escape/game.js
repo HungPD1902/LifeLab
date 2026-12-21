@@ -24,9 +24,7 @@ const MOVES=34,BEST=29;const seenPop=new Set();function onceArt(k,text,btns,skip
 const dirs={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 // Runs once the 114 call is answered (the tutorial goes on from there).
 let afterCall=null;
-let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,score=0,completed=new Set(),sound=false,audio,finished=false,visited=new Set();
-try{sound=localStorage.getItem('rescue-sound')==='true'}catch{}
-function beep(){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.frequency.value=520;o.start();o.stop(audio.currentTime+.1)}catch{}}
+let stage=0,pos,moves=MOVES,towel,called,checked,hotSeen,hinted=-1,fogged=false,score=0,completed=new Set(),finished=false,visited=new Set();
 function say(s){$('#status').textContent=s}
 function modal(title,body,buttons,icon='icon.PNG'){const prev=document.activeElement;document.querySelector('.modal').classList.remove('art-modal','call-modal','call-wrong','call-ok','llx-card','llx-intro');$('#modalActions').className='';$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalIcon').innerHTML=icon?`<img src="${assets+icon}" alt="">`:'';$('#modalActions').replaceChildren();buttons.forEach(([label,fn,secondary])=>{let b=document.createElement('button');b.textContent=label;b.className=secondary?'secondary':'';b.onclick=()=>{$('#overlay').hidden=true;fn?.();if($('#overlay').hidden)prev?.focus()};$('#modalActions').append(b)});$('#overlay').hidden=false;$('#overlay button, #overlay input')?.focus()}
 // Figma popups (Intro 1890:9347, Khăn ẩm 1522:7256, Gọi 114 1522:7273, Cửa nóng 1922:9060): the
@@ -44,11 +42,11 @@ for(const src of [...Object.values(POPUPS).map(p=>p[1]).filter(Boolean),assets+'
 function artPopup(kind,title,buttons){
  modal(title,'',buttons,null);
  const panel=document.querySelector('.modal'),[heading,art,text]=POPUPS[kind];
- panel.classList.add('art-modal','llx-card');panel.classList.toggle('llx-intro',kind==='intro');panel.dataset.popup=kind;
+ Sfx.play(kind==='hotdoor'?'hot':kind==='phone'?'phone':kind==='towel'?'pickup':'pop');panel.classList.add('art-modal','llx-card');panel.classList.toggle('llx-intro',kind==='intro');panel.dataset.popup=kind;
  $('#modalTitle').innerHTML=heading;$('#modalIcon').innerHTML=art?`<img class="popup-art" src="${art}" alt="">`:`<span class="popup-art hot-art"><img class="hot-fire" src="${assets}v2/fire.webp" alt=""><img class="hot-door" src="${assets}v2/door.png" alt=""></span>`;
  $('#modalBody').innerHTML=text?`<p class="llx-text">${text}</p>`:'';
 }
-function start(n=0){if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;fireHidden=n===0&&!tutDone&&!seenPop.has('intro');flaring=false;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
+function start(n=0){Sfx.music(true);if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;fireHidden=n===0&&!tutDone&&!seenPop.has('intro');flaring=false;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
 function type(i){let l=L();if(l.fire.includes(i)&&fireHidden)return[null,''];if(l.fire.includes(i))return['v2/fire.webp','Lửa'];if(l.smoke?.includes(i))return['v2/smoke.webp','Khói'];if(l.walls.includes(i))return[null,'Tường'];if(i===l.hot)return[hotSeen?'smoke.GIF':'door.PNG',hotSeen?'Cửa nóng':'Cửa'];if(i===l.towel&&!towel)return['v2/towel.png',stage===2?'Khăn ướt':'Khăn'];if(i===l.phone)return called||visited.has(i)?[null,'']:['v2/phone.png','Điện thoại'];return[null,'']}
 // "Lượt đi" pill ("Button game 2"): its colour and icon follow the shared moves left. Each icon
 // keeps its place in the design file, hence its own viewBox.
@@ -60,12 +58,12 @@ let hero,heroAt=null;
 function placeHero(){const wrap=$('.board-wrap'),board=$('#board'),cell=board.children[pos];if(!cell)return;if(!hero){hero=document.createElement('div');hero.className='hero';hero.setAttribute('aria-hidden','true');hero.innerHTML='<img alt="">'}if(hero.parentNode!==wrap)wrap.append(hero);const img=hero.firstChild,src=assets+(towel?'v2/hero-towel.png':'icon.PNG');if(img.getAttribute('src')!==src)img.setAttribute('src',src);const moved=heroAt!==null&&heroAt.stage===stage&&heroAt.pos!==pos,to=`translate(${board.offsetLeft+cell.offsetLeft}px,${board.offsetTop+cell.offsetTop}px)`;hero.classList.toggle('towel',!!towel);hero.style.width=cell.offsetWidth+'px';hero.style.height=cell.offsetHeight+'px';if(moved){hero.style.transform=to;img.classList.remove('hop');void img.offsetWidth;img.classList.add('hop')}else{hero.style.transition='none';hero.style.transform=to;void hero.offsetWidth;hero.style.transition=''}heroAt={stage,pos}}
 addEventListener('resize',()=>{if(heroAt)placeHero()});
 function render(){let l=L();renderMoves();$('#stages').replaceChildren();let stageButton=document.createElement('button');stageButton.innerHTML=`<span>Màn</span><span class="stage-number">${stage+1}/3</span>`;stageButton.className='active';stageButton.setAttribute('aria-current','step');stageButton.onclick=()=>modal('Hành trình thoát hiểm',`<p>Màn ${stage+1}/3 · Còn ${moves} lượt dùng chung.</p>`,[['Tiếp tục chơi'],['Chơi lại từ màn 1',()=>start(0),true]],null);$('#stages').append(stageButton);$('#board').style.gridTemplateColumns=`repeat(${l.cols},1fr)`;$('#board').style.gridTemplateRows=`repeat(${l.rows},1fr)`;$('#stairExit').classList.remove('hinted');$('#exits').style.setProperty('--cols',l.cols);const lift=$('#elevatorExit');lift.style.display=l.elevator==null?'none':'';if(l.elevator!=null)lift.style.gridColumn=String(l.elevator%l.cols+1);$('#stairExit').style.gridColumn=String(l.exit%l.cols+1);$('#stairExit').style.gridRow='1';lift.style.gridRow='1';$('#board').replaceChildren();for(let i=0;i<l.cols*l.rows;i++){let [img,label]=type(i),c=document.createElement('div');c.className='cell'+(visited.has(i)?' visited':'')+(i===pos?' player':'')+(l.walls.includes(i)?' wall':'')+(i===hinted?' hinted':'')+(l.smoke?.includes(i)?' smoky':'')+(flaring&&l.fire.includes(i)?' flare':'');const covered=fogged&&inFog(i);if(covered)c.classList.add('covered');c.setAttribute('aria-label',i===pos?'Vị trí của bạn':covered?'Ô bị che':label||'Lối đi');if(i===pos||covered)img=null;if(img)c.innerHTML=(l.fire.includes(i)?`<img class="fire-base" src="${assets}v2/fire-base.svg" alt="">`:'')+`<img src="${assets+img}" alt="">`;$('#board').append(c)}renderEdges();renderFog();placeHero()}
-function lose(msg){finished=true;modal('Thử lại nhé!',`<p>${msg}</p>`,[['Chơi lại hành trình',()=>start(0)]],'icon sad.PNG')}
+function lose(msg){finished=true;Sfx.music(false);modal('Thử lại nhé!',`<p>${msg}</p>`,[['Chơi lại hành trình',()=>start(0)]],'icon sad.PNG')}
 function win(){
  finished=true;completed.add(stage);
  // Moving on: the next map's card (Figma 1:2437) shows over the finished board first.
- if(stage<levels.length-1){const next=stage+1;if(next===1)seenPop.add('towel');artPopup('map'+(next+1),'Map '+(next+1),[['Xác nhận',()=>start(next)]]);return}
- score=points();render();modal('Giải cứu thành công!',`<p>Bạn đã hoàn thành cả hành trình thoát hiểm.<br>Dùng <b>${MOVES-moves}</b>/${MOVES} bước (ít nhất ${BEST}) · Điểm: <b>${score}/100</b></p>`,[['Chơi lại từ đầu',()=>start(0)],['Xem lại bản đồ',null,true]]);
+ if(stage<levels.length-1){const next=stage+1;Sfx.play('clear');if(next===1)seenPop.add('towel');artPopup('map'+(next+1),'Map '+(next+1),[['Xác nhận',()=>start(next)]]);return}
+ Sfx.music(false);score=points();render();modal('Giải cứu thành công!',`<p>Bạn đã hoàn thành cả hành trình thoát hiểm.<br>Dùng <b>${MOVES-moves}</b>/${MOVES} bước (ít nhất ${BEST}) · Điểm: <b>${score}/100</b></p>`,[['Chơi lại từ đầu',()=>start(0)],['Xem lại bản đồ',null,true]]);
 }
 // Picking up the phone: the "Điện thoại" card says to call 114 at once; "Xác nhận" makes the call.
 function phone(after){
@@ -77,7 +75,9 @@ function points(){return Math.max(0,100-Math.max(0,MOVES-moves-BEST)*10)}
 function blocked(text){say(text);$('.move-toast')?.remove();const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
 // Standing above the stairs with no moves left is not a loss: the step down is free.
 function checkEnd(){if(moves===0&&pos!==L().exit&&$('#overlay').hidden)lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.')}
-function move(d){if(!$('#overlay').hidden||finished||$('.tut-focus')||window.LifeLabPause?.isOpen)return;if(tut){tutMove(d);return}if(moves<=0&&pos!==L().exit){checkEnd();return}let l=L(),[dx,dy]=dirs[d],x=pos%l.cols+dx,y=Math.floor(pos/l.cols)+dy,n=y*l.cols+x;if(d==='down'&&y===l.rows){leave(x);return}if(x<0||x>=l.cols||y<0||y>=l.rows){say('Bạn đang ở mép bản đồ. Hãy chọn hướng khác.');return}if(moves<=0){say('Bé đã hết lượt. Hãy nhấn xuống để ra thang bộ.');return}if(!passEdge(pos,n,d))return;if(l.walls.includes(n)){say('Có tường chắn. Hãy tìm đường vòng.');return}if(l.fire.includes(n)){blocked('Có lửa, không đi qua được! Hãy tìm đường vòng nhé.');return}if(l.smoke?.includes(n)&&!towel){blocked('Khói độc! Hãy nhặt khăn rồi mới đi qua nhé.');return}if(n===l.hot){hotSeen++;render();if(hotSeen>1){lose('Bạn tiếp tục chọn cửa nóng. Hãy kiểm tra cửa và tìm lối ra khác.');return}modal('Cánh cửa đang nóng!','<p>Không mở cửa này. Có khói phía sau cửa; hãy lùi lại và chọn cửa còn lại.</p>',[['Tìm lối khác']], 'smoke.GIF');return}pos=n;visited.add(n);moves--;hinted=-1;beep();if(inFog(n))fogged=false;const foundTowel=n===l.towel&&!towel;if(foundTowel){towel=true;say('Đã nhặt khăn! Tiếp tục quan sát lối thoát.')}else say(towel?'Đã có khăn · '+(called?'Đã gọi 114':'Tiếp tục tìm lối thoát.'):'Quan sát các ô và tránh khu vực có lửa.');render();if(foundTowel&&stage!==1&&!seenPop.has('towel')){onceArt('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',checkEnd]]);return}if(n===l.phone&&!called){phone();return}if(n===l.exit)say('Thang bộ ở ngay bên dưới. Nhấn xuống để ra khỏi board.');checkEnd()}
+// Every press is heard: a step when the player moves, a bump when something is in the way.
+function move(d){if(!$('#overlay').hidden||finished||flaring||$('.tut-focus')||window.LifeLabPause?.isOpen)return;if(tut){tutMove(d);return}const before=moves;step(d);if(moves<before)Sfx.play('step',d);else if(!finished&&$('#overlay').hidden)Sfx.play('bump')}
+function step(d){if(moves<=0&&pos!==L().exit){checkEnd();return}let l=L(),[dx,dy]=dirs[d],x=pos%l.cols+dx,y=Math.floor(pos/l.cols)+dy,n=y*l.cols+x;if(d==='down'&&y===l.rows){leave(x);return}if(x<0||x>=l.cols||y<0||y>=l.rows){say('Bạn đang ở mép bản đồ. Hãy chọn hướng khác.');return}if(moves<=0){say('Bé đã hết lượt. Hãy nhấn xuống để ra thang bộ.');return}if(!passEdge(pos,n,d))return;if(l.walls.includes(n)){say('Có tường chắn. Hãy tìm đường vòng.');return}if(l.fire.includes(n)){blocked('Có lửa, không đi qua được! Hãy tìm đường vòng nhé.');return}if(l.smoke?.includes(n)&&!towel){blocked('Khói độc! Hãy nhặt khăn rồi mới đi qua nhé.');return}if(n===l.hot){hotSeen++;render();if(hotSeen>1){lose('Bạn tiếp tục chọn cửa nóng. Hãy kiểm tra cửa và tìm lối ra khác.');return}modal('Cánh cửa đang nóng!','<p>Không mở cửa này. Có khói phía sau cửa; hãy lùi lại và chọn cửa còn lại.</p>',[['Tìm lối khác']], 'smoke.GIF');return}pos=n;visited.add(n);moves--;hinted=-1;if(inFog(n))fogged=false;const foundTowel=n===l.towel&&!towel;if(foundTowel){towel=true;Sfx.play('pickup');say('Đã nhặt khăn! Tiếp tục quan sát lối thoát.')}else say(towel?'Đã có khăn · '+(called?'Đã gọi 114':'Tiếp tục tìm lối thoát.'):'Quan sát các ô và tránh khu vực có lửa.');render();if(foundTowel&&stage!==1&&!seenPop.has('towel')){onceArt('towel','KHĂN TAY. Hãy sử dụng khăn tay ẩm để tránh hít phải khói độc khi thoát hiểm nhé!',[['Xác nhận',checkEnd]]);return}if(n===l.phone&&!called){phone();return}if(n===l.exit)say('Thang bộ ở ngay bên dưới. Nhấn xuống để ra khỏi board.');checkEnd()}
 function hint(){if(tut){tutShow();return}if(fogged){fogged=false;render();say('Đã mở phần bản đồ bị che. Quan sát kỹ trước khi chọn cửa!');return}let l=L(),target=l.towel!=null&&!towel?l.towel:l.phone!=null&&!called?l.phone:l.exit;if(pos===target&&target===l.exit){$('#stairExit').classList.add('hinted');say('Nhấn xuống để đến thang bộ bên dưới board.');return}let q=[[pos,[]]],seen=new Set([pos]);while(q.length){let [p,path]=q.shift();if(p===target&&path.length){hinted=path[0];render();say('Ô viền xanh là bước tiếp theo. '+(target===l.towel?'Hãy lấy khăn trước.':target===l.phone?'Đến điện thoại để gọi 114.':'Tiến đến lối thoát an toàn.'));return}for(let [dx,dy] of Object.values(dirs)){let x=p%l.cols+dx,y=Math.floor(p/l.cols)+dy,n=y*l.cols+x;if(x<0||x>=l.cols||y<0||y>=l.rows||seen.has(n)||l.walls.includes(n)||l.fire.includes(n)||(!towel&&l.smoke.includes(n))||n===l.hot||['wall','hot'].includes(edgeAt(p,n)))continue;seen.add(n);q.push([n,[...path,n]])}}say('Bạn đã đến mục tiêu. Hãy hoàn thành tương tác tại đây.')}
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>move(b.dataset.dir));$('#hint').onclick=hint;document.addEventListener('keydown',e=>{if(!$('#overlay').hidden){if(e.key==='Tab'){let f=[...$('#overlay').querySelectorAll('button,input')],a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}return}let d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];if(d){e.preventDefault();move(d)}});start(0);
 
@@ -85,12 +85,12 @@ function leave(col){
  if(finished||!$('#overlay').hidden)return;
  const l=L();
  if(Math.floor(pos/l.cols)!==l.rows-1||pos%l.cols!==col){say('Di chuyển đến ô hàng cuối phía trên lối ra rồi nhấn xuống.');return}
- if(l.elevator!=null&&col===l.elevator%l.cols){modal('Không đi thang máy!','<p>Khi có cháy, thang máy có thể mất điện và bị kẹt giữa các tầng. Bé hãy quay lại tìm thang bộ nhé!</p>',[['Tìm thang bộ',()=>{say('Hãy tìm đường đến thang bộ.');checkEnd()}]],'elevator.PNG');return}
+ if(l.elevator!=null&&col===l.elevator%l.cols){Sfx.play('wrong');modal('Không đi thang máy!','<p>Khi có cháy, thang máy có thể mất điện và bị kẹt giữa các tầng. Bé hãy quay lại tìm thang bộ nhé!</p>',[['Tìm thang bộ',()=>{say('Hãy tìm đường đến thang bộ.');checkEnd()}]],'elevator.PNG');return}
  if(col!==l.exit%l.cols){say('Không có lối ra ở đây. Hãy đến ô phía trên thang bộ.');return}
  // At the exit without the 114 call, ask the call here; a right answer then leaves at once.
  if(l.phone!=null&&!called){phone(()=>leave(col));return}
  // The step down is free, but the next map cannot start without moves.
- beep();if(stage<levels.length-1&&moves<=0){lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.');return}win();
+ Sfx.play('step','down');if(stage<levels.length-1&&moves<=0){lose('Bạn đã dùng hết '+MOVES+' lượt chung cho cả 3 màn. Hãy thử lại từ màn 1.');return}win();
 }
 $('#elevatorExit').onclick=()=>{const l=L();if(l.elevator!=null)leave(l.elevator%l.cols)};
 $('#stairExit').onclick=()=>leave(L().exit%L().cols);
@@ -102,7 +102,7 @@ function passEdge(a,b,d){
  if((edge==='hot')||(edge==='door'&&!checked)){
   const proceed=()=>{if(edge==='hot'){
    hotSeen++;render();artPopup('hotdoor','Cửa rất nóng, bạn đừng đi tiếp nhé!',[['Xác nhận',()=>say('Hãy tìm cửa khác để thoát hiểm.')]]);
-  }else{checked=true;move(d)}};
+  }else{checked=true;Sfx.play('door');step(d)}};
   proceed();return false;
  }
 
@@ -152,7 +152,7 @@ function introduceStage(n){
 
 
 // Figma "Game 2 · Tạm dừng" (2181:8477): the settings button opens the shared pause popup.
-$('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').onclick=()=>window.LifeLabPause?.open({restart:()=>start(0),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:2},'*')});
+$('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').onclick=()=>{Sfx.music(false);window.LifeLabPause?.open({sound:Sfx,resume:()=>Sfx.music(true),restart:()=>start(0),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:2},'*')})};
 
 // Spotlight tour: the screen dims, a ring glides from one place to the next (`els` give the
 // elements), then a notice popup explains; "Xác nhận" closes it and runs `done`.
@@ -161,8 +161,8 @@ function focusTour(els,text,done){const f=document.createElement('div');f.classN
  const place=()=>{const el=els[k]();if(!el)return;const r=el.getBoundingClientRect(),pad=8;Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});if(!p.hidden){const up=r.top-pad-p.offsetHeight-20;p.style.top=(up>=12&&r.top>innerHeight*.45?up:r.bottom+pad+20)+'px';}};
  ring.style.transition='none';place();void ring.offsetWidth;ring.style.transition='';addEventListener('resize',place);
  let t=els.length>1?1300:700;for(let i=1;i<els.length;i++){timers.push(setTimeout(()=>{k=i;place()},t));t+=1100}
- timers.push(setTimeout(()=>{p.hidden=false;f.querySelector('.tap-go').hidden=false;place();p.classList.add('in');f.classList.add('ready')},t));
- f.onclick=()=>{if(!f.classList.contains('ready'))return;timers.forEach(clearTimeout);removeEventListener('resize',place);f.remove();done?.()}}
+ timers.push(setTimeout(()=>{p.hidden=false;f.querySelector('.tap-go').hidden=false;Sfx.play('pop');place();p.classList.add('in');f.classList.add('ready')},t));
+ f.onclick=()=>{if(!f.classList.contains('ready'))return;Sfx.play('tap');timers.forEach(clearTimeout);removeEventListener('resize',place);f.remove();done?.()}}
 // Opening: the player first, then the stairs, then the goal popup.
 function tutBegin(){tut=true;tutStep=0;say('Lối ra ở thang bộ.');focusTour([()=>$('#board').children[pos],()=>$('#stairExit')],'Bé hãy tìm <b>đường ngắn nhất</b> đến lối ra nhé!',()=>{document.body.classList.add('tut');tutShow()})}
 function tutShow(){const [d,text]=TUT_STEPS[tutStep],[dx,dy]=dirs[d];say(text);$('#status').innerHTML='<span>'+text+'</span>';hinted=pos+dx+dy*L().cols;render();let hand=$('.tut-hand');if(!hand){hand=document.createElement('div');hand.className='tut-hand';hand.setAttribute('aria-hidden','true');hand.innerHTML='<i class="tap-ripple"></i><img src="'+assets+'v2/tap-hand.png?v=1" alt="">';document.body.append(hand)}let spot=$('.tut-spot');if(!spot){spot=document.createElement('div');spot.className='tut-spot';spot.setAttribute('aria-hidden','true');document.body.append(spot)}spot.hidden=false;hand.hidden=false;tutPlace()}
@@ -172,7 +172,7 @@ addEventListener('resize',tutPlace);
 // The hand, its spotlight and the coach popup step aside while another spotlight explains.
 function tutPause(){document.body.classList.remove('tut');$('#status').removeAttribute('style');const h=$('.tut-hand');if(h)h.hidden=true;const sp=$('.tut-spot');if(sp)sp.hidden=true}
 function tutEnd(){tut=false;tutDone=true;document.body.classList.remove('tut');$('#status').removeAttribute('style');const h=$('.tut-hand');if(h)h.hidden=true;const sp=$('.tut-spot');if(sp)sp.hidden=true}
-function tutMove(d){const [want]=TUT_STEPS[tutStep];if(d!==want){say('Chưa đúng rồi! Hãy ấn vào nút có bàn tay chỉ nhé.');$('#status').innerHTML='<span>'+(d!=='down'&&tutStep===1&&L().fire.includes(pos+dirs[d][0]+dirs[d][1]*L().cols)?'Không được <b>đi vào lửa</b>! ':'Chưa đúng rồi! ')+'Hãy ấn vào nút có bàn tay chỉ nhé.</span>';tutPlace();const h=$('.tut-hand');if(h){h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge')}return}
+function tutMove(d){const [want]=TUT_STEPS[tutStep];if(d!==want){Sfx.play('bump');say('Chưa đúng rồi! Hãy ấn vào nút có bàn tay chỉ nhé.');$('#status').innerHTML='<span>'+(d!=='down'&&tutStep===1&&L().fire.includes(pos+dirs[d][0]+dirs[d][1]*L().cols)?'Không được <b>đi vào lửa</b>! ':'Chưa đúng rồi! ')+'Hãy ấn vào nút có bàn tay chỉ nhé.</span>';tutPlace();const h=$('.tut-hand');if(h){h.classList.remove('nudge');void h.offsetWidth;h.classList.add('nudge')}return}
  tut=false;move(d);if(finished){tutEnd();return}
  // The first step lands on the phone: the tutorial goes on after the 114 call.
  if(L().phone===pos&&!called){tutPause();afterCall=tutNext;return}
@@ -183,7 +183,7 @@ function tutNext(){
 // Once the HUD is explained the fire flares up, a spotlight says never to walk into it, and the
 // hand goes back to the "down" button.
 function fireUp(){
- const l=L();fireHidden=false;flaring=true;render();say('Ôi! Lửa bùng lên rồi!');
+ const l=L();fireHidden=false;flaring=true;Sfx.play('fire');render();say('Ôi! Lửa bùng lên rồi!');
  setTimeout(()=>{flaring=false;const near=l.fire.filter(i=>!inFog(i)).sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos)).map(i=>()=>$('#board').children[i]);
   focusTour(near,'Lửa bùng lên rồi! Ô có lửa rất nguy hiểm, bé <b>không được đi vào lửa</b> nhé!',()=>{render();document.body.classList.add('tut');tutShow()})},1100)}
 // Swipe on the board moves too (one step per swipe).

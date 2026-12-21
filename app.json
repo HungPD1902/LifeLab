@@ -34,7 +34,15 @@
           "imageWidth": 310
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "LifeLab dùng camera để quét mã QR của lớp học.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ]
   }
 }

@@ -1371,8 +1371,8 @@ export function Field({
               outlineWidth: 0,
               outlineColor: 'transparent',
               fontFamily,
-              // Figma Input-Text value: Body/B16; Text area: Body/B14.
-              fontSize: tone && !props.multiline ? 16 : 14,
+              // Figma Input-Text value: Body/B16, in text areas too.
+              fontSize: tone ? 16 : 14,
               color: palette.ink,
               paddingHorizontal: 0,
               paddingVertical: 12,
@@ -1553,6 +1553,10 @@ export function SearchField({
           color: palette.ink,
           padding: 0,
           height: 38,
+          // No browser focus ring (a black box) around the text while typing.
+          outlineStyle: 'solid',
+          outlineWidth: 0,
+          outlineColor: 'transparent',
         }}
       />
       {clearable && !!value && (
@@ -2068,10 +2072,13 @@ export function Dialog({
   visible,
   title,
   description,
+  centered,
   image,
   children,
   onClose,
 }: PropsWithChildren<{
+  /** Centres the description under the title. */
+  centered?: boolean;
   visible: boolean;
   title: string;
   description?: string;
@@ -2119,6 +2126,7 @@ export function Dialog({
               <T
                 muted={!design}
                 size={design ? 14 : 13}
+                center={centered}
                 style={design ? { color: figma.muted } : undefined}
               >
                 {description}

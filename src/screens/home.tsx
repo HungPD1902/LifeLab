@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { Badge, Chips, IconButton, Button, Dialog, Icon, Row, Screen, T } from '../components/ui';
+import { Chips, IconButton, Icon, Row, Screen, T } from '../components/ui';
 import { skillGroups, TaskCard } from '../components/content';
 import { groupLettering } from '../components/group-art';
 import { TaskCarousel } from '../components/task-carousel';
@@ -280,7 +280,6 @@ const notificationItems: {
 function Notifications({ empty }: { empty: boolean }) {
   const [read, setRead] = useState(['study', 'class']);
   const [filter, setFilter] = useState('Tất cả');
-  const [taskOpen, setTaskOpen] = useState(false);
   const visible = empty
     ? []
     : notificationItems.filter((item) => filter === 'Tất cả' || !read.includes(item.id));
@@ -322,7 +321,6 @@ function Notifications({ empty }: { empty: boolean }) {
                     setRead((previous) =>
                       previous.includes(item.id) ? previous : [...previous, item.id],
                     );
-                    if (item.id === 'task') setTaskOpen(true);
                   }}
                   style={{
                     paddingVertical: 11,
@@ -381,27 +379,6 @@ function Notifications({ empty }: { empty: boolean }) {
           </T>
         </View>
       )}
-      <Dialog
-        visible={taskOpen}
-        title="An toàn phòng cháy"
-        description="Cô Mai · Lớp Kỹ năng 6A"
-        onClose={() => setTaskOpen(false)}
-      >
-        <Row between>
-          <T muted size={11}>
-            Trước 18:00 ngày mai
-          </T>
-          <Badge>An toàn</Badge>
-        </Row>
-        <Button
-          label="Xem nhiệm vụ"
-          onPress={() => {
-            setTaskOpen(false);
-            go('class-task-member', { task: '0' });
-          }}
-        />
-        <Button label="Quay lại thông báo" variant="outline" onPress={() => setTaskOpen(false)} />
-      </Dialog>
     </Screen>
   );
 }

@@ -13,7 +13,6 @@ import {
   PercentBar,
   Row,
   Screen,
-  StatBox,
   T,
 } from '../components/ui';
 import { colors, figma, themeColors } from '../design-system/tokens';
@@ -28,10 +27,14 @@ import {
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { PIECES } from '../features/gamedoan/rewards';
-import { back, go } from '../navigation';
+import { back, go, useBackToLessons } from '../navigation';
 import { useDemo, useLearnerProgress } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
 import { parseRun } from '../features/gamedoan/result';
+import { knowledge } from '../features/gamedoan/knowledge';
+
+/** Borders of the "Kết quả" page (Figma #ACDCFB). */
+const line = '#ACDCFB';
 
 export function LibraryScreen() {
   const learner = useLearnerProgress();
@@ -202,6 +205,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const title = params.title || 'An toàn khi có cháy';
   const { lessonsDone } = useDemo();
   const learner = useLearnerProgress();
+  const backToLessons = useBackToLessons();
   // The lesson to play next (all four done: the last one, to replay).
   const nextLesson = Math.min(4, lessonsDone + 1);
   if (id === 'skill-search') return <SkillSearch />;
@@ -331,36 +335,17 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   if (id === 'result') {
     // A finished game run (from the game player), else the Figma sample values.
     const run = parseRun(params.run);
-    const score = run?.score ?? 80;
+    const lesson = run?.game ?? 1;
     const done = run ? Math.max(lessonsDone, run.won ? run.game : run.game - 1) : 3;
-    const rewards: [string, number][] = [
-      ['star', run?.reward?.stars ?? 20],
-      ['piece', run?.reward?.pieces ?? 20],
-    ];
+    const learned = knowledge[lesson];
     return (
       <Screen
         title="Kết quả"
-        // Back to the page of the lesson just played (Bài 4 after the last one).
-        onBack={() =>
-          run
-            ? router.dismissTo({
-                pathname: '/[screen]',
-                params: { screen: `lesson-${run.game}`, title },
-              })
-            : back('skill-detail')
-        }
+        // Both ways out lead to the page with the 4 lessons.
+        onBack={() => backToLessons(title)}
         footer={
           <>
-            <Button
-              label="Tiếp tục"
-              size="medium"
-              onPress={() =>
-                router.dismissTo({
-                  pathname: '/[screen]',
-                  params: { screen: 'skill-detail', title },
-                })
-              }
-            />
+            <Button label="Tiếp tục" size="medium" onPress={() => backToLessons(title)} />
             {/* Figma's result has one button; a lost run also offers another try. */}
             {run && !run.won && (
               <Button
@@ -374,111 +359,111 @@ export function SkillScreen({ id }: { id: ScreenId }) {
           </>
         }
       >
-        {/* Figma UI "Kết quả" (1002:5716): score, stats, rewards and the lesson stepper. */}
-        <View style={{ gap: 20 }}>
-          <View style={{ gap: 8 }}>
-            <View style={{ alignItems: 'center' }}>
-              {/* Figma: Quicksand Bold 96/1.2, Yellow/400. */}
-              <T bold size={96} style={{ lineHeight: 115, color: figma.yellow[400] }}>
-                {score}
-              </T>
-              <Row style={{ gap: 5, height: 16 }}>
-                <Icon name="trophy" size={16} color={colors.primary[800]} />
-                <T size={16}>Điểm tốt nhất: {run?.best ?? 80}/100</T>
-              </Row>
-            </View>
-            <Row style={{ gap: 8, alignItems: 'flex-start' }}>
-              {(
-                run?.stats ?? [
-                  ['8/10', 'Câu đúng'],
-                  ['2', 'Câu chưa đúng'],
-                  ['04:30', 'Thời gian'],
-                ]
-              ).map(([value, label]) => (
-                <StatBox key={label} value={value} label={label} />
-              ))}
-            </Row>
-          </View>
-          <View style={{ gap: 12 }}>
-            <View style={{ gap: 4 }}>
-              <Row between>
-                <T bold size={16} style={{ lineHeight: 24 }}>
-                  Phần thưởng
-                </T>
-                {run?.reward && (
-                  <T bold size={14} style={{ lineHeight: 24, color: colors.primary[600] }}>
-                    {run.reward.rating}
-                  </T>
-                )}
-              </Row>
-              <Row style={{ gap: 16 }}>
-                {rewards.map(([kind, value]) => (
-                  <Row
-                    key={kind}
-                    style={[
-                      L.box,
-                      figma.cardShadow,
-                      { flex: 1, justifyContent: 'center', gap: 4, paddingVertical: 15 },
-                    ]}
-                  >
-                    <T bold size={20} style={{ lineHeight: 28, color: colors.primary[800] }}>
-                      + {value}
-                    </T>
-                    <Image
-                      source={kind === 'star' ? rewardIcons.star : rewardIcons.piece}
-                      accessibilityLabel={kind === 'star' ? 'sao' : 'mảnh'}
-                      style={{ width: 32, height: 32 }}
-                    />
-                  </Row>
-                ))}
-              </Row>
-              {run?.reward?.note ? (
-                <T center size={14} style={{ lineHeight: 18 }}>
-                  {run.reward.note}
-                </T>
-              ) : null}
-            </View>
-            <View style={{ gap: 4 }}>
-              <T bold size={16} style={{ lineHeight: 24 }}>
-                Tiến độ bài học
-              </T>
-              <View style={[L.box, { flexDirection: 'row', justifyContent: 'space-between' }]}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: 45.5,
-                    right: 45.5,
-                    top: 21,
-                    height: 2,
-                    backgroundColor: colors.primary[600],
-                  }}
-                />
-                {[1, 2, 3, 4].map((i) => (
+        {/* Figma "Kết quả bài học": the lesson stepper, then what the lesson taught. The score
+            and the reward are on the game's end popup. */}
+        <View style={{ gap: 12 }}>
+          <View style={{ gap: 4 }}>
+            <T bold size={16} style={{ lineHeight: 24 }}>
+              Tiến độ bài học
+            </T>
+            <View
+              style={[
+                L.box,
+                { flexDirection: 'row', justifyContent: 'space-between', borderColor: line },
+              ]}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 45.5,
+                  right: 45.5,
+                  top: 21,
+                  height: 2,
+                  backgroundColor: '#0075B5',
+                }}
+              />
+              {[1, 2, 3, 4].map((i) => {
+                // Filled: the lesson just finished. Ticked: finished before. Else locked.
+                const current = i === lesson && i <= done;
+                return (
                   <View key={i} style={{ width: 54, alignItems: 'center', gap: 4 }}>
                     <View
+                      accessibilityLabel={
+                        i <= done ? `Bài ${i} đã hoàn thành` : `Bài ${i} chưa hoàn thành`
+                      }
                       style={{
                         width: 28,
                         height: 28,
                         borderRadius: 14,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: i <= done ? colors.primary[700] : colors.primary[50],
-                        borderWidth: i <= done ? 0 : 1,
-                        borderColor: colors.primary[600],
+                        backgroundColor: current ? '#1989E2' : '#F5F8FF',
+                        borderWidth: current ? 0 : 1,
+                        borderColor: '#0075B5',
                       }}
                     >
                       <Icon
                         name={i <= done ? 'check' : 'lock'}
                         size={18}
-                        color={i <= done ? '#fff' : colors.primary[700]}
+                        color={current ? '#fff' : '#1989E2'}
                       />
                     </View>
                     <T size={14} style={{ lineHeight: 22 }}>
                       Bài {i}
                     </T>
                   </View>
-                ))}
-              </View>
+                );
+              })}
+            </View>
+          </View>
+          <View style={{ gap: 4 }}>
+            <T bold size={16} style={{ lineHeight: 24 }}>
+              Kiến thức bài học
+            </T>
+            <View style={[L.box, { paddingVertical: 0, paddingHorizontal: 0, borderColor: line }]}>
+              {learned.map(({ title: name, text, image }, i) => (
+                <View
+                  key={name}
+                  style={{
+                    flexDirection: 'row',
+                    gap: 12,
+                    padding: 16,
+                    borderTopWidth: i ? 1 : 0,
+                    borderTopColor: line,
+                  }}
+                >
+                  <Image source={image} style={{ width: 64, height: 64, borderRadius: 4 }} />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Row style={{ gap: 8 }}>
+                      <View
+                        style={{
+                          minWidth: 37,
+                          height: 22,
+                          paddingHorizontal: 6,
+                          borderRadius: 4,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: line,
+                        }}
+                      >
+                        <T bold size={12} style={{ lineHeight: 18 }}>
+                          {i + 1}/{learned.length}
+                        </T>
+                      </View>
+                      <T
+                        size={16}
+                        numberOfLines={1}
+                        style={{ flex: 1, lineHeight: 24, fontWeight: '500' }}
+                      >
+                        {name}
+                      </T>
+                    </Row>
+                    <T size={14} style={{ lineHeight: 18 }}>
+                      {text}
+                    </T>
+                  </View>
+                </View>
+              ))}
             </View>
           </View>
         </View>
@@ -498,7 +483,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const time = [
     { value: '3 phút', label: 'Thời gian' },
     { value: '34 lượt', label: 'Lượt đi' },
-    { value: '5 phút', label: 'Thời gian' },
+    // Game 3 has no clock: five wrong choices end the run.
+    { value: '5 lượt', label: 'Lượt chọn sai tối đa', wrong: true },
     { value: '5 phút', label: 'Thời gian' },
   ][step - 1];
   const reward = PIECES[step][0];
@@ -553,7 +539,11 @@ export function SkillScreen({ id }: { id: ScreenId }) {
             >
               <View style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <Row style={{ gap: 8, height: 22 }}>
-                  <Image source={rewardIcons.time} style={{ width: 20, height: 20 }} />
+                  {'wrong' in time ? (
+                    <Icon name="x-circle" size={20} color={figma.red[500]} />
+                  ) : (
+                    <Image source={rewardIcons.time} style={{ width: 20, height: 20 }} />
+                  )}
                   <T bold size={16} style={{ lineHeight: 24 }}>
                     {time.value}
                   </T>

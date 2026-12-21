@@ -133,8 +133,6 @@
     });
     answers.push({ q, picked, correct, ok, why: explain(q, picked, ok) });
 
-    const m = document.querySelector(".ask-mascot");
-    m.classList.remove("happy", "sad"); void m.offsetWidth; m.classList.add(ok ? "happy" : "sad");
     const dot = $("dots").children[idx];
     dot.classList.remove("cur"); dot.classList.add(ok ? "ok" : "bad");
 
@@ -171,7 +169,7 @@
     btn.textContent = idx < order.length - 1 ? "Tiếp tục" : "Xem kết quả";
     btn.disabled = false;
     $("qcard").classList.add("celebrate");
-    if (ok) WIN.play($("ask-win")); else SAD.play($("ask-sad"));
+    $(ok ? "ask-win" : "ask-sad").hidden = false;   // mascot đứng yên, chỉ đổi nét mặt
   }
 
   function resetFeedback() {
@@ -180,7 +178,7 @@
     $("qfoot").classList.remove("good", "wrong");
     $("qcard").classList.remove("celebrate");
     $("btn-check").textContent = "Kiểm tra";
-    WIN.stop(); SAD.stop();
+    $("ask-win").hidden = $("ask-sad").hidden = true;
   }
 
   function next() {
@@ -191,71 +189,6 @@
     if (idx < order.length) renderQuestion();
     else finish();
   }
-
-  // ---------- anim mascot chúc mừng (video 1280×720 nền xám → xóa nền trên canvas) ----------
-  function makeAnim(video, crop) { return {
-    v: video, crop,
-    keyable: true, raf: 0, cv: null, buf: null,
-    play(cv) {
-      this.stop();
-      this.cv = cv; cv.hidden = false;
-      const v = this.v;
-      try { v.currentTime = 0; } catch (e) {}
-      const p = v.play();
-      if (p) p.catch(() => {});
-      const loop = () => { this.draw(); if (!v.ended && this.cv) this.raf = requestAnimationFrame(loop); };
-      this.raf = requestAnimationFrame(loop);
-    },
-    stop() {
-      cancelAnimationFrame(this.raf); this.raf = 0;
-      this.v.pause();
-      if (this.cv) this.cv.hidden = true;
-      this.cv = null;
-    },
-    draw() {
-      const v = this.v, cv = this.cv;
-      if (!cv || v.readyState < 2) return;
-      const c = this.crop, g = cv.getContext("2d", { willReadFrequently: true });
-      g.clearRect(0, 0, c.w, c.h);
-      g.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
-      if (!this.keyable) return;
-      let im;
-      try { im = g.getImageData(0, 0, c.w, c.h); }
-      catch (e) { this.keyable = false; cv.classList.add("raw"); return; }   // mở bằng file:// → không đọc được pixel
-      const w = c.w, h = c.h, n = w * h, d = im.data, o = (4 * w + 4) * 4;
-      const br = d[o], bg = d[o + 1], bb = d[o + 2];
-      const LO = 16, HI = 52;
-      if (!this.buf || this.buf.n !== n) this.buf = { n, dist: new Uint8Array(n), seen: new Uint8Array(n), stack: new Int32Array(n) };
-      const { dist, seen, stack } = this.buf;
-      for (let p = 0, i = 0; p < n; p++, i += 4) {
-        const t = Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb);
-        dist[p] = t > 255 ? 255 : t;
-      }
-      // xóa nền nối với mép ảnh → giữ nguyên các vùng sáng bên trong mascot
-      seen.fill(0);
-      let sp = 0;
-      const seed = (p) => { if (!seen[p] && dist[p] < HI) { seen[p] = 1; stack[sp++] = p; } };
-      for (let x = 0; x < w; x++) { seed(x); seed(n - w + x); }
-      for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
-      while (sp) {
-        const p = stack[--sp], x = p % w;
-        if (dist[p] > LO + 8) continue;
-        if (x > 0) seed(p - 1);
-        if (x < w - 1) seed(p + 1);
-        if (p >= w) seed(p - w);
-        if (p < n - w) seed(p + w);
-      }
-      for (let p = 0, i = 0; p < n; p++, i += 4) {
-        if (!seen[p]) continue;
-        const t = dist[p];
-        if (t <= LO) { d[i + 3] = 0; continue; }
-        d[i + 3] = Math.round(255 * Math.min(1, (t - LO) / (HI - LO)));
-      }
-      g.putImageData(im, 0, 0);
-    }
-  }; }
-  const WIN = makeAnim($("vWin"), { x: 376, y: 96, w: 560, h: 520 });   // mascot chúc mừng + ngôi sao (đo trên cả 3 giây)
-  const SAD = makeAnim($("vSad"), { x: 396, y: 144, w: 440, h: 432 });  // mascot buồn khi trả lời sai
 
   // ---------- result ----------
   function rating(n) {
@@ -296,7 +229,7 @@
 
     show("scr-result");
     $("res-mascot").hidden = r.stars >= 1;
-    if (r.stars >= 1) WIN.play($("res-win")); else WIN.stop();
+    $("res-win").hidden = r.stars < 1;
     // đếm điểm + hiện sao
     const t0 = performance.now();
     const step = (t) => {
@@ -339,7 +272,7 @@
   function resume() { $("pause").hidden = true; paused = reviewing; }
   function hideAll() { ["pause", "review"].forEach((id) => ($(id).hidden = true)); }
   function exitGame() {
-    stopTimer(); hideAll(); WIN.stop(); SAD.stop(); show("scr-intro");
+    stopTimer(); hideAll(); show("scr-intro");
     // Khi nhúng vào app LifeLab: gửi sự kiện để app đóng game
     try { window.parent !== window && window.parent.postMessage({ type: "game4:exit" }, "*"); } catch (e) {}
   }

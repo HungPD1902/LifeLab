@@ -39,10 +39,11 @@ export function track(clock: Animated.Value, frames: Keyframe[]) {
   return clock.interpolate({ inputRange: input, outputRange: output, extrapolate: 'clamp' });
 }
 
-/** A clock that runs once from 0 to `duration` ms when the component mounts. */
-export function useTimeline(duration: number) {
+/** A clock that runs once from 0 to `duration` ms, from the moment `ready` is true. */
+export function useTimeline(duration: number, ready = true) {
   const [clock] = useState(() => new Animated.Value(0));
   useEffect(() => {
+    if (!ready) return;
     const run = Animated.timing(clock, {
       toValue: duration,
       duration,
@@ -51,6 +52,6 @@ export function useTimeline(duration: number) {
     });
     run.start();
     return () => run.stop();
-  }, [clock, duration]);
+  }, [clock, duration, ready]);
   return clock;
 }

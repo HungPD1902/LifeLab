@@ -111,36 +111,3 @@ export function parseRun(value: string | undefined): GameRun | null {
     return null;
   }
 }
-
-/** Texts of the result screen for each game's lesson. */
-export const runTexts = {
-  1: {
-    lesson: 'Bài 1: Nhận biết',
-    learned: ['Nhận biết các nguy cơ gây cháy trong nhà.', 'Biết cách phòng tránh cháy nổ.'],
-    review: 'Bạn có thể xem lại các nguy cơ chưa tìm thấy.',
-  },
-  2: {
-    lesson: 'Bài 2: Kỹ năng thoát hiểm cơ bản',
-    learned: [
-      'Học được các kỹ năng thoát hiểm',
-      'Lựa chọn hành động an toàn trong tình huống cháy.',
-    ],
-    review: 'Bạn có thể xem lại các tình huống chưa chọn đúng.',
-  },
-  3: {
-    lesson: 'Bài 3: Xử lý tình huống',
-    learned: [
-      'Giữ cửa đóng, chặn khe cửa bằng khăn ẩm khi ngoài có khói.',
-      'Gọi 114, báo rõ địa chỉ và cúi thấp người khi di chuyển.',
-    ],
-    review: 'Bạn có thể chơi lại để chọn đúng ngay từ lần đầu.',
-  },
-  4: {
-    lesson: 'Bài 4: Kiểm tra kiến thức',
-    learned: [
-      'Nhận diện nguy cơ gây cháy, chọn đường thoát hiểm và gọi 114 đúng cách.',
-      'Xử lý an toàn khi có khói trong căn hộ.',
-    ],
-    review: 'Bạn có thể chơi lại để xem lại các câu chưa đúng.',
-  },
-} as const;

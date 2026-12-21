@@ -32,10 +32,7 @@ test('onboarding, registration, main tabs and profile navigate', async ({ page }
   ).toBeVisible();
   await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await page
-    .getByLabel('Email', { exact: true })
-    .filter({ visible: true })
-    .fill('doan2026');
+  await page.getByLabel('Email', { exact: true }).filter({ visible: true }).fill('doan2026');
   await page.getByLabel('Mật khẩu', { exact: true }).filter({ visible: true }).fill('123456');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
@@ -97,7 +94,9 @@ test('task filter and lessons open the game before the assessment preview', asyn
   }
   await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page).toHaveURL(/result/);
-  await expect(page.getByText('80', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(
+    page.getByText('80', { exact: true }).filter({ visible: true }).first(),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Chơi lại để cải thiện điểm', exact: true }).click();
   await expect(page).toHaveURL(/lesson-1/);
 });
@@ -214,12 +213,13 @@ test('capture the four main UI screens at design size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const name of ['home', 'skills', 'classes', 'profile']) {
     await page.goto('/' + name);
-    await (name === 'profile'
-      ? page.getByText('Thành tích học tập').filter({ visible: true })
-      : page.getByRole('tab', {
-          name: { home: 'Trang chủ', skills: 'Kỹ năng', classes: 'Lớp học' }[name]!,
-          exact: true,
-        })
+    await (
+      name === 'profile'
+        ? page.getByText('Thành tích học tập').filter({ visible: true })
+        : page.getByRole('tab', {
+            name: { home: 'Trang chủ', skills: 'Kỹ năng', classes: 'Lớp học' }[name]!,
+            exact: true,
+          })
     ).waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `docs/preview/${name}.png` });
@@ -249,13 +249,11 @@ test('regression: mascot selection is preserved in customization', async ({ page
   await expect(page.getByText('An toàn', { exact: true }).filter({ visible: true })).toHaveCount(0);
 });
 
-test('member history opens the member task flow and small screens keep footer usable', async ({
-  page,
-}) => {
+test('member history opens the skill and small screens keep footer usable', async ({ page }) => {
   await page.goto('/class-members-view');
   await page.getByRole('button', { name: 'Nguyễn Văn An', exact: true }).click();
   await page.getByRole('button', { name: 'Tự sơ cứu vết thương', exact: true }).click();
-  await expect(page).toHaveURL(/class-task-member/);
+  await expect(page).toHaveURL(/skill-detail/);
   await expect(page.getByRole('button', { name: 'Chỉnh sửa', exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/class-create');

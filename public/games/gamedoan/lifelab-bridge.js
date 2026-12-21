@@ -381,7 +381,7 @@ body .app .scene .lifelab-zoom svg{width:24px;height:24px;fill:none;stroke:#0f5b
       'hud-design.css':
         'body .app .scene .compact-hud{top:TOP!important}' +
         'body .app .scene .game-tools{top:calc(126px + TOP)!important}' +
-        'body .app .scene #hint{top:calc(181px + TOP)!important}' +
+        'body .app .scene #hint{top:calc(192px + TOP)!important}' +
         'body .app .scene .scene-footer{bottom:calc(8px + BOTTOM)!important}',
     };
     for (const [href, css] of Object.entries(rules)) {

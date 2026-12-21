@@ -41,6 +41,7 @@ export function SplashScreen() {
           <SplashLogo />
         </Pressable>
       </View>
+      <OnboardingPreload />
     </View>
   );
 }
@@ -136,7 +137,9 @@ const onboardingSteps = [
 ];
 const ONBOARDING_STAGE = { width: 350, height: 530 };
 
-// Figma motion of "01 · Onboard": each screen's art plays a 2 s timeline once it opens.
+// Figma motion of "01 · Onboard": each screen plays a 2 s timeline once its pictures have loaded.
+// The lettering, caption and every part of the art start on the same frame (Figma staggers them,
+// which left the pictures trailing the text).
 const ONB_MS = 2000;
 const onbAt = (percent: number) => (ONB_MS * percent) / 100;
 /** Fade in, then 0.85 → 1.05 → 1 (Figma's "pop"), starting at `start`% of the timeline. */
@@ -165,7 +168,9 @@ function PopImage({
   start,
   origin,
   timing,
+  onLoad,
 }: {
+  onLoad: () => void;
   clock: Animated.Value;
   source: number;
   box: Placed;
@@ -177,6 +182,7 @@ function PopImage({
   return (
     <Animated.Image
       source={source}
+      onLoadEnd={onLoad}
       style={{
         position: 'absolute',
         ...box,
@@ -193,7 +199,9 @@ function RiseImage({
   source,
   box,
   start,
+  onLoad,
 }: {
+  onLoad: () => void;
   clock: Animated.Value;
   source: number;
   box: Placed;
@@ -208,6 +216,7 @@ function RiseImage({
   return (
     <Animated.Image
       source={source}
+      onLoadEnd={onLoad}
       style={{
         position: 'absolute',
         ...box,
@@ -220,8 +229,8 @@ function RiseImage({
     />
   );
 }
-// Onboarding 1 (1048:9333): the four topic tiles pop in one by one, each growing from the corner
-// that faces the middle, and its label rises in just after it.
+// Onboarding 1 (1048:9333): the four topic tiles pop in together, each growing from the corner
+// that faces the middle, while its label rises in.
 const onb1Tiles = [
   {
     name: 'an-toan',
@@ -229,7 +238,6 @@ const onb1Tiles = [
     label: require('../../assets/figma/onboarding/onb1-label-an-toan.png'),
     box: { left: 1.38, top: 1.32, width: 165.575, height: 165.575 },
     labelAt: { left: 37, top: 125 },
-    start: 1.25,
     origin: '102.968% 99.6%',
   },
   {
@@ -238,7 +246,6 @@ const onb1Tiles = [
     label: require('../../assets/figma/onboarding/onb1-label-tu-lap.png'),
     box: { left: 172.25, top: 0, width: 166.237, height: 166.237 },
     labelAt: { left: 210, top: 125.17 },
-    start: 20.5,
     // Figma's top-right origin, on a layer turned 180°.
     origin: '0% 100%',
   },
@@ -248,7 +255,6 @@ const onb1Tiles = [
     label: require('../../assets/figma/onboarding/onb1-label-suc-khoe.png'),
     box: { left: 0, top: 162.93, width: 165.575, height: 165.575 },
     labelAt: { left: 44.33, top: 284 },
-    start: 39.75,
     origin: '103.8% 2%',
   },
   {
@@ -257,13 +263,45 @@ const onb1Tiles = [
     label: require('../../assets/figma/onboarding/onb1-label-xa-hoi.png'),
     box: { left: 176.17, top: 164.91, width: 167.562, height: 167.562 },
     labelAt: { left: 217.33, top: 286.77 },
-    start: 59.5,
     origin: '-2.569% 0.79%',
   },
 ];
 const LABEL = { width: 90.073, height: 26.492 };
-function OnboardingArt({ step, box }: { step: number; box: Placed }) {
-  const clock = useTimeline(ONB_MS);
+const onb2Art = {
+  central: require('../../assets/figma/onboarding/onb2-central.png'),
+  icons: require('../../assets/figma/onboarding/onb2-icons.png'),
+};
+/** Every picture of each onboarding screen, the lettering first. */
+const onboardingImages: number[][] = [
+  [onboardingSteps[0].lettering.source, ...onb1Tiles.flatMap((t) => [t.tile, t.label])],
+  [onboardingSteps[1].lettering.source, onb2Art.central, onb2Art.icons],
+  [onboardingSteps[2].lettering.source, onboardingSteps[2].art.source],
+];
+/** Loads the onboarding pictures ahead of time, out of sight, so each screen opens at once. */
+function OnboardingPreload() {
+  return (
+    <View
+      aria-hidden
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, width: 1, height: 1, opacity: 0 }}
+    >
+      {onboardingImages.flat().map((source, i) => (
+        <Image key={i} source={source} style={{ position: 'absolute', width: 1, height: 1 }} />
+      ))}
+    </View>
+  );
+}
+function OnboardingArt({
+  step,
+  box,
+  clock,
+  onLoad,
+}: {
+  step: number;
+  box: Placed;
+  clock: Animated.Value;
+  onLoad: () => void;
+}) {
   return (
     <View
       accessible
@@ -274,30 +312,40 @@ function OnboardingArt({ step, box }: { step: number; box: Placed }) {
       {step === 1 &&
         onb1Tiles.map((t) => (
           <View key={t.name} style={{ position: 'absolute', inset: 0 }}>
-            <PopImage clock={clock} source={t.tile} box={t.box} start={t.start} origin={t.origin} />
+            <PopImage
+              clock={clock}
+              source={t.tile}
+              box={t.box}
+              start={0}
+              origin={t.origin}
+              onLoad={onLoad}
+            />
             <RiseImage
               clock={clock}
               source={t.label}
               box={{ ...t.labelAt, ...LABEL }}
-              start={t.start + 1.75}
+              start={0}
+              onLoad={onLoad}
             />
           </View>
         ))}
-      {/* Onboarding 2 (2642:6649): the characters pop in, then the icons around them. */}
+      {/* Onboarding 2 (2642:6649): the characters pop in with the icons around them. */}
       {step === 2 && (
         <>
           <PopImage
             clock={clock}
-            source={require('../../assets/figma/onboarding/onb2-central.png')}
+            source={onb2Art.central}
+            onLoad={onLoad}
             box={{ left: 0, top: 0, width: 350, height: 330.4 }}
-            start={1.25}
+            start={0}
             origin="48.4% 56.7%"
           />
           <PopImage
             clock={clock}
-            source={require('../../assets/figma/onboarding/onb2-icons.png')}
+            source={onb2Art.icons}
+            onLoad={onLoad}
             box={{ left: 11.7, top: 13.7, width: 323.6, height: 231.6 }}
-            start={31.5}
+            start={0}
             origin="50% 50%"
             timing={{ fade: 6.75, peak: 11.5, end: 23.75, from: 0.91, over: 1.025 }}
           />
@@ -308,6 +356,7 @@ function OnboardingArt({ step, box }: { step: number; box: Placed }) {
         <PopImage
           clock={clock}
           source={onboardingSteps[2].art.source}
+          onLoad={onLoad}
           box={{ left: 0, top: 0, width: box.width, height: box.height }}
           start={0}
           origin="50% 50%"
@@ -321,17 +370,31 @@ function OnboardingStage({ step }: { step: number }) {
   const { title, caption, lettering, art } = onboardingSteps[step - 1];
   // The stage keeps Figma's layout and shrinks as a whole on screens shorter than the design.
   const [scale, setScale] = useState(1);
+  // Nothing shows until every picture of this screen is in (at most 2.5 s on a slow network);
+  // then the text and the pictures play the same clock.
+  const [loaded, setLoaded] = useState(0);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+  const clock = useTimeline(ONB_MS, late || loaded >= onboardingImages[step - 1].length);
+  const onLoad = () => setLoaded((n) => n + 1);
+  const text = popIn(clock, 0, { from: 0.94, over: 1.02 });
+  const textMotion = { opacity: text.opacity, transform: [{ scale: text.scale }] };
   return (
     <View
       style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
       onLayout={(e) => setScale(Math.min(1, e.nativeEvent.layout.height / ONBOARDING_STAGE.height))}
     >
       <View style={{ ...ONBOARDING_STAGE, transform: [{ scale }] }}>
-        <Image
+        <Animated.Image
           source={lettering.source}
+          onLoadEnd={onLoad}
           accessibilityRole="header"
           accessibilityLabel={title}
           style={{
+            ...textMotion,
             position: 'absolute',
             left: lettering.left,
             top: lettering.top,
@@ -340,23 +403,17 @@ function OnboardingStage({ step }: { step: number }) {
           }}
         />
         {/* Figma Body/B16: Quicksand Medium 16/24, Primary/800, 288 wide, centred. */}
-        <T
-          size={16}
-          center
-          style={{
-            position: 'absolute',
-            left: 31,
-            top: 136,
-            width: 288,
-            lineHeight: 24,
-            color: colors.primary[800],
-          }}
+        <Animated.View
+          style={{ ...textMotion, position: 'absolute', left: 31, top: 136, width: 288 }}
         >
-          {caption.join('\n')}
-        </T>
+          <T size={16} center style={{ lineHeight: 24, color: colors.primary[800] }}>
+            {caption.join('\n')}
+          </T>
+        </Animated.View>
         <OnboardingArt
-          key={step}
           step={step}
+          clock={clock}
+          onLoad={onLoad}
           box={{ left: art.left, top: art.top, width: art.width, height: art.height }}
         />
       </View>
@@ -481,7 +538,8 @@ export function AuthScreen({ id }: { id: ScreenId }) {
           </View>
         }
       >
-        <OnboardingStage step={step} />
+        <OnboardingStage key={step} step={step} />
+        <OnboardingPreload />
         {/* 16 above the button: cancels the body's 20 and the footer's 12 padding. */}
         <View style={{ marginBottom: -16 }}>
           <OnboardingDots step={step} />

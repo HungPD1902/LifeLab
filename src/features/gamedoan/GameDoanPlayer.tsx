@@ -1,8 +1,8 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { go } from '../../navigation';
+import { go, useBackToLessons } from '../../navigation';
 import { useDemo } from '../../state/demo';
 import GameDoanEmbed, { type GameEnd } from './GameDoanEmbed';
 import { parseRun } from './result';
@@ -12,6 +12,7 @@ import { games, type GameNumber } from './screens';
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
   const { completeLesson, claimReward } = useDemo();
+  const backToLessons = useBackToLessons();
   const [active, setActive] = useState(true);
   // The end popup's numbers for the game (see onResult below).
   const [end, setEnd] = useState<GameEnd | null>(null);
@@ -26,20 +27,8 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
       };
     }, []),
   );
-  const onContinue = useCallback(async () => {
-    router.dismissTo('/skill-detail');
-  }, []);
-  // The game's back button leaves the lesson flow for "skill - chi tiết": back down the history
-  // to it when it is there (so its own back still leads where it did), else in place of the game.
-  // The last lesson (Bài 4) goes back to its own lesson page instead.
-  const onBack = useCallback(async () => {
-    if (game === 4)
-      router.dismissTo({
-        pathname: '/[screen]',
-        params: { screen: 'lesson-4', title: 'An toàn khi có cháy' },
-      });
-    else router.dismissTo('/skill-detail');
-  }, [game]);
+  // Every way out of a game (back, "Thoát trò chơi") goes straight to the page with the 4 lessons.
+  const onExit = async () => backToLessons();
   // Every finished run ends on the game's end popup (public/games/shared/end.js): "Hoàn thành"
   // with the score and the reward, or "Chưa hoàn thành". Its "Tiếp tục" opens the "Kết quả"
   // screen for that run, "Quay lại" leads back to the skill page, and "Chơi lại" restarts the
@@ -82,9 +71,9 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             game={info.folder}
             number={game}
             title={info.frameTitle}
-            onContinue={onContinue}
+            onContinue={onExit}
             onResult={onResult}
-            onBack={onBack}
+            onBack={onExit}
             onOpenResult={onOpenResult}
             end={end}
             cover={info.background}
@@ -110,9 +99,9 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             game={info.folder}
             number={game}
             title={info.frameTitle}
-            onContinue={onContinue}
+            onContinue={onExit}
             onResult={onResult}
-            onBack={onBack}
+            onBack={onExit}
             onOpenResult={onOpenResult}
             end={end}
             onEdges={onEdges}

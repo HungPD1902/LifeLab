@@ -15,9 +15,9 @@
 .goal-row p b{font-weight:700;color:#20B3F3}
 .tut-focus.tut-pass.ready{pointer-events:auto;cursor:pointer}
 .tut-hand[hidden]{display:none}
-/* "Ấn để tiếp tục" blinks at the bottom of the phone, in the footer's navy. */
-.tut-focus .tap-go{position:fixed;z-index:2;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#004571;font:700 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;animation:tapGoBlink 1.4s ease-in-out infinite;pointer-events:none}
-@keyframes tapGoBlink{50%{opacity:.7}}
+/* "Ấn để tiếp tục" blinks in white at the bottom of the phone. */
+.tut-focus .tap-go{position:fixed;z-index:2;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,25,45,.6);font:700 18px/26px LLQuicksand,Quicksand,Arial,sans-serif;animation:tapGoBlink 1.1s ease-in-out infinite;pointer-events:none}
+@keyframes tapGoBlink{50%{opacity:.15}}
 .tut-focus:not(.ready) .tap-go{visibility:hidden}
 .tut-focus .tap-go[hidden]{display:none}
 /* A white glove taps the cigarette, with a ripple; it shakes after a tap elsewhere. */

@@ -68,7 +68,6 @@ Các route dưới đây dùng bộ component UI. Registry wireframe 57 frame v�
 | `/class-task-detail` | [679:7450](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-7450) |
 | `/class-task-progress` | [466:7882](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=466-7882) |
 | `/class-tasks-member` | [679:8108](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8108) |
-| `/class-task-member` | [679:8227](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8227) |
 | `/class-progress` | [679:8149](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=679-8149) |
 | `/class-settings` | [682:9905](https://www.figma.com/design/7JWZGZEXkw23jfrd0NvgTS?node-id=682-9905) |
 

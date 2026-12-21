@@ -8,7 +8,7 @@ const hazardText = {
 const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png?v=2',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
-const CONFIG = {duration:180,maxHints:1,penalty:5,hintPenalty:30,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
+const CONFIG = {duration:180,maxHints:2,penalty:5,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
  hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
  normal:Object.values(ROOM_CATALOG).flatMap(room=>room.normal.map(n=>({...n,roomId:room.id})))
 };
@@ -104,7 +104,7 @@ const mascot='<img class="mascot" src="assets/design-system/fire-mascot.png" wid
 const missionPopup=createMissionPopup($('overlay'));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function audio(){if(soundEnabled)gameAudio.play('pop');}
-function setState(next){if(next==='search')window.LearningApp?.revealGame();state=next;if(next!=='intro')missionPopup.destroy();gameAudio.setState(next,remaining);lastTick=performance.now();const searching=next==='search';if(!searching)clearObjectFeedback();if(next!=='hint')$('hint-region').hidden=true;$('pause').disabled=!searching;$('notebook-button').disabled=!searching;syncRoomNavigation();$('state-label').textContent=({intro:'Sẵn sàng khám phá',search:'Đang khám phá căn nhà',lesson:'Đang học cùng Tí · Đồng hồ đã dừng',hint:'Gợi ý của Tí · Đồng hồ đã dừng',pause:'Tạm dừng',result:'Đã kết thúc lượt chơi',review:'Xem lại kiến thức',notebook:'Sổ tay khám phá · Đồng hồ đã dừng'})[next]||'';}
+function setState(next){if(next==='search')window.LearningApp?.revealGame();state=next;if(next!=='intro')missionPopup.destroy();gameAudio.setState(next,remaining);lastTick=performance.now();const searching=next==='search';if(!searching)clearObjectFeedback();if(next!=='hint')$('hint-region').hidden=true;$('pause').disabled=!searching;$('notebook-button').disabled=!searching;syncRoomNavigation();$('state-label').textContent=({intro:'Sẵn sàng khám phá',search:'Đang khám phá căn nhà',lesson:'Đang học cùng Tí · Đồng hồ đã dừng',ad:'Xem quảng cáo để nhận gợi ý · Đồng hồ đã dừng',hint:'Gợi ý của Tí · Đồng hồ đã dừng',pause:'Tạm dừng',result:'Đã kết thúc lượt chơi',review:'Xem lại kiến thức',notebook:'Sổ tay khám phá · Đồng hồ đã dừng'})[next]||'';}
 const hudSnapshot={seconds:null,progress:null,hints:null};
 function updateHud(){
   gameAudio.setClock(remaining);
@@ -125,9 +125,9 @@ function updateHud(){
   }
   if(hints!==hudSnapshot.hints){
     hudSnapshot.hints=hints;
-    $('hint-cost').textContent='−'+CONFIG.hintPenalty+'s';
-    $('hint').setAttribute('aria-label','Gợi ý, chỉ dùng được '+CONFIG.maxHints+' lần, trừ '+CONFIG.hintPenalty+' giây');
-    // One hint per run: once it is used the button leaves the HUD until the next run.
+    $('hint-badge').textContent=String(CONFIG.maxHints-hints);
+    $('hint').setAttribute('aria-label','Gợi ý, xem quảng cáo để dùng, còn '+(CONFIG.maxHints-hints)+' lần');
+    // Once every hint of the run is used the button leaves the HUD until the next run.
     $('hint').hidden=hints>=CONFIG.maxHints;
   }
 }
@@ -192,12 +192,19 @@ function showLesson(h,review=false){
     if(completed&&!profile.learned.includes(h.id)){profile.learned.push(h.id);save();}
     $('overlay').replaceChildren();
     if(found.size===CONFIG.hazards.length)finish(true);
+    // First run: after the cigarette the tutorial points at the notebook.
+    else if(typeof Tutorial!=='undefined'&&Tutorial.book())return;
     else {setState('search');$('camera').focus({preventScroll:true});if(roomHazards().every(item=>found.has(item.id)))showToast('Bé kéo map để tiếp tục khám phá các phòng nhé!',2600);}
   };
   $('skip-lesson').onclick=()=>complete();
-  activeLesson=playLesson(h,complete);
+  activeLesson=playLesson(h,popupText,complete);
 }
-function hint(){if(state!=='search'||hints>=CONFIG.maxHints)return;tick();if(state!=='search')return;const h=roomHazards().find(item=>!found.has(item.id));if(!h)return;hints++;remaining=Math.max(0,remaining-CONFIG.hintPenalty);updateHud();if(remaining<=0){finish(false);return;}setState('hint');const [x,y,w,height]=h.region;Object.assign($('hint-region').style,{left:x+'%',top:y+'%',width:w+'%',height:height+'%'});$('hint-region').hidden=false;$('announcer').textContent=h.hint+' Trừ '+CONFIG.hintPenalty+' giây.';const serial=runSerial;lessonTimers.push(setTimeout(()=>{if(serial===runSerial&&state==='hint'){setState('search');}},CONFIG.hintDuration));}
+function hint(){if(state!=='search'||hints>=CONFIG.maxHints)return;tick();if(state!=='search')return;if(roomHazards().every(item=>found.has(item.id)))return;
+ // A hint is paid for with an ad (../shared/ad.js), not with time: the clock stands still.
+ const serial=runSerial;setState('ad');
+ window.LifeLabAd.offer({onReward:()=>{if(serial===runSerial&&state==='ad')showHint();},onClose:()=>{if(serial===runSerial&&state==='ad')setState('search');}});
+}
+function showHint(){const h=roomHazards().find(item=>!found.has(item.id));if(!h){setState('search');return;}hints++;updateHud();setState('hint');const [x,y,w,height]=h.region;Object.assign($('hint-region').style,{left:x+'%',top:y+'%',width:w+'%',height:height+'%'});$('hint-region').hidden=false;$('announcer').textContent=h.hint;const serial=runSerial;lessonTimers.push(setTimeout(()=>{if(serial===runSerial&&state==='hint'){setState('search');}},CONFIG.hintDuration));}
 function intro(){
  setState('intro');
  const serial=runSerial;

@@ -1,10 +1,4 @@
 'use strict';
-const LESSON_VOICE = {
- cigarette:['Tàn thuốc còn nóng! Bé tránh xa và báo người lớn nhé.', 'Người lớn dập bằng nước, chờ nguội hẳn.', 'Bỏ tàn thuốc đã nguội vào thùng rác kim loại.', 'Đặt thùng rác lại dưới gầm bàn. Bé không tự nhặt tàn thuốc nhé.'],
- wire:['Dây điện bị hở rồi! Bé tránh xa và báo người lớn nhé.', 'Người lớn ngắt nguồn điện trước.', 'Người lớn thay dây điện bị hỏng.', 'Người lớn kiểm tra an toàn trước khi dùng lại.'],
- socket:['Ổ cắm quá nhiều thiết bị rồi! Bé báo người lớn nhé.', 'Người lớn ngắt điện và kiểm tra công suất.', 'Người lớn rút bớt phích cắm của các thiết bị không cần dùng, để tránh quá tải.', 'Gọn gàng rồi! Bé không tự thao tác với ổ điện nhé.'],
- ...Object.fromEntries(Object.entries(EXTRA_ROOM_CONTENT).map(([id,h])=>[id,h.voice]))
-};
 const unit = (p,a,b) => Math.max(0,Math.min(1,(p-a)/(b-a)));
 const smooth = p => p*p*(3-2*p);
 function demoGeometry(h){
@@ -79,11 +73,13 @@ function renderResolutionPatch(h){
  const button=$('objects').querySelector(`[data-id="${h.id}"]`);button.classList.add('resolved');button.setAttribute('aria-label','Đã xử lý. Xem lại: '+h.title);
  if(h.id==='cigarette'||h.removeAfter)button.disabled=true;
 }
-function playLesson(h,complete){
+// The narrator reads the popup's advice (`text`), word for word, once: assets/audio/voice/<id>.mp3,
+// made from the same sentences by scripts/make-voice.mjs.
+function playLesson(h,text,complete){
  const stage=$('overlay').querySelector('.lesson-stage'),duration=Math.max(1,CONFIG.lessonDuration),ends=[.18,.36,.86,1];
  let elapsed=0,last=performance.now(),frameId=0,stopped=false,userPaused=false,hidden=document.hidden,phase=-1,voiceReady=false;
  const narrator=createLessonVoice(available=>{voiceReady=available;updateCaptions();});
- const speakPhase=()=>narrator.speak(LESSON_VOICE[h.id][Math.max(0,phase)],CONFIG.recordedNarration?`assets/audio/voice/${h.id}-${Math.max(0,phase)}.mp3`:undefined);
+ const speakText=()=>narrator.speak(text,CONFIG.recordedNarration?`assets/audio/voice/${h.id}.mp3?v=1`:undefined);
  function updateCaptions(){
   const caption=$('lesson-caption');if(!caption||stopped)return;
   caption.hidden=soundEnabled&&gameAudio.settings.voice>0&&voiceReady;caption.textContent=h.captions[Math.max(0,phase)];
@@ -93,7 +89,7 @@ function playLesson(h,complete){
  }
  function render(){
   const p=elapsed/duration,next=p<ends[0]?0:p<ends[1]?1:p<ends[2]?2:3;
-  if(next!==phase){phase=next;stage.dataset.phase=String(phase);speakPhase();updateCaptions();}
+  if(next!==phase){phase=next;stage.dataset.phase=String(phase);if(phase===0)speakText();updateCaptions();}
   renderResolution(stage,h,p);$('lesson-fill').style.width=Math.min(100,p*100)+'%';
  }
  function schedule(){if(!stopped&&!userPaused&&!hidden&&!frameId)frameId=requestAnimationFrame(frame);}
@@ -107,13 +103,13 @@ function playLesson(h,complete){
  function sync(restartVoice=true){
   last=performance.now();$('lesson-toggle').innerHTML=`<img class="ds-icon-image" src="assets/design-system/${userPaused?'play':'pause'}.svg" width="24" height="24" alt="">`;
   $('lesson-toggle').setAttribute('aria-label',userPaused?'Xem tiếp':'Tạm dừng');$('lesson-toggle').setAttribute('aria-pressed',String(userPaused));
-  if(userPaused||hidden){cancelAnimationFrame(frameId);frameId=0;narrator.cancel();}else{if(restartVoice)speakPhase();schedule();}
+  if(userPaused||hidden){cancelAnimationFrame(frameId);frameId=0;narrator.cancel();}else{if(restartVoice)speakText();schedule();}
  }
- const controller={stop(){stopped=true;cancelAnimationFrame(frameId);narrator.cancel();},setHidden(value){hidden=value;sync();},setSound(){if(soundEnabled&&!userPaused&&!hidden)speakPhase();else narrator.cancel();updateCaptions();}};
+ const controller={stop(){stopped=true;cancelAnimationFrame(frameId);narrator.cancel();},setHidden(value){hidden=value;sync();},setSound(){if(soundEnabled&&!userPaused&&!hidden)speakText();else narrator.cancel();updateCaptions();}};
  $('lesson-toggle').onclick=()=>{userPaused=!userPaused;sync();};
  $('lesson-replay').onclick=()=>{narrator.cancel();elapsed=0;phase=-1;userPaused=false;last=performance.now();render();sync(false);};
  $('lesson-voice').onclick=toggleSound;
- const voicesChanged=()=>{if(!stopped&&!voiceReady&&soundEnabled&&!hidden&&!userPaused&&!narrator.pending)speakPhase();};
+ const voicesChanged=()=>{if(!stopped&&!voiceReady&&soundEnabled&&!hidden&&!userPaused&&!narrator.pending)speakText();};
  window.speechSynthesis?.addEventListener('voiceschanged',voicesChanged);
  const stop=controller.stop;controller.stop=()=>{window.speechSynthesis?.removeEventListener('voiceschanged',voicesChanged);stop();};
  render();schedule();return controller;

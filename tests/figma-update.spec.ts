@@ -1,18 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('notification read filter and task preview follow the new flow', async ({ page }) => {
+test('a pressed notification is marked read and opens nothing', async ({ page }) => {
   await page.goto('/notifications');
-  await expect(page.getByText('3 thông báo chưa đọc')).toBeVisible();
-  await page.getByRole('button', { name: 'Đã đọc', exact: true }).click();
-  await expect(page.getByText('Bạn có nhiệm vụ mới')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Tất cả', exact: true }).click();
-  await page.getByText('Bạn có nhiệm vụ mới').filter({ visible: true }).last().click();
-  await page.getByRole('button', { name: 'Quay lại thông báo', exact: true }).click();
-  await expect(page.getByText('2 thông báo chưa đọc')).toBeVisible();
-  await page.getByRole('button', { name: 'Đã đọc', exact: true }).click();
-  await page.getByText('Bạn có nhiệm vụ mới').filter({ visible: true }).last().click();
-  await page.getByRole('button', { name: 'Xem nhiệm vụ', exact: true }).click();
-  await expect(page).toHaveURL(/class-task-member\?task=0/);
+  const task = page.getByRole('button', { name: 'Bạn có nhiệm vụ mới!', exact: true });
+  await task.click();
+  await expect(page.getByRole('button', { name: 'Xem nhiệm vụ', exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/notifications/);
+  await page.getByRole('button', { name: 'Chưa đọc', exact: true }).click();
+  await expect(task).toHaveCount(0);
 });
 
 test('the class keypad enters a code and sends a demo request', async ({ page }) => {

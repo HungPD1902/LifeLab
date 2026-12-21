@@ -11,10 +11,10 @@ Các nguồn do người dùng chọn:
 
 Nguồn giữ nguyên tác giả; đây không phải âm thanh do dự án sáng tác. Tệp phát cục bộ để phản hồi chạm không phải chờ YouTube. `tests/prepare-audio.py` cắt/nén từ các MP3 nguồn theo video ID; công cụ chuẩn bị cần `imageio-ffmpeg`, game không cần thư viện ngoài.
 
-`voice/` chứa 32 câu Google tiếng Việt cho 8 nguy cơ trong 3 phòng. Nội dung lấy từ `LESSON_VOICE` trong `lessons.js` và `room-content.js`. Đã tăng tốc 14% bằng `atempo` để giữ cao độ. `tests/prepare-voice.py --force` tạo lại sau khi đổi lời thoại; helper dùng chức năng đọc của trang Google Translate, không phải Google Cloud TTS API. Endpoint của website có thể thay đổi, nhưng lúc chạy game chỉ phát MP3 đã lưu. Nếu tệp lỗi, `voice.js` thử giọng tiếng Việt của trình duyệt rồi chuyển sang phụ đề ngắn.
+`voice/` chứa 8 câu Google tiếng Việt, mỗi nguy cơ một câu, đọc đúng nguyên văn dòng chữ nhỏ trong popup (`HAZARD_POPUP` trong `game.js`). Sau khi đổi chữ, chạy `node scripts/make-voice.mjs` để tạo lại rồi tăng `?v=` của tệp trong `lessons.js`; script dùng chức năng đọc của trang Google Translate, không phải Google Cloud TTS API. Endpoint của website có thể thay đổi, nhưng lúc chạy game chỉ phát MP3 đã lưu. Nếu tệp lỗi, `voice.js` thử giọng tiếng Việt của trình duyệt.
 
 Âm lượng lưu riêng ở `safe-room-audio-v1`: nhạc nền, hiệu ứng và giọng đọc. Nhạc tự giảm khi thuyết minh, dừng khi thoát game/ẩn tab. Âm thanh bắt đầu sau thao tác của người chơi theo chính sách trình duyệt.
 
-SFX đếm ngược phát trong 30 giây cuối theo âm lượng hiệu ứng. Vị trí phát bám đồng hồ chung: tạm dừng khi mở menu, sổ tay, gợi ý, mô phỏng hoặc ẩn tab; tiếp tục đúng vị trí khi chơi lại. Phí gợi ý 30 giây hoặc chạm nhầm làm giảm giờ sẽ chuyển ngay đến vị trí tương ứng. Hết giờ, kết thúc hoặc chơi lượt mới sẽ dừng nguồn cũ.
+SFX đếm ngược phát trong 30 giây cuối theo âm lượng hiệu ứng. Vị trí phát bám đồng hồ chung: tạm dừng khi mở menu, sổ tay, gợi ý, mô phỏng hoặc ẩn tab; tiếp tục đúng vị trí khi chơi lại. Chạm nhầm làm giảm giờ sẽ chuyển ngay đến vị trí tương ứng. Hết giờ, kết thúc hoặc chơi lượt mới sẽ dừng nguồn cũ.
 
 SFX được tải sớm, giải mã độc lập với lời gọi resume và thử mở khóa lại trên mỗi thao tác, kể cả sau khi AudioContext bị gián đoạn. Dùng lại player đã nạp khi chưa có buffer, giảm nhạc trong lúc phát pop/meow. Kiểm tra phục hồi ở `tests/audio-recovery.html` và chạm cảm ứng ở `tests/sfx-input.ps1`.

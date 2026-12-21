@@ -1,5 +1,6 @@
 // Figma "Game/Pause popup": Tạm dừng · Tiếp tục · Chơi lại · Thoát trò chơi.
-// LifeLabPause.open({ resume, restart, exit }) shows it; Escape or "Tiếp tục" resumes.
+// `sound` (an object with an on/off property `on`) adds a sound switch for games that have no
+// settings of their own. LifeLabPause.open({ resume, restart, exit, sound }) shows it; Escape or "Tiếp tục" resumes.
 (() => {
   'use strict';
   let layer = null, handlers = null;
@@ -21,8 +22,16 @@
       '<h2 class="ll-pause-title" id="ll-pause-title">Tạm dừng</h2><div class="ll-pause-actions">' +
       '<button type="button" class="ll-pause-btn primary" data-k="resume">Tiếp tục</button>' +
       '<button type="button" class="ll-pause-btn outline" data-k="restart">Chơi lại</button>' +
+      (handlers.sound ? '<button type="button" class="ll-pause-btn outline" data-sound></button>' : '') +
       '<button type="button" class="ll-pause-btn text" data-k="exit">Thoát trò chơi</button></div></div>';
     for (const b of layer.querySelectorAll('[data-k]')) b.addEventListener('click', (e) => { e.stopPropagation(); pick(b.dataset.k); });
+    const sw = layer.querySelector('[data-sound]');
+    if (sw) {
+      const s = handlers.sound;
+      const paint = () => { sw.textContent = `Âm thanh: ${s.on ? 'Bật' : 'Tắt'}`; };
+      paint();
+      sw.addEventListener('click', (e) => { e.stopPropagation(); s.on = !s.on; paint(); });
+    }
     for (const t of ['pointerdown', 'touchstart', 'click']) layer.addEventListener(t, (e) => e.stopPropagation());
     document.body.append(layer);
     document.addEventListener('keydown', onKey, true);

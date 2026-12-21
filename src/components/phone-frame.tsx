@@ -188,6 +188,7 @@ export function PhoneFrame() {
             title="LifeLab"
             src={src}
             data-phone-frame
+            allow="camera; autoplay; clipboard-write"
             onLoad={() => setLoaded(true)}
             style={{
               display: 'block',

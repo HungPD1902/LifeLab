@@ -33,30 +33,20 @@
     .ll-pop.ready .ll-load{display:none}
     .ll-pop button:disabled{cursor:default;opacity:.6}
     .scr.start.ll .st-bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);box-shadow:inset 0 0 80px 68px rgba(0,0,0,.19)}
-    .scr.intro .ll-room{position:absolute;inset:0;background-size:cover;background-position:center;
-      opacity:0;animation:llRoomIn .45s ease forwards}
-    .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,30,60,.18)}
-    /* Reddy's greeting (new design): the room stays light, no HUD, Reddy with the shield at the
-       bottom left and a white speech bubble with a blue border pointing at him. */
+    /* Reddy's greeting ("Giới thiệu mascot" design): the darkened room, Reddy at the bottom left
+       and the speech bubble (its words are part of the picture), at the design's places × 2.
+       No HUD. The page fades in as one; nothing on it moves. */
     #stage:has(.scr.intro.ll:not(.out)) #hud{opacity:0!important;pointer-events:none!important}
     #stage:has(.scr.intro.ll:not(.out)) #hud *{pointer-events:none!important}
     .scr.intro.ll>.layer{display:none!important}
-    .scr.intro .ll-reddy{position:absolute;left:56px;top:452px;width:310px;height:292px;
-      animation:llReddyIn .6s cubic-bezier(.3,1.5,.5,1) both}
-    .scr.intro .ll-reddy img{width:100%;height:100%;display:block;animation:llMenuBob 2.6s ease-in-out .6s infinite}
-    .scr.intro .ll-say{position:absolute;left:396px;top:484px;width:1180px;box-sizing:border-box;
-      padding:34px 52px;background:#fff;border:6px solid #20B3F3;border-radius:44px;
-      box-shadow:0 8px 0 #0075B5;font:700 36px/52px LLQuicksand,sans-serif;color:#03355F;
-      transform-origin:0 70%;animation:llSayIn .5s .2s cubic-bezier(.3,1.5,.5,1) both}
-    .scr.intro .ll-say::before,.scr.intro .ll-say::after{content:'';position:absolute;top:96px;
-      border-style:solid;border-color:transparent}
-    .scr.intro .ll-say::before{left:-40px;border-width:22px 40px 22px 0;border-right-color:#20B3F3}
-    .scr.intro .ll-say::after{left:-28px;top:103px;border-width:15px 30px 15px 0;border-right-color:#fff}
-    .scr.intro .ll-say b{color:#1989E2}
-    @keyframes llReddyIn{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
-    @keyframes llSayIn{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
-    @keyframes llMenuBob{0%,100%{transform:none}50%{transform:translateY(-8px)}}
-    @keyframes llRoomIn{to{opacity:1}}
+    .scr.intro.ll{animation:llRoomIn .35s ease both}
+    .scr.intro.ll.out{animation:llRoomOut .3s ease forwards}
+    .scr.intro.ll img{position:absolute;display:block}
+    .scr.intro .ll-room{left:0;top:0;width:1688px;height:780px}
+    .scr.intro .ll-reddy{left:48px;top:368px;width:274px;height:344px}
+    .scr.intro .ll-say{left:316px;top:534px;width:1212px;height:160px}
+    @keyframes llRoomIn{from{opacity:0}to{opacity:1}}
+    @keyframes llRoomOut{to{opacity:0}}
     .scr.intro .tap-hint{display:none}
     /* "Game/Intro popup" (1802:6942): the shared 350px card at (247, 89), drawn 2× on the stage. */
     .ll-pop{position:absolute;left:494px;top:178px;width:700px;animation:llPop .45s cubic-bezier(.3,1.5,.5,1) both}
@@ -74,10 +64,9 @@
     #ll-rotate .back{width:28px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
     #ll-rotate h1{flex:1;margin:0 28px 0 0;font-size:18px;line-height:26px;font-weight:700;color:#004571;text-align:center}
     #ll-rotate .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 15px}
-    #ll-rotate .art img{width:100%;max-width:360px;max-height:100%;object-fit:contain;
-      animation:llFloat 2.6s ease-in-out infinite}
+    #ll-rotate .art img{width:100%;max-width:360px;max-height:100%;object-fit:contain}
     #ll-rotate .hint{margin:0 0 24px;text-align:center;font-size:14px;line-height:21px;font-weight:500;
-      color:#0075B5;animation:llBlink 1.6s ease-in-out infinite}
+      color:#0075B5}
     /* HUD ("HUD game 4"): back, counter and settings only, no title pill. The scene videos
        take ever higher z-indexes (main.js), so after an answer they covered the HUD; it now
        stays on top through the choices, the answer films and the feedback until the result
@@ -86,8 +75,7 @@
     #hud{z-index:1000}
     #pause,#tapplay{z-index:1001}
     #fader{z-index:1002}
-    @keyframes llFloat{50%{transform:translateY(-6px)}}
-    @keyframes llBlink{50%{opacity:.45}}`;
+`;
   document.head.append(style);
 
   // Safe-area insets: the iOS app passes its own (its web view reports 0 to CSS env()).
@@ -97,10 +85,14 @@
     'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   document.body.append(probe);
 
+  // The app passes its insets in the address (?safe=top,bottom).
+  const safe = new URLSearchParams(location.search).get('safe')?.split(',').map(Number);
+  const passed = safe?.every(Number.isFinite) ? { top: safe[0], bottom: safe[1] } : {};
+
   // Runs after the game's own fit() (registered first) and replaces its transform.
   const fit = () => {
     const inset = getComputedStyle(probe);
-    const app = window.lifelabSafeArea || {};
+    const app = window.lifelabSafeArea || passed;
     const top = app.top ?? (parseFloat(inset.paddingTop) || 0);
     const bottom = app.bottom ?? (parseFloat(inset.paddingBottom) || 0);
     const vw = window.innerWidth;
@@ -216,6 +208,12 @@
   // Until the game has loaded the button waits and the popup shows the progress. Everything
   // after it (intro film, Reddy's greeting, the situations) is the game's own.
   // main.js builds the start page before this file runs, so it is handled once right away too.
+  const GREETING = {
+    room: '',
+    reddy: 'Reddy',
+    say: 'Chào bạn, Nam đang rất cần bạn giúp đỡ. Hãy đưa ra các lựa chọn phù hợp để giúp Nam thoát khỏi đám cháy nhé',
+  };
+  for (const name of ['room', 'reddy', 'bubble']) new Image().src = `lifelab/intro/${name}.webp`;
   const swapScreens = () => {
     const start = ui.querySelector('.scr.start:not(.ll)');
     if (start) {
@@ -228,7 +226,7 @@
       pop.innerHTML = '<div class="ll-card-fit"><div class="llx-card llx-intro">' +
         '<img class="llx-mascot" src="../shared/img/intro-mascot.png" alt="" draggable="false">' +
         '<h2 class="llx-title">XỬ LÝ TÌNH HUỐNG<br>KHI CHÁY</h2>' +
-        '<p class="llx-text">Xem tình huống và <b>chọn cách xử lý chính xác</b> khi xảy ra hoả hoạn nhé! Bé có <b>5 mạng</b>, mỗi lần chọn sai mất 1 mạng.</p>' +
+        '<p class="llx-text">Xem tình huống và <b>chọn cách xử lý chính xác</b> khi xảy ra hoả hoạn nhé! Bé được chọn sai tối đa <b>5 lượt</b>, mỗi lần sai bị trừ 1 lượt.</p>' +
         '<button type="button" class="ll-pause-btn primary" disabled>Bắt đầu</button></div></div>' +
         '<span class="ll-load">Đang tải…</span>';
       start.append(pop);
@@ -256,24 +254,18 @@
         start.querySelector('.go-row .btn')?.click();
       });
     }
-    // Reddy's greeting ("Giới thiệu mascot" design): the room behind a 70% black veil instead of
-    // the dark smoke, and no "Ấn để tiếp tục" line. Tapping anywhere still goes on, as before.
+    // Reddy's greeting ("Giới thiệu mascot" design). Tapping anywhere goes on.
     const intro = ui.querySelector('.scr.intro:not(.ll)');
-    const room = window.ASSETS?.intro?.bg;
-    if (intro && room) {
+    if (intro) {
       intro.classList.add('ll');
-      const bg = document.createElement('div');
-      bg.className = 'll-room';
-      bg.style.backgroundImage = `url('${room}')`;
-      intro.prepend(bg);
-      const reddy = document.createElement('div');
-      reddy.className = 'll-reddy';
-      reddy.innerHTML = '<img src="lifelab/menu/mascot.png" alt="Reddy" draggable="false">';
-      const say = document.createElement('p');
-      say.className = 'll-say';
-      say.innerHTML = 'Chào bạn, Nam đang rất cần bạn giúp đỡ. Hãy đưa ra các lựa chọn phù hợp ' +
-        'để giúp Nam thoát khỏi đám cháy nhé!';
-      intro.append(reddy, say);
+      for (const [name, alt] of Object.entries(GREETING)) {
+        const img = document.createElement('img');
+        img.className = `ll-${name}`;
+        img.src = `lifelab/intro/${name === 'say' ? 'bubble' : name}.webp`;
+        img.alt = alt;
+        img.draggable = false;
+        intro.append(img);
+      }
     }
   };
   new MutationObserver(swapScreens).observe(ui, { childList: true });
@@ -310,14 +302,14 @@
     #ll-menu .m-sh-boy{left:561px;top:311.7px;width:103.8px;height:56.7px;transform:rotate(8.75deg)}
     #ll-menu .m-boy{left:516px;top:97px;width:160px;height:263px;transform:scaleX(-1);clip-path:inset(0 0 13.6px 0)}
     #ll-menu .m-sh-mascot{left:440.5px;top:322.5px;width:95.1px;height:45.4px}
-    #ll-menu .m-mascot{left:401px;top:221px;width:138px;height:130px;animation:llMenuBob 2.6s ease-in-out infinite}
+    #ll-menu .m-mascot{left:401px;top:221px;width:138px;height:130px}
     #ll-menu .m-logo{left:113px;top:48px;width:317px;height:119px}
     #ll-menu .m-actions{position:absolute;left:165px;top:213px;width:185px;display:flex;flex-direction:column;gap:12px}
     #ll-menu .ll-pause-btn{height:48px;font-size:22px;line-height:28px;border-radius:24px;padding:0 24px 3px}
     #ll-menu .m-back{position:absolute;left:48px;top:20px;width:32px;height:33px;padding:0;border:0;background:none;cursor:pointer}
     #ll-menu .m-back img{position:static;width:100%;height:100%}
     #ll-menu .m-vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px 24px rgba(0,0,0,.19)}
-    @keyframes llMenuBob{0%,100%{transform:none}50%{transform:translateY(-4px)}}`;
+`;
   document.head.append(menuCss);
   stage.append(menu);
   const closeMenu = () => { menu.classList.add('out'); setTimeout(() => menu.remove(), 320); };

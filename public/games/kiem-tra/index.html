@@ -74,8 +74,8 @@
     <div class="scroll quiz-body">
       <div class="ask" id="qcard">
         <img class="ask-mascot" src="img/mascot_new.png" alt="">
-        <canvas class="win-cv ask-win" id="ask-win" width="560" height="520" hidden></canvas>
-        <canvas class="win-cv ask-sad" id="ask-sad" width="440" height="432" hidden></canvas>
+        <img class="win-cv ask-win" id="ask-win" src="img/mascot-happy.webp" alt="" hidden>
+        <img class="win-cv ask-sad" id="ask-sad" src="img/mascot-sad.webp" alt="" hidden>
         <div class="bubble"><p class="qtext" id="qtext"></p><p class="qhint" id="qhint" hidden>Tích vào tất cả đáp án đúng</p></div>
       </div>
       <div class="answers" id="answers"></div>
@@ -94,7 +94,7 @@
     <div class="scroll result">
       <div class="res-hero">
         <img class="res-mascot" id="res-mascot" src="img/mascot_new.png" alt="">
-        <canvas class="win-cv" id="res-win" width="560" height="520" hidden></canvas>
+        <img class="win-cv" id="res-win" src="img/mascot-happy.webp" alt="" hidden>
       </div>
       <p class="res-label" id="res-title">Điểm của bạn</p>
       <div class="res-score" id="res-score">0</div>
@@ -159,11 +159,9 @@
 
   <canvas id="fx"></canvas>
   <!-- Anim mascot chúc mừng (nền xám được xóa trên canvas) -->
-  <video id="vWin" src="video/mascot_win.mp4" muted playsinline webkit-playsinline preload="auto" hidden></video>
-  <video id="vSad" src="video/mascot_sad.mp4" muted playsinline webkit-playsinline preload="auto" hidden></video>
 </div>
 
 <script src="questions.js?v=2"></script>
-<script src="main.js?v=2"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>
