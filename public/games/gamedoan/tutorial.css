@@ -11,7 +11,12 @@
 .goal-pop.in{animation:goalIn .35s cubic-bezier(.3,1.5,.5,1) both}
 .goal-row{display:flex;align-items:center;gap:14px}
 .goal-row img{width:72px;height:72px;object-fit:contain;flex:none}
-.goal-row p{flex:1;margin:0;color:#004571;font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
+.goal-row p{flex:1;margin:0;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
+.goal-row p b{font-weight:700;color:#20B3F3}
+/* The hazard step's label, like the explanation popup's "1/8" tag. */
+.goal-tag{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:6px;background:#96DFFF;color:#0075B5;font:700 12px/16px LLQuicksand,Quicksand,Arial,sans-serif;text-transform:uppercase}
+.tut-focus.tut-pass.ready{pointer-events:auto;cursor:pointer}
+.tut-hand[hidden]{display:none}
 /* "Ấn để tiếp tục" sits in the card's bottom-right corner, blinking. */
 .tut-focus .tap-go{display:block;margin-top:8px;text-align:right;color:#0075B5;font:700 14px/20px LLQuicksand,Quicksand,Arial,sans-serif;animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
 .tut-focus .tap-go[hidden]{display:none}
@@ -28,3 +33,9 @@
 @keyframes goalIn{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes llBlink{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.tut-ring,.tut-hand img,.tut-hand .tap-ripple,.goal-pop.in,.tut-focus{animation:none}}
+
+/* Scene notices (showToast in game.js) in the Figma popup style: #F7FCFF card, #96DFFF edge,
+   16px corners, Quicksand Medium 16/24 in #03355F, with the mascot at the left. */
+body .app .scene-toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:min(350px,calc(100% - 40px));padding:10px 16px 10px 10px;border:1px solid #96DFFF;border-radius:16px;background:#F7FCFF;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,25,45,.25)}
+body .app .scene-toast[hidden]{display:none}
+body .app .scene-toast::before{content:"";flex:none;width:44px;height:44px;background:url(assets/design-system/fire-mascot.png) center/contain no-repeat}
