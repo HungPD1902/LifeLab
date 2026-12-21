@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
+import { Animated, Image, Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Button, Field, Gap, Icon, Notice, Row, Screen, T } from '../components/ui';
 import { OtpField } from '../components/brand';
@@ -11,41 +11,37 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { skillGroups } from '../components/content';
 import { MascotGrid } from '../components/mascot-grid';
 import { authColors, colors, themeColors } from '../design-system/tokens';
+import { SPLASH_MS, SplashLogo } from '../components/splash-logo';
+import { ease, track, useTimeline, type Keyframe } from '../components/motion';
 
 export function SplashScreen() {
-  // The logo fades in, holds for a moment, then the app moves on to onboarding.
-  const [opacity] = useState(() => new Animated.Value(0));
+  // Figma "Khởi động" (1048:9320): the 3 s logo reveal plays once, then after 3 s the
+  // prototype dissolves to Onboarding 1.
   useEffect(() => {
-    const fade = Animated.timing(opacity, {
-      toValue: 1,
-      duration: 800,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: Platform.OS !== 'web',
-    });
-    fade.start();
-    const timer = setTimeout(() => go('onboarding-1', {}, true), 2000);
-    return () => {
-      fade.stop();
-      clearTimeout(timer);
-    };
-  }, [opacity]);
+    const timer = setTimeout(() => go('onboarding-1', {}, true), Math.max(3000, SPLASH_MS));
+    return () => clearTimeout(timer);
+  }, []);
+  // Figma Bgr/surface fills the frame; the growing star must not spill out of it.
   return (
-    <Screen scroll={false}>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        backgroundColor: themeColors.background,
+      }}
+    >
+      <View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Bắt đầu LifeLab"
           onPress={() => go('onboarding-1', {}, true)}
         >
-          {/* Figma "Splash logo": the outlined LifeLab logo, 310×116, centred. */}
-          <Animated.Image
-            source={require('../../assets/figma/splash-logo.png')}
-            accessibilityIgnoresInvertColors
-            style={{ width: 310, height: 116, opacity }}
-          />
+          <SplashLogo />
         </Pressable>
       </View>
-    </Screen>
+    </View>
   );
 }
 
@@ -139,6 +135,188 @@ const onboardingSteps = [
   },
 ];
 const ONBOARDING_STAGE = { width: 350, height: 530 };
+
+// Figma motion of "01 · Onboard": each screen's art plays a 2 s timeline once it opens.
+const ONB_MS = 2000;
+const onbAt = (percent: number) => (ONB_MS * percent) / 100;
+/** Fade in, then 0.85 → 1.05 → 1 (Figma's "pop"), starting at `start`% of the timeline. */
+function popIn(
+  clock: Animated.Value,
+  start: number,
+  { fade = 5.5, peak = 12.75, end = 24.25, from = 0.85, over = 1.05 } = {},
+) {
+  return {
+    opacity: track(clock, [
+      [onbAt(start), 0, ease.out],
+      [onbAt(start + fade), 1],
+    ]),
+    scale: track(clock, [
+      [onbAt(start), from, ease.out],
+      [onbAt(start + peak), over, ease.inOut],
+      [onbAt(start + end), 1],
+    ]),
+  };
+}
+type Placed = { left: number; top: number; width: number; height: number };
+function PopImage({
+  clock,
+  source,
+  box,
+  start,
+  origin,
+  timing,
+}: {
+  clock: Animated.Value;
+  source: number;
+  box: Placed;
+  start: number;
+  origin: string;
+  timing?: Parameters<typeof popIn>[2];
+}) {
+  const { opacity, scale } = popIn(clock, start, timing);
+  return (
+    <Animated.Image
+      source={source}
+      style={{
+        position: 'absolute',
+        ...box,
+        opacity,
+        transformOrigin: origin,
+        transform: [{ scale }],
+      }}
+    />
+  );
+}
+/** A label sliding up 8 → -1.8 → 0.45 → 0 while it fades in. */
+function RiseImage({
+  clock,
+  source,
+  box,
+  start,
+}: {
+  clock: Animated.Value;
+  source: number;
+  box: Placed;
+  start: number;
+}) {
+  const rise: Keyframe[] = [
+    [onbAt(start), 8, ease.out],
+    [onbAt(start + 7.5), -1.8, ease.inOut],
+    [onbAt(start + 13), 0.45, ease.inOut],
+    [onbAt(start + 18), 0],
+  ];
+  return (
+    <Animated.Image
+      source={source}
+      style={{
+        position: 'absolute',
+        ...box,
+        opacity: track(clock, [
+          [onbAt(start), 0, ease.out],
+          [onbAt(start + 5.5), 1],
+        ]),
+        transform: [{ translateY: track(clock, rise) }],
+      }}
+    />
+  );
+}
+// Onboarding 1 (1048:9333): the four topic tiles pop in one by one, each growing from the corner
+// that faces the middle, and its label rises in just after it.
+const onb1Tiles = [
+  {
+    name: 'an-toan',
+    tile: require('../../assets/figma/onboarding/onb1-an-toan.png'),
+    label: require('../../assets/figma/onboarding/onb1-label-an-toan.png'),
+    box: { left: 1.38, top: 1.32, width: 165.575, height: 165.575 },
+    labelAt: { left: 37, top: 125 },
+    start: 1.25,
+    origin: '102.968% 99.6%',
+  },
+  {
+    name: 'tu-lap',
+    tile: require('../../assets/figma/onboarding/onb1-tu-lap.png'),
+    label: require('../../assets/figma/onboarding/onb1-label-tu-lap.png'),
+    box: { left: 172.25, top: 0, width: 166.237, height: 166.237 },
+    labelAt: { left: 210, top: 125.17 },
+    start: 20.5,
+    // Figma's top-right origin, on a layer turned 180°.
+    origin: '0% 100%',
+  },
+  {
+    name: 'suc-khoe',
+    tile: require('../../assets/figma/onboarding/onb1-suc-khoe.png'),
+    label: require('../../assets/figma/onboarding/onb1-label-suc-khoe.png'),
+    box: { left: 0, top: 162.93, width: 165.575, height: 165.575 },
+    labelAt: { left: 44.33, top: 284 },
+    start: 39.75,
+    origin: '103.8% 2%',
+  },
+  {
+    name: 'xa-hoi',
+    tile: require('../../assets/figma/onboarding/onb1-xa-hoi.png'),
+    label: require('../../assets/figma/onboarding/onb1-label-xa-hoi.png'),
+    box: { left: 176.17, top: 164.91, width: 167.562, height: 167.562 },
+    labelAt: { left: 217.33, top: 286.77 },
+    start: 59.5,
+    origin: '-2.569% 0.79%',
+  },
+];
+const LABEL = { width: 90.073, height: 26.492 };
+function OnboardingArt({ step, box }: { step: number; box: Placed }) {
+  const clock = useTimeline(ONB_MS);
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Ảnh minh họa giới thiệu LifeLab"
+      style={{ position: 'absolute', ...box }}
+    >
+      {step === 1 &&
+        onb1Tiles.map((t) => (
+          <View key={t.name} style={{ position: 'absolute', inset: 0 }}>
+            <PopImage clock={clock} source={t.tile} box={t.box} start={t.start} origin={t.origin} />
+            <RiseImage
+              clock={clock}
+              source={t.label}
+              box={{ ...t.labelAt, ...LABEL }}
+              start={t.start + 1.75}
+            />
+          </View>
+        ))}
+      {/* Onboarding 2 (2642:6649): the characters pop in, then the icons around them. */}
+      {step === 2 && (
+        <>
+          <PopImage
+            clock={clock}
+            source={require('../../assets/figma/onboarding/onb2-central.png')}
+            box={{ left: 0, top: 0, width: 350, height: 330.4 }}
+            start={1.25}
+            origin="48.4% 56.7%"
+          />
+          <PopImage
+            clock={clock}
+            source={require('../../assets/figma/onboarding/onb2-icons.png')}
+            box={{ left: 11.7, top: 13.7, width: 323.6, height: 231.6 }}
+            start={31.5}
+            origin="50% 50%"
+            timing={{ fade: 6.75, peak: 11.5, end: 23.75, from: 0.91, over: 1.025 }}
+          />
+        </>
+      )}
+      {/* Onboarding 3 (1048:9375): the whole picture pops in. */}
+      {step === 3 && (
+        <PopImage
+          clock={clock}
+          source={onboardingSteps[2].art.source}
+          box={{ left: 0, top: 0, width: box.width, height: box.height }}
+          start={0}
+          origin="50% 50%"
+          timing={{ fade: 6, peak: 11.5, end: 21.5 }}
+        />
+      )}
+    </View>
+  );
+}
 function OnboardingStage({ step }: { step: number }) {
   const { title, caption, lettering, art } = onboardingSteps[step - 1];
   // The stage keeps Figma's layout and shrinks as a whole on screens shorter than the design.
@@ -176,16 +354,10 @@ function OnboardingStage({ step }: { step: number }) {
         >
           {caption.join('\n')}
         </T>
-        <Image
-          source={art.source}
-          accessibilityLabel="Ảnh minh họa giới thiệu LifeLab"
-          style={{
-            position: 'absolute',
-            left: art.left,
-            top: art.top,
-            width: art.width,
-            height: art.height,
-          }}
+        <OnboardingArt
+          key={step}
+          step={step}
+          box={{ left: art.left, top: art.top, width: art.width, height: art.height }}
         />
       </View>
     </View>

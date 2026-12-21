@@ -10,16 +10,21 @@
 @keyframes tutRipple{0%,40%{transform:scale(.3);opacity:0}50%{opacity:1}100%{transform:scale(1.4);opacity:0}}
 @keyframes tutNudge{25%{transform:translate(2px,14px) rotate(-10deg)}75%{transform:translate(22px,14px) rotate(10deg)}}
 /* The coach line is a popup in the app notice format, just above the D-pad. */
-body.tut #game #status{position:fixed!important;clip:auto!important;clip-path:none!important;overflow:visible!important;height:auto!important;white-space:normal!important;z-index:35;margin:0;padding:16px 20px;border-radius:16px;background:var(--surface,#F7FCFF);border:1px solid var(--border-light,#96DFFF);color:var(--text-primary,#004571);font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,25,45,.3);opacity:1!important}
+body.tut #game #status{position:fixed!important;clip:auto!important;clip-path:none!important;overflow:visible!important;height:auto!important;white-space:normal!important;z-index:35;margin:0;padding:10px 16px 10px 10px;display:flex;align-items:center;gap:10px;border-radius:16px;background:#F7FCFF;border:1px solid #96DFFF;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,25,45,.3);opacity:1!important}
+body.tut #game #status::before{content:"";flex:none;width:44px;height:44px;background:url(assets/v2/fire-mascot.png) center/contain no-repeat}
+body.tut #game #status b{font-weight:700;color:#20B3F3}
 /* Tutorial start: the screen dims except a pulsing ring round the stairs, the goal. */
 .tut-focus{position:fixed;inset:0;z-index:60;font-family:Quicksand,Arial,sans-serif;animation:tutFade .3s ease both}
 .tut-ring{position:fixed;transition:left .9s cubic-bezier(.45,0,.2,1),top .9s cubic-bezier(.45,0,.2,1),width .9s cubic-bezier(.45,0,.2,1),height .9s cubic-bezier(.45,0,.2,1);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,25,45,.72);outline:3px solid #fff;animation:tutRing 1.2s ease-in-out infinite}
 /* Goal popup, in the app's notice format (Figma "Cửa nóng", 350 wide): light card, blue
    border, icon at the left of centred dark-blue text, a full-width blue "Xác nhận" button. */
 .goal-pop{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));padding:16px 20px 20px;border:1px solid var(--border-light,#96DFFF);border-radius:16px;background:var(--surface,#F7FCFF);box-shadow:0 8px 24px rgba(0,25,45,.3);cursor:default}
-.goal-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.goal-row img{width:36px;height:36px;object-fit:contain;flex:none}
-.goal-row p{flex:1;margin:0;color:var(--text-primary,#004571);font:700 17px/26px LLQuicksand,Quicksand,Arial,sans-serif;text-align:center}
+/* Figma notice (as game 1): fire mascot at the left, Body/B16 Quicksand Medium 16/24 #03355F,
+   key words bold in Primary/400. */
+.goal-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.goal-row img{width:72px;height:72px;object-fit:contain;flex:none}
+.goal-row p{flex:1;margin:0;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left}
+.goal-row p b{font-weight:700;color:#20B3F3}
 .goal-pop button{display:block;width:100%;height:46px;border:0;border-radius:999px;background:#20B3F3;box-shadow:0 3px 0 #0A7FC4;color:#fff;font:700 20px/1 LLQuicksand,Quicksand,Arial,sans-serif;cursor:pointer}
 .goal-pop button:active{transform:translateY(2px);box-shadow:0 1px 0 #0A7FC4}
 @keyframes tutRing{50%{outline-offset:5px;outline-color:#ffe066}}
@@ -30,7 +35,23 @@ body.tut #game #status{position:fixed!important;clip:auto!important;clip-path:no
 @keyframes goalIn{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 /* Notices close with a tap anywhere; "Ấn để tiếp tục" blinks mid-screen. */
 .tut-focus.ready{cursor:pointer}
-.tut-focus .tap-go{position:fixed;left:0;right:0;text-align:center;color:#fff;font:700 18px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
+.tut-focus .tap-go{display:block;margin-top:8px;text-align:right;color:#0075B5;font:700 14px/20px LLQuicksand,Quicksand,Arial,sans-serif;animation:llBlink 1.4s ease-in-out infinite;pointer-events:none}
+.goal-pop{padding:16px 20px}
+/* The fire flares up on the board once the tutorial has explained the HUD. */
+#game .cell.flare img{animation:fireFlare .9s cubic-bezier(.3,1.6,.5,1) both}
+#game .cell.flare{animation:fireGlow .9s ease-out both}
+@keyframes fireFlare{0%{opacity:0;transform:scale(.2) translateY(30%)}55%{opacity:1;transform:scale(1.35)}100%{transform:none}}
+@keyframes fireGlow{0%{box-shadow:0 0 0 0 rgba(255,140,40,.9)}60%{box-shadow:0 0 18px 8px rgba(255,140,40,.7)}100%{box-shadow:none}}
+/* Map 2 / Map 3 cards (Figma 1:2437): the item's name Bold 18/24 Text/secondary, then B16. */
+.modal.art-modal[data-popup^="map"]{animation:mechIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.modal.art-modal[data-popup^="map"] #modalTitle{font:700 24px/32px LLQuicksand,Quicksand,sans-serif;color:#1989E2}
+.modal.art-modal[data-popup^="map"] .llx-text{font:500 16px/24px LLQuicksand,Quicksand,sans-serif;color:#03355F}
+.modal.art-modal[data-popup^="map"] .llx-item{font-size:18px;font-weight:700;color:#1989E2}
+.art-modal[data-popup^="map"] .popup-art{animation:mechGlow 2s ease-in-out .5s infinite}
+.modal.art-modal #modalIcon .popup-art.hot-art{position:relative;display:block;width:160px;height:114px;margin:0 auto}
+.hot-art img{position:absolute;max-width:none}
+.hot-art .hot-fire{left:25px;top:-14px;width:110px;height:110px;object-fit:contain}
+.hot-art .hot-door{left:0;bottom:0;width:160px;height:auto}
 .tut-focus .tap-go[hidden]{display:none}
 .goal-row{margin-bottom:0}
 /* Mechanic intro cards (towel, phone) pop in, and their picture bobs. */
