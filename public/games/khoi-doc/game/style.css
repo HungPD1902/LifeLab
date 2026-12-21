@@ -226,6 +226,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #skip svg{width:28px;height:28px}
 #skip.show{opacity:.9;pointer-events:auto;transform:none}
 #skip.show:hover{opacity:1;background:rgba(5,16,34,.75)}
+.cut-hint{position:absolute;z-index:999;left:0;right:0;bottom:34px;text-align:center;pointer-events:none;font:700 30px/1 LLQuicksand,var(--font);color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+.cut-hint.show{opacity:.9;animation:hintBlink 1.8s ease-in-out infinite}
 #tapplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,12,26,.55)}
 #tapplay[hidden]{display:none}
 #tapplay button{width:190px;height:190px;border-radius:50%;background:linear-gradient(180deg,#7CC6FF,var(--blue));border:8px solid #fff;

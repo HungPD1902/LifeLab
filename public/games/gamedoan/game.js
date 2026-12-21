@@ -164,14 +164,15 @@ const HAZARD_POPUP={
  'kitchen-kettle':['Bình đun nước chưa rút điện','Không được chạm vào mà hãy nhắc người lớn rút phích cắm nhé!'],
  'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
 };
-for(const id of Object.keys(HAZARD_POPUP)){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}.webp?v=3`;}
+// The picture fades from the hazard (…-before) to the same spot made safe (…-after) and back.
+for(const id of Object.keys(HAZARD_POPUP))for(const s of ['before','after']){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}-${s}.webp?v=1`;}
 function showLesson(h,review=false){
   const [popupTitle,popupText]=HAZARD_POPUP[h.id]||[h.title,(h.captions&&h.captions[0])||h.why||''];
   if(h.roomId!==currentRoom.id)renderRoom(h.roomId);
   clearLessonTimers();setState('lesson');$('scene-toast').hidden=true;
   $('overlay').innerHTML=`<section class="modal animation-lesson hz-pop" role="dialog" aria-modal="true" aria-labelledby="lesson-title" aria-describedby="lesson-desc">
     <div class="lesson-head"><span class="lesson-found-pill">${review?'↺':found.size+'/'+CONFIG.hazards.length}</span><h2 id="lesson-title">${esc(popupTitle)}</h2></div>
-    <img class="hz-art" src="assets/visual/popup/${esc(h.id)}.webp?v=3" alt="" draggable="false">
+    <div class="hz-art hz-fade"><img src="assets/visual/popup/${esc(h.id)}-before.webp?v=1" alt="" draggable="false"><img class="hz-after" src="assets/visual/popup/${esc(h.id)}-after.webp?v=1" alt="" draggable="false"></div>
     ${lessonSceneMarkup(h)}
     <div class="lesson-meter" aria-hidden="true" style="display:none"><span id="lesson-fill"></span></div>
     <p class="lesson-desc" id="lesson-desc">${esc(popupText)}</p>

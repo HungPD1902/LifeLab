@@ -10,6 +10,9 @@ const W = 1688, H = 780, U = 2;            // stage size; 1 SVG unit (844-wide d
 const LETTERS = ['A', 'B', 'C'];
 const INTRO = 'video/intro.mp4';
 const OUTRO = 'video/outro.mp4';
+// Scene starts in the opening film (seconds): a tap on the film jumps to the next scene, the
+// last one to the end, so the story can be read faster.
+const CUTS = { [INTRO]: [4.5, 10.3, 12.3, 15.5, 17.9, 20.7, 23.5, 25.5, 28.5] };
 const SITS = [
   { lead: INTRO, ok: 'B', v: { A: 'video/th1-a.mp4', B: 'video/th1-b.mp4', C: 'video/th1-c.mp4' } },
   { lead: 'video/lead-1.mp4', ok: 'A', v: { A: 'video/th2-a.mp4', B: 'video/th2-b.mp4', C: 'video/th2-c.mp4' } },
@@ -319,6 +322,22 @@ skipBtn.addEventListener('click', e => {
   const el = V.cur;
   if (el && isFinite(el.duration)) el.currentTime = Math.max(0, el.duration - (TRIM[el.dataset.src] || 0.15) - 0.06);
   skipBtn.classList.remove('show');
+});
+// Tap the opening film: on to its next scene ("Chạm để xem tiếp" shows while it plays).
+const cutHint = document.createElement('div');
+cutHint.className = 'cut-hint';
+cutHint.textContent = 'Chạm để xem tiếp ›';
+$('#stage').append(cutHint);
+setInterval(() => {
+  const el = V.cur;
+  cutHint.classList.toggle('show', !!(el && CUTS[el.dataset.src] && !el.paused && !el.ended && !HUD.paused));
+}, 250);
+document.addEventListener('click', e => {
+  const el = V.cur, cuts = el && CUTS[el.dataset.src];
+  if (!cuts || el.paused || el.ended || HUD.paused || e.target.closest('button, .scr:not(.out)')) return;
+  const next = cuts.find(t => t > el.currentTime + 0.3);
+  el.currentTime = next ?? Math.max(0, el.duration - (TRIM[el.dataset.src] || 0.15) - 0.06);
+  SFX.play('tap');
 });
 function tapToPlay(el) {
   const ov = $('#tapplay');

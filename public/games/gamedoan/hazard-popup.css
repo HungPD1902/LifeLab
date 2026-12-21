@@ -20,3 +20,9 @@ body .app .overlay .hz-pop .lesson-desc{display:block!important;margin:0!importa
 body .app .overlay .hz-pop .lesson-skip{margin:-4px 0 0!important;width:100%!important;height:48px!important;min-height:48px!important;padding:0 24px 3px!important;border-radius:24px!important;background:#20B3F3!important;box-shadow:inset 0 -3px 0 #0075B5!important;font:800 22px/28px LLButtonSNPro,LLQuicksand,sans-serif!important;letter-spacing:.44px!important}
 /* portrait.css pads the overlay by 16px; the card keeps its full 350px on a 390px phone. */
 body .app .scene .overlay:has(.hz-pop){padding:16px 0!important}
+
+/* Before → after: the two pictures of the hazard cross-fade, nothing else on them. */
+body .app .overlay .hz-pop .hz-fade{position:relative;overflow:hidden}
+body .app .overlay .hz-pop .hz-fade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+body .app .overlay .hz-pop .hz-fade .hz-after{opacity:0;animation:hzFade 4s ease-in-out .6s infinite}
+@keyframes hzFade{0%,30%{opacity:0}45%,85%{opacity:1}100%{opacity:0}}
