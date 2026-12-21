@@ -1,10 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { go } from '../../navigation';
 import { useDemo } from '../../state/demo';
-import GameDoanEmbed from './GameDoanEmbed';
+import GameDoanEmbed, { type GameEnd } from './GameDoanEmbed';
 import { parseRun } from './result';
 import { games, type GameNumber } from './screens';
 
@@ -13,11 +13,17 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
   const { completeLesson, claimReward } = useDemo();
   const [active, setActive] = useState(true);
+  // The end popup's numbers for the game (see onResult below).
+  const [end, setEnd] = useState<GameEnd | null>(null);
   useFocusEffect(
     useCallback(() => {
       setActive(true);
-      // Unmount the frame on blur so timers, music and narration stop.
-      return () => setActive(false);
+      // Unmount the frame on blur so timers, music and narration stop; a new frame starts a
+      // new run, so the last run's popup is not sent to it.
+      return () => {
+        setActive(false);
+        setEnd(null);
+      };
     }, []),
   );
   const onContinue = useCallback(async () => {
@@ -28,28 +34,34 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const onBack = useCallback(async () => {
     router.dismissTo('/skill-detail');
   }, []);
-  // Every finished run opens the "Kết quả" screen, after a moment on the game's last frame.
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => clearTimeout(pending.current ?? undefined), []);
+  // Every finished run ends on the game's end popup (public/games/shared/end.js): "Hoàn thành"
+  // with the score and the reward, or "Chưa hoàn thành". Its "Tiếp tục" opens the "Kết quả"
+  // screen for that run, "Quay lại" leads back to the skill page, and "Chơi lại" restarts the
+  // game in place without its tutorial.
+  const lastRun = useRef('');
   // A finished (won) run completes this lesson and unlocks the next one.
   const onResult = useCallback(
     async (run: string) => {
       const result = parseRun(run);
-      if (result?.won) completeLesson(game);
-      if (pending.current) return;
-      // The reward is paid once, here; the result screen only shows it.
-      if (result) {
-        result.reward = claimReward(game, result.score, result.won);
-        result.best = result.reward.best;
-        run = JSON.stringify(result);
-      }
-      pending.current = setTimeout(
-        () => go('result', { title: 'An toàn khi có cháy', run }, true),
-        1200,
-      );
+      if (!result) return;
+      if (result.won) completeLesson(game);
+      // The reward is paid once, here; the popup and the result screen only show it.
+      result.reward = claimReward(game, result.score, result.won);
+      result.best = result.reward.best;
+      lastRun.current = JSON.stringify(result);
+      setEnd((prev) => ({
+        id: (prev?.id ?? 0) + 1,
+        won: result.won,
+        score: result.score,
+        stars: result.reward?.stars ?? 0,
+        pieces: result.reward?.pieces ?? 0,
+      }));
     },
     [completeLesson, claimReward, game],
   );
+  const onOpenResult = useCallback(async () => {
+    if (lastRun.current) go('result', { title: 'An toàn khi có cháy', run: lastRun.current }, true);
+  }, []);
 
   const [edges, setEdges] = useState<[string, string]>([info.background, info.backgroundBottom]);
   const onEdges = useCallback(async (top: string, bottom: string) => setEdges([top, bottom]), []);
@@ -67,6 +79,8 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             onContinue={onContinue}
             onResult={onResult}
             onBack={onBack}
+            onOpenResult={onOpenResult}
+            end={end}
             cover={info.background}
             insets={{ top: insets.top, bottom: insets.bottom }}
             dom={{ style: { flex: 1 }, scrollEnabled: false }}
@@ -93,6 +107,8 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
             onContinue={onContinue}
             onResult={onResult}
             onBack={onBack}
+            onOpenResult={onOpenResult}
+            end={end}
             onEdges={onEdges}
             cover={info.background}
             dom={{ style: { flex: 1 }, scrollEnabled: false }}

@@ -65,6 +65,12 @@
     true,
   );
 
+  // "Chơi lại" on the end popup (shared/end.js) presses the hidden result card's replay
+  // button: the quiz starts again on the first question, without the intro popup.
+  if (window.LifeLabEnd) {
+    window.LifeLabEnd.replay = () => document.querySelector('#scr-result [data-act="restart"]')?.click();
+  }
+
   // finish() fills in the stats, then switches to the result screen.
   const result = $('scr-result');
   let shown = false;

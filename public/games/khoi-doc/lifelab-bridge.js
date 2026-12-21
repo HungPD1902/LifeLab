@@ -302,6 +302,20 @@
     if (go && !go.disabled) go.click();
   });
 
+  // The end popup (shared/end.js) stands in the turned viewport like the pause popup, over the
+  // game's own result screen (kept out of sight). Its "Chơi lại" presses that screen's button,
+  // so the game runs again from the intro film, without Reddy's greeting.
+  if (window.LifeLabEnd) {
+    window.LifeLabEnd.mount = viewport;
+    window.LifeLabEnd.replay = () => {
+      window.llReplay = true;
+      ui.querySelector('.scr.res .rbtns .btn')?.click();
+    };
+    const hideResult = document.createElement('style');
+    hideResult.textContent = '.scr.res{visibility:hidden!important}';
+    document.head.append(hideResult);
+  }
+
   // The result screen appears after the outro, or as soon as the five lives are gone.
   const started = Date.now();
   let sent = null;

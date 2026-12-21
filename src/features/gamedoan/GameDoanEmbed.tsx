@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { LoadingCover, isDark } from '../../components/loading-cover';
 import { makeRun } from './result';
 
+/** What the end popup shows (public/games/shared/end.js); a new id opens it again. */
+export type GameEnd = { id: number; won: boolean; score: number; stars: number; pieces: number };
+
 type Props = {
   /** Folder under public/games: "gamedoan" (game 1), "escape" (game 2), "khoi-doc" (game 3) or "kiem-tra" (game 4). */
   game: string;
@@ -14,6 +17,10 @@ type Props = {
   /** Called after every finished run with the run as JSON (see result.ts). */
   onResult: (run: string) => Promise<void>;
   onBack: () => Promise<void>;
+  /** "Tiếp tục" on the end popup: open the "Kết quả" page for the last run. */
+  onOpenResult?: () => Promise<void>;
+  /** The last run's score and reward, sent into the game for its end popup. */
+  end?: GameEnd | null;
   /** Called with the colours the game shows at its top and bottom edge, whenever they change. */
   onEdges?: (top: string, bottom: string) => Promise<void>;
   /** Colour of the loading cover shown until the game has loaded: the game's own background. */
@@ -31,6 +38,8 @@ export default function GameDoanEmbed({
   onContinue,
   onResult,
   onBack,
+  onOpenResult,
+  end,
   onEdges,
   cover = '#ACDCFB',
   insets,
@@ -53,6 +62,7 @@ export default function GameDoanEmbed({
       const type = event.data?.type;
       if (type === 'lifelab:game:back') void onBack();
       else if (type === 'lifelab:game:continue') void onContinue();
+      else if (type === 'lifelab:game:open-result') void onOpenResult?.();
       else if (type === 'lifelab:game:result') {
         const data = { ...event.data } as Record<string, unknown>;
         // Game 1 does not post how many hazards were found; read it from its own globals.
@@ -68,7 +78,14 @@ export default function GameDoanEmbed({
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [number, onContinue, onResult, onBack]);
+  }, [number, onContinue, onResult, onBack, onOpenResult]);
+
+  // The game shows its end popup with these numbers (shared/end.js).
+  useEffect(() => {
+    if (!end) return;
+    const { id: _id, ...data } = end;
+    frame.current?.contentWindow?.postMessage({ type: 'lifelab:app:end', ...data }, '*');
+  }, [end]);
 
   // The bands behind the status bar and the home bar follow the game's edges, so they dim with
   // its popups too: every layer showing at the edge is blended into one colour. That includes

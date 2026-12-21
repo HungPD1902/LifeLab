@@ -1,0 +1,44 @@
+/* Figma "Hoàn thành" (1:2226) and "Chưa ht" (1:2272): the popup that ends every game.
+   Shared by the 4 games; end.js builds it. Pictures in img/end (ribbons built from the Figma
+   pieces). Fonts: Quicksand Bold and SN Pro ExtraBold (fonts/LICENSE_FONT). */
+@font-face { font-family: LLEndQuicksand; font-weight: 700; src: url(fonts/Quicksand_700Bold.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: LLEndSNPro; font-weight: 800; src: url(fonts/SNPro_800ExtraBold.ttf) format('truetype'); font-display: swap; }
+.ll-end { position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 20px;
+  background: rgba(33, 33, 33, .75); opacity: 0; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent;
+  font-family: LLEndQuicksand, Quicksand, system-ui, sans-serif; }
+.ll-end.on { opacity: 1; }
+.ll-end-box { position: relative; width: 350px; max-width: 100%; padding-top: 41px; transform: scale(.85);
+  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.ll-end.fail .ll-end-box { padding-top: 43px; }
+.ll-end.on .ll-end-box { transform: none; }
+.ll-end-ribbon { position: absolute; left: 50%; top: 0; z-index: 1; width: 284.272px; margin-left: -142.136px; pointer-events: none; }
+.ll-end-card { box-sizing: border-box; height: 233px; border-radius: 16px; background: #F5F8FF; padding: 42px 21px 0;
+  display: flex; flex-direction: column; align-items: center; }
+.ll-end.fail .ll-end-card { height: 243px; padding-top: 35px; }
+/* Score: Quicksand Bold 64/48, green 400. */
+.ll-end-score { margin: 0; height: 48px; font: 700 64px/48px LLEndQuicksand, Quicksand, sans-serif; color: #69992A; text-align: center; }
+/* Reward pill: 240 × 48, #F5FCFF, inner glow; star | piece, each half centred. */
+.ll-end-pill { position: relative; display: flex; width: 240px; height: 48px; margin-top: 22px; border-radius: 50px;
+  background: #F5FCFF; box-shadow: inset 0 0 4px rgba(0, 117, 181, .1); }
+.ll-end-pill > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px;
+  font: 700 20px/28px LLEndQuicksand, Quicksand, sans-serif; color: #03355F; }
+.ll-end-pill img { width: 32px; height: 32px; object-fit: contain; }
+.ll-end-pill i { position: absolute; left: 50%; top: 4px; width: 1px; height: 40.5px; margin-left: -.5px;
+  background: url(img/end/divider.svg) center / 100% 100% no-repeat; }
+/* Sad Reddy on a light shadow (113 × 124 crop of the Figma picture). */
+.ll-end-mascot { position: relative; width: 118px; height: 124px; }
+.ll-end-mascot .shadow { position: absolute; left: 0; top: 96px; width: 118px; height: 22px; }
+.ll-end-mascot .crop { position: absolute; left: -4px; top: 0; width: 113px; height: 124px; overflow: hidden; }
+.ll-end-mascot .crop img { position: absolute; left: -33.33%; top: -23.51%; width: 179.13%; height: 138.12%; max-width: none; }
+.ll-end-actions { display: flex; gap: 8px; width: 100%; margin-top: 16px; }
+.ll-end.fail .ll-end-actions { margin-top: 17px; }
+/* Buttons: 150 × 40, radius 8, SN Pro ExtraBold 20/26, a darker bottom edge. */
+.ll-end-btn { box-sizing: border-box; flex: 1; height: 40px; padding: 0 12px 3px; border: 0; border-radius: 8px; cursor: pointer;
+  font: 800 20px/26px LLEndSNPro, LLEndQuicksand, sans-serif; white-space: nowrap; touch-action: manipulation;
+  transition: transform .1s ease, filter .15s ease; }
+.ll-end-btn:active { transform: translateY(1px); filter: brightness(.95); }
+.ll-end-btn.outline { background: #fff; color: #1989E2; box-shadow: inset 0 0 0 1px #0075B5, inset 0 -2px 0 1px #0075B5; }
+.ll-end-btn.green { background: #69992A; color: #fff; box-shadow: inset 0 -3px 0 #3D6B00; }
+.ll-end-btn.blue { background: #1989E2; color: #fff; box-shadow: inset 0 -3px 0 #004571; }
+.ll-end-btn:focus-visible { outline: 3px solid #FFD45C; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ll-end, .ll-end-box { transition: none; } }

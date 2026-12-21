@@ -26,9 +26,8 @@
   labelBelowObject();
   setupSmoothZoom();
 
-  // Report each finished run; the app opens its own "Kết quả" page for it (with the next
-  // lesson / replay buttons), so the game's built-in result screen is not shown — otherwise it
-  // flashes up and the app's page slides in over it.
+  // Report each finished run; the app answers with the end popup (shared/end.js), so the
+  // game's built-in result screen is not shown.
   app.showGameResult = (result) => {
     post('result', {
       won: Boolean(result.won),
@@ -38,6 +37,9 @@
       elapsed: Math.round(result.elapsed),
     });
   };
+
+  // "Chơi lại" on the end popup (shared/end.js): a new run with no intro popup or tutorial.
+  if (window.LifeLabEnd) window.LifeLabEnd.replay = () => { window.llReplay = true; app.startGame(); };
 
   // portrait.css pins the zoomed room to a fixed 1.6× scale with a transition and
   // hides the camera's overflow, so pinch values above that are ignored and a

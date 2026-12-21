@@ -873,7 +873,8 @@ async function run() {
   HUD.show(true);
   let el = await V.play(INTRO);
   snap(el);
-  await mascotIntro();
+  // Reddy's greeting is shown once; a replay from the end popup (LifeLab) goes on without it.
+  if (!window.llReplay) await mascotIntro();
   clearUI();
   showBackdrop();
   let done = 0;

@@ -200,11 +200,13 @@ function hint(){if(state!=='search'||hints>=CONFIG.maxHints)return;tick();if(sta
 function intro(){
  setState('intro');
  const serial=runSerial;
+ const begin=()=>{setState('search');$('camera').focus({preventScroll:true});};
+ // "Chơi lại" on the end popup (shared/end.js) starts straight away: no popup, no tutorial.
+ if(window.llReplay){clearLessonTimers();begin();return;}
  missionPopup.show({total:CONFIG.hazards.length,duration:CONFIG.duration,mascot,onStart:()=>{
   if(serial!==runSerial||state!=='intro')return;
   clearLessonTimers();
   // First run: the tutorial (tutorial.js) leads to the cigarette, then the clock starts.
-  const begin=()=>{setState('search');$('camera').focus({preventScroll:true});};
   if(typeof Tutorial!=='undefined')Tutorial.start(begin);else begin();
  }});
 }
