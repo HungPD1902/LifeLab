@@ -1680,12 +1680,14 @@ function ClassSettings() {
     </Screen>
   );
 }
+// The sad fire-safety mascot in a moving box, for leaving or closing a class.
 function ClassDialogArtwork() {
   return (
     <Image
-      source={require('../../assets/figma/onboarding-image-source.png')}
-      resizeMode="cover"
-      style={{ width: '100%', height: 150, borderRadius: 8 }}
+      source={require('../../assets/figma/class-leave-mascot.png')}
+      accessibilityIgnoresInvertColors
+      resizeMode="contain"
+      style={{ width: 164, height: 150, alignSelf: 'center' }}
     />
   );
 }

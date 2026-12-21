@@ -31,9 +31,15 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
   }, []);
   // The game's back button leaves the lesson flow for "skill - chi tiết": back down the history
   // to it when it is there (so its own back still leads where it did), else in place of the game.
+  // The last lesson (Bài 4) goes back to its own lesson page instead.
   const onBack = useCallback(async () => {
-    router.dismissTo('/skill-detail');
-  }, []);
+    if (game === 4)
+      router.dismissTo({
+        pathname: '/[screen]',
+        params: { screen: 'lesson-4', title: 'An toàn khi có cháy' },
+      });
+    else router.dismissTo('/skill-detail');
+  }, [game]);
   // Every finished run ends on the game's end popup (public/games/shared/end.js): "Hoàn thành"
   // with the score and the reward, or "Chưa hoàn thành". Its "Tiếp tục" opens the "Kết quả"
   // screen for that run, "Quay lại" leads back to the skill page, and "Chơi lại" restarts the

@@ -340,7 +340,15 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     return (
       <Screen
         title="Kết quả"
-        onBack={() => back('skill-detail')}
+        // Back to the page of the lesson just played (Bài 4 after the last one).
+        onBack={() =>
+          run
+            ? router.dismissTo({
+                pathname: '/[screen]',
+                params: { screen: `lesson-${run.game}`, title },
+              })
+            : back('skill-detail')
+        }
         footer={
           <>
             <Button
