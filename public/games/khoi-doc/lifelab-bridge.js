@@ -35,7 +35,27 @@
     .scr.start.ll .st-bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);box-shadow:inset 0 0 80px 68px rgba(0,0,0,.19)}
     .scr.intro .ll-room{position:absolute;inset:0;background-size:cover;background-position:center;
       opacity:0;animation:llRoomIn .45s ease forwards}
-    .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.7)}
+    .scr.intro .ll-room::after{content:'';position:absolute;inset:0;background:rgba(0,30,60,.18)}
+    /* Reddy's greeting (new design): the room stays light, no HUD, Reddy with the shield at the
+       bottom left and a white speech bubble with a blue border pointing at him. */
+    #stage:has(.scr.intro.ll:not(.out)) #hud{opacity:0!important;pointer-events:none!important}
+    #stage:has(.scr.intro.ll:not(.out)) #hud *{pointer-events:none!important}
+    .scr.intro.ll>.layer{display:none!important}
+    .scr.intro .ll-reddy{position:absolute;left:56px;top:452px;width:310px;height:292px;
+      animation:llReddyIn .6s cubic-bezier(.3,1.5,.5,1) both}
+    .scr.intro .ll-reddy img{width:100%;height:100%;display:block;animation:llMenuBob 2.6s ease-in-out .6s infinite}
+    .scr.intro .ll-say{position:absolute;left:396px;top:484px;width:1180px;box-sizing:border-box;
+      padding:34px 52px;background:#fff;border:6px solid #20B3F3;border-radius:44px;
+      box-shadow:0 8px 0 #0075B5;font:700 36px/52px LLQuicksand,sans-serif;color:#03355F;
+      transform-origin:0 70%;animation:llSayIn .5s .2s cubic-bezier(.3,1.5,.5,1) both}
+    .scr.intro .ll-say::before,.scr.intro .ll-say::after{content:'';position:absolute;top:96px;
+      border-style:solid;border-color:transparent}
+    .scr.intro .ll-say::before{left:-40px;border-width:22px 40px 22px 0;border-right-color:#20B3F3}
+    .scr.intro .ll-say::after{left:-28px;top:103px;border-width:15px 30px 15px 0;border-right-color:#fff}
+    .scr.intro .ll-say b{color:#1989E2}
+    @keyframes llReddyIn{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
+    @keyframes llSayIn{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+    @keyframes llMenuBob{0%,100%{transform:none}50%{transform:translateY(-8px)}}
     @keyframes llRoomIn{to{opacity:1}}
     .scr.intro .tap-hint{display:none}
     /* "Game/Intro popup" (1802:6942): the shared 350px card at (247, 89), drawn 2× on the stage. */
@@ -246,6 +266,14 @@
       bg.className = 'll-room';
       bg.style.backgroundImage = `url('${room}')`;
       intro.prepend(bg);
+      const reddy = document.createElement('div');
+      reddy.className = 'll-reddy';
+      reddy.innerHTML = '<img src="lifelab/menu/mascot.png" alt="Reddy" draggable="false">';
+      const say = document.createElement('p');
+      say.className = 'll-say';
+      say.innerHTML = 'Chào bạn, Nam đang rất cần bạn giúp đỡ. Hãy đưa ra các lựa chọn phù hợp ' +
+        'để giúp Nam thoát khỏi đám cháy nhé!';
+      intro.append(reddy, say);
     }
   };
   new MutationObserver(swapScreens).observe(ui, { childList: true });

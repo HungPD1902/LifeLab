@@ -14,7 +14,7 @@ const SITS = [
   { lead: INTRO, ok: 'B', v: { A: 'video/th1-a.mp4', B: 'video/th1-b.mp4', C: 'video/th1-c.mp4' } },
   { lead: 'video/lead-1.mp4', ok: 'A', v: { A: 'video/th2-a.mp4', B: 'video/th2-b.mp4', C: 'video/th2-c.mp4' } },
   { lead: 'video/lead-2.mp4', ok: 'B', v: { A: 'video/th3-a.mp4', B: 'video/th3-b.mp4', C: 'video/th3-c.mp4' } },
-  { lead: 'video/lead-3.mp4', ok: 'A', v: { A: 'video/th4-a.mp4', B: 'video/th4-b.mp4', C: 'video/th4-c.mp4' } },
+  { lead: 'video/lead-3.mp4', ok: 'A', v: { A: 'video/th4-a.mp4', B: 'video/th4-c.mp4', C: 'video/th4-b.mp4' } },
   { lead: 'video/lead-4.mp4', ok: 'B', v: { A: 'video/th5-a.mp4', B: 'video/th5-b.mp4', C: 'video/th5-c.mp4' } },
 ];
 const LESSONS = [
