@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LifeLab • Vui học kỹ năng sống</title>
+    <meta
+      name="description"
+      content="Bé cùng bốn người bạn LifeLab rèn kỹ năng an toàn, tự lập, sức khỏe và giao tiếp qua những trò chơi gần gũi."
+    />
+    <link rel="icon" href="lifelab/avatar.png" />
+    <link rel="stylesheet" href="lifelab/style.css" />
+    <script defer src="lifelab/page.js"></script>
+  </head>
+  <body id="dau">
+    <header class="wrap">
+      <a href="#dau"><img class="logo" src="lifelab/d13.png" alt="LifeLab" /></a>
+      <nav id="nav">
+        <a href="#dau">Trang chủ</a><a href="#ky-nang">Kỹ năng</a><a href="#tro-choi">Trò chơi</a
+        ><a href="#lop-hoc">Lớp học</a>
+      </nav>
+      <a class="btn app" href="https://lifelab-ashen.vercel.app/">Mở ứng dụng <span>↗</span></a>
+      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Trình đơn">☰</button>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap split">
+          <div class="intro">
+            <h1>Vui học<br /><em>kỹ năng sống</em></h1>
+            <p>
+              Cùng bốn người bạn LifeLab học cách nhận biết nguy hiểm, tự chăm sóc mình và ứng xử
+              trong những tình huống quen thuộc mỗi ngày.
+            </p>
+            <div class="buttons">
+              <a class="btn" href="#tro-choi"><span class="play"></span>Chơi thử ngay</a
+              ><a class="btn outline" href="#ky-nang">Khám phá <span>↓</span></a>
+            </div>
+          </div>
+          <div class="friends">
+            <img src="lifelab/class-cover.png" alt="Bốn bạn nhỏ LifeLab cùng đọc sách" /><i>✦</i
+            ><i>✦</i><i>✦</i>
+          </div>
+        </div>
+        <svg class="wave" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#ffcf51" d="M0 175C410 -35 854 320 1440 0V240H0Z" />
+          <path fill="#fff" d="M0 230C420 23 890 380 1440 91V240H0Z" />
+        </svg>
+      </section>
+      <section class="skills wrap" id="ky-nang">
+        <h2>Bốn người bạn, <em>bốn kỹ năng</em></h2>
+        <p>Chọn một người bạn để thử tài xử lý tình huống nhé!</p>
+        <div class="cards">
+          <button>
+            <b>An toàn</b>Nhận biết nguy hiểm<img src="lifelab/mascot-an-toan.png" alt="" />
+          </button>
+          <button>
+            <b>Tự lập</b>Tự làm việc nhỏ<img src="lifelab/mascot-tu-lap.png" alt="" />
+          </button>
+          <button>
+            <b>Sức khỏe</b>Chăm sóc bản thân<img src="lifelab/mascot-suc-khoe.png" alt="" />
+          </button>
+          <button>
+            <b>Xã hội</b>Kết bạn và sẻ chia<img src="lifelab/mascot-xa-hoi.png" alt="" />
+          </button>
+        </div>
+      </section>
+      <section class="sky">
+        <svg class="shore top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="white" d="M0 0H1440V24C1020 178 587 -57 0 91Z" />
+        </svg>
+        <div id="tro-choi" class="wrap quiz">
+          <div class="guide">
+            <h2>Thử tài<br /><em>kỹ năng sống</em></h2>
+            <p>Chọn một đáp án rồi nhấn <b>Kiểm tra</b> để xem lời giải của từng câu nhé!</p>
+            <div class="scene">
+              <img id="figure" alt="" src="games/gamedoan/assets/visual/popup/socket.webp" />
+            </div>
+          </div>
+          <div id="game">
+            <div class="status">
+              <div><strong id="score">0/4</strong>Câu đúng</div>
+              <div>
+                <strong
+                  ><img src="games/kiem-tra/img/hud_alarm.svg" alt="" /><span id="time"
+                    >00:00</span
+                  ></strong
+                >Thời gian
+              </div>
+            </div>
+            <div id="track" aria-hidden="true"></div>
+            <div class="ask">
+              <img id="buddy" alt="" src="games/kiem-tra/img/mascot_new.png" />
+              <h3 id="question" aria-live="polite"></h3>
+            </div>
+            <div id="answers" role="group" aria-labelledby="question"></div>
+            <div id="feedback" role="status"></div>
+            <button id="next" disabled>Kiểm tra</button>
+          </div>
+        </div>
+        <svg
+          class="shore bottom"
+          viewBox="0 0 1440 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path fill="#fff9ed" d="M0 52C440 184 977 -83 1440 44V100H0Z" />
+        </svg>
+      </section>
+      <div class="meadow">
+        <svg class="plane" viewBox="0 0 300 132" aria-hidden="true">
+          <path
+            d="M0 107Q150 131 124 62C100 14 29 139 219 56"
+            fill="none"
+            stroke="#58b7ec"
+            stroke-width="4"
+            stroke-dasharray="7 10"
+            stroke-linecap="round"
+          />
+          <path fill="#ffba25" d="M192 29L292 5L240 100L226 60Z" />
+          <path fill="#ed8434" d="M226 60L292 5L218 53L203 82Z" />
+          <path fill="#ffd962" d="M192 29L292 5L218 53Z" />
+        </svg>
+        <section class="wrap split classroom" id="lop-hoc">
+          <img src="lifelab/onb3.png" alt="Các bạn LifeLab cùng nâng cúp" loading="lazy" />
+          <div>
+            <h2>Học vui hơn<br /><em>khi có bạn bè</em></h2>
+            <p>
+              Nhập mã lớp trong LifeLab để tham gia cùng bạn bè. Cả lớp cùng làm nhiệm vụ, tích điểm
+              và theo dõi bảng xếp hạng.
+            </p>
+            <a href="https://lifelab-ashen.vercel.app/" class="btn app"
+              >Mở LifeLab <span>↗</span></a
+            >
+          </div>
+        </section>
+        <svg class="hills" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#ffe7a3" d="M0 10Q242 140 699 70T1440 29V130H0Z" />
+          <path fill="#ffd45c" d="M0 77C443 -32 868 207 1440 12V130H0Z" />
+        </svg>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <img class="logo" src="lifelab/d13.png" alt="LifeLab" /><a href="#dau">Về đầu trang ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142529">
+  <title>Thoát nạn cùng Nam · LifeLab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <section class="onboarding" id="onboarding" aria-label="Hướng dẫn vào game">
+      <div class="rotate-guide" id="rotate-guide">
+        <div class="rotate-visual" aria-hidden="true">
+          <span class="rotate-arrow">⤸</span>
+          <span class="phone-outline"></span>
+        </div>
+        <div class="rotate-message">
+          <img src="assets/kyky.png" alt="">
+          <p class="portrait-message">Ting ting! Đến giờ thực hành rồi! Bạn hãy xoay ngang điện thoại để cùng KyKy trải nghiệm game nhé!</p>
+          <p class="landscape-message">Đã sẵn sàng! Cùng KyKy bắt đầu nhé.</p>
+        </div>
+        <button class="primary landscape-message" id="load-game" type="button">Bắt đầu chơi</button>
+      </div>
+      <div class="loading-screen" id="loading-screen" hidden>
+        <img src="assets/lifelab-wordmark.png" alt="LifeLab">
+        <div class="loading-track">
+          <img src="assets/kyky.png" alt="">
+          <progress id="loading-progress" max="100" value="0" aria-label="Đang tải game"></progress>
+        </div>
+        <p id="loading-error" role="status" hidden></p>
+        <button class="primary" id="retry-load" type="button" hidden>Thử lại</button>
+      </div>
+    </section>
+
+    <section class="game-content" id="game-content" hidden>
+    <header>
+      <p class="brand"><span aria-hidden="true">✦</span> LifeLab</p>
+      <h1>Thoát nạn cùng Nam</h1>
+    </header>
+
+    <div class="stage">
+      <video id="story" src="assets/gameplay-demo.mp4" preload="metadata"
+        playsinline aria-label="Hoạt hình thoát nạn cùng Nam"></video>
+      <div class="conversation" id="conversation" aria-hidden="true" hidden>
+        <img class="portrait portrait-mother" id="portrait-mother" src="assets/me-lan.webp" alt="">
+        <div class="portrait portrait-nam" id="portrait-nam">
+          <img src="assets/nam.webp" alt="">
+          <canvas id="nam-expression" width="146" height="108"></canvas>
+        </div>
+        <div class="conversation-bubble"></div>
+      </div>
+      <div class="dialogue" id="dialogue" hidden>
+        <span class="speaker" id="speaker"></span>
+        <p id="dialogue-text"></p>
+      </div>
+
+      <div class="cover" id="cover" hidden>
+        <div class="menu-card entry-card">
+          <h2>Thoát nạn cùng Nam</h2>
+          <button class="primary" id="play" type="button">
+            <img id="play-icon" src="../gamedoan/assets/design-system/play.svg" alt="">
+            <span id="play-label">Vào game</span>
+          </button>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button class="icon-button" id="open-settings" type="button" aria-label="Cài đặt">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M10 3h4l.6 2.4 1.7 1 2.4-.7 2 3.5-1.8 1.7v2.2l1.8 1.7-2 3.5-2.4-.7-1.7 1L14 21h-4l-.6-2.4-1.7-1-2.4.7-2-3.5 1.8-1.7v-2.2L3.3 9.2l2-3.5 2.4.7 1.7-1L10 3Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button class="icon-button" id="pause" type="button" aria-label="Tạm dừng" hidden>
+          <img src="../gamedoan/assets/design-system/pause.svg" alt="">
+        </button>
+      </div>
+
+      <section class="question-overlay" id="question" aria-labelledby="prompt" hidden>
+        <img class="kyky" src="assets/kyky.png" alt="">
+        <h2 id="prompt" tabindex="-1">Có khói lọt qua khe cửa rồi! Nam nên làm gì bây giờ nhỉ?</h2>
+        <div class="answers">
+          <button type="button"><span>Mở hé cửa để xem hành lang có đi được không?</span></button>
+          <button type="button"><span>Mở hé cửa để xem hành lang có đi được không?</span></button>
+          <button type="button"><span>Mở hé cửa để xem hành lang có đi được không?</span></button>
+        </div>
+      </section>
+    </div>
+    <p class="status" id="status" role="status" hidden></p>
+    </section>
+  </main>
+
+  <dialog class="menu-card" id="pause-menu" aria-labelledby="pause-heading">
+    <span class="menu-tag">Tạm dừng</span>
+    <h2 id="pause-heading">Nghỉ một chút nhé!</h2>
+    <p>Tiến độ của bạn vẫn được giữ trong lượt chơi này.</p>
+    <div class="menu-actions">
+      <button class="primary" id="resume" type="button">Tiếp tục</button>
+      <button class="secondary" id="restart" type="button">Chơi lại</button>
+      <button class="text-button" id="exit" type="button">Thoát trò chơi</button>
+    </div>
+  </dialog>
+
+  <dialog class="menu-card settings-menu" id="settings-menu" aria-labelledby="settings-heading">
+    <div class="settings-title">
+      <h2 id="settings-heading">Cài đặt</h2>
+      <button class="icon-button" id="mute-toggle" type="button" aria-label="Tắt âm thanh" aria-pressed="false">
+        <img id="mute-icon" src="../gamedoan/assets/design-system/volume.svg" alt="">
+      </button>
+    </div>
+    <div class="settings-sliders">
+      <div class="volume-control">
+        <label for="music-volume">Nhạc nền</label><output for="music-volume" id="music-value">30%</output>
+        <input type="range" id="music-volume" min="0" max="100" value="30">
+      </div>
+      <div class="volume-control">
+        <label for="effects-volume">Hiệu ứng</label><output for="effects-volume" id="effects-value">50%</output>
+        <input type="range" id="effects-volume" min="0" max="100" value="50">
+      </div>
+      <div class="volume-control">
+        <label for="voice-volume">Giọng đọc</label><output for="voice-volume" id="voice-value">100%</output>
+        <input type="range" id="voice-volume" min="0" max="100" value="100">
+      </div>
+    </div>
+    <form method="dialog"><button class="text-button">Xong</button></form>
+  </dialog>
+</body>
+</html>
