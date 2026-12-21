@@ -53,10 +53,10 @@ const homeTiles = [
 ];
 
 export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
-  const { name, fresh } = useDemo();
-  // The first login of a session is a new learner: "Home - empty". After logging out and in
-  // again, the full "Home".
-  const empty = forceEmpty || fresh;
+  const { name, fresh, played } = useDemo();
+  // The first login of a session is a new learner: "Home - empty" (Trang chủ · Mới). Once a
+  // game has been played, or after logging out and in again, the full "Home" (Đang học).
+  const empty = forceEmpty || (fresh && !played);
   // Figma final "Home" (1571:9772) and "Home - empty" (1002:6353).
   return (
     <Screen tabs="home">

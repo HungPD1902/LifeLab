@@ -47,6 +47,8 @@ function loadEarned(): Earned {
 // progress reads 0%, like a freshly installed app. Logging out ends that: logging in again in
 // the same session opens the full Home with the sample progress.
 const RETURNING_KEY = 'lifelab.returning';
+// Set once the learner has finished a game run: Home then shows its "Đang học" design.
+const PLAYED_KEY = 'lifelab.played';
 
 type ClassData = { name: string; description: string; role: 'owner' | 'member' };
 type DemoState = {
@@ -79,6 +81,8 @@ type DemoState = {
   claimReward: (game: number, score: number, finished: boolean) => Reward;
   /** A brand-new learner (first login of the session): empty Home, every progress at 0%. */
   fresh: boolean;
+  /** The learner has finished at least one game run (Home "Đang học" instead of "Mới"). */
+  played: boolean;
   reset: () => void;
 };
 const DemoContext = createContext<DemoState | null>(null);
@@ -126,8 +130,11 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setEarned(value);
     saveSession(REWARDS_KEY, JSON.stringify(value));
   }, []);
+  const [played, setPlayed] = useState(() => loadSession(PLAYED_KEY) === '1');
   const claimReward = useCallback(
     (game: number, score: number, finished: boolean) => {
+      setPlayed(true);
+      saveSession(PLAYED_KEY, '1');
       const now = earnedRef.current;
       const { reward, record } = rewardFor(game, score, finished, now.games[game]);
       storeEarned({
@@ -156,6 +163,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
     // Logged out: the next login in this session is a returning learner.
     setFresh(false);
     saveSession(RETURNING_KEY, '1');
+    setPlayed(false);
+    saveSession(PLAYED_KEY, '');
   };
   return (
     <DemoContext.Provider
@@ -184,6 +193,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
         earned,
         claimReward,
         fresh,
+        played,
         reset,
       }}
     >
