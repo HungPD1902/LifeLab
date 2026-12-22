@@ -38,12 +38,12 @@ test('library search filters static skills and opens the chosen skill', async ({
 
 test('a failed custom font download still leaves the UI usable', async ({ page }) => {
   let blocked = false;
-  await page.route('**/LifeLabRounded-*.ttf', async (route) => {
+  await page.route(/Quicksand_[^/]*\.ttf/, async (route) => {
     blocked = true;
     await route.abort();
   });
   await page.goto('/home');
-  await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
+  await expect(page.getByText('Xin chào bạn').filter({ visible: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Kỹ năng', exact: true }).click();
   await expect(page).toHaveURL(/skills$/);
   await expect(page.getByRole('button', { name: 'An toàn', exact: true })).toBeVisible();

@@ -12,10 +12,9 @@ test('login accepts any account and password', async ({ page }) => {
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await expect(page).toHaveURL(/\/home$/);
   }
-  await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
+  await expect(page.getByText('Xin chào bạn').filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
-  await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).last().click();
-  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page).toHaveURL(/\/profile$/);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(
     page.getByText('Đăng xuất?', { exact: true }).filter({ visible: true }),
@@ -92,8 +91,8 @@ test('password reset preview also requires the fixed OTP and returns to login', 
   page,
 }) => {
   await page.goto('/forgot-password');
-  await page.getByLabel('Email', { exact: true }).fill('reset-demo@example.com');
-  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+  await page.getByLabel('Email hoặc số điện thoại', { exact: true }).fill('reset-demo@example.com');
+  await page.getByRole('button', { name: 'Gửi mã xác nhận', exact: true }).click();
   await expect(
     page.getByText('reset-demo@example.com', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
@@ -102,5 +101,13 @@ test('password reset preview also requires the fixed OTP and returns to login', 
   await expect(page).toHaveURL(/\/verify\?mode=reset/);
   await page.getByLabel('Mã xác thực', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  // The new password is typed twice; the two must match.
+  await expect(page).toHaveURL(/\/reset-password$/);
+  await page.getByLabel('Mật khẩu mới', { exact: true }).fill('mat-khau-moi');
+  await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('khac');
+  await page.getByRole('button', { name: 'Lưu mật khẩu mới', exact: true }).click();
+  await expect(page.getByText('Hai mật khẩu chưa giống nhau.', { exact: true })).toBeVisible();
+  await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('mat-khau-moi');
+  await page.getByRole('button', { name: 'Lưu mật khẩu mới', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
