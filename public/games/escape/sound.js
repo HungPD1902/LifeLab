@@ -1,16 +1,16 @@
 'use strict';
 // Game 2's sounds. Effects are made with WebAudio, so a press is heard at once; the music is
 // game 1's track. Browsers allow sound only after a touch, so the first press unlocks both.
-// Sfx.play(name), Sfx.music(on), Sfx.on (the "Âm thanh" switch of the pause popup, remembered).
+// Sfx.play(name), Sfx.music(on), Sfx.mix (the levels of the pause popup, ../shared/volume.js).
 const Sfx=(()=>{
- const KEY='rescue-sound-v2',MUSIC=.28;
- let on=true,ctx=null,out=null,wanted=false,unlocked=false;
- try{on=localStorage.getItem(KEY)!=='off'}catch{}
- const music=new Audio('../gamedoan/assets/audio/boba-date.mp3');music.loop=true;music.preload='none';music.volume=MUSIC;
- function sync(){if(on&&wanted&&unlocked&&!document.hidden){if(music.paused)music.play().catch(()=>{})}else music.pause()}
+ const mix=LifeLabVolume.create('rescue-volume-v1',{music:.3,effects:.75});
+ let ctx=null,out=null,wanted=false,unlocked=false;
+ const music=new Audio('../gamedoan/assets/audio/boba-date.mp3');music.loop=true;music.preload='none';
+ const level=()=>mix.muted?0:mix.get('effects')*.73;
+ function sync(){LifeLabVolume.apply(music,mix.get('music'));if(out)out.gain.value=level();if(!mix.muted&&mix.get('music')>0&&wanted&&unlocked&&!document.hidden){if(music.paused)music.play().catch(()=>{})}else music.pause()}
  function wake(){
   unlocked=true;
-  try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}
+  try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=level();out.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}
   sync();
  }
  for(const t of ['pointerdown','touchend','keydown'])addEventListener(t,wake,{capture:true,passive:true});
@@ -46,12 +46,13 @@ const Sfx=(()=>{
   wrong(){[330,247].forEach((f,i)=>tone(f,i*.15,.22,'triangle',.36,f*.93))},
   clear(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.32,'triangle',.4));tone(2093,.42,.5,'sine',.1)}
  };
- return{
-  play(name,arg){if(!on||!ctx||document.hidden)return;try{sounds[name]?.(arg)}catch{}},
+ mix.onchange=sync;mix.preview=k=>{if(k==='effects')api.play('pop')};
+ const api={
+  play(name,arg){if(!level()||!ctx||document.hidden)return;try{sounds[name]?.(arg)}catch{}},
   music(v){wanted=v;sync()},
-  get on(){return on},
-  set on(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off')}catch{}sync()}
+  mix
  };
+ return api;
 })();
 // Every button but the arrows (they have their own step and bump sounds) clicks.
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.dataset.dir)Sfx.play('tap')},true);

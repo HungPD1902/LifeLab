@@ -1,5 +1,5 @@
 'use strict';
-// First-run tutorial, in the style of game 2's: the screen dims round one thing at a time,
+// Tutorial, shown each time the game is opened (as in game 2), in the style of game 2's: the screen dims round one thing at a time,
 // a notice explains it, and a tap anywhere goes on. The clock stands still throughout (it
 // only runs in the 'search' state). Steps: the timer, then the cigarette,
 // shown first as a fire hazard (the living room zooms in on it and a card says why it is
@@ -7,8 +7,8 @@
 // lesson closes, the glove points at the notebook, where the child can read what they found.
 const Tutorial=(()=>{
  const TARGET='cigarette';
- // v3: the notebook step was added, so children who saw the old tutorial see it once more.
- const done=()=>!!profile.tutorialV3;
+ // Only once per opened page: "Chơi lại" does not bring it back.
+ let seen=false;
  let cleanup=[],bookNext=false;
  // The dim layer has a hole round the lit box (a huge box-shadow is not painted in full on
  // some phones, so the hole is cut with an even-odd clip-path instead).
@@ -79,16 +79,16 @@ const Tutorial=(()=>{
   const place=()=>{const r=box();Object.assign(f.querySelector('.tut-ring').style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});hole(f,r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);
    hand.style.left=(r.left+r.width/2)+'px';hand.style.top=(r.top+r.height/2)+'px';f.querySelector('.goal-pop').style.top=(r.bottom+pad+70)+'px';};
   place();addEventListener('resize',place);cleanup.push(()=>removeEventListener('resize',place));
-  const open=()=>{clear();profile.tutorialV3=true;save();setState('search');showNotebook();};
+  const open=()=>{clear();seen=true;setState('search');showNotebook();};
   f.onclick=e=>{const r=box();
    if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad){open();return;}
    hand.classList.remove('nudge');void hand.offsetWidth;hand.classList.add('nudge');};
   return true;
  }
  function start(begin){
-  if(done()){begin();return;}
+  if(seen){begin();return;}
   setState('tutorial');
   focus(()=>$('timer').closest('.timer-block'),'Bé có 3 phút để tìm 8 nguy cơ gây cháy trong nhà. Chạm nhầm đồ vật sẽ bị trừ 5 giây!', tapCigarette);
  }
- return {start,clear,book,get done(){return done()}};
+ return {start,clear,book,get done(){return seen}};
 })();

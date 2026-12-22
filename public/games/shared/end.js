@@ -31,12 +31,14 @@
     } catch {}
   };
   for (const type of ['pointerdown', 'touchend', 'click']) window.addEventListener(type, unlock, { capture: true, passive: true });
-  // Game 1 keeps its own sound settings (audio.js).
+  // Game 1 keeps its own sound settings (audio.js); the other games' are in volume.js.
   const volume = () => {
     try {
       // eslint-disable-next-line no-undef
       if (typeof gameAudio !== 'undefined') return gameAudio.settings.muted ? 0 : gameAudio.settings.effects;
     } catch {}
+    const mix = window.LifeLabVolume?.mix;
+    if (mix) return mix.muted ? 0 : mix.get('effects');
     return 0.75;
   };
 

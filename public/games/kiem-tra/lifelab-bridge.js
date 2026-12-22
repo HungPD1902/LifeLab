@@ -45,6 +45,14 @@
   };
   intro();
 
+  // The pause popup's volume slider (../shared/volume.js); this game has effects only.
+  const volume = window.LifeLabVolume;
+  if (volume?.mix) {
+    document
+      .querySelector('#pause .ll-pause-actions')
+      ?.before(volume.panel(volume.mix, [['effects', 'Hiệu ứng']]));
+  }
+
   // Safe-area insets: the iOS app passes its own (its web view reports 0 to CSS env()).
   const app = window.lifelabSafeArea;
   if (app) {

@@ -26,8 +26,12 @@
 
   // ---------- sound (WebAudio, không cần file) ----------
   let ac = null;
+  // The level of the pause popup's slider (../shared/volume.js); 75% is the usual loudness.
+  const mix = window.LifeLabVolume?.create("quiz-volume-v1", { effects: 0.75 });
   function tone(freqs, dur = 0.12, type = "sine", vol = 0.18) {
     if (!soundOn) return;
+    if (mix) vol *= mix.muted ? 0 : mix.get("effects") / 0.75;
+    if (!vol) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       let t = ac.currentTime;
@@ -46,6 +50,8 @@
     bad: () => tone([300, 220], 0.18, "square", 0.08),
     win: () => tone([523, 659, 784, 1047, 1319], 0.14, "triangle")
   };
+
+  if (mix) mix.preview = () => sfx.ok();
 
   // ---------- timer ----------
   function startTimer() {

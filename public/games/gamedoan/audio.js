@@ -37,7 +37,8 @@ function createGameAudio(){
   source.start(0,offset);
  }
  function sync(){
-  music.volume=settings.muted?0:settings.music*(state==='lesson'?.22:1)*(performance.now()<duckUntil?.45:1);
+  const level=settings.muted?0:settings.music*(state==='lesson'?.22:1)*(performance.now()<duckUntil?.45:1);
+  (window.LifeLabVolume?LifeLabVolume.apply(music,level):music.volume=level);
   const active=['intro','tutorial','search','hint','lesson','pause','notebook'].includes(state);
   if(active&&!hidden&&!settings.muted&&settings.music>0&&unlocked){if(music.paused)music.play().catch(()=>{});}else music.pause();
   if(!active||settings.muted||hidden){playing.forEach(sound=>{if(sound.stop){try{sound.stop();}catch{}}else sound.pause();});playing.clear();}

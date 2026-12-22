@@ -152,7 +152,7 @@ function introduceStage(n){
 
 
 // Figma "Game 2 · Tạm dừng" (2181:8477): the settings button opens the shared pause popup.
-$('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').onclick=()=>{Sfx.music(false);window.LifeLabPause?.open({sound:Sfx,resume:()=>Sfx.music(true),restart:()=>start(0),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:2},'*')})};
+$('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').onclick=()=>{window.LifeLabPause?.open({volume:{mix:Sfx.mix,rows:[['music','Nhạc nền'],['effects','Hiệu ứng']]},resume:()=>Sfx.music(true),restart:()=>start(0),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:2},'*')})};
 
 // Spotlight tour: the screen dims, a ring glides from one place to the next (`els` give the
 // elements), then a notice popup explains; "Xác nhận" closes it and runs `done`.

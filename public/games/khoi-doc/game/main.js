@@ -497,12 +497,15 @@ function showBackdrop() {
 }
 
 /* ---------------------------------------------------- HUD (from Asset/HUD/HUD game 3.svg) */
-let MUTE = false;
+// Remembered in this browser (../shared/volume.js).
+const MIX = window.LifeLabVolume && window.LifeLabVolume.create('situations-volume-v1', { music: 1, effects: 1, voice: 1 });
+let MUTE = MIX ? MIX.muted : false;
+const setVolume = (el, v) => { if (MIX) window.LifeLabVolume.apply(el, v); else el.volume = v; };
 // A wrong choice costs a life; none left ends the run unfinished.
 const LIVES = 5;
 // Settings popup ("setting.svg"): film sound (Nhạc nền), synthesised effects (Hiệu ứng) and the
 // mascot's voice clips (Giọng đọc), 0–1 each, plus the mute button.
-const VOL = { music: 1, fx: 1, voice: 1 };
+const VOL = MIX ? { music: MIX.get('music'), fx: MIX.get('effects'), voice: MIX.get('voice') } : { music: 1, fx: 1, voice: 1 };
 const HUD = {
   root: $('#hud'), pz: $('#pause'), paused: false, held: [], key: null,
   build() {
@@ -554,6 +557,7 @@ const HUD = {
     for (const b of [go, again]) { b.style.width = parseFloat(b.style.width) * 1.5 + "px"; b.style.height = parseFloat(b.style.height) * 1.5 + "px"; }
     row.append(go, again);
     this.snd = $('.pz-snd', this.pz);
+    this.applySound();
     this.paintSound();
     for (const b of [go, again, this.snd]) wireButton(b);
     go.addEventListener('click', () => { SFX.play('tap'); this.resume(); });
@@ -599,8 +603,12 @@ const HUD = {
   applySound() {
     if (SFX.out) SFX.out.gain.value = MUTE ? 0 : 0.3 * VOL.fx;
     for (const v of [vA, vB, ...Object.values(MV.el)]) v.muted = MUTE;
-    vA.volume = vB.volume = VOL.music;
-    for (const v of Object.values(MV.el)) v.volume = VOL.voice;
+    for (const v of [vA, vB]) setVolume(v, VOL.music);
+    for (const v of Object.values(MV.el)) setVolume(v, VOL.voice);
+    if (MIX) {
+      for (const [k, v] of [['music', VOL.music], ['effects', VOL.fx], ['voice', VOL.voice]]) if (MIX.get(k) !== v) MIX.set(k, v);
+      if (MIX.muted !== MUTE) MIX.muted = MUTE;
+    }
   },
   pause(settings) {
     if (this.paused) return;

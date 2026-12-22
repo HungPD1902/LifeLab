@@ -28,7 +28,8 @@ function createLessonVoice(onAvailability){
    try{synth.resume();synth.speak(utterance);}catch{unavailable();}
   }
   if(!clipPath){browserVoice();return;}
-  recording=player;recording.src=clipPath;recording.preload='auto';recording.volume=gameAudio.settings.voice;
+  recording=player;recording.src=clipPath;recording.preload='auto';
+  (window.LifeLabVolume?LifeLabVolume.apply(recording,gameAudio.settings.voice):recording.volume=gameAudio.settings.voice);
   pending=true;recording.onplaying=started;recording.onended=finish;recording.onerror=browserVoice;
   timer=setTimeout(browserVoice,3000);
   recording.play().catch(browserVoice);
