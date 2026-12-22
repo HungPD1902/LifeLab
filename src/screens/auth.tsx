@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Image, Pressable, View } from 'react-native';
+import { Animated, Image, Pressable, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Button, Field, Gap, Icon, Notice, Row, Screen, T } from '../components/ui';
 import { OtpField } from '../components/brand';
@@ -12,7 +12,7 @@ import { skillGroups } from '../components/content';
 import { MascotGrid } from '../components/mascot-grid';
 import { authColors, colors, themeColors } from '../design-system/tokens';
 import { SPLASH_MS, SplashLogo } from '../components/splash-logo';
-import { ease, track, useTimeline, type Keyframe } from '../components/motion';
+import { ease, reducedMotion, track, useTimeline, type Keyframe } from '../components/motion';
 
 export function SplashScreen() {
   // Figma "Khởi động" (1048:9320): the 3 s logo reveal plays once, then after 3 s the
@@ -517,6 +517,161 @@ function AuthSwitch({ register }: { register: boolean }) {
   );
 }
 
+// "Đăng ký thành công": the picture pops in, the tick stamps on, then paper confetti falls.
+const SUCCESS_MS = 4200;
+const confettiColors = ['#5B9FEC', '#97C757', '#E9A23B', '#CF4A3E', '#8E66D3', '#F4CBC4'];
+/** 28 strips spread over the width, each with its own size, delay, speed, sway and spin. */
+const confetti = Array.from({ length: 28 }, (_, i) => {
+  const mix = (n: number) => (((i + 1) * n) % 97) / 97;
+  return {
+    left: `${Math.round(mix(37) * 96)}%` as const,
+    color: confettiColors[i % confettiColors.length],
+    width: 6 + Math.round(mix(53) * 4),
+    height: 12 + Math.round(mix(29) * 8),
+    start: 350 + mix(61) * 1300,
+    time: 1700 + mix(43) * 800,
+    sway: (mix(71) - 0.5) * 70,
+    spin: (mix(83) - 0.5) * 1440,
+  };
+});
+function Confetti({ clock }: { clock: Animated.Value }) {
+  const { height } = useWindowDimensions();
+  return (
+    <View pointerEvents="none" aria-hidden style={{ position: 'absolute', inset: 0 }}>
+      {confetti.map((bit, i) => {
+        const end = bit.start + bit.time;
+        return (
+          <Animated.View
+            key={i}
+            style={{
+              position: 'absolute',
+              top: -30,
+              left: bit.left,
+              width: bit.width,
+              height: bit.height,
+              borderRadius: 3,
+              backgroundColor: bit.color,
+              opacity: track(clock, [
+                [bit.start, 0, 'step'],
+                [bit.start + 1, 1],
+                [end - 400, 1],
+                [end, 0],
+              ]),
+              transform: [
+                {
+                  translateY: track(clock, [
+                    [bit.start, 0],
+                    [end, height * 0.85],
+                  ]),
+                },
+                {
+                  translateX: track(clock, [
+                    [bit.start, 0, ease.inOut],
+                    [bit.start + bit.time / 2, bit.sway, ease.inOut],
+                    [end, 0],
+                  ]),
+                },
+                {
+                  rotate: clock.interpolate({
+                    inputRange: [bit.start, end],
+                    outputRange: ['0deg', `${Math.round(bit.spin)}deg`],
+                    extrapolate: 'clamp',
+                  }),
+                },
+              ],
+            }}
+          />
+        );
+      })}
+    </View>
+  );
+}
+function SignupSuccess() {
+  const [still] = useState(reducedMotion);
+  // The show starts once the picture is in (at most 1.5 s on a slow network).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  const clock = useTimeline(SUCCESS_MS, ready && !still);
+  const pop = (start: number, from: number, over: number) =>
+    still
+      ? undefined
+      : {
+          opacity: track(clock, [
+            [start, 0, ease.out],
+            [start + 160, 1],
+          ]),
+          transform: [
+            {
+              scale: track(clock, [
+                [start, from, ease.out],
+                [start + 260, over, ease.inOut],
+                [start + 480, 1],
+              ]),
+            },
+          ],
+        };
+  return (
+    <Screen
+      scroll={false}
+      footer={
+        <Button
+          label="Bắt đầu học"
+          tint={successButton}
+          onPress={() => go('choose-mascot', {}, true)}
+        />
+      }
+    >
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel="Đăng ký thành công! Các mascot LifeLab chúc mừng bạn"
+        // Out to the screen's edges, over the content's padding: what pops or falls is clipped there.
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          margin: -20,
+          padding: 20,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Figma "Đăng ký thành công": the four mascots and confetti around a green ball with a
+            white tick, 379×310 and centred. */}
+        <Animated.View
+          style={[
+            { width: '100%', maxWidth: SUCCESS_ART.width, aspectRatio: SUCCESS_ART.ratio },
+            pop(0, 0.7, 1.06),
+          ]}
+        >
+          <Image
+            source={require('../../assets/figma/signup-success.png')}
+            onLoadEnd={() => setReady(true)}
+            resizeMode="contain"
+            style={{ width: '100%', height: '100%' }}
+          />
+          {/* The tick grows out of the middle of the ball. */}
+          <Animated.View
+            style={[
+              { position: 'absolute', inset: 0, transformOrigin: '50.3% 82%' },
+              pop(480, 0, 1.3),
+            ]}
+          >
+            <Svg
+              viewBox={`0 0 ${SUCCESS_ART.width} ${SUCCESS_ART.height}`}
+              style={{ position: 'absolute', inset: 0 }}
+            >
+              <Path d={SUCCESS_TICK} fill="#FFFFFF" />
+            </Svg>
+          </Animated.View>
+        </Animated.View>
+        {!still && <Confetti clock={clock} />}
+      </View>
+    </Screen>
+  );
+}
 export function AuthScreen({ id }: { id: ScreenId }) {
   const demo = useDemo();
   // Figma shows every auth form empty, with its placeholders.
@@ -570,44 +725,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
     );
   }
   if (id === 'choose-mascot') return <ChooseMascot />;
-  if (id === 'signup-success')
-    return (
-      <Screen
-        scroll={false}
-        footer={
-          <Button
-            label="Bắt đầu học"
-            tint={successButton}
-            onPress={() => go('choose-mascot', {}, true)}
-          />
-        }
-      >
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel="Đăng ký thành công! Các mascot LifeLab chúc mừng bạn"
-          style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
-        >
-          {/* Figma "Đăng ký thành công": the four mascots and confetti around a green ball with a
-              white tick, 379×310 and centred. */}
-          <View
-            style={{ width: '100%', maxWidth: SUCCESS_ART.width, aspectRatio: SUCCESS_ART.ratio }}
-          >
-            <Image
-              source={require('../../assets/figma/signup-success.png')}
-              resizeMode="contain"
-              style={{ width: '100%', height: '100%' }}
-            />
-            <Svg
-              viewBox={`0 0 ${SUCCESS_ART.width} ${SUCCESS_ART.height}`}
-              style={{ position: 'absolute', inset: 0 }}
-            >
-              <Path d={SUCCESS_TICK} fill="#FFFFFF" />
-            </Svg>
-          </View>
-        </View>
-      </Screen>
-    );
+  if (id === 'signup-success') return <SignupSuccess />;
   if (id === 'forgot-password')
     return (
       // Figma "Quên mật khẩu" (1557:7410): one field, then "Gửi mã xác nhận" 24 below.

@@ -51,6 +51,7 @@ import { QrScanner } from '../components/qr-scanner';
 import { members, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
+import { useCountUp } from '../components/motion';
 import { useDemo, useLearnerProgress } from '../state/demo';
 import { useDesign, useNumberFont } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
@@ -1315,6 +1316,8 @@ function TaskStats() {
 }
 function ClassProgressSummary({ value, description }: { value: number; description?: string }) {
   const circumference = 2 * Math.PI * 54;
+  // The ring fills up from 0, and the number counts along.
+  const filled = useCountUp(value);
   // Figma "Tổng quan" (1002:4780): Bgr/surface box with a 1px Primary/300 outline, 120px ring,
   // Baloo 32 percentage.
   return (
@@ -1356,7 +1359,7 @@ function ClassProgressSummary({ value, description }: { value: number; descripti
               strokeWidth={10}
               strokeLinecap="round"
               strokeDasharray={[circumference, circumference]}
-              strokeDashoffset={circumference * (1 - value / 100)}
+              strokeDashoffset={circumference * (1 - filled / 100)}
               rotation={-90}
               originX={60}
               originY={60}
@@ -1364,7 +1367,7 @@ function ClassProgressSummary({ value, description }: { value: number; descripti
           </Svg>
         </View>
         <T num={700} size={32} style={{ lineHeight: 40 }}>
-          {value}%
+          {filled}%
         </T>
       </View>
       {!!description && (

@@ -1,4 +1,5 @@
 import { router, useNavigation } from 'expo-router';
+import { Platform } from 'react-native';
 import type { ScreenId } from './data/screens';
 
 export function go(
@@ -9,7 +10,11 @@ export function go(
   const pathname = screen === 'splash' ? '/' : `/${screen}`;
   const href = { pathname: pathname as '/[screen]', params };
   if (replace) router.replace(href);
-  else router.push(href);
+  else {
+    // The web has no native page transition: the new page slides in from the right.
+    if (Platform.OS === 'web') pendingSlide = 1;
+    router.push(href);
+  }
 }
 
 export function back(fallback: ScreenId = 'home') {
@@ -37,21 +42,21 @@ export function useBackToLessons() {
 }
 
 // Tab switches slide the new tab's content in from the side of the tab that was pressed
-// (the tab bar itself stays still); see `useTabSlide` in components/ui.tsx.
+// (the tab bar itself stays still); see `usePageSlide` in components/ui.tsx.
 const tabOrder = ['home', 'skills', 'classes', 'profile'];
-let pendingTabSlide = 0;
+let pendingSlide = 0;
 
 export function switchTab(from: string, to: ScreenId) {
   if (from === to) return;
-  pendingTabSlide = Math.sign(tabOrder.indexOf(to) - tabOrder.indexOf(from));
+  pendingSlide = Math.sign(tabOrder.indexOf(to) - tabOrder.indexOf(from));
   go(to, {}, true);
 }
 
-/** -1 / 1 when the screen being shown was opened by a tab press to its left / right, else 0. */
-export function peekTabSlide() {
-  return pendingTabSlide;
+/** The side the screen being shown comes from: -1 left, 1 right (a page, a tab), 0 no slide. */
+export function peekSlide() {
+  return pendingSlide;
 }
 
-export function clearTabSlide() {
-  pendingTabSlide = 0;
+export function clearSlide() {
+  pendingSlide = 0;
 }

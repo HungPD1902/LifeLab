@@ -30,7 +30,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle, SvgXml } from 'react-native-svg';
 import { figmaIcons } from './figma-icons';
-import { back, clearTabSlide, peekTabSlide, switchTab } from '../navigation';
+import { useNavigation } from 'expo-router';
+import { back, clearSlide, peekSlide, switchTab } from '../navigation';
+import { reducedMotion, useCountUp, useGrow } from './motion';
 import {
   useDesign,
   useDesignFont,
@@ -561,26 +563,50 @@ export function Header({
     </View>
   );
 }
-/** Slides a tab screen's content in from the side of the pressed tab, fading it up. */
-function useTabSlide(isTab: boolean) {
-  const [dir] = useState(() => (isTab ? peekTabSlide() : 0));
-  const [progress] = useState(() => new Animated.Value(dir ? 0 : 1));
+const PAGE_SLIDE = 48;
+/**
+ * Slides a screen's content in while it fades up: a tab from the side of the pressed tab and, on
+ * the web (phones have their own page transition), a new page from the right and the page one
+ * goes back to from the left.
+ */
+function usePageSlide() {
+  const navigation = useNavigation();
+  const [from] = useState(() => (reducedMotion() ? 0 : peekSlide()));
+  const [x] = useState(() => new Animated.Value(from * PAGE_SLIDE));
   useEffect(() => {
-    clearTabSlide();
-    if (!dir) return;
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: 280,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: Platform.OS !== 'web',
-    }).start();
-  }, [dir, progress]);
-  if (!dir) return undefined;
+    const run = (side: number) => {
+      x.setValue(side * PAGE_SLIDE);
+      Animated.timing(x, {
+        toValue: 0,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }).start();
+    };
+    clearSlide();
+    if (from) run(from);
+    if (Platform.OS !== 'web') return;
+    // A screen that gets the focus again was gone back to.
+    let left = false;
+    const offBlur = navigation.addListener('blur', () => {
+      left = true;
+    });
+    const offFocus = navigation.addListener('focus', () => {
+      if (left && !reducedMotion()) run(-1);
+      left = false;
+    });
+    return () => {
+      offBlur();
+      offFocus();
+    };
+  }, [from, navigation, x]);
+  if (Platform.OS !== 'web' && !from) return undefined;
   return {
-    opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }),
-    transform: [
-      { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [dir * 48, 0] }) },
-    ],
+    opacity: x.interpolate({
+      inputRange: [-PAGE_SLIDE, 0, PAGE_SLIDE],
+      outputRange: [0.2, 1, 0.2],
+    }),
+    transform: [{ translateX: x }],
   };
 }
 export function Screen({
@@ -608,7 +634,7 @@ export function Screen({
   const design = useDesign();
   const frame = useScreenFrame();
   const top = frame.top ?? (title ? 16 : 20);
-  const slide = useTabSlide(Boolean(tabs));
+  const slide = usePageSlide();
   return (
     <SafeAreaView
       style={[S.safe, design && { backgroundColor: frame.background }]}
@@ -957,6 +983,7 @@ export function Progress({
   const palette = usePalette();
   const design = useDesign();
   const safe = Math.min(100, Math.max(0, value));
+  const fill = useGrow(safe);
   const barHeight = height ?? (showValue ? 4 : 6);
   const bar = (
     <View
@@ -974,10 +1001,10 @@ export function Progress({
         overflow: 'hidden',
       }}
     >
-      <View
+      <Animated.View
         style={{
           height: '100%',
-          width: `${safe}%`,
+          width: fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }),
           backgroundColor: design ? colors.primary[500] : '#343434',
           borderRadius: 28,
         }}
@@ -1038,6 +1065,8 @@ export function PercentBar({
 }) {
   const safe = Math.round(Math.min(max, Math.max(0, value)));
   const percent = (safe / max) * 100;
+  // The label turns white once the growing fill is under it.
+  const filled = useCountUp(percent);
   return (
     <View
       accessibilityRole="progressbar"
@@ -1060,7 +1089,7 @@ export function PercentBar({
           left: 0,
           top: 0,
           bottom: 0,
-          width: `${percent}%`,
+          width: `${filled}%`,
           borderRadius: 28,
           backgroundColor: colors.primary[500],
         }}
@@ -1070,7 +1099,7 @@ export function PercentBar({
           bold
           center
           size={14}
-          style={{ lineHeight: 18, color: percent >= 50 ? '#fff' : colors.primary[600] }}
+          style={{ lineHeight: 18, color: filled >= 50 ? '#fff' : colors.primary[600] }}
         >
           {safe}/{max}
         </T>

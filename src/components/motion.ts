@@ -15,6 +15,44 @@ export const ease = {
   bezier: (x1: number, y1: number, x2: number, y2: number) => Easing.bezier(x1, y1, x2, y2),
 };
 
+/** The browser asks for less motion (the web only; phones keep their system animations). */
+export const reducedMotion = () =>
+  Platform.OS === 'web' &&
+  typeof window !== 'undefined' &&
+  !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** A value that fills up from 0 to `target`, and moves on from there when the target changes. */
+export function useGrow(target: number) {
+  const [value] = useState(() => new Animated.Value(reducedMotion() ? target : 0));
+  useEffect(() => {
+    if (reducedMotion()) {
+      value.setValue(target);
+      return;
+    }
+    const run = Animated.timing(value, {
+      toValue: target,
+      duration: 900,
+      delay: 150,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false, // widths cannot run natively
+    });
+    run.start();
+    return () => run.stop();
+  }, [value, target]);
+  return value;
+}
+
+/** `useGrow` as a whole number, for texts and drawings that follow the fill. */
+export function useCountUp(target: number) {
+  const value = useGrow(target);
+  const [count, setCount] = useState(() => (reducedMotion() ? target : 0));
+  useEffect(() => {
+    const id = value.addListener(({ value: now }) => setCount(Math.round(now)));
+    return () => value.removeListener(id);
+  }, [value]);
+  return count;
+}
+
 /** A property of the timeline: the keyframes sampled into an interpolation of the clock. */
 export function track(clock: Animated.Value, frames: Keyframe[]) {
   const input: number[] = [];
