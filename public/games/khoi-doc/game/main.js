@@ -446,6 +446,40 @@ const MV = {
     this.draw(v, g);
     v.pause();
   },
+  /** Plays the clip over and over on `cv` until the returned function is called. Its sound is
+   *  heard the first time only (a jingle if it has none). `onFrame` runs at the first picture. */
+  loop(kind, cv, onFrame) {
+    const v = this.el[kind];
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    let on = true, drawn = false;
+    const sched = v.requestVideoFrameCallback ? f => v.requestVideoFrameCallback(f) : f => requestAnimationFrame(f);
+    const step = () => {
+      if (!on) return;
+      if (!v.seeking && v.readyState >= 2) {
+        this.draw(v, g);
+        if (!drawn) { drawn = true; onFrame(); }
+      }
+      sched(step);
+    };
+    try { v.currentTime = 0; } catch (e) { /* ignore */ }
+    v.muted = MUTE;
+    v.onended = () => {
+      if (!on) return;
+      v.muted = true;
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    };
+    sched(step);
+    v.play()
+      .then(() => setTimeout(() => { if (on && (v.muted || !this.hasAudio(v))) SFX.play(kind); }, 220))
+      .catch(() => {
+        if (!on) return;
+        SFX.play(kind);
+        v.muted = true;                          // sound refused: the picture alone may still play
+        v.play().catch(() => {});
+      });
+    return () => { on = false; v.onended = null; v.pause(); };
+  },
 };
 
 /** freeze the current frame of a video onto the backdrop canvas (cover-fit) */
@@ -531,22 +565,22 @@ const HUD = {
     this.num.textContent = n;
     if (bump) { this.num.classList.remove('bump'); void this.num.offsetWidth; this.num.classList.add('bump'); }
   },
-  /** A wrong choice: "−1 lượt" pops up beside the mascot, flies into the lives pill, and the
-   *  number there drops to `n` (.h-minus in style.css). */
+  /** A wrong choice: the small "−1" badge (hud-minus.svg) slams down at the corner of the lives
+   *  pill; the pill beats and the number there drops to `n` (.h-minus in style.css). */
   lose(n) {
     const el = document.createElement('div');
     el.className = 'h-minus';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-label', `Trừ 1 lượt, còn ${n} lượt`);
-    el.textContent = '−1 lượt';
+    el.innerHTML = '<img src="lifelab/hud-minus.svg" alt="" draggable="false">';
     this.root.append(el);
     const pill = $('.h-count', this.root);
     setTimeout(() => {
-      this.count(n);
+      this.count(n, false);
       SFX.play('nope');
       for (const e of [pill, this.num]) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
-    }, 1500);
-    setTimeout(() => el.remove(), 1700);
+    }, 430);
+    setTimeout(() => el.remove(), 2100);
   },
   paintSound() {
     this.mute.classList.toggle('off', MUTE);
@@ -766,7 +800,7 @@ function choice(i, off) {
 }
 
 /* Pop up giải thích ("Tình huống 1 - đúng / sai", "Component 3"): the scene dims, the mascot
-   (happy on a right answer, sad on a wrong one) stands still in the middle, and a white box at the
+   (happy on a right answer, sad on a wrong one) plays its clip in the middle, and a white box at the
    bottom explains the choice: green with a tick when it is right, red with a cross when not. */
 // Short, two lines at most in the box; each follows the book "Kĩ năng phòng cháy và chữa cháy
 // cho học sinh tiểu học" (NXB Giáo dục Việt Nam): L = lớp, CĐ = chủ đề, tr. = trang.
@@ -792,7 +826,8 @@ const FB_MARK = {
   bad: '<svg viewBox="689 154 54 54"><path d="M707.485 189.456L724.456 172.485M724.456 189.456L707.485 172.485" stroke-width="5" stroke-linecap="round" stroke="currentColor" fill="none"/></svg>',
 };
 const FB_ART = { good: 'game/assets/img/mascot-happy-cut.webp', bad: 'game/assets/img/mascot-sad-cut.webp' };
-for (const src of Object.values(FB_ART)) { const im = new Image(); im.src = src; }   // ready before the first answer
+// ready before the first answer; FB_ART stands in while a clip cannot be shown
+for (const src of [...Object.values(FB_ART), 'lifelab/hud-minus.svg']) { const im = new Image(); im.src = src; }
 
 /** Pop up giải thích. Resolves when the player taps anywhere. */
 async function feedback(i, letter, ok, left) {
@@ -800,7 +835,8 @@ async function feedback(i, letter, ok, left) {
   setDim(true, true);
   dim.classList.add('fbshade');
   const s = makeScreen('fb2 ' + kind);
-  s.innerHTML = `<canvas class="fbbg" width="${W}" height="${H}"></canvas><img class="fm" src="${FB_ART[kind]}" alt="">
+  s.innerHTML = `<canvas class="fbbg" width="${W}" height="${H}"></canvas><img class="fm" src="${FB_ART[kind]}" alt="" hidden>
+    <canvas class="fmv" width="${MV.crop.w}" height="${MV.crop.h}"></canvas>
     <div class="fbox" role="status"><p>${FB_TEXT[(i + 1) + letter] || ''}</p><span class="fmark">${FB_MARK[kind]}</span></div>
     <div class="tap-hint">Ấn để tiếp tục</div>`;
   // The scene behind, frozen and darkened inside the popup itself: a playing or paused film can
@@ -812,12 +848,10 @@ async function feedback(i, letter, ok, left) {
     const k = Math.max(W / film.videoWidth, H / film.videoHeight), fw = film.videoWidth * k, fh = film.videoHeight * k;
     try { g.drawImage(film, (W - fw) / 2, (H - fh) / 2, fw, fh); } catch (e) { /* ignore */ }
   }
-  // the mascot clip's own voice, without its picture; a jingle if it has none
-  const v = MV.el[kind];
-  try { v.currentTime = 0; } catch (e) { /* ignore */ }
-  v.muted = MUTE;
-  v.play().then(() => setTimeout(() => { if (v.muted || !MV.hasAudio(v)) SFX.play(kind); }, 220))
-    .catch(() => SFX.play(kind));
+  // the mascot's clip, with its own voice; its still picture if no frame has come after a moment
+  const still = $('.fm', s);
+  const late = setTimeout(() => { still.hidden = false; }, 700);
+  const stop = MV.loop(kind, $('.fmv', s), () => { clearTimeout(late); still.hidden = true; });
   await raf(); await raf();
   s.classList.add('in');
   SFX.play('whoosh');
@@ -826,7 +860,8 @@ async function feedback(i, letter, ok, left) {
   await sleep(700);
   $('.tap-hint', s).classList.add('show');
   await waitAnywhere(s);
-  v.pause();
+  clearTimeout(late);
+  stop();
   dim.classList.remove('fbshade');
 }
 

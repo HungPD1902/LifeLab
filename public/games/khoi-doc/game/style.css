@@ -275,7 +275,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pz-row{display:flex;gap:14px}
 #pause .pz-b{position:relative;left:auto!important;top:auto!important}
 /* Pop up giải thích (Figma "Tình huống 1 - đúng / sai", "Component 3"), in stage px (2 × the
-   844 × 390 design): black 70% over the scene, the looping mascot in the middle, a white box
+   844 × 390 design): black 70% over the scene, the mascot's clip in the middle, a white box
    708 × 87 at (62, 274) with a 4px green / red ring and a round mark at its top-right corner. */
 #dim.fbshade{background:rgba(0,0,0,.7)}
 .fb2 .fbbg{position:absolute;inset:0;width:100%;height:100%;filter:blur(3px) brightness(.3)}
@@ -297,6 +297,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .fb2.in .fbox{opacity:1;transform:none}
 .fb2.in .fmark{transform:none}
 .fb2 .tap-hint{top:734px;font-size:32px}
+/* The clip's 600 × 560 cut (MV.crop) at 1.2×: the mascot's feet stand just above the white box. */
+.fb2 .fmv{position:absolute;left:470px;top:-48px;width:720px;height:672px;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.fb2 .fmv.raw{clip-path:circle(40% at 50% 52%)}
+.fb2.in .fmv{opacity:1}
+.fb2 .fm[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.fb2 .fm,.fb2 .fbox,.fb2 .fmark{transition:none}}
 
 /* ---- "HUD game mới" (stage px = 2 × design px) ---- */
@@ -359,26 +364,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* The mascot sits a little lower than the drawing, so its bob stays off the first card's text. */
 .choice .m-in{margin-top:20px}
 
-/* A wrong choice (HUD.lose): "−1 lượt" pops up right of the mascot, waits to be read, then flies
-   into the lives pill (centre 1420, 77), which shakes and flashes red as its number drops. */
-#hud .h-minus{left:1330px;top:330px;padding:14px 40px 18px;border-radius:999px;background:#DF2F1F;border:8px solid #fff;
-  box-shadow:0 10px 0 rgba(146,12,0,.55);font:700 72px/84px LLQuicksand,var(--font-title);color:#fff;white-space:nowrap;
-  transform:translate(-50%,-50%);animation:hMinus 1.65s both}
+/* A wrong choice (HUD.lose): the "−1" badge (64 × 31 in the design) slams down just under the
+   lives pill (centre 1420, 77); as it lands the pill beats twice, glowing red, and its number drops. */
+#hud .h-minus{left:1356px;top:118px;width:128px;height:62px;animation:hMinus 2.1s both}
 @keyframes hMinus{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
-  14%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
-  22%,64%{opacity:1;transform:translate(-50%,-50%) scale(1);animation-timing-function:cubic-bezier(.5,0,.8,.4)}
-  91%{opacity:1;transform:translate(calc(-50% + 90px),calc(-50% - 253px)) scale(.3)}
-  100%{opacity:0;transform:translate(calc(-50% + 90px),calc(-50% - 253px)) scale(.2)}}
-#hud .h-count.hit{animation:hHit .6s ease}
-@keyframes hHit{0%{filter:none}15%,55%{filter:drop-shadow(0 0 18px #FF4B36)}
-  15%{transform:translateX(-12px)}30%{transform:translateX(12px)}45%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{transform:none;filter:none}}
+  0%,8%{opacity:0;transform:translateY(-6px) scale(1.7) rotate(-10deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  14%{opacity:1}
+  20%{opacity:1;transform:scale(.82);animation-timing-function:ease-out}
+  27%{transform:scale(1.12);animation-timing-function:ease-in-out}
+  34%,78%{opacity:1;transform:none;animation-timing-function:ease-in}
+  100%{opacity:0;transform:translateY(-34px) scale(.6)}}
+#hud .h-count.hit{animation:hHit .75s ease}
+@keyframes hHit{0%,100%{transform:none;filter:none}18%{transform:scale(1.2);filter:drop-shadow(0 0 16px #FF4B36)}
+  38%{transform:scale(.94)}58%{transform:scale(1.1);filter:drop-shadow(0 0 12px #FF4B36)}78%{transform:scale(.98)}}
 #hud .h-num.hit{animation:hNumHit .8s cubic-bezier(.3,1.8,.5,1)}
 @keyframes hNumHit{0%,100%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.8);color:#DF2F1F}70%{color:#DF2F1F}}
 @media (prefers-reduced-motion:reduce){
   #hud .h-minus{animation:none}#hud .h-count.hit,#hud .h-num.hit{animation:none}}
 
-/* Every mascot stands still: no bobbing and no moving entrance, only a fade. */
+/* The mascots drawn on the screens stand still (only the answer clips move): no bobbing and no moving entrance, only a fade. */
 .idle,.st-mascot .layer,.fb.settled .mj{animation:none}
 .m-in,.fb.settled .mw .layer{animation:stillIn .3s ease both}
 @keyframes stillIn{from{opacity:0}to{opacity:1}}
