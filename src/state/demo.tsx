@@ -45,7 +45,7 @@ function loadEarned(): Earned {
 
 // A session starts as a brand-new learner: Home shows its "empty" design and every learning
 // progress reads 0%, like a freshly installed app. Logging out ends that: logging in again in
-// the same session opens the full Home with the sample progress.
+// the same session opens the full Home with the sample progress. Signing up starts it over.
 const RETURNING_KEY = 'lifelab.returning';
 // Set once the learner has finished a game run: Home then shows its "Đang học" design.
 const PLAYED_KEY = 'lifelab.played';
@@ -83,6 +83,9 @@ type DemoState = {
   fresh: boolean;
   /** The learner has finished at least one game run (Home "Đang học" instead of "Mới"). */
   played: boolean;
+  /** A sign-up went through: a brand-new learner, whatever this session did before. */
+  startNewAccount: () => void;
+  /** Logs out. */
   reset: () => void;
 };
 const DemoContext = createContext<DemoState | null>(null);
@@ -147,10 +150,8 @@ export function DemoProvider({ children }: PropsWithChildren) {
     [storeEarned],
   );
   const [fresh, setFresh] = useState(() => loadSession(RETURNING_KEY) !== '1');
-  const reset = () => {
-    setName(DEMO_ACCOUNT.name);
-    setEmail(DEMO_ACCOUNT.email);
-    setRegistrationPhone('');
+  // Clears what the last account did in this session.
+  const clearAccount = (brandNew: boolean) => {
     setCurrentClass(null);
     setSavedClasses([]);
     setClassTasks(tasks);
@@ -160,11 +161,18 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setLessonsDone(0);
     saveLessonsDone(0);
     storeEarned(NOTHING_EARNED);
-    // Logged out: the next login in this session is a returning learner.
-    setFresh(false);
-    saveSession(RETURNING_KEY, '1');
+    setFresh(brandNew);
+    saveSession(RETURNING_KEY, brandNew ? '' : '1');
     setPlayed(false);
     saveSession(PLAYED_KEY, '');
+  };
+  const startNewAccount = () => clearAccount(true);
+  const reset = () => {
+    setName(DEMO_ACCOUNT.name);
+    setEmail(DEMO_ACCOUNT.email);
+    setRegistrationPhone('');
+    // Logged out: the next login in this session is a returning learner.
+    clearAccount(false);
   };
   return (
     <DemoContext.Provider
@@ -194,6 +202,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
         claimReward,
         fresh,
         played,
+        startNewAccount,
         reset,
       }}
     >

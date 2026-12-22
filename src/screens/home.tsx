@@ -84,7 +84,6 @@ export function HomeScreen({ empty: forceEmpty = false }: { empty?: boolean }) {
                 >
                   {empty ? 'Xin chào bạn' : name}
                 </T>
-                {empty && <Icon name="down" size={20} color={colors.primary[500]} />}
               </Row>
             </Row>
           </Pressable>

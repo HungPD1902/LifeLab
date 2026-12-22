@@ -854,6 +854,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
             }
             setOtp('');
             setOtpError('');
+            if (mode !== 'reset') demo.startNewAccount();
             go(mode === 'reset' ? 'reset-password' : 'signup-success', {}, true);
           }}
         />

@@ -111,3 +111,38 @@ test('password reset preview also requires the fixed OTP and returns to login', 
   await page.getByRole('button', { name: 'Lưu mật khẩu mới', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('a new account opens the new-learner home, even after an earlier account', async ({
+  page,
+}) => {
+  // This session already logged out once and finished a game.
+  await page.goto('/login');
+  await page.evaluate(() => {
+    sessionStorage.setItem('lifelab.returning', '1');
+    sessionStorage.setItem('lifelab.played', '1');
+    sessionStorage.setItem('lifelab.lessonsDone', '2');
+  });
+  await page.goto('/register');
+  await page.getByRole('textbox', { name: 'Họ và tên', exact: true }).fill('Ngọc Anh');
+  await page.getByRole('checkbox').click();
+  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
+  await page.getByLabel('Mã xác thực', { exact: true }).fill('123456');
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click();
+  await page.getByRole('radio', { name: 'Mascot An toàn', exact: true }).click();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  const hello = page.getByText('Xin chào bạn', { exact: true }).filter({ visible: true });
+  const tasks = page.getByText('Nhiệm vụ', { exact: true }).filter({ visible: true });
+  await expect(hello).toBeVisible();
+  await expect(tasks).toHaveCount(0);
+  await page.reload();
+  await expect(hello).toBeVisible();
+  // Logging out and in again opens the full home.
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).last().click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(tasks).toBeVisible();
+});
