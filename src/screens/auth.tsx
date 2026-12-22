@@ -53,6 +53,18 @@ const authButton = {
   edge: authColors.buttonEdge,
 };
 
+// Figma "Đăng ký thành công": a lighter Button/Primary, #8DCCF6 with the #0075B5 inner shadow.
+const successButton = {
+  fill: '#8DCCF6',
+  pressed: authColors.buttonPressed,
+  edge: authColors.buttonEdge,
+};
+// The art frame of "Đăng ký thành công" (379.305×310 at 5.35, 231) and the tick drawn over its
+// green ball, moved from the frame's coordinates into the art's.
+const SUCCESS_ART = { width: 379.305, height: 310, ratio: 379.305 / 310 };
+const SUCCESS_TICK =
+  'M204.161 239.451C203.588 239.132 202.957 238.929 202.305 238.854C201.654 238.78 200.993 238.834 200.363 239.014C199.732 239.194 199.143 239.497 198.629 239.905C198.115 240.313 197.687 240.818 197.368 241.391L188.095 258.08L182.788 252.772C182.327 252.295 181.776 251.915 181.166 251.653C180.557 251.391 179.901 251.253 179.238 251.248C178.575 251.242 177.917 251.368 177.303 251.619C176.69 251.871 176.132 252.241 175.663 252.71C175.194 253.179 174.823 253.737 174.572 254.351C174.321 254.965 174.194 255.623 174.2 256.286C174.206 256.949 174.344 257.604 174.605 258.214C174.867 258.823 175.248 259.374 175.725 259.835L185.715 269.825C186.659 270.772 187.932 271.291 189.246 271.291L189.938 271.241C190.704 271.134 191.434 270.851 192.071 270.414C192.709 269.976 193.236 269.397 193.612 268.721L206.099 246.244C206.418 245.671 206.621 245.04 206.696 244.389C206.771 243.737 206.717 243.077 206.537 242.446C206.357 241.815 206.055 241.226 205.647 240.712C205.239 240.198 204.734 239.77 204.161 239.451Z';
+
 // Figma Agreement links: Quicksand 12/18, Text/secondary, underlined.
 const agreementLink = {
   lineHeight: 18,
@@ -480,14 +492,17 @@ function AuthSwitch({ register }: { register: boolean }) {
       <T size={14} style={{ color: authColors.caption }}>
         {register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
       </T>
-      {/* Figma: Note/Label Text/secondary link, no underline. */}
+      {/* Note/Label Text/secondary link, underlined like the agreement links. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={register ? 'Đăng nhập' : 'Đăng ký'}
         onPress={() => go(register ? 'login' : 'register', {}, true)}
         hitSlop={8}
       >
-        <T size={14} style={{ lineHeight: 22, color: authColors.link }}>
+        <T
+          size={14}
+          style={{ lineHeight: 22, color: authColors.link, textDecorationLine: 'underline' }}
+        >
           {register ? 'Đăng nhập' : 'Đăng ký'}
         </T>
       </Pressable>
@@ -552,19 +567,37 @@ export function AuthScreen({ id }: { id: ScreenId }) {
     return (
       <Screen
         scroll={false}
-        footer={<Button label="Bắt đầu học" onPress={() => go('choose-mascot', {}, true)} />}
-      >
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 24 }}>
-          {/* Figma "Xác thực thành công" (1048:9672): the fire-safety mascot, 273×262. */}
-          <Image
-            source={require('../../assets/figma/signup-success.png')}
-            accessibilityLabel="Mascot LifeLab chúc mừng"
-            resizeMode="contain"
-            style={{ width: 273, height: 262, maxWidth: '100%' }}
+        footer={
+          <Button
+            label="Bắt đầu học"
+            tint={successButton}
+            onPress={() => go('choose-mascot', {}, true)}
           />
-          <T bold size={24} center style={{ lineHeight: 32, color: authColors.text }}>
-            Đăng ký thành công!
-          </T>
+        }
+      >
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel="Đăng ký thành công! Các mascot LifeLab chúc mừng bạn"
+          style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+        >
+          {/* Figma "Đăng ký thành công": the four mascots and confetti around a green ball with a
+              white tick, 379×310 and centred. */}
+          <View
+            style={{ width: '100%', maxWidth: SUCCESS_ART.width, aspectRatio: SUCCESS_ART.ratio }}
+          >
+            <Image
+              source={require('../../assets/figma/signup-success.png')}
+              resizeMode="contain"
+              style={{ width: '100%', height: '100%' }}
+            />
+            <Svg
+              viewBox={`0 0 ${SUCCESS_ART.width} ${SUCCESS_ART.height}`}
+              style={{ position: 'absolute', inset: 0 }}
+            >
+              <Path d={SUCCESS_TICK} fill="#FFFFFF" />
+            </Svg>
+          </View>
         </View>
       </Screen>
     );
@@ -890,7 +923,8 @@ function ChooseMascot() {
       title="Chọn nhân vật của bạn"
       onBack={() => go('signup-success', {}, true)}
       footer={
-        <Button label="Lưu" disabled={picked === null} onPress={() => go('login', {}, true)} />
+        // A new account is already signed in: it goes on to the home page, not back to the login.
+        <Button label="Lưu" disabled={picked === null} onPress={() => go('home', {}, true)} />
       }
     >
       <View style={{ alignItems: 'center', gap: 12 }}>

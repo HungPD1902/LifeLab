@@ -28,13 +28,13 @@ test('onboarding, registration, main tabs and profile navigate', async ({ page }
   await page.getByLabel('Mã xác thực', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
   await expect(
-    page.getByText('Đăng ký thành công!', { exact: true }).filter({ visible: true }),
+    page.getByRole('img', { name: /^Đăng ký thành công!/ }).filter({ visible: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await page.getByLabel('Email', { exact: true }).filter({ visible: true }).fill('doan2026');
-  await page.getByLabel('Mật khẩu', { exact: true }).filter({ visible: true }).fill('123456');
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  // A new account picks its mascot and goes straight to the home page, not back to the login.
+  await expect(page).toHaveURL(/\/choose-mascot$/);
+  await page.getByRole('radio', { name: 'Mascot An toàn', exact: true }).click();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   for (const [tab, path] of [
     ['Kỹ năng', '/skills'],
@@ -47,7 +47,7 @@ test('onboarding, registration, main tabs and profile navigate', async ({ page }
   await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.goBack();
-  await expect(page.getByText('Xin chào Đức Hưng').filter({ visible: true })).toBeVisible();
+  await expect(page.getByText('Xin chào bạn').filter({ visible: true })).toBeVisible();
 });
 
 test('task filter and lessons open the game before the assessment preview', async ({ page }) => {
