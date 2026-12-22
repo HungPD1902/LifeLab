@@ -31,7 +31,7 @@ export function MascotGrid({
           <Pressable
             key={group.name}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={`Mascot ${group.name}`}
             onPress={() => onPick(i)}
             style={{

@@ -1142,7 +1142,7 @@ export function LessonItem({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title} - ${statusLabel}`}
-      accessibilityState={{ disabled: isLocked }}
+      aria-disabled={isLocked}
       disabled={isLocked || !onPress}
       onPress={onPress}
       style={({ pressed }) => [

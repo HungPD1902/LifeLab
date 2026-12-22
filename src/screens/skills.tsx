@@ -452,7 +452,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                       </View>
                       <T
                         size={16}
-                        numberOfLines={1}
+                        numberOfLines={2}
                         style={{ flex: 1, lineHeight: 24, fontWeight: '500' }}
                       >
                         {name}

@@ -735,7 +735,8 @@ function Mascot({ detail }: { detail: boolean }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Chi tiết mascot"
-            onPress={() => !detail && go('mascot-detail', { mascot: String(selected) })}
+            disabled={detail}
+            onPress={() => go('mascot-detail', { mascot: String(selected) })}
           >
             <Image
               source={mascotArtwork[selected]}
@@ -823,7 +824,7 @@ function Mascot({ detail }: { detail: boolean }) {
                     <View
                       style={{ height: 100, borderRadius: 8, backgroundColor: colors.primary[300] }}
                     />
-                    <T size={14} numberOfLines={1} style={{ lineHeight: 22, height: 20 }}>
+                    <T size={14} numberOfLines={2} style={{ lineHeight: 22, minHeight: 20 }}>
                       {i.name}
                     </T>
                   </Pressable>

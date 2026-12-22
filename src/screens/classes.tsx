@@ -107,13 +107,13 @@ function ClassActions({ icons = false }: { icons?: boolean }) {
   return (
     <Row style={{ gap: 16 }}>
       <Button
-        style={{ flex: 1, paddingHorizontal: 12 }}
+        style={{ flex: 1, paddingHorizontal: icons ? 4 : 12 }}
         label="Tham gia"
         icon={icons ? 'maximize' : undefined}
         onPress={() => go('class-join')}
       />
       <Button
-        style={{ flex: 1, paddingHorizontal: 12 }}
+        style={{ flex: 1, paddingHorizontal: icons ? 4 : 12 }}
         label="Tạo lớp"
         icon={icons ? 'plus' : undefined}
         variant="outline"
@@ -479,7 +479,7 @@ function ActivityRow({
         <View style={{ flex: 1 }}>
           <T
             size={16}
-            numberOfLines={1}
+            numberOfLines={2}
             style={{ lineHeight: 24, fontWeight: '500', color: colors.primary[800] }}
           >
             {text}
@@ -549,6 +549,8 @@ function ClassDetail({
   const { currentClass, removeCurrentClass } = useDemo();
   const member = joined || leave;
   const className = currentClass?.name || 'Kỹ năng sống 8A';
+  // The invitation was copied, on a browser with no share sheet.
+  const [shared, setShared] = useState(false);
   return (
     <Screen
       title="Thông tin lớp"
@@ -622,7 +624,7 @@ function ClassDetail({
               <Row style={{ gap: 8 }}>
                 <Avatar size={40} />
                 <View style={{ flex: 1 }}>
-                  <T bold size={16} numberOfLines={1} style={{ lineHeight: 24 }}>
+                  <T bold size={16} numberOfLines={2} style={{ lineHeight: 24 }}>
                     Giáo viên Nguyễn Thị Lan đã giao nhiệm vụ mới: “Nấu ăn cơ bản”
                   </T>
                   <T size={12} style={{ lineHeight: 18 }}>
@@ -685,9 +687,13 @@ function ClassDetail({
       <Dialog visible={created} title="" onClose={() => go('class-detail', {}, true)}>
         <ClassQr name={className} scale={0.675} />
         <Button
-          label="Chia sẻ"
-          icon="share"
-          onPress={() => void shareClass(className).catch(() => {})}
+          label={shared ? 'Đã sao chép' : 'Chia sẻ'}
+          icon={shared ? 'check' : 'share'}
+          onPress={() =>
+            void shareClass(className)
+              .then(setShared)
+              .catch(() => {})
+          }
         />
       </Dialog>
       <Dialog
@@ -1326,7 +1332,9 @@ function ClassProgressSummary({ value, description }: { value: number; descripti
     >
       <View
         accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: value }}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
         style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}
       >
         <View pointerEvents="none" style={{ position: 'absolute' }}>
@@ -1592,8 +1600,17 @@ function readClassCode(data: string) {
   if (text.toLowerCase() === 'lifelab') return CLASS_CODE;
   return /^[a-z0-9]{6}$/i.test(text) ? text.toUpperCase() : null;
 }
-const shareClass = (name: string) =>
-  Share.share({ message: `Tham gia lớp ${name} trên LifeLab với mã lớp ${CLASS_CODE}.` });
+/** Opens the share sheet; browsers without one get the invitation copied instead. True if copied. */
+async function shareClass(name: string) {
+  const message = `Tham gia lớp ${name} trên LifeLab với mã lớp ${CLASS_CODE}.`;
+  if (Platform.OS === 'web' && !navigator.share) {
+    await navigator.clipboard.writeText(message);
+    return true;
+  }
+  // Closing the share sheet rejects on the web; that is not an error.
+  await Share.share({ message }).catch(() => {});
+  return false;
+}
 // Figma "Thông tin lời mời" (1975:8158; 2395:8530 at 67.5%): the class name (H24), its QR code in
 // a 294px white card (r18, Border/light, shadow 0 2 6) and a white pill "Mã lớp: 123456" with a
 // copy icon (a check once pressed).
@@ -1681,9 +1698,9 @@ function ClassInvite() {
   const name = 'Kỹ năng sống 8A';
   const share = async () => {
     try {
-      await shareClass(name);
+      if (await shareClass(name)) setNotice('Đã sao chép lời mời vào lớp.');
     } catch {
-      setNotice('Đã sao chép lời mời vào lớp.');
+      setNotice(`Không chia sẻ được. Bạn hãy gửi mã lớp ${CLASS_CODE} cho bạn bè nhé.`);
     }
   };
   return (

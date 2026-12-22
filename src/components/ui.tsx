@@ -322,7 +322,7 @@ export function Button({
         accessibilityRole="button"
         accessibilityLabel={label}
         disabled={disabled}
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         onPress={onPress}
         style={({ pressed }) => {
           return [
@@ -395,7 +395,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
-      accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       onPress={onPress}
       style={({ pressed }) => [
         S.button,
@@ -500,6 +500,8 @@ export function Header({
 }) {
   const design = useDesign();
   const frame = useScreenFrame();
+  // Long titles step down in size instead of being cut with "…".
+  const titleSize = title.length > 30 ? 15 : title.length > 25 ? 17 : 20;
   // Figma Header: 48 high, 20 side padding, 28px icons, title Quicksand Bold 20/28 centred.
   // The "Skill" header (lessons) is 56 high with a left-aligned Bold 20/28 title.
   if (design)
@@ -523,13 +525,13 @@ export function Header({
           </View>
           {subtitle ? (
             <View style={{ flex: 1, marginLeft: 4 }}>
-              <T bold size={20} numberOfLines={1} style={{ lineHeight: 28 }}>
+              <T bold size={titleSize} numberOfLines={1} style={{ lineHeight: 28 }}>
                 {title}
               </T>
             </View>
           ) : (
             <View style={{ flex: 1 }}>
-              <T bold center size={20} numberOfLines={1} style={{ lineHeight: 28 }}>
+              <T bold center size={titleSize} numberOfLines={1} style={{ lineHeight: 28 }}>
                 {title}
               </T>
             </View>
@@ -695,7 +697,7 @@ export function BottomTabs({ active }: { active: string }) {
                 key={id}
                 accessibilityRole="tab"
                 accessibilityLabel={label}
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 onPress={() => switchTab(active, id)}
                 style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}
               >
@@ -725,7 +727,7 @@ export function BottomTabs({ active }: { active: string }) {
             key={id}
             accessibilityRole="tab"
             accessibilityLabel={label}
-            accessibilityState={{ selected: active === id }}
+            aria-selected={active === id}
             onPress={() => switchTab(active, id)}
             style={S.tabTouch}
           >
@@ -803,7 +805,7 @@ export function Chips({
         <Pressable
           key={option}
           accessibilityRole="button"
-          accessibilityState={{ selected: option === value }}
+          aria-selected={option === value}
           onPress={() => onChange(option)}
           style={[
             S.chip,
@@ -868,7 +870,7 @@ export function Segments({
           <Pressable
             key={option}
             accessibilityRole="button"
-            accessibilityState={{ selected: value === option }}
+            aria-selected={value === option}
             onPress={() => onChange(option)}
             style={{ flex: 1, alignItems: 'stretch', gap: 4 }}
           >
@@ -915,7 +917,7 @@ export function Segments({
         <Pressable
           key={option}
           accessibilityRole="button"
-          accessibilityState={{ selected: value === option }}
+          aria-selected={value === option}
           onPress={() => onChange(option)}
           style={[
             S.segment,
@@ -959,7 +961,9 @@ export function Progress({
   const bar = (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: safe }}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={safe}
       style={{
         flex: showValue ? 1 : undefined,
         height: barHeight,
@@ -1037,7 +1041,9 @@ export function PercentBar({
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max, now: safe }}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={safe}
       style={{
         height,
         borderRadius: 18,
@@ -1464,7 +1470,8 @@ export function Checkbox({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ checked, disabled: !!disabled }}
+      aria-checked={checked}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={() => onChange(!checked)}
       hitSlop={8}
@@ -1725,7 +1732,7 @@ export function Toggle({
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => onValueChange(!value)}
       hitSlop={8}
       style={{ width: 44, height: 24, justifyContent: 'center' }}
@@ -1882,7 +1889,7 @@ export function TabSegments({
           <Pressable
             key={option}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected }}
+            aria-selected={isSelected}
             accessibilityLabel={option}
             onPress={() => onChange(option)}
             style={{
@@ -2177,7 +2184,8 @@ export function Radio({
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected, disabled: !!disabled }}
+      aria-checked={selected}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={onPress}
       style={{ paddingVertical: design ? 0 : 8, opacity: disabled ? 0.5 : 1 }}

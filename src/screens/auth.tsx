@@ -396,7 +396,14 @@ function OnboardingStage({ step }: { step: number }) {
   const textMotion = { opacity: text.opacity, transform: [{ scale: text.scale }] };
   return (
     <View
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+      // The lettering of step 3 is wider than the stage; clip it so the page cannot scroll sideways.
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginHorizontal: -20,
+        overflow: 'hidden',
+      }}
       onLayout={(e) => setScale(Math.min(1, e.nativeEvent.layout.height / ONBOARDING_STAGE.height))}
     >
       <View style={{ ...ONBOARDING_STAGE, transform: [{ scale }] }}>
@@ -820,7 +827,7 @@ export function AuthScreen({ id }: { id: ScreenId }) {
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel="Đồng ý điều khoản"
-          accessibilityState={{ checked: agreed }}
+          aria-checked={agreed}
           onPress={() => setAgreed(!agreed)}
           hitSlop={8}
         >

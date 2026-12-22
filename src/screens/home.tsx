@@ -193,7 +193,7 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
   const available = suggestions
     ? // Figma final "Gợi ý/ đề xuất" (1147:5777).
       [
-        { ...tasks[0], id: 'scratch', title: 'Sơ cứu vết trầy xước' },
+        { ...tasks[0], id: 'traffic', title: 'An toàn giao thông' },
         { ...tasks[1], id: 'listen', title: 'Lắng nghe để hiểu bạn', category: 'Xã hội' },
         { ...tasks[1], id: 'first-aid', title: 'Sơ cứu vết trầy xước', category: 'Sức khỏe' },
       ]
@@ -229,7 +229,7 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
       <View style={{ gap: 12 }}>
         {visible.map((task) => (
           <TaskCard
-            key={task.title}
+            key={task.id}
             task={task}
             suggestion={suggestions}
             onPress={() => go('skill-detail', { title: task.title })}
@@ -369,10 +369,14 @@ function Notifications({ empty }: { empty: boolean }) {
               height: 64,
               borderRadius: 32,
               backgroundColor: colors.primary[100],
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
-          />
+          >
+            <Icon name="bell" size={28} color={colors.primary[800]} />
+          </View>
           <T bold center size={18}>
-            {empty ? 'Chưa có thông báo nào' : 'Chưa có thông báo đã đọc'}
+            {empty ? 'Chưa có thông báo nào' : 'Bạn đã đọc hết thông báo'}
           </T>
           <T muted center size={12}>
             Lời nhắc học tập, phần thưởng và tin từ lớp sẽ xuất hiện ở đây nhé.
