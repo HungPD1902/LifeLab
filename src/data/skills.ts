@@ -25,9 +25,9 @@ export const skills = [
     progress: 0,
   },
   {
-    title: 'Lập kế hoạch chi tiêu cá nhân',
+    title: 'Tập tiết kiệm tiền tiêu vặt',
     category: 'Tự lập',
-    description: 'Quản lý chi tiêu mỗi ngày',
+    description: 'Biết để dành và tiêu tiền hợp lý',
     progress: 0,
   },
   {

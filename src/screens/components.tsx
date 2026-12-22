@@ -104,7 +104,7 @@ export function ComponentsShowcaseScreen() {
             id: 'demo-1',
             title: 'Thực hành an toàn khi có cháy',
             category: 'An toàn',
-            className: 'Lớp kỹ năng 8A',
+            className: 'Lớp kỹ năng 3A',
             progress: 40,
             due: '15/10/2026',
             status: 'Đang làm',
@@ -256,7 +256,7 @@ export function ComponentsShowcaseScreen() {
       <NotificationRow
         initials="CS"
         title="Costas đã nộp bài tập thực hành"
-        subtitle="Lớp Kỹ năng sống 8A · 3 giờ trước"
+        subtitle="Lớp Kỹ năng sống 3A · 3 giờ trước"
         unread
       />
 

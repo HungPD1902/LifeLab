@@ -297,7 +297,7 @@ function JoinClass({ id }: { id: ScreenId }) {
   const [error, setError] = useState('');
   const [qr, setQr] = useState(false);
   const sent = id === 'class-request-sent';
-  const name = params.name || 'Kỹ năng sống 8A';
+  const name = params.name || 'Kỹ năng sống 3A';
   // The success popup has no buttons in Figma: it closes by itself (or on a tap outside).
   useEffect(() => {
     if (!sent) return;
@@ -549,7 +549,7 @@ function ClassDetail({
 }) {
   const { currentClass, removeCurrentClass } = useDemo();
   const member = joined || leave;
-  const className = currentClass?.name || 'Kỹ năng sống 8A';
+  const className = currentClass?.name || 'Kỹ năng sống 3A';
   // The invitation was copied, on a browser with no share sheet.
   const [shared, setShared] = useState(false);
   return (
@@ -879,7 +879,7 @@ function MemberDetail() {
   const history = [
     ['Tự sơ cứu vết thương', 'Hoàn thành: 20/10/2026', 'Hoàn thành'],
     ['Thực hành an toàn khi có cháy', 'Hạn: 5/11/2026', 'Đang học'],
-    ['Lập kế hoạch chi tiêu', 'Hạn: 21/11/2026', 'Chưa học'],
+    ['Tập tiết kiệm tiền tiêu vặt', 'Hạn: 21/11/2026', 'Chưa học'],
   ];
   // Figma "Hồ sơ thành viên" (1002:4726): profile card, "Tiến độ" bar, task history.
   return (
@@ -1193,7 +1193,7 @@ function CreateTask() {
               category,
               description,
               due,
-              className: currentClass?.name || 'Lớp kỹ năng 8A',
+              className: currentClass?.name || 'Lớp kỹ năng 3A',
               progress: initial?.progress || 0,
               status: initial?.status || 'Chưa làm',
             });
@@ -1431,7 +1431,7 @@ function PersonalProgress() {
 }
 function ClassSettings() {
   const demo = useDemo();
-  const [name, setName] = useState(demo.currentClass?.name || 'Kỹ năng sống 8A');
+  const [name, setName] = useState(demo.currentClass?.name || 'Kỹ năng sống 3A');
   const [description, setDescription] = useState(
     demo.currentClass?.description ||
       'Lớp học bồi dưỡng kỹ năng tư duy phản biện, làm việc nhóm và quản lý tài chính cá nhân',
@@ -1698,7 +1698,7 @@ function ClassQr({
 // Figma "Mời vào lớp" (1975:8152): the invitation, and "Chia sẻ lời mời" at the bottom.
 function ClassInvite() {
   const [notice, setNotice] = useState<string | null>(null);
-  const name = 'Kỹ năng sống 8A';
+  const name = 'Kỹ năng sống 3A';
   const share = async () => {
     try {
       if (await shareClass(name)) setNotice('Đã sao chép lời mời vào lớp.');

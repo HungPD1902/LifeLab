@@ -271,7 +271,7 @@ const notificationItems: {
     id: 'class',
     icon: 'multi-user',
     title: 'Lớp mình cùng tiến bộ!',
-    body: 'Lớp 7A đã xong 12 nhiệm vụ tuần này.\nBạn đang đứng thứ 4 trong lớp!',
+    body: 'Lớp 3A đã xong 12 nhiệm vụ tuần này.\nBạn đang đứng thứ 4 trong lớp!',
     time: 'Hôm qua · 17:30',
   },
 ];
