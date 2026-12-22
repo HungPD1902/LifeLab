@@ -10,17 +10,13 @@ test('a pressed notification is marked read and opens nothing', async ({ page })
   await expect(task).toHaveCount(0);
 });
 
-test('the class keypad enters a code and sends a demo request', async ({ page }) => {
+test('the class code opens the class and sends a demo request', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/class-code');
-  for (const digit of '123457') {
-    await page.getByRole('button', { name: digit, exact: true }).click();
-  }
-  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
-  await page.getByRole('button', { name: '6', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Mã lớp', exact: true }).fill('123456');
   await page.getByRole('button', { name: 'Tìm lớp', exact: true }).click();
   await expect(page.getByText('Mã lớp: 123456').filter({ visible: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Gửi yêu cầu tham gia', exact: true }).click();
+  await page.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
   await expect(page.getByText('Gửi yêu cầu thành công').filter({ visible: true })).toBeVisible();
 });
 
