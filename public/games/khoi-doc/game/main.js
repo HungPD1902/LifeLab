@@ -12,7 +12,8 @@ const INTRO = 'video/intro.mp4';
 const OUTRO = 'video/outro.mp4';
 // Scene starts in the opening film (seconds): a tap on the film jumps to the next scene, the
 // last one to the end, so the story can be read faster.
-const CUTS = { [INTRO]: [4.5, 10.3, 12.3, 15.5, 17.9, 20.7, 23.5, 25.5, 28.5] };
+// (+ one frame at 24 fps: the encoded film starts one frame late.)
+const CUTS = { [INTRO]: [4.5, 10.3, 12.3, 15.5, 17.9, 20.7, 23.5, 25.5, 28.5].map(t => t + 1 / 24) };
 const SITS = [
   { lead: INTRO, ok: 'B', v: { A: 'video/th1-a.mp4', B: 'video/th1-b.mp4', C: 'video/th1-c.mp4' } },
   { lead: 'video/lead-1.mp4', ok: 'A', v: { A: 'video/th2-a.mp4', B: 'video/th2-b.mp4', C: 'video/th2-c.mp4' } },
@@ -683,20 +684,27 @@ function preload(onP) {
   }
   const jobs = [...urls].map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }));
   jobs.push(Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), sleep(2500)]));
-  jobs.push(new Promise(r => {        // first seconds of the intro
+  jobs.push(new Promise(r => {        // the start of the intro
     const v = vA; v.dataset.src = INTRO; v.src = encodeURI(INTRO); v.preload = 'auto';
-    v.addEventListener('canplay', r, { once: true }); v.addEventListener('error', r, { once: true });
+    const buffered = () => {           // 6 s in, so the film does not stutter on a slow network
+      const b = v.buffered;
+      if (b.length && b.end(b.length - 1) >= Math.min(6, v.duration - 0.5)) r();
+    };
+    v.addEventListener('progress', buffered); v.addEventListener('canplaythrough', buffered);
+    v.addEventListener('error', r, { once: true });
     setTimeout(r, 7000);
   }));
-  for (const v of Object.values(MV.el)) {
-    jobs.push(new Promise(r => {
-      if (v.readyState >= 3) return r();
-      v.addEventListener('canplaythrough', r, { once: true }); v.addEventListener('error', r, { once: true });
-      setTimeout(r, 6000);
-    }));
-  }
   let n = 0;
   jobs.forEach(j => j.then(() => onP(++n / jobs.length)));
+  // The two mascot clips are first needed after the opening film, so they wait until the film is
+  // in: on a slow phone network they made it stutter. (The answer popup shows a still picture
+  // while a clip is not ready.)
+  const clips = setInterval(() => {
+    const b = vA.buffered;
+    if (vA.dataset.src === INTRO && !vA.error && !(b.length && b.end(b.length - 1) >= vA.duration - 1)) return;
+    clearInterval(clips);
+    for (const v of Object.values(MV.el)) { v.preload = 'auto'; if (v.readyState === 0) v.load(); }
+  }, 500);
   return Promise.all([Promise.all(jobs), sleep(700)]);
 }
 

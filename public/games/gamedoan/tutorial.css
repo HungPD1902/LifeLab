@@ -38,5 +38,5 @@
    16px corners, Quicksand Medium 16/24 in #03355F, with the mascot at the left. */
 body .app .scene-toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:min(350px,calc(100% - 40px));padding:10px 16px 10px 10px;border:1px solid #96DFFF;border-radius:16px;background:#F7FCFF;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,25,45,.25)}
 body .app .scene-toast[hidden]{display:none}
-body .app .scene-toast::before{content:"";flex:none;width:44px;height:44px;background:url(assets/design-system/fire-mascot.png) center/contain no-repeat}
+body .app .scene-toast::before{content:"";flex:none;width:44px;height:44px;background:url(assets/design-system/fire-mascot.webp) center/contain no-repeat}
 body:has(.tut-focus.ready .tap-go) .scene-footer>div{visibility:hidden}

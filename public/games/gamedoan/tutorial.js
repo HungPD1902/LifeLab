@@ -18,7 +18,7 @@ const Tutorial=(()=>{
  // anywhere (once the notice is up) closes it and calls next().
  function focus(el,text,next){
   const f=document.createElement('div');f.className='tut-focus';
-  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop" role="dialog" aria-live="polite" hidden><div class="goal-row"><img src="assets/design-system/fire-mascot.png" alt=""><p></p></div></div><span class="tap-go">Ấn để tiếp tục</span>';
+  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop" role="dialog" aria-live="polite" hidden><div class="goal-row"><img src="assets/design-system/fire-mascot.webp" alt=""><p></p></div></div><span class="tap-go">Ấn để tiếp tục</span>';
   f.querySelector('p').textContent=text;document.body.append(f);
   const ring=f.querySelector('.tut-ring'),pop=f.querySelector('.goal-pop');
   const place=()=>{const r=el().getBoundingClientRect(),pad=8;Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});hole(f,r.left-pad,r.top-pad,r.width+pad*2,r.height+pad*2);
@@ -37,7 +37,7 @@ const Tutorial=(()=>{
   const camera=$('camera'),b=target().getBoundingClientRect(),v=camera.getBoundingClientRect();
   camera.scrollTo({left:camera.scrollLeft+b.left+b.width/2-v.left-camera.clientWidth/2,top:camera.scrollTop+b.top+b.height/2-v.top-camera.clientHeight/2,behavior:'instant'});
   const f=document.createElement('div');f.className='tut-focus tut-pass';
-  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop in" role="dialog" aria-live="polite"><div class="goal-row"><img src="assets/design-system/fire-mascot.png" alt=""><p>Đây là <b>tàn thuốc còn cháy</b> rơi trên thảm. Lửa có thể bén vào thảm rồi lan ra cả nhà!</p></div></div><span class="tap-go">Ấn để tiếp tục</span>';
+  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop in" role="dialog" aria-live="polite"><div class="goal-row"><img src="assets/design-system/fire-mascot.webp" alt=""><p>Đây là <b>tàn thuốc còn cháy</b> rơi trên thảm. Lửa có thể bén vào thảm rồi lan ra cả nhà!</p></div></div><span class="tap-go">Ấn để tiếp tục</span>';
   const hand=document.createElement('div');hand.className='tut-hand';hand.setAttribute('aria-hidden','true');
   hand.innerHTML='<i class="tap-ripple"></i><img src="assets/tutorial/tap-hand.png" alt="">';
   hand.hidden=true;document.body.append(f,hand);
@@ -71,7 +71,7 @@ const Tutorial=(()=>{
   if(!bookNext)return false;
   bookNext=false;setState('tutorial');
   const target=$('notebook-button'),f=document.createElement('div');f.className='tut-focus';
-  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop in" role="dialog" aria-live="polite"><div class="goal-row"><img src="assets/design-system/fire-mascot.png" alt=""><p>Nguy cơ bé tìm được sẽ nằm trong <b>cuốn sách</b> này. Bé hãy <b>ấn vào sách</b> để xem kiến thức nhé!</p></div></div>';
+  f.innerHTML='<div class="tut-dim"></div><div class="tut-ring"></div><div class="goal-pop in" role="dialog" aria-live="polite"><div class="goal-row"><img src="assets/design-system/fire-mascot.webp" alt=""><p>Nguy cơ bé tìm được sẽ nằm trong <b>cuốn sách</b> này. Bé hãy <b>ấn vào sách</b> để xem kiến thức nhé!</p></div></div>';
   const hand=document.createElement('div');hand.className='tut-hand';hand.setAttribute('aria-hidden','true');
   hand.innerHTML='<i class="tap-ripple"></i><img src="assets/tutorial/tap-hand.png" alt="">';
   document.body.append(f,hand);

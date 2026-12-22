@@ -11,7 +11,7 @@
 @keyframes tutNudge{25%{transform:translate(2px,14px) rotate(-10deg)}75%{transform:translate(22px,14px) rotate(10deg)}}
 /* The coach line is a popup in the app notice format, just above the D-pad. */
 body.tut #game #status{position:fixed!important;clip:auto!important;clip-path:none!important;overflow:visible!important;height:auto!important;white-space:normal!important;z-index:35;margin:0;padding:10px 16px 10px 10px;display:flex;align-items:center;gap:10px;border-radius:16px;background:#F7FCFF;border:1px solid #96DFFF;color:#03355F;font:500 16px/24px LLQuicksand,Quicksand,Arial,sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,25,45,.3);opacity:1!important}
-body.tut #game #status::before{content:"";flex:none;width:44px;height:44px;background:url(assets/v2/fire-mascot.png) center/contain no-repeat}
+body.tut #game #status::before{content:"";flex:none;width:44px;height:44px;background:url(assets/v2/fire-mascot.webp) center/contain no-repeat}
 body.tut #game #status b{font-weight:700;color:#20B3F3}
 /* Tutorial start: the screen dims except a pulsing ring round the stairs, the goal. */
 .tut-focus{position:fixed;inset:0;z-index:60;font-family:Quicksand,Arial,sans-serif;animation:tutFade .3s ease both}

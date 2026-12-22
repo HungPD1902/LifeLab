@@ -5,7 +5,7 @@ const hazardText = {
  socket:{title:'Ổ cắm cắm quá nhiều đồ điện',icon:'ϟ',why:'Cắm nhiều đồ điện vào cùng một ổ cắm làm ổ nóng lên và dễ gây cháy.',prevention:'Nhắc người lớn rút bớt phích cắm không dùng. Bé không tự rút hay chạm vào ổ cắm.',hint:'Nhìn ổ cắm có nhiều dây phía sau tivi và cạnh quạt.',captions:['Ổ điện đang bị quá tải.....','Mình báo người lớn ngắt điện trước.','Người lớn rút bớt phích cắm không cần dùng.','Ổ điện đã được sắp xếp lại.']},
  cigarette:{title:'Tàn thuốc lá còn cháy',icon:'♨',why:'Đầu thuốc lá còn lửa rơi xuống thảm có thể làm thảm bén lửa.',prevention:'Bé không nhặt tàn thuốc. Nhắc người lớn dập tắt hẳn trong gạt tàn.',hint:'Quan sát mặt bàn và tấm thảm bên dưới bàn.',captions:['Có tàn thuốc. Báo người lớn nhé!','Người lớn dập bằng nước, chờ nguội hẳn.','Tàn thuốc đã nguội được bỏ vào thùng rác.','Đặt thùng rác lại dưới gầm bàn.']}
 };
-const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.png?v=2',safeImage:'assets/visual/safe.png'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
+const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.webp',safeImage:'assets/visual/safe.webp'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
 const CONFIG = {duration:180,maxHints:2,penalty:5,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
@@ -100,7 +100,7 @@ const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(profile));}catc
 let activeLesson=null, resolved=new Set(), gameElapsed=0, wrongClicks=0;
 const gameAudio=createGameAudio();
 let state='intro', remaining=CONFIG.duration, found=new Set(), wrong=new Set(), hints=0, lessonTimers=[], toastTimer, runSerial=0, soundEnabled=!gameAudio.settings.muted, lastTick=performance.now(), resultData;
-const mascot='<img class="mascot" src="assets/design-system/fire-mascot.png" width="100" height="100" alt="" aria-hidden="true">';
+const mascot='<img class="mascot" src="assets/design-system/fire-mascot.webp" width="100" height="100" alt="" aria-hidden="true">';
 const missionPopup=createMissionPopup($('overlay'));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function audio(){if(soundEnabled)gameAudio.play('pop');}

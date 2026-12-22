@@ -17,7 +17,7 @@
 @keyframes objectLift{0%,100%{transform:translateY(0) scale(1)}25%,65%{transform:translateY(-9px) scale(1.055)}}
 @keyframes objectLabel{0%{opacity:0;transform:translateY(4px)}15%,80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.normal-object-lift{animation:none;filter:brightness(1.18)}.normal-object-label{animation:none}}
-.repair-patch{background-image:url('assets/visual/safe.png')}
+.repair-patch{background-image:url('assets/visual/safe.webp')}
 .learn-hero{background:linear-gradient(145deg,#e4d7ef,#f2e0ce)}
 .learn-hero img{object-fit:contain;opacity:.65}
 .learn-reading-photo,.review-photo{background-color:#ede4ed;background-size:contain}
