@@ -26,3 +26,28 @@ body .app .overlay .hz-pop .hz-fade{position:relative;overflow:hidden}
 body .app .overlay .hz-pop .hz-fade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none}
 body .app .overlay .hz-pop .hz-fade .hz-after{opacity:0;animation:hzFade 4s ease-in-out .6s infinite}
 @keyframes hzFade{0%,30%{opacity:0}45%,85%{opacity:1}100%{opacity:0}}
+
+/* The notebook ("Explanation popup.svg", 320px): title, one row per hazard found, the button.
+   With many rows the list scrolls, fading out below while there is more; the title and button
+   stay in place. */
+@font-face{font-family:LLRounded;src:url(../escape/assets/fonts/LifeLabRounded-Regular.ttf) format('truetype');font-display:swap}
+body .app .scene .overlay .modal.notebook-modal.nb-pop{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:min(320px,calc(100vw - 32px))!important;max-width:320px!important;max-height:calc(100% - 16px)!important;
+  padding:18px 19px 19px!important;border:1px solid #96DFFF!important;border-radius:16px!important;background:#F7FCFF!important;
+  box-shadow:0 2px 8px -2px rgba(100,206,252,.5)!important;overflow:hidden!important;text-align:left!important}
+body .app .overlay .nb-pop h2{flex:none;margin:0 0 11px!important;font:400 19.7px/28px LLRounded,LLQuicksand,sans-serif!important;-webkit-text-stroke:.6px #004571;letter-spacing:0!important;color:#004571!important;text-align:center!important}
+body .app .overlay .nb-pop .nb-list{flex:0 1 auto;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
+body .app .overlay .nb-pop .nb-list::-webkit-scrollbar{display:none}
+body .app .overlay .nb-pop .nb-list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+body .app .overlay .nb-pop .nb-row{display:flex;align-items:flex-start;gap:9.6px;width:100%;margin:0;padding:12.8px 0 12px 12.8px;border:0;border-bottom:.8px solid #ACDCFB;border-radius:0;background:none;color:#03355F;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body .app .overlay .nb-pop .nb-row:active{background:#E6F6FF}
+body .app .overlay .nb-pop .nb-row:focus-visible{outline:2px solid #20B3F3;outline-offset:-2px}
+body .app .overlay .nb-pop .nb-row img{flex:none;width:51.2px;height:51.2px;border-radius:3.2px;object-fit:cover;user-select:none}
+body .app .overlay .nb-pop .nb-text{display:block;flex:1;min-width:0}
+body .app .overlay .nb-pop .nb-head{display:flex;align-items:flex-start;gap:6.4px}
+body .app .overlay .nb-pop .nb-count{flex:none;display:grid;place-items:center;min-width:29.6px;height:17.6px;margin-top:1px;border-radius:3.2px;background:#ACDCFB;font:700 9.6px/12px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif}
+body .app .overlay .nb-pop .nb-head strong{text-wrap:balance;font:600 12.8px/19.2px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif;color:#03355F}
+body .app .overlay .nb-pop .nb-desc{display:block;margin-top:3px;padding-right:12.8px;font:500 11.2px/15px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif;color:#03355F}
+body .app .overlay .nb-pop .nb-empty{margin:8px 0 12px!important;font:500 16px/24px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#00304E!important;text-align:center!important}
+body .app .overlay .nb-pop #close-notebook{flex:none;margin:12px 0 0!important;width:100%!important;height:48px!important;min-height:48px!important;padding:0 24px 3px!important;border:0!important;border-radius:24px!important;background:#0096DC!important;box-shadow:inset 0 -3px 0 #0075B5!important;color:#fff!important;font:800 22px/28px LLButtonSNPro,LLQuicksand,sans-serif!important;letter-spacing:.44px!important}
