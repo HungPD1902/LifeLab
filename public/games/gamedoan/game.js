@@ -156,13 +156,13 @@ function cropStyle(h){return `background-image:url("${h.sprite}");background-siz
 // what the child should do, then "Tiếp tục tìm".
 const HAZARD_POPUP={
  socket:['Ổ cắm điện quá tải','Hãy nhắc người lớn rút bớt phích cắm không dùng nhé!'],
- cigarette:['Tàn thuốc rơi trên thảm','Hãy nhắc người lớn dập tắt hẳn thuốc vào gạt tàn nhé!'],
- wire:['Dây điện bị hở, đứt gãy','Không được chạm vào mà hãy gọi người lớn sửa ngay nhé!'],
- 'bedroom-charging':['Sạc thiết bị trên giường','Hãy sạc máy trên bàn thoáng và rút điện khi đầy pin nhé!'],
- 'bedroom-iron':['Để quên bàn là đang bật','Hãy nhắc người lớn tắt nút và rút phích cắm ngay nhé!'],
- 'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Không được lấy nghịch mà hãy nhờ người lớn cất lên cao nhé!'],
- 'kitchen-kettle':['Bình đun nước chưa rút điện','Không được chạm vào mà hãy nhắc người lớn rút phích cắm nhé!'],
- 'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay nhé!'],
+ cigarette:['Tàn thuốc rơi trên thảm','Hãy nhắc người lớn dập tắt hẳn thuốc vào gạt tàn nha!'],
+ wire:['Dây điện bị hở, đứt gãy','Không được chạm vào mà hãy gọi người lớn sửa ngay thôi!'],
+ 'bedroom-charging':['Sạc thiết bị trên giường','Hãy sạc máy trên bàn thoáng và rút điện khi đầy pin bé ơi!'],
+ 'bedroom-iron':['Để quên bàn là đang bật','Hãy nhắc người lớn tắt nút và rút phích cắm ngay nào!'],
+ 'kitchen-matches':['Diêm ở vị trí trong tầm tay trẻ','Không được lấy nghịch mà hãy nhờ người lớn cất lên cao bé nha!'],
+ 'kitchen-kettle':['Bình đun nước chưa rút điện','Không được chạm vào mà hãy nhắc người lớn rút phích cắm đấy!'],
+ 'kitchen-pot':['Bếp bật không có người trông','Hãy gọi người lớn tắt bếp hoặc quay lại trông ngay đi nào!'],
 };
 // The picture fades from the hazard (…-before) to the same spot made safe (…-after) and back.
 for(const id of Object.keys(HAZARD_POPUP))for(const s of ['before','after']){const img=new Image();img.decoding='async';img.src=`assets/visual/popup/${id}-${s}.webp?v=1`;}

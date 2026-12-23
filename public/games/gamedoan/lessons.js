@@ -74,12 +74,12 @@ function renderResolutionPatch(h){
  if(h.id==='cigarette'||h.removeAfter)button.disabled=true;
 }
 // The narrator reads the popup's advice (`text`), word for word, once: assets/audio/voice/<id>.mp3,
-// made from the same sentences by scripts/make-voice.mjs.
+// made from the same sentences by scripts/make-voice.py.
 function playLesson(h,text,complete){
  const stage=$('overlay').querySelector('.lesson-stage'),duration=Math.max(1,CONFIG.lessonDuration),ends=[.18,.36,.86,1];
  let elapsed=0,last=performance.now(),frameId=0,stopped=false,userPaused=false,hidden=document.hidden,phase=-1,voiceReady=false;
  const narrator=createLessonVoice(available=>{voiceReady=available;updateCaptions();});
- const speakText=()=>narrator.speak(text,CONFIG.recordedNarration?`assets/audio/voice/${h.id}.mp3?v=1`:undefined);
+ const speakText=()=>narrator.speak(text,CONFIG.recordedNarration?`assets/audio/voice/${h.id}.mp3?v=2`:undefined);
  function updateCaptions(){
   const caption=$('lesson-caption');if(!caption||stopped)return;
   caption.hidden=soundEnabled&&gameAudio.settings.voice>0&&voiceReady;caption.textContent=h.captions[Math.max(0,phase)];

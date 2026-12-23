@@ -1,5 +1,5 @@
 'use strict';
-// Local Google Vietnamese recordings are preferred; browser voices are a fallback.
+// Local recordings (scripts/make-voice.py) are preferred; browser voices are a fallback.
 function createLessonVoice(onAvailability){
  const synth=window.speechSynthesis;
  const player=new Audio();

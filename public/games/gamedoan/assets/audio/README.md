@@ -11,7 +11,7 @@ Các nguồn do người dùng chọn:
 
 Nguồn giữ nguyên tác giả; đây không phải âm thanh do dự án sáng tác. Tệp phát cục bộ để phản hồi chạm không phải chờ YouTube. `tests/prepare-audio.py` cắt/nén từ các MP3 nguồn theo video ID; công cụ chuẩn bị cần `imageio-ffmpeg`, game không cần thư viện ngoài.
 
-`voice/` chứa 8 câu Google tiếng Việt, mỗi nguy cơ một câu, đọc đúng nguyên văn dòng chữ nhỏ trong popup (`HAZARD_POPUP` trong `game.js`). Sau khi đổi chữ, chạy `node scripts/make-voice.mjs` để tạo lại rồi tăng `?v=` của tệp trong `lessons.js`; script dùng chức năng đọc của trang Google Translate, không phải Google Cloud TTS API. Endpoint của website có thể thay đổi, nhưng lúc chạy game chỉ phát MP3 đã lưu. Nếu tệp lỗi, `voice.js` thử giọng tiếng Việt của trình duyệt.
+`voice/` chứa 8 câu, mỗi nguy cơ một câu, đọc đúng nguyên văn dòng chữ nhỏ trong popup (`HAZARD_POPUP` trong `game.js`). Giọng "Trúc Ly" của [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) (Phạm Nguyễn Ngọc Bảo, giấy phép Apache 2.0), nâng tông 10% cho giống mascot. Sau khi đổi chữ, chạy `uv run scripts/make-voice.py` để tạo lại rồi tăng `?v=` của tệp trong `lessons.js`; giọng được tạo ngay trên máy, lúc chơi game chỉ phát MP3 đã lưu. Nếu tệp lỗi, `voice.js` thử giọng tiếng Việt của trình duyệt.
 
 Âm lượng lưu riêng ở `safe-room-audio-v1`: nhạc nền, hiệu ứng và giọng đọc. Nhạc tự giảm khi thuyết minh, dừng khi thoát game/ẩn tab. Âm thanh bắt đầu sau thao tác của người chơi theo chính sách trình duyệt.
 
