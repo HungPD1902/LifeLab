@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   Avatar,
   Badge,
@@ -24,14 +24,14 @@ import {
   S,
   T,
 } from '../components/ui';
-import { ItemDetailCard, RankingContent, babyMascot, skillGroups } from '../components/content';
+import { ItemDetailCard, RankingContent } from '../components/content';
 import { categories, items } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { back, go } from '../navigation';
 import { mascotStage } from '../features/gamedoan/rewards';
 import { useDemo } from '../state/demo';
 import { bookArt, fireArt, starArt } from '../components/figma-art';
-import { MascotGrid } from '../components/mascot-grid';
+import { MascotGrid, mascotOrder, mascots } from '../components/mascot-grid';
 import { usePalette } from '../design-system/theme';
 import { colors, figma } from '../design-system/tokens';
 
@@ -79,10 +79,13 @@ export function ProfileScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Mascot của tôi"
-          onPress={() => go('mascot')}
+          onPress={() => {
+            demo.setMascotDraft(null);
+            go('mascot-detail');
+          }}
           style={{ alignSelf: 'center', marginVertical: 8 }}
         >
-          <Image source={babyMascot} style={{ width: 120, height: 120 }} />
+          <Image source={mascots[demo.mascot].art} style={{ width: 120, height: 120 }} />
         </Pressable>
         <View style={{ gap: 4 }}>
           <T bold size={20}>
@@ -689,39 +692,33 @@ function Collection({ detail }: { detail: boolean }) {
     </Screen>
   );
 }
-const mascotArtwork = [
-  skillGroups[1].mascot,
-  babyMascot,
-  skillGroups[2].mascot,
-  skillGroups[3].mascot,
-];
-// The cards of MascotGrid (An toàn, Tự lập, Sức khỏe, Xã hội) as indexes in `mascotArtwork`.
-const mascotOrder = [1, 0, 2, 3];
+// "Mascot" (`detail`) chooses the mascot; the shirt in its header opens the outfit page.
 function Mascot({ detail }: { detail: boolean }) {
-  const { equipped, setEquipped, earned } = useDemo();
-  const { mascot } = useLocalSearchParams<{ mascot?: string }>();
-  const initial = Number(mascot);
-  const [selected, setSelected] = useState(
-    mascot !== undefined && Number.isInteger(initial) && initial >= 0 && initial < 4 ? initial : 1,
-  );
-  const names = ['Tự lập', 'An toàn', 'Sức khoẻ', 'Xã hội'];
+  const { equipped, setEquipped, earned, mascot, setMascot, mascotDraft, setMascotDraft } =
+    useDemo();
+  const selected = mascotDraft ?? mascot;
+  const setSelected = setMascotDraft;
   // Pieces grow only their own group's mascot; the games so far are all "An toàn".
   const pieces = selected === 1 ? earned.pieces : 0;
   const { stage, target } = mascotStage(pieces);
   return (
     <Screen
-      title={names[selected]}
-      onBack={() => back(detail ? 'mascot' : 'profile')}
+      title={detail ? 'Mascot' : mascots[selected].name}
+      onBack={() => back(detail ? 'profile' : 'mascot-detail')}
+      right={
+        detail && <IconButton name="shirt" label="Đổi trang phục" onPress={() => go('mascot')} />
+      }
       footer={
         <Button
-          label="Lưu thay đổi"
-          onPress={() =>
-            detail ? go('mascot', { mascot: String(selected) }, true) : back('profile')
-          }
+          label={detail ? 'Lưu' : 'Lưu thay đổi'}
+          onPress={() => {
+            setMascot(selected);
+            router.dismissTo('/profile');
+          }}
         />
       }
     >
-      {/* Figma "Trang bị mascot" (1002:6108) and "Chọn mascot" (2351:10109): the mascot
+      {/* Figma "Trang bị mascot" (1002:6108) and "Chọn mascot" (1:3834): the mascot
           between 28px arrows, dots, its name and a 20px bar of the pieces towards the next stage; then the items to equip,
           or the four mascots to choose from. */}
       <View style={{ gap: 8 }}>
@@ -734,12 +731,12 @@ function Mascot({ detail }: { detail: boolean }) {
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Chi tiết mascot"
+            accessibilityLabel="Đổi mascot"
             disabled={detail}
-            onPress={() => go('mascot-detail', { mascot: String(selected) })}
+            onPress={() => back('mascot-detail')}
           >
             <Image
-              source={mascotArtwork[selected]}
+              source={mascots[selected].art}
               style={{ width: detail ? 196 : 200, height: detail ? 196 : 200 }}
             />
           </Pressable>
@@ -752,7 +749,7 @@ function Mascot({ detail }: { detail: boolean }) {
         </Row>
         <>
           <Row style={{ justifyContent: 'center', gap: 6 }}>
-            {names.map((name, i) => (
+            {mascots.map(({ name }, i) => (
               <Pressable
                 key={name}
                 accessibilityRole="button"
@@ -771,16 +768,18 @@ function Mascot({ detail }: { detail: boolean }) {
             <T
               center
               size={detail ? 18 : 24}
-              style={{ lineHeight: detail ? 26 : 32, fontWeight: detail ? '600' : '700' }}
+              style={{ lineHeight: detail ? 26 : 32, fontWeight: '700' }}
             >
-              {names[selected]}
+              {mascots[selected].name}
             </T>
             <PercentBar value={pieces} max={target} height={20} />
-            <T center size={14} style={{ lineHeight: 22, marginTop: 4 }}>
-              {pieces < target
-                ? `Giai đoạn ${stage} · Cần thêm ${target - pieces} mảnh để lên giai đoạn ${stage + 1}`
-                : `Giai đoạn ${stage} · Mascot đã lớn hết cỡ!`}
-            </T>
+            {!detail && (
+              <T center size={14} style={{ lineHeight: 22, marginTop: 4 }}>
+                {pieces < target
+                  ? `Giai đoạn ${stage} · Cần thêm ${target - pieces} mảnh để lên giai đoạn ${stage + 1}`
+                  : `Giai đoạn ${stage} · Mascot đã lớn hết cỡ!`}
+              </T>
+            )}
           </View>
         </>
       </View>

@@ -225,12 +225,30 @@ test('regression: selecting a member class keeps the owner class in the list', a
 });
 
 test('regression: mascot selection is preserved in customization', async ({ page }) => {
-  await page.goto('/mascot');
-  await page.getByRole('button', { name: 'Tự lập', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết mascot', exact: true }).click();
+  await page.goto('/profile');
+  // The mascot on "Tài khoản" opens the choice of mascots; the shirt there opens the outfits.
+  await page.getByRole('button', { name: 'Mascot của tôi', exact: true }).click();
+  await expect(page).toHaveURL(/\/mascot-detail$/);
+  await page.getByRole('radio', { name: 'Mascot Tự lập', exact: true }).click();
+  await page.getByRole('button', { name: 'Đổi trang phục', exact: true }).click();
+  await expect(page).toHaveURL(/\/mascot$/);
   // The name is both the page title and under the mascot.
   await expect(page.getByText('Tự lập', { exact: true }).filter({ visible: true })).toHaveCount(2);
-  await expect(page.getByText('An toàn', { exact: true }).filter({ visible: true })).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Trang bị', exact: true })
+    .filter({ visible: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Đổi mascot', exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(page).toHaveURL(/\/mascot-detail$/);
+  await expect(page.getByRole('radio', { name: 'Mascot Tự lập', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  // The saved mascot is still the learner's after a reload.
+  await page.reload();
+  await page.getByRole('button', { name: 'Mascot của tôi', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Mascot Tự lập', exact: true })).toBeChecked();
 });
 

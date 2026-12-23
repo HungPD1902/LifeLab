@@ -1,7 +1,17 @@
 import { Image, Pressable, View } from 'react-native';
 import { colors } from '../design-system/tokens';
-import { skillGroups } from './content';
+import { babyMascot, skillGroups } from './content';
 import { Icon } from './ui';
+
+/** The learner's mascots in the order of the arrows and dots; "An toàn" is drawn as its baby stage. */
+export const mascots = [
+  { name: 'Tự lập', art: skillGroups[1].mascot },
+  { name: 'An toàn', art: babyMascot },
+  { name: 'Sức khoẻ', art: skillGroups[2].mascot },
+  { name: 'Xã hội', art: skillGroups[3].mascot },
+];
+/** The cards of MascotGrid (An toàn, Tự lập, Sức khỏe, Xã hội) as indexes in `mascots`. */
+export const mascotOrder = [1, 0, 2, 3];
 
 /**
  * Figma "Danh sách mascot" (1992:9076, 2354:11465): the four mascots in a 2×2 grid of 153×150
@@ -21,7 +31,8 @@ export function MascotGrid({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 12,
-        width: 318,
+        width: '100%',
+        maxWidth: 318,
         alignSelf: 'center',
       }}
     >
@@ -35,7 +46,10 @@ export function MascotGrid({
             accessibilityLabel={`Mascot ${group.name}`}
             onPress={() => onPick(i)}
             style={{
-              width: 153,
+              // Two in a row, also on a 320px phone.
+              flexBasis: '45%',
+              flexGrow: 1,
+              maxWidth: 153,
               height: 150,
               alignItems: 'center',
               justifyContent: 'center',

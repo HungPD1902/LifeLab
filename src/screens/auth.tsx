@@ -9,7 +9,7 @@ import { useDemo } from '../state/demo';
 import { DEMO_ACCOUNT, DEMO_OTP } from '../data/demo-account';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { skillGroups } from '../components/content';
-import { MascotGrid } from '../components/mascot-grid';
+import { MascotGrid, mascotOrder } from '../components/mascot-grid';
 import { authColors, colors, themeColors } from '../design-system/tokens';
 import { SPLASH_MS, SplashLogo } from '../components/splash-logo';
 import { ease, reducedMotion, track, useTimeline, type Keyframe } from '../components/motion';
@@ -1043,6 +1043,7 @@ function maskContact(value: string) {
 // Figma "Chọn mascot" (1987:8904) and "Xem trước mascot" (1993:7176): before a pick, a grey face
 // and a hint sit above the four mascots; after it, a 224px preview of the chosen one.
 function ChooseMascot() {
+  const { setMascot } = useDemo();
   const [picked, setPicked] = useState<number | null>(null);
   return (
     <Screen
@@ -1050,7 +1051,14 @@ function ChooseMascot() {
       onBack={() => go('signup-success', {}, true)}
       footer={
         // A new account is already signed in: it goes on to the home page, not back to the login.
-        <Button label="Lưu" disabled={picked === null} onPress={() => go('home', {}, true)} />
+        <Button
+          label="Lưu"
+          disabled={picked === null}
+          onPress={() => {
+            if (picked !== null) setMascot(mascotOrder[picked]);
+            go('home', {}, true);
+          }}
+        />
       }
     >
       <View style={{ alignItems: 'center', gap: 12 }}>

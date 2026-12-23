@@ -50,6 +50,14 @@ const RETURNING_KEY = 'lifelab.returning';
 // Set once the learner has finished a game run: Home then shows its "Đang học" design.
 const PLAYED_KEY = 'lifelab.played';
 
+// The learner's mascot, as an index of `mascots` (mascot-grid.tsx): "An toàn" until they pick.
+const MASCOT_KEY = 'lifelab.mascot';
+const DEFAULT_MASCOT = 1;
+function loadMascot() {
+  const saved = Number(loadSession(MASCOT_KEY) ?? DEFAULT_MASCOT);
+  return [0, 1, 2, 3].includes(saved) ? saved : DEFAULT_MASCOT;
+}
+
 type ClassData = { name: string; description: string; role: 'owner' | 'member' };
 type DemoState = {
   name: string;
@@ -67,6 +75,12 @@ type DemoState = {
   saveTask: (task: Task) => void;
   equipped: string;
   setEquipped: (value: string) => void;
+  /** The learner's mascot, an index of `mascots`. Setting it ends the draft. */
+  mascot: number;
+  setMascot: (value: number) => void;
+  /** The mascot being looked at on "Mascot" and its outfit page, null before a change. */
+  mascotDraft: number | null;
+  setMascotDraft: (value: number | null) => void;
   notifications: boolean;
   setNotifications: (value: boolean) => void;
   pendingMembers: string[];
@@ -111,6 +125,13 @@ export function DemoProvider({ children }: PropsWithChildren) {
   const saveTask = (task: Task) =>
     setClassTasks((list) => [task, ...list.filter((t) => t.id !== task.id)]);
   const [equipped, setEquipped] = useState('Ba lô cắm trại');
+  const [mascot, storeMascot] = useState(loadMascot);
+  const [mascotDraft, setMascotDraft] = useState<number | null>(null);
+  const setMascot = (value: number) => {
+    storeMascot(value);
+    saveSession(MASCOT_KEY, String(value));
+    setMascotDraft(null);
+  };
   const [notifications, setNotifications] = useState(true);
   const [pendingMembers, setPendingMembers] = useState([
     'Nguyễn Minh Anh',
@@ -156,6 +177,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setSavedClasses([]);
     setClassTasks(tasks);
     setEquipped('Ba lô cắm trại');
+    setMascot(DEFAULT_MASCOT);
     setNotifications(true);
     setPendingMembers(['Nguyễn Minh Anh', 'Trần Gia Huy', 'Lê Bảo Ngọc']);
     setLessonsDone(0);
@@ -192,6 +214,10 @@ export function DemoProvider({ children }: PropsWithChildren) {
         saveTask,
         equipped,
         setEquipped,
+        mascot,
+        setMascot,
+        mascotDraft,
+        setMascotDraft,
         notifications,
         setNotifications,
         pendingMembers,
