@@ -146,7 +146,7 @@ function introduceStage(n){
  // it is on the board. Replaying a map skips both.
  // After the map's card (see win), the first visit spotlights where the new thing is.
  else if(n===1){if(seenPop.has('tour1')){explain();return}seenPop.add('tour1');const l=levels[1],cell=i=>()=>$('#board').children[i];say('Hãy nhặt khăn trước nhé.');focusTour([cell(l.towel),cell(l.smoke[0])],'Có <b>khăn ướt</b> che mũi, bé mới đi qua được ô có khói. Hãy nhặt khăn trước nhé!',explain)}
- else if(n===2){if(seenPop.has('tour2')){explain();return}seenPop.add('tour2');say('Cẩn thận cửa nóng!');focusTour([()=>$('.barrier.hot')],'Đây là <b>cửa nóng</b>, phía sau có lửa. Bé đừng đi qua, hãy tìm cửa khác nhé!',explain)}
+ else if(n===2){if(seenPop.has('tour2')){explain();return}seenPop.add('tour2');say('Cẩn thận cửa nóng!');focusTour([()=>[$('.barrier.hot'),$('.barrier.door')]],'Nếu gặp <b>cửa nóng</b>, bé hãy <b>đi đường khác</b> nha!',explain)}
  else explain();
 }
 
@@ -155,10 +155,15 @@ function introduceStage(n){
 $('#instructions').setAttribute('aria-label','Tạm dừng');$('#instructions').onclick=()=>{window.LifeLabPause?.open({volume:{mix:Sfx.mix,rows:[['music','Nhạc nền'],['effects','Hiệu ứng']]},resume:()=>Sfx.music(true),restart:()=>start(0),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:2},'*')})};
 
 // Spotlight tour: the screen dims, a ring glides from one place to the next (`els` give the
-// elements), then a notice popup explains; "Xác nhận" closes it and runs `done`.
+// elements), then a notice popup explains; "Xác nhận" closes it and runs `done`. A place may also
+// be a list of elements: each gets its own ring, and one mask dims everything around them.
 function focusTour(els,text,done){const f=document.createElement('div');f.className='tut-focus';f.innerHTML='<div class="tut-ring"></div><div class="goal-pop" role="dialog" hidden><div class="goal-row"><img src="'+assets+'v2/fire-mascot.webp" alt=""><p></p></div></div><span class="tap-go" hidden>Ấn để tiếp tục</span>';f.querySelector('p').innerHTML=text;document.body.append(f);
  const ring=f.firstChild,p=f.querySelector('.goal-pop'),timers=[];let k=0;
- const place=()=>{const el=els[k]();if(!el)return;const r=el.getBoundingClientRect(),pad=8;Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});if(!p.hidden){const up=r.top-pad-p.offsetHeight-20;p.style.top=(up>=12&&r.top>innerHeight*.45?up:r.bottom+pad+20)+'px';}};
+ const box=(ring,r,pad)=>Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+ const together=rects=>{const pad=8;f.classList.add('many');f.querySelectorAll('.tut-ring.more,.tut-mask').forEach(e=>e.remove());
+  rects.slice(1).forEach(r=>{const more=document.createElement('div');more.className='tut-ring more';box(more,r,pad);ring.after(more)});
+  ring.insertAdjacentHTML('beforebegin','<svg class="tut-mask" aria-hidden="true"><mask id="tutHoles"><rect width="100%" height="100%" fill="#fff"/>'+rects.map(r=>`<rect x="${r.left-pad}" y="${r.top-pad}" width="${r.width+pad*2}" height="${r.height+pad*2}" rx="18"/>`).join('')+'</mask><rect width="100%" height="100%" mask="url(#tutHoles)"/></svg>')};
+ const place=()=>{const found=[els[k]()].flat().filter(Boolean);if(!found.length)return;const rects=found.map(e=>e.getBoundingClientRect()),r=rects[0],pad=8;box(ring,r,pad);if(rects.length>1)together(rects);if(!p.hidden){const up=r.top-pad-p.offsetHeight-20;p.style.top=(up>=12&&r.top>innerHeight*.45?up:r.bottom+pad+20)+'px';}};
  ring.style.transition='none';place();void ring.offsetWidth;ring.style.transition='';addEventListener('resize',place);
  let t=els.length>1?1300:700;for(let i=1;i<els.length;i++){timers.push(setTimeout(()=>{k=i;place()},t));t+=1100}
  timers.push(setTimeout(()=>{p.hidden=false;f.querySelector('.tap-go').hidden=false;Sfx.play('pop');place();p.classList.add('in');f.classList.add('ready')},t));

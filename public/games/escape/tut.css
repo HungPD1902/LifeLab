@@ -68,3 +68,7 @@ body.tut #game #status b{font-weight:700;color:#20B3F3}
 .call-ok #modalBody>p{margin:0 0 10px}
 .call-ok .answer-list{margin:0;display:grid;gap:6px}
 .call-ok .answer-list li{margin:0;padding:8px 10px;border-radius:8px;font:700 13px/18px LLQuicksand,Quicksand,sans-serif;text-align:left}
+
+/* Several places lit at once (the two doors of map 3): one mask dims the rest, not the rings. */
+.tut-mask{position:fixed;inset:0;width:100%;height:100%;fill:rgba(0,25,45,.72)}
+.tut-focus.many .tut-ring{box-shadow:none}
