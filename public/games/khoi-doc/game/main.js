@@ -44,9 +44,9 @@ const LESSON_ICON = [
   '<svg viewBox="0 0 24 24"><path d="M5 2.5v19" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3.5c4-2 7 2 13 0v9c-6 2-9-2-13 0z" fill="#fff"/></svg>',
 ];
 // Choice popup (Figma "TH1–TH5", 1410:4745/4574/4725/4594/4616): the question and, per answer, its
-// picture (lifelab/choices/<situation><a|b|c>.webp) and text. 222 × 210 cards, 24 apart from x 65;
-// the design puts them at y 30, here at y 60 so that they stay clear of the HUD.
-const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 120;
+// picture (lifelab/choices/<situation><a|b|c>.webp) and text. 222 × 210 cards, 24 apart from
+// (65, 30); the HUD moves into the side margins meanwhile (#hud.choosing).
+const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 60;
 const CHOICES = [
   ['Có khói lọt qua khe cửa rồi! Nam nên làm gì bây giờ nhỉ?', 'Mở hé cửa kiểm tra<br>hành lang', 'Giữ cửa đóng,<br>lùi ra xa và gọi 114', 'Lấy bình cứu hỏa<br>dập khói'],
   ['Không ổn rồi! Khói vẫn đang lọt qua khe cửa nhiều quá, Nam nên làm gì bây giờ?', 'Dùng khăn hoặc vải ẩm<br>bịt kín khe cửa', 'Lấy đồ chơi yêu thích<br>bỏ vào balo mang đi', 'Chui xuống gầm bàn<br>trốn và đợi người đến'],
@@ -179,6 +179,29 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur + 0.05);
   },
+  /** A small cartoon voice: a buzzing tone shaped by two mouth resonances. `path`: [s, Hz] points. */
+  voice(t, path, vol, f1, f2, wobble = 0) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), dur = path[path.length - 1][0];
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(path[0][1], t);
+    for (const [at, f] of path.slice(1)) o.frequency.exponentialRampToValueAtTime(f, t + at);
+    if (wobble) {
+      const l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = 9; lg.gain.value = wobble;
+      l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+    g.gain.setValueAtTime(vol, t + dur * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const [f, k] of [[f1, 1], [f2, 0.45]]) {
+      const b = c.createBiquadFilter(), m = c.createGain();
+      b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; m.gain.value = k;
+      o.connect(b); b.connect(m); m.connect(g);
+    }
+    g.connect(this.out);
+    o.start(t); o.stop(t + dur + 0.03);
+  },
   play(name, n = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + 0.005;
@@ -196,6 +219,26 @@ const SFX = {
         this.tone(262, t + 0.42, 0.45, 'triangle', 0.36, 233);
         break;
       case 'whoosh': this.whoosh(t); break;
+      // the mascot's reactions (MV.cues): right answer …
+      case 'crouch': this.tone(420, t, 0.42, 'sine', 0.3, 170); break;
+      case 'jump': this.tone(260, t, 0.3, 'triangle', 0.42, 1250); this.whoosh(t, 0.3, 0.2); break;
+      case 'cheer': this.voice(t, [[0, 520], [0.12, 880], [0.42, 760]], 1.1, 900, 2300); break;
+      case 'stars':
+        this.tone(300, t, 0.12, 'sine', 0.5, 900);
+        [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => this.tone(f, t + 0.04 + i * 0.06, 0.42, 'triangle', 0.24));
+        break;
+      case 'land': this.tone(210, t, 0.16, 'sine', 0.6, 85); this.tone(520, t + 0.06, 0.12, 'sine', 0.2, 760); break;
+      case 'giggle':
+        [0, 0.13, 0.26].forEach((at, i) => this.voice(t + at, [[0, 700 + i * 60], [0.1, 560 + i * 60]], 0.8, 1000, 2500));
+        [523.25, 659.25, 783.99, 1046.5].forEach(f => this.tone(f, t + 0.42, 0.7, 'triangle', 0.16));
+        break;
+      // … and wrong: a worried "uh-oh", sinking down, then crying
+      case 'uhoh': this.voice(t, [[0, 420], [0.18, 400]], 1, 600, 1100); this.voice(t + 0.26, [[0, 330], [0.34, 280]], 1, 480, 900); break;
+      case 'slump': this.tone(440, t, 0.45, 'triangle', 0.36, 150); break;
+      case 'sob': this.voice(t, [[0, 480], [0.1, 640], [0.42, 380]], 1.1, 420, 950, 22); break;
+      case 'sob2': this.voice(t, [[0, 440], [0.1, 580], [0.44, 330]], 1, 420, 950, 22); break;
+      case 'drip': this.tone(1500, t, 0.09, 'sine', 0.16, 700); this.tone(900, t + 0.07, 0.1, 'sine', 0.13, 1700); break;
+      case 'sniff': this.whoosh(t, 0.13, 0.22); this.whoosh(t + 0.17, 0.16, 0.26); break;
       case 'pop': this.tone(260, t, 0.14, 'sine', 0.35, 720); break;
       case 'star': this.tone(880 * Math.pow(1.26, n), t, 0.3, 'triangle', 0.35); this.tone(1760 * Math.pow(1.26, n), t + 0.05, 0.4, 'sine', 0.12); break;
       case 'fanfare':
@@ -387,9 +430,9 @@ const MV = {
     catch (e) { this.keyable = false; g.canvas.classList.add('raw'); return; }   // file:// → no pixel access
     const w = c.w, h = c.h, n = w * h, d = im.data, o = (4 * w + 4) * 4;
     const br = d[o], bg = d[o + 1], bb = d[o + 2];   // background colour sampled near the corner
-    const LO = 16, HI = 52;
-    if (!this.buf || this.buf.n !== n) this.buf = { n, dist: new Uint8Array(n), seen: new Uint8Array(n), stack: new Int32Array(n) };
-    const { dist, seen, stack } = this.buf;
+    const LO = 16, HI = 52;   // colour distance: surely background / surely not
+    if (!this.buf || this.buf.n !== n) this.buf = { n, dist: new Uint8Array(n), seen: new Uint8Array(n), stack: new Int32Array(n), part: new Uint8Array(n) };
+    const { dist, seen, stack, part } = this.buf;
     for (let p = 0, i = 0; p < n; p++, i += 4) {
       const v = Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb);
       dist[p] = v > 255 ? 255 : v;
@@ -401,23 +444,98 @@ const MV = {
     const seed = p => { if (!seen[p] && dist[p] < HI) { seen[p] = 1; stack[sp++] = p; } };
     for (let x = 0; x < w; x++) { seed(x); seed(n - w + x); }
     for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
-    while (sp) {
+    const spread = () => { while (sp) {
       const p = stack[--sp], x = p % w;
       if (dist[p] > LO + 8) continue;           // soft edge: keep but do not spread further
       if (x > 0) seed(p - 1);
       if (x < w - 1) seed(p + 1);
       if (p >= w) seed(p - w);
       if (p < n - w) seed(p + w);
+    } };
+    spread();
+    // small gaps closed in by the mascot (between shield and foot) are background as well
+    for (let p = 2 * w; p < n - 2 * w; p++) {
+      if (!seen[p] && dist[p] <= 10 && dist[p - 2] <= 12 && dist[p + 2] <= 12 && dist[p - 2 * w] <= 12 && dist[p + 2 * w] <= 12) seed(p);
+    }
+    spread();
+    // part: 0 background, 1 stars and sparks, 2 the mascot, 3 and up its edge, counted inwards.
+    // The mascot is what hangs together with its middle without crossing pale pixels that lead
+    // outside (a star's glow may touch it), and then the RIM pixels around that.
+    const PALE = 110, RIM = 3;
+    for (let p = 0; p < n; p++) {
+      part[p] = seen[p] && dist[p] <= LO ? 0 : 1;
+      if (seen[p]) stack[sp++] = p;
+    }
+    while (sp) {
+      const p = stack[--sp], x = p % w;
+      if (x > 0 && !seen[p - 1] && dist[p - 1] < PALE) { seen[p - 1] = 1; stack[sp++] = p - 1; }
+      if (x < w - 1 && !seen[p + 1] && dist[p + 1] < PALE) { seen[p + 1] = 1; stack[sp++] = p + 1; }
+      if (p >= w && !seen[p - w] && dist[p - w] < PALE) { seen[p - w] = 1; stack[sp++] = p - w; }
+      if (p < n - w && !seen[p + w] && dist[p + w] < PALE) { seen[p + w] = 1; stack[sp++] = p + w; }
+    }
+    const mid = 330 * w + 300;                  // always inside the mascot
+    if (part[mid]) { part[mid] = 2; stack[sp++] = mid; }
+    while (sp) {
+      const p = stack[--sp];
+      if (part[p - 1] === 1 && !seen[p - 1]) { part[p - 1] = 2; stack[sp++] = p - 1; }
+      if (part[p + 1] === 1 && !seen[p + 1]) { part[p + 1] = 2; stack[sp++] = p + 1; }
+      if (part[p - w] === 1 && !seen[p - w]) { part[p - w] = 2; stack[sp++] = p - w; }
+      if (part[p + w] === 1 && !seen[p + w]) { part[p + w] = 2; stack[sp++] = p + w; }
+    }
+    for (let k = 0, a = 0; k < RIM; k++) {
+      const end = sp;
+      if (k === 0) {
+        for (let p = w + 1; p < n - w - 1; p++) {
+          if (part[p] === 1 && (part[p - 1] === 2 || part[p + 1] === 2 || part[p - w] === 2 || part[p + w] === 2)) stack[sp++] = p;
+        }
+      } else {
+        for (; a < end; a++) for (const q of [stack[a] - 1, stack[a] + 1, stack[a] - w, stack[a] + w]) if (part[q] === 1) { part[q] = 2; stack[sp++] = q; }
+      }
+      if (k === 0) for (let j = 0; j < sp; j++) part[stack[j]] = 2;
+    }
+    sp = 0;
+    // The clip's edge is blended with its light background, a pale rim over the dark scene. So the
+    // outer EDGE pixels take the colour just inside them, and only as much of it as they hold.
+    const EDGE = 4, from = [0];
+    for (let k = 0; k < EDGE; k++) {
+      const end = sp;
+      if (k === 0) {
+        for (let p = w + 1; p < n - w - 1; p++) {
+          if (part[p] === 2 && (part[p - 1] < 2 || part[p + 1] < 2 || part[p - w] < 2 || part[p + w] < 2)) stack[sp++] = p;
+        }
+      } else {
+        for (let j = from[k - 1]; j < end; j++) {
+          const p = stack[j];
+          for (const q of [p - 1, p + 1, p - w, p + w]) if (part[q] === 2) { part[q] = 3 + k; stack[sp++] = q; }
+        }
+      }
+      if (k === 0) for (let j = 0; j < sp; j++) part[stack[j]] = 3;
+      from.push(sp);
+    }
+    const near = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
+    for (let k = EDGE - 1; k >= 0; k--) {
+      const inner = k === EDGE - 1 ? 2 : 4 + k;
+      for (let j = from[k]; j < from[k + 1]; j++) {
+        const p = stack[j], i = p * 4;
+        let r = 0, gr = 0, b = 0, m = 0;
+        for (const o2 of near) if (part[p + o2] === inner) { const q = (p + o2) * 4; r += d[q]; gr += d[q + 1]; b += d[q + 2]; m++; }
+        if (!m) { part[p] = 1; continue; }       // a thin tip: treated like a spark below
+        r /= m; gr /= m; b /= m;
+        const x = r - br, y = gr - bg, z = b - bb;
+        const a = ((d[i] - br) * x + (d[i + 1] - bg) * y + (d[i + 2] - bb) * z) / (x * x + y * y + z * z + 1);
+        d[i] = r; d[i + 1] = gr; d[i + 2] = b;
+        d[i + 3] = Math.max(0, Math.min(1, (a - 0.12) / 0.76)) * 255;
+      }
     }
     for (let p = 0, i = 0; p < n; p++, i += 4) {
-      if (!seen[p]) continue;
-      const v = dist[p];
-      if (v <= LO) { d[i + 3] = 0; continue; }
-      const a = (v - LO) / (HI - LO);
-      d[i + 3] = a * 255;
-      d[i] = (d[i] - br * (1 - a)) / a;          // remove the grey fringe
-      d[i + 1] = (d[i + 1] - bg * (1 - a)) / a;
-      d[i + 2] = (d[i + 2] - bb * (1 - a)) / a;
+      if (part[p] > 1) continue;
+      if (!part[p]) { d[i + 3] = 0; continue; }
+      // stars glow over the light background: take that light out and keep their colour, bright
+      const a = Math.max((br - d[i]) / br, (bg - d[i + 1]) / bg, (bb - d[i + 2]) / bb, 0.004);
+      const r = d[i] - br * (1 - a), y = d[i + 1] - bg * (1 - a), z = d[i + 2] - bb * (1 - a);
+      const top = 250 / Math.max(r, y, z, 1);
+      d[i] = r * top; d[i + 1] = y * top; d[i + 2] = z * top;
+      d[i + 3] = Math.max(0, Math.min(1, (a - 0.1) * 1.6)) * 255;
     }
     g.putImageData(im, 0, 0);
   },
@@ -447,39 +565,42 @@ const MV = {
     this.draw(v, g);
     v.pause();
   },
-  /** Plays the clip over and over on `cv` until the returned function is called. Its sound is
-   *  heard the first time only (a jingle if it has none). `onFrame` runs at the first picture. */
+  /** What the mascot does in each clip, by the clip's own time (s): the sounds of SFX.play. */
+  cues: {
+    good: [[0.05, 'crouch'], [0.58, 'jump'], [0.74, 'cheer'], [1.02, 'stars'], [1.5, 'land'], [1.72, 'giggle']],
+    bad: [[0.12, 'uhoh'], [1.0, 'slump'], [1.5, 'sob'], [1.86, 'drip'], [2.14, 'sob2'], [2.5, 'drip'], [2.74, 'sniff']],
+  },
+  /** Plays the clip over and over on `cv` until the returned function is called. The clips are
+   *  silent; the cues are heard the first time round only. `onFrame` runs at the first picture. */
   loop(kind, cv, onFrame) {
     const v = this.el[kind];
     const g = cv.getContext('2d', { willReadFrequently: true });
-    let on = true, drawn = false;
+    let on = true, drawn = false, next = 0, late = [];
+    const cues = this.cues[kind];
     const sched = v.requestVideoFrameCallback ? f => v.requestVideoFrameCallback(f) : f => requestAnimationFrame(f);
     const step = () => {
       if (!on) return;
       if (!v.seeking && v.readyState >= 2) {
         this.draw(v, g);
         if (!drawn) { drawn = true; onFrame(); }
+        while (next < cues.length && v.currentTime >= cues[next][0]) SFX.play(cues[next++][1]);
       }
       sched(step);
     };
     try { v.currentTime = 0; } catch (e) { /* ignore */ }
-    v.muted = MUTE;
+    v.muted = true;                              // nothing to hear in it, and muted it may always play
     v.onended = () => {
       if (!on) return;
-      v.muted = true;
+      next = cues.length;
       v.currentTime = 0;
       v.play().catch(() => {});
     };
     sched(step);
-    v.play()
-      .then(() => setTimeout(() => { if (on && (v.muted || !this.hasAudio(v))) SFX.play(kind); }, 220))
-      .catch(() => {
-        if (!on) return;
-        SFX.play(kind);
-        v.muted = true;                          // sound refused: the picture alone may still play
-        v.play().catch(() => {});
-      });
-    return () => { on = false; v.onended = null; v.pause(); };
+    v.play().catch(() => {                       // no clip: the still picture, with the same sounds
+      if (on) late = cues.slice(next).map(([t, name]) => setTimeout(() => SFX.play(name), t * 1000));
+      next = cues.length;
+    });
+    return () => { on = false; late.forEach(clearTimeout); v.onended = null; v.pause(); };
   },
 };
 
@@ -748,6 +869,12 @@ function choice(i, off) {
   return new Promise(resolve => {
     const C = A['c' + (i + 1)], sit = SITS[i];
     const s = makeScreen('choice locked');
+    HUD.root.classList.add('choosing');
+    // Once an entrance has played, its animation goes: while it is there the element keeps a layer
+    // of its own, which is drawn blurred when the stage is turned a quarter on an upright phone.
+    s.addEventListener('animationend', e => {
+      if (['cardIn', 'mIn', 'bIn'].includes(e.animationName)) e.target.classList.add('landed');
+    });
     const cards = C.cards.map((_, k) => {
       const c = document.createElement('div');
       const letter = LETTERS[k];
@@ -864,7 +991,7 @@ async function feedback(i, letter, ok, left) {
     const k = Math.max(W / film.videoWidth, H / film.videoHeight), fw = film.videoWidth * k, fh = film.videoHeight * k;
     try { g.drawImage(film, (W - fw) / 2, (H - fh) / 2, fw, fh); } catch (e) { /* ignore */ }
   }
-  // the mascot's clip, with its own voice; its still picture if no frame has come after a moment
+  // the mascot's clip, with a sound for each thing it does; its still picture if no frame has come after a moment
   const still = $('.fm', s);
   const late = setTimeout(() => { still.hidden = false; }, 700);
   const stop = MV.loop(kind, $('.fmv', s), () => { clearTimeout(late); still.hidden = true; });
@@ -943,7 +1070,7 @@ async function situation(i, state) {
     const ok = letter === sit.ok;
     const playing = V.play(sit.v[letter]);      // start right away (inside the tap) while the cards fade
     await sleep(260);
-    clearUI(); setDim(false);
+    clearUI(); setDim(false); HUD.root.classList.remove('choosing');
     await playing;
     await feedback(i, letter, ok, LIVES - state.mistakes - 1);
     clearUI();
