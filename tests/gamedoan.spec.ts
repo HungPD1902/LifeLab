@@ -322,36 +322,40 @@ test('game 1 gives one hint a run: backing out of the ad keeps the button, watch
   await expect(hint).toBeHidden();
 });
 
-test('game 3 keeps its lives bar as it is while choosing, clear of the cards', async ({ page }) => {
-  // The game keeps its functions to itself; hand the test the ones that open a choice.
+test('game 3 hides its bar while choosing and takes the life on the scene, before explaining', async ({
+  page,
+}) => {
+  test.setTimeout(60000); // The film of the wrong choice plays through.
+  // The game keeps its functions to itself; hand the test the ones that open a situation.
   await page.route('**/khoi-doc/game/main.js*', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
       '  HUD.build();',
-      '  Object.assign(window, { HUD, choice, clearUI, setDim }); HUD.build();',
+      '  Object.assign(window, { HUD, situation, clearUI }); HUD.build();',
     );
     await route.fulfill({ response, body });
   });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/games/khoi-doc/lifelab.html');
   await page.waitForFunction(() => 'HUD' in window);
-  const run = (code: string) => page.evaluate((source) => void (0, eval)(source), code);
-  await run(`document.querySelector('#ll-menu')?.remove(); clearUI(); HUD.show(true)`);
-  const boxes = (selector: string) =>
-    page.locator(selector).evaluateAll((els) =>
-      els.map((el) => {
-        const e = el as HTMLElement;
-        return [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight];
-      }),
-    );
-  const bar = '.h-back, .h-count, .h-num, .h-set';
-  const before = await boxes(bar);
-  await run('setDim(true); choice(0, new Set())');
+  await page.evaluate(
+    (source) => void (0, eval)(source),
+    `document.querySelector('#ll-menu')?.remove(); clearUI(); HUD.show(true);
+     situation(0, { mistakes: 0 })`,
+  );
+  const bar = page.locator('#hud');
+  const lives = page.locator('.h-num');
+  const explanation = page.locator('.fbox');
   await expect(page.locator('.choice .card')).toHaveCount(3);
-  await page.waitForTimeout(700); // the cards' entrance, and any move of the bar
-  expect(await boxes(bar)).toEqual(before);
-  const barBottom = Math.max(...before.slice(0, 2).map(([, y, , h]) => y + h));
-  for (const [, y] of await boxes('.choice .card')) expect(y).toBeGreaterThan(barBottom);
+  await expect(bar).toHaveCSS('opacity', '0');
+  await page.waitForTimeout(700); // The cards take a tap once they are in.
+  await page.locator('.choice .card').first().click();
+  await expect(bar).toHaveCSS('opacity', '1');
+  await expect(lives).toHaveText('5');
+  await expect(lives).toHaveText('4', { timeout: 40000 });
+  await expect(explanation).toHaveCount(0);
+  await expect(page.locator('.choice')).toHaveCount(0);
+  await expect(explanation).toBeVisible();
 });
 
 test('game 4 explains the very answer picked: each of the 30 wrong ones has its own words', async ({
@@ -385,4 +389,17 @@ test('game 4 explains the very answer picked: each of the 30 wrong ones has its 
   });
   const shown = (await Promise.all(runs)).flat();
   expect(new Set(shown).size).toBe(30);
+});
+
+test('game 2 slides the next map in, then shows its card', async ({ page }) => {
+  await page.goto('/games/escape/lifelab.html');
+  await expect(page.locator('#board .cell')).toHaveCount(20);
+  await page.evaluate((source) => void (0, eval)(source), `$('#overlay').hidden = true; win()`);
+  await expect(page.locator('.leaving')).toHaveCount(2);
+  await expect(page.locator('.stage-number')).toHaveText('2/3');
+  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#modalTitle')).toHaveText('Map 2');
+  await expect(page.locator('.leaving')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  await expect(page.locator('.tut-focus')).toBeVisible();
 });

@@ -45,7 +45,8 @@ function artPopup(kind,title,buttons){
  $('#modalTitle').innerHTML=heading;$('#modalIcon').innerHTML=art?`<img class="popup-art" src="${art}" alt="">`:`<span class="popup-art hot-art"><img class="hot-fire" src="${assets}v2/fire.webp" alt=""><img class="hot-door" src="${assets}v2/door.png" alt=""></span>`;
  $('#modalBody').innerHTML=text?`<p class="llx-text">${text}</p>`:'';
 }
-function start(n=0){clearTimeout(openTimer);opening=phonePop=false;if(tut)tutEnd();Sfx.music(true);if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;fireHidden=phoneHidden=n===0&&!tutDone&&!seenPop.has('intro');flaring=false;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');introduceStage(n)}
+// `quiet`: the map is only put in place; its introduction comes later (slideTo).
+function start(n=0,quiet=false){clearTimeout(openTimer);endSlide();opening=phonePop=false;if(tut)tutEnd();Sfx.music(true);if(n===0){moves=MOVES;completed.clear();score=0}finished=false;afterCall=null;stage=n;pos=levels[n].start;visited=new Set();towel=false;called=false;checked=false;hotSeen=0;hinted=-1;fogged=!!levels[n].fog;fireHidden=phoneHidden=n===0&&!tutDone&&!seenPop.has('intro');flaring=false;$('#overlay').hidden=true;render();say(n?'Hãy nhặt khăn trước khi đi qua khói.':'Dùng D-Pad để di chuyển. Mỗi ô đi được tốn 1 lượt.');if(!quiet)introduceStage(n)}
 function type(i){let l=L();if(l.fire.includes(i)&&fireHidden)return[null,''];if(l.fire.includes(i))return['v2/fire.webp','Lửa'];if(l.smoke?.includes(i))return['v2/smoke.webp','Khói'];if(l.walls.includes(i))return[null,'Tường'];if(i===l.hot)return[hotSeen?'smoke.GIF':'door.PNG',hotSeen?'Cửa nóng':'Cửa'];if(i===l.towel&&!towel)return['v2/towel.png',stage===2?'Khăn ướt':'Khăn'];if(i===l.phone)return called||phoneHidden||visited.has(i)?[null,'']:['v2/phone.png','Điện thoại'];return[null,'']}
 // "Lượt đi" pill ("Button game 2"): its colour and icon follow the shared moves left. Each icon
 // keeps its place in the design file, hence its own viewBox.
@@ -58,10 +59,25 @@ function placeHero(){const wrap=$('.board-wrap'),board=$('#board'),cell=board.ch
 addEventListener('resize',()=>{if(heroAt)placeHero()});
 function render(){let l=L();renderMoves();$('#stages').replaceChildren();let stageButton=document.createElement('button');stageButton.innerHTML=`<span>Màn</span><span class="stage-number">${stage+1}/3</span>`;stageButton.className='active';stageButton.setAttribute('aria-current','step');stageButton.onclick=()=>modal('Hành trình thoát hiểm',`<p>Màn ${stage+1}/3 · Còn ${moves} lượt dùng chung.</p>`,[['Tiếp tục chơi'],['Chơi lại từ màn 1',()=>start(0),true]],null);$('#stages').append(stageButton);$('#board').style.gridTemplateColumns=`repeat(${l.cols},1fr)`;$('#board').style.gridTemplateRows=`repeat(${l.rows},1fr)`;$('#stairExit').classList.remove('hinted');$('#exits').style.setProperty('--cols',l.cols);const lift=$('#elevatorExit');lift.style.display=l.elevator==null?'none':'';if(l.elevator!=null)lift.style.gridColumn=String(l.elevator%l.cols+1);$('#stairExit').style.gridColumn=String(l.exit%l.cols+1);$('#stairExit').style.gridRow='1';lift.style.gridRow='1';$('#board').replaceChildren();for(let i=0;i<l.cols*l.rows;i++){let [img,label]=type(i),c=document.createElement('div');c.className='cell'+(visited.has(i)?' visited':'')+(i===pos?' player':'')+(l.walls.includes(i)?' wall':'')+(i===hinted?' hinted':'')+(l.smoke?.includes(i)?' smoky':'')+(flaring&&l.fire.includes(i)?' flare':'')+(phonePop&&i===l.phone?' phone-pop':'');const covered=fogged&&inFog(i);if(covered)c.classList.add('covered');c.setAttribute('aria-label',i===pos?'Vị trí của bạn':covered?'Ô bị che':label||'Lối đi');if(i===pos||covered)img=null;if(img)c.innerHTML=(l.fire.includes(i)?`<img class="fire-base" src="${assets}v2/fire-base.svg" alt="">`:'')+`<img src="${assets+img}" alt="">`;$('#board').append(c)}renderEdges();renderFog();placeHero()}
 function lose(msg){finished=true;Sfx.music(false);modal('Thử lại nhé!',`<p>${msg}</p>`,[['Chơi lại hành trình',()=>start(0)]],'icon sad.PNG')}
+// The finished board slides out to the left while the next map comes in from the right; the next
+// map's card follows once it stands still. The board that leaves is a copy, for the picture only.
+function endSlide(){$('#game').classList.remove('sliding');document.querySelectorAll('.leaving').forEach(n=>n.remove())}
+function slideTo(next){
+ const game=$('#game'),parts=['.board-wrap','#exits'].map($);
+ game.classList.add('sliding');
+ const old=parts.map(el=>{const copy=el.cloneNode(true);copy.classList.add('leaving');copy.setAttribute('aria-hidden','true');copy.inert=true;copy.querySelectorAll('.hop').forEach(n=>n.classList.remove('hop'));
+  Object.assign(copy.style,{position:'absolute',gridArea:'auto',margin:0,left:el.offsetLeft+'px',top:el.offsetTop+'px',width:el.offsetWidth+'px',height:el.offsetHeight+'px'});return copy});
+ start(next,true);opening=true;game.classList.add('sliding');game.append(...old);
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=calm?1:750,how={duration,easing:'cubic-bezier(.45,.05,.25,1)',fill:'both'};
+ old.forEach(el=>el.animate({translate:['0 0','-390px 0'],opacity:[1,0]},how));
+ parts.forEach(el=>el.animate({translate:['390px 0','0 0'],opacity:[0,1]},{...how,fill:'backwards'}));
+ const card=()=>{if(window.LifeLabPause?.isOpen){openTimer=setTimeout(card,200);return}endSlide();opening=false;artPopup('map'+(next+1),'Map '+(next+1),[['Xác nhận',()=>introduceStage(next)]])};
+ openTimer=setTimeout(card,duration+200);
+}
 function win(){
  finished=true;completed.add(stage);
- // Moving on: the next map's card (Figma 1:2437) shows over the finished board first.
- if(stage<levels.length-1){const next=stage+1;Sfx.play('clear');if(next===1)seenPop.add('towel');artPopup('map'+(next+1),'Map '+(next+1),[['Xác nhận',()=>start(next)]]);return}
+ // Moving on: the next map slides in, then its card (Figma 1:2437) shows over it.
+ if(stage<levels.length-1){const next=stage+1;Sfx.play('clear');if(next===1)seenPop.add('towel');slideTo(next);return}
  Sfx.music(false);score=points();render();modal('Giải cứu thành công!',`<p>Bạn đã hoàn thành cả hành trình thoát hiểm.<br>Dùng <b>${MOVES-moves}</b>/${MOVES} bước (ít nhất ${BEST}) · Điểm: <b>${score}/100</b></p>`,[['Chơi lại từ đầu',()=>start(0)],['Xem lại bản đồ',null,true]]);
 }
 // Picking up the phone: the "Điện thoại" card says to call 114 at once; "Xác nhận" makes the call.

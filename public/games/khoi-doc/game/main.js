@@ -45,9 +45,8 @@ const LESSON_ICON = [
 ];
 // Choice popup (Figma "TH1–TH5", 1410:4745/4574/4725/4594/4616): the question and, per answer, its
 // picture (lifelab/choices/<situation><a|b|c>.webp) and text. 222 × 210 cards, 24 apart from
-// (65, 65): under the HUD, which stays as it is over the dark veil (the design had the cards in
-// its row). The mascot and the question move 15 down for them (.choice in style.css).
-const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 130;
+// (65, 30). The HUD is away while the child chooses.
+const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 60;
 const CHOICES = [
   ['Có khói lọt qua khe cửa rồi! Nam nên làm gì bây giờ nhỉ?', 'Mở hé cửa kiểm tra<br>hành lang', 'Giữ cửa đóng,<br>lùi ra xa và gọi 114', 'Lấy bình cứu hỏa<br>dập khói'],
   ['Không ổn rồi! Khói vẫn đang lọt qua khe cửa nhiều quá, Nam nên làm gì bây giờ?', 'Dùng khăn hoặc vải ẩm<br>bịt kín khe cửa', 'Lấy đồ chơi yêu thích<br>bỏ vào balo mang đi', 'Chui xuống gầm bàn<br>trốn và đợi người đến'],
@@ -973,7 +972,7 @@ const FB_ART = { good: 'game/assets/img/mascot-happy-cut.webp', bad: 'game/asset
 for (const src of [...Object.values(FB_ART), 'lifelab/hud-minus.svg']) { const im = new Image(); im.src = src; }
 
 /** Pop up giải thích. Resolves when the player taps anywhere. */
-async function feedback(i, letter, ok, left) {
+async function feedback(i, letter, ok) {
   const kind = ok ? 'good' : 'bad';
   setDim(true, true);
   dim.classList.add('fbshade');
@@ -999,7 +998,6 @@ async function feedback(i, letter, ok, left) {
   s.classList.add('in');
   SFX.play('whoosh');
   if (ok) setTimeout(() => FX.burst(W / 2, 250, 110), 200);
-  else HUD.lose(left);
   await sleep(700);
   $('.tap-hint', s).classList.add('show');
   await waitAnywhere(s);
@@ -1065,14 +1063,21 @@ async function situation(i, state) {
   const sit = SITS[i];
   const off = new Set();
   for (;;) {
+    HUD.show(false);                             // the choice has the screen to itself
     setDim(true);
     const letter = await choice(i, off);
     const ok = letter === sit.ok;
     const playing = V.play(sit.v[letter]);      // start right away (inside the tap) while the cards fade
     await sleep(260);
     clearUI(); setDim(false);
+    HUD.show(true);
     await playing;
-    await feedback(i, letter, ok, LIVES - state.mistakes - 1);
+    if (!ok) {                                   // the life goes on the scene itself, before the explanation
+      HUD.lose(LIVES - state.mistakes - 1);
+      await sleep(1700);
+      while (HUD.paused) await sleep(200);
+    }
+    await feedback(i, letter, ok);
     clearUI();
     if (ok) return;
     off.add(letter);

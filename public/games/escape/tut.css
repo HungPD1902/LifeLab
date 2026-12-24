@@ -49,7 +49,12 @@ body.tut #game #status b{font-weight:700;color:#20B3F3}
 @keyframes fireFlare{0%{opacity:0;transform:scale(.2) translateY(30%)}55%{opacity:1;transform:scale(1.35)}100%{transform:none}}
 @keyframes fireGlow{0%{box-shadow:0 0 0 0 rgba(255,140,40,.9)}60%{box-shadow:0 0 18px 8px rgba(255,140,40,.7)}100%{box-shadow:none}}
 /* Map 2 / Map 3 cards (Figma 1:2437): the item's name Bold 18/24 Text/secondary, then B16. */
-.modal.art-modal[data-popup^="map"]{animation:mechIn .5s cubic-bezier(.3,1.6,.5,1) both}
+/* They land softly from the front, once the new map has slid in (slideTo in game.js). */
+.modal.art-modal[data-popup^="map"]{animation:mapIn .45s both}
+@keyframes mapIn{0%{opacity:0;transform:scale(1.45);animation-timing-function:cubic-bezier(.5,0,.9,.6)}55%{opacity:1;transform:scale(.97);animation-timing-function:ease-out}100%{transform:none}}
+#overlay:has([data-popup^="map"]){animation:tutFade .25s ease both}
+#game.sliding{position:relative;overflow:visible}
+html:has(#game.sliding){overflow-x:hidden}
 .modal.art-modal[data-popup^="map"] #modalTitle{font:700 24px/32px LLQuicksand,Quicksand,sans-serif;color:#1989E2}
 .modal.art-modal[data-popup^="map"] .llx-text{font:500 16px/24px LLQuicksand,Quicksand,sans-serif;color:#03355F}
 .modal.art-modal[data-popup^="map"] .llx-item{font-size:18px;font-weight:700;color:#1989E2}
