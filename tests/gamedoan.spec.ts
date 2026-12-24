@@ -45,6 +45,33 @@ test('winning game 1 shows the end popup, whose "Tiếp tục" opens the result'
   await expect(page).toHaveURL(/skill-detail/);
 });
 
+test('the result of a game opened from the home page: back goes home, "Tiếp tục" to the lessons', async ({
+  page,
+}) => {
+  test.setTimeout(60000); // Two rounds, each loading the game.
+  const press = (name: string) =>
+    page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+  for (const [way, url] of [
+    ['Quay lại', /\/home$/],
+    ['Tiếp tục', /skill-detail/],
+  ] as const) {
+    await page.goto('/home');
+    await press('An toàn');
+    await press('An toàn khi có cháy');
+    await page
+      .getByRole('button', { name: /^Nhận biết - / })
+      .filter({ visible: true })
+      .click();
+    await press('Bắt đầu học');
+    const game = page.frameLocator(game1);
+    await endGame1(game, { won: true, mistakes: 0, elapsed: 40, added: 20, coin: true, stars: 3 });
+    await game.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+    await expect(page).toHaveURL(/\/result/);
+    await press(way);
+    await expect(page).toHaveURL(url);
+  }
+});
+
 test('a lost game 1 run shows the "Chưa hoàn thành" popup and replays game 1', async ({ page }) => {
   await page.goto('/game');
   const game = page.frameLocator(game1);

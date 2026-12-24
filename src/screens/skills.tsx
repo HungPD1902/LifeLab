@@ -27,7 +27,7 @@ import {
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { PIECES } from '../features/gamedoan/rewards';
-import { back, go, useBackToLessons } from '../navigation';
+import { back, go, useBackToLessons, useLeaveGame } from '../navigation';
 import { useDemo, useLearnerProgress } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
 import { parseRun } from '../features/gamedoan/result';
@@ -207,6 +207,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const { lessonsDone } = useDemo();
   const learner = useLearnerProgress();
   const backToLessons = useBackToLessons();
+  const leaveGame = useLeaveGame();
   // The lesson to play next (all four done: the last one, to replay).
   const nextLesson = Math.min(4, lessonsDone + 1);
   if (id === 'skill-search') return <SkillSearch />;
@@ -224,7 +225,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       ? visible.reduce((sum, skill) => sum + skill.progress, 0) / visible.length
       : 0;
     return (
-      <Screen title="Kỹ năng" tabs="skills" onBack={() => go('skills', {}, true)}>
+      <Screen title="Kỹ năng" tabs="skills" onBack={() => back('skills')}>
         {/* Figma "Nhóm An toàn" (1002:5705) / "Nhóm Sức khỏe, Xã hội, Tự lập" (1951:6759, 6813,
             6867): the overview card shows the group's progress out of 100. */}
         <View
@@ -343,8 +344,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     return (
       <Screen
         title="Kết quả"
-        // Both ways out lead to the page with the 4 lessons.
-        onBack={() => backToLessons(title)}
+        // Back leaves for the page the game was opened from; "Tiếp tục" goes on to the 4 lessons.
+        onBack={() => leaveGame(title)}
         footer={
           <>
             <Button label="Tiếp tục" size="medium" onPress={() => backToLessons(title)} />

@@ -43,6 +43,30 @@ export function useBackToLessons() {
   };
 }
 
+const skillPages = ['skills', 'skill-search', 'skill-category', 'skill-detail'];
+
+/**
+ * Leaves a game or its result for the page the learner came from: a course opened from the home
+ * page, a task or a class goes back there. One opened from the "Kỹ năng" tab (or straight from a
+ * link) goes back to its 4 lessons.
+ */
+export function useLeaveGame() {
+  const navigation = useNavigation();
+  const backToLessons = useBackToLessons();
+  return (title?: string) => {
+    const state = navigation.getState();
+    const names =
+      state?.routes.map(
+        (route) => (route.params as { screen?: string } | undefined)?.screen ?? route.name,
+      ) ?? [];
+    // The last visit to the skill pages, and the page just before it.
+    let first = names.findLastIndex((name) => skillPages.includes(name));
+    while (first > 0 && skillPages.includes(names[first - 1])) first--;
+    if (state && first > 0 && names[first] !== 'skills') router.dismiss(state.index - first + 1);
+    else backToLessons(title);
+  };
+}
+
 // Tab switches slide the new tab's content in from the side of the tab that was pressed
 // (the tab bar itself stays still); see `usePageSlide` in components/ui.tsx.
 const tabOrder = ['home', 'skills', 'classes', 'profile'];

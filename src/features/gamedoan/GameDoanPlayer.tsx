@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { go, useBackToLessons } from '../../navigation';
+import { go, useLeaveGame } from '../../navigation';
 import { useDemo } from '../../state/demo';
 import GameDoanEmbed, { type GameEnd } from './GameDoanEmbed';
 import { parseRun } from './result';
@@ -12,7 +12,7 @@ import { games, type GameNumber } from './screens';
 export function GameDoanPlayer({ game }: { game: GameNumber }) {
   const info = games[game];
   const { completeLesson, claimReward } = useDemo();
-  const backToLessons = useBackToLessons();
+  const leaveGame = useLeaveGame();
   const [active, setActive] = useState(true);
   // The end popup's numbers for the game (see onResult below).
   const [end, setEnd] = useState<GameEnd | null>(null);
@@ -27,11 +27,12 @@ export function GameDoanPlayer({ game }: { game: GameNumber }) {
       };
     }, []),
   );
-  // Every way out of a game (back, "Thoát trò chơi") goes straight to the page with the 4 lessons.
-  const onExit = async () => backToLessons();
+  // Every way out of a game (back, "Thoát trò chơi") goes to the page it was opened from: the
+  // home page, or the 4 lessons when it was opened from "Kỹ năng".
+  const onExit = async () => leaveGame();
   // Every finished run ends on the game's end popup (public/games/shared/end.js): "Hoàn thành"
   // with the score and the reward, or "Chưa hoàn thành". Its "Tiếp tục" opens the "Kết quả"
-  // screen for that run, "Quay lại" leads back to the skill page, and "Chơi lại" restarts the
+  // screen for that run, "Quay lại" leaves the game like the ways out above, and "Chơi lại" restarts the
   // game in place without its tutorial.
   const lastRun = useRef('');
   // A finished (won) run completes this lesson and unlocks the next one.

@@ -96,6 +96,55 @@ test('task filter and lessons open the game before the assessment preview', asyn
   await expect(page.locator('iframe')).toBeVisible();
 });
 
+// Leaving a game goes back to where the course was opened, not always to "Kỹ năng".
+for (const { from, open, home } of [
+  { from: '/home', open: ['An toàn', 'An toàn khi có cháy'], home: /\/home$/ },
+  { from: '/home', open: ['Thực hành an toàn khi có cháy'], home: /\/home$/ },
+  { from: '/tasks', open: ['Thực hành an toàn khi có cháy'], home: /\/tasks$/ },
+  { from: '/skills', open: ['An toàn', 'An toàn khi có cháy'], home: /\/skill-detail/ },
+]) {
+  test(`a game opened from ${from} by ${open.join(' › ')} goes back there`, async ({ page }) => {
+    // One lesson done and a game played, so the home page shows its task cards.
+    await page.addInitScript(() => {
+      sessionStorage.setItem('lifelab.lessonsDone', '1');
+      sessionStorage.setItem('lifelab.played', '1');
+    });
+    await page.goto(from);
+    const press = async (name: string) => {
+      const button = page.getByRole('button', { name, exact: true }).filter({ visible: true });
+      await expect(button.first()).toBeVisible();
+      await button.first().evaluate((el: HTMLElement) => el.click());
+    };
+    const play = async () => {
+      await press('Tiếp tục học');
+      await expect(page).toHaveURL(/lesson-2/);
+      await press('Bắt đầu học');
+      await expect(page).toHaveURL(/game-2/);
+      const game = page.frameLocator('iframe');
+      await game.getByRole('button', { name: /Bắt đầu/ }).click();
+      return game;
+    };
+    for (const name of open) await press(name);
+    const game = await play();
+    await game
+      .getByRole('button', { name: 'Quay lại', exact: true })
+      .evaluate((el: HTMLElement) => el.click());
+    await game.getByRole('button', { name: 'Thoát trò chơi', exact: true }).click();
+    await expect(page).toHaveURL(home);
+    await expect(page.locator('iframe')).toHaveCount(0);
+  });
+}
+
+test('a group page opened from the home page goes back to it', async ({ page }) => {
+  await page.goto('/home');
+  const press = (name: string) =>
+    page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
+  await press('An toàn');
+  await expect(page).toHaveURL(/skill-category/);
+  await press('Quay lại');
+  await expect(page).toHaveURL(/\/home$/);
+});
+
 test('create a class, create a task and reject a pending member', async ({ page }) => {
   await page.goto('/classes');
   await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
