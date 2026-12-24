@@ -347,3 +347,36 @@ test('game 3 keeps its lives bar as it is while choosing, clear of the cards', a
   const barBottom = Math.max(...before.slice(0, 2).map(([, y, , h]) => y + h));
   for (const [, y] of await boxes('.choice .card')) expect(y).toBeGreaterThan(barBottom);
 });
+
+test('game 4 explains the very answer picked: each of the 30 wrong ones has its own words', async ({
+  browser,
+}) => {
+  test.setTimeout(60000);
+  // One run for the first wrong answer of every question, one for the second, one for the third.
+  const runs = [1, 2, 3].map(async (nth) => {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    await page.goto('/games/kiem-tra/lifelab.html');
+    await page.getByRole('button', { name: 'Bắt đầu nào!' }).click();
+    const shown: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const [answer, why] = await page.evaluate(
+        ([q, k]) => {
+          const { QUESTIONS } = window as unknown as {
+            QUESTIONS: { options: string[]; wrong: string[] }[];
+          };
+          return [QUESTIONS[q].options[k], QUESTIONS[q].wrong[k - 1]];
+        },
+        [i, nth],
+      );
+      await page.locator('.ans', { has: page.getByText(answer, { exact: true }) }).click();
+      await page.locator('#btn-check').click();
+      await expect(page.locator('#fb-why')).toHaveText(why);
+      shown.push(why);
+      await page.locator('#btn-check').click();
+    }
+    await page.close();
+    return shown;
+  });
+  const shown = (await Promise.all(runs)).flat();
+  expect(new Set(shown).size).toBe(30);
+});

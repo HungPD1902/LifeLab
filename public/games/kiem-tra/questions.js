@@ -13,7 +13,9 @@
    - multi  : (tuỳ chọn, hiện không câu nào dùng) câu tích nhiều ô — có bao
               nhiêu đáp án đúng; đó là `multi` đáp án ĐẦU TIÊN trong options.
    - wrong  : lời giải thích riêng cho từng đáp án sai, theo thứ tự các
-              đáp án sai trong options (1–2 câu ngắn, không có trong tài liệu).
+              đáp án sai trong options (1–2 câu ngắn). Nội dung dựa theo bộ sách
+              "Kĩ năng phòng cháy và chữa cháy cho học sinh tiểu học" (NXB Giáo
+              dục Việt Nam); cuối dòng: L = lớp, tr. = số trang in trong sách.
    - why    : lời giải thích của mascot, khi chọn đúng hoặc khi câu tích
               nhiều ô còn thiếu đáp án đúng.
    ========================================================= */
@@ -29,9 +31,9 @@ window.QUESTIONS = [
       "Thổi mạnh để khói bay đi"
     ],
     wrong: [
-      "Không dùng nước với đồ điện đang bốc khói, em có thể bị điện giật đấy!",
-      "Chạm vào ổ điện đang bốc khói rất nguy hiểm. Em hãy để người lớn ngắt điện nhé!",
-      "Thổi khói có thể làm lửa cháy to hơn. Em hãy tránh xa và báo người lớn ngay!"
+      "Đồ điện bị cháy thì tuyệt đối không dùng nước! Em hãy gọi ngay người lớn nhé!", // L4 tr.24
+      "Em đừng tự chạm vào ổ điện đang bốc khói! Hãy gọi ngay người lớn đến ngắt nguồn điện nhé!", // L4 tr.24
+      "Thấy khói, em không được thổi hay quạt cho khói bay đi! Hãy tránh xa và báo người lớn nhé!" // L2 tr.15
     ],
     why: "Ổ cắm điện bốc khói có thể gây cháy hoặc điện giật. Em không được chạm vào ổ điện, hãy tránh xa và báo ngay cho người lớn nhé!"
   },
@@ -41,9 +43,9 @@ window.QUESTIONS = [
     q: "Em phát hiện nhà hàng xóm đang cháy. Em cần gọi số nào để báo cháy?",
     options: ["114", "117", "115", "111"],
     wrong: [
-      "117 không phải là số báo cháy. Khi có cháy, em nhớ gọi 114 nhé!",
-      "115 là số gọi xe cấp cứu. Khi có cháy, em gọi 114 nhé!",
-      "111 là tổng đài bảo vệ trẻ em. Khi có cháy, em gọi 114 nhé!"
+      "117 không phải số của đội chữa cháy. Khi có cháy, em hãy gọi 114 nhé!", // L1 tr.16
+      "115 là số gọi xe cấp cứu. Muốn gọi đội chữa cháy, em bấm 114 nhé!", // L1 tr.16; số 115 ngoài sách
+      "111 là tổng đài bảo vệ trẻ em. Còn số báo cháy là 114, em nhớ nhé!" // L1 tr.16; số 111 ngoài sách
     ],
     why: "114 là số điện thoại báo cháy. Khi đã ở nơi an toàn, em hãy gọi 114 và nói rõ địa chỉ xảy ra cháy nhé!"
   },
@@ -58,9 +60,9 @@ window.QUESTIONS = [
       "Trốn trong nhà vệ sinh chờ người đến cứu"
     ],
     wrong: [
-      "Thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy đi cầu thang bộ nhé!",
-      "Tuyệt đối không nhảy từ trên cao xuống, rất nguy hiểm!",
-      "Trốn trong nhà vệ sinh không ngăn được khói, lại khó được tìm thấy!"
+      "Khi cháy, thang máy sẽ ngừng chạy và khói có thể bay vào làm em bị ngạt. Hãy đi thang bộ nhé!", // L2 tr.10
+      "Nhảy từ trên cao xuống vô cùng nguy hiểm! Em hãy xuống bằng cầu thang bộ nhé!", // L2 tr.21, 23
+      "Nhà vệ sinh không ngăn được khói, lại làm mọi người khó tìm thấy em. Đừng trốn ở đó nhé!" // L2 tr.23
     ],
     why: "Khi xảy ra cháy, thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy sử dụng cầu thang bộ nếu lối đi vẫn an toàn nhé!"
   },
@@ -75,9 +77,9 @@ window.QUESTIONS = [
       "Cắm sạc chung ổ với nhiều thiết bị điện khác"
     ],
     wrong: [
-      "Vừa sạc vừa chơi game làm điện thoại nóng lên, có thể gây cháy nổ đấy!",
-      "Điện thoại đang sạc dưới gối rất dễ bị nóng và gây cháy!",
-      "Cắm nhiều thiết bị vào một ổ dễ làm ổ điện quá tải và gây cháy!"
+      "Vừa sạc vừa dùng điện thoại có thể gây cháy đấy! Em hãy đợi sạc xong rồi mới chơi nhé!", // L1 tr.9; L4 tr.20
+      "Gối làm từ bông, vải nên rất dễ cháy. Em đừng đặt điện thoại đang sạc dưới gối nhé!", // L2 tr.5; L4 tr.5
+      "Cắm nhiều thiết bị vào cùng một ổ sẽ làm ổ điện quá tải và gây cháy đấy!" // L4 tr.15; L5 tr.15
     ],
     why: "Vừa sạc vừa chơi game có thể khiến điện thoại nóng lên. Em nên chờ sạc xong rồi mới sử dụng nhé!"
   },
@@ -92,9 +94,9 @@ window.QUESTIONS = [
       "Đợi tay nắm nguội rồi đi qua cửa đó"
     ],
     wrong: [
-      "Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!",
-      "Khăn chỉ giúp đỡ nóng tay, còn lửa có thể ở ngay sau cửa. Em đừng mở nhé!",
-      "Chờ đợi làm mất thời gian thoát hiểm. Em hãy tìm lối khác an toàn ngay!"
+      "Tay nắm quá nóng thì tuyệt đối không mở cửa, dù chỉ hé một chút! Em hãy tìm lối khác nhé!", // L2 tr.10
+      "Khăn giúp tay đỡ nóng, nhưng cánh cửa này vẫn không được mở! Em hãy tìm lối thoát khác nhé!", // L2 tr.10
+      "Đừng đứng đợi! Khi có cháy, em cần thoát ra càng nhanh càng tốt. Hãy tìm lối khác nhé!" // L2 tr.10, 13
     ],
     why: "Tay nắm nóng là dấu hiệu phía bên kia có thể nguy hiểm. Em đừng mở cửa này nhé!"
   },
@@ -109,9 +111,9 @@ window.QUESTIONS = [
       "Để dễ nghe tiếng người gọi hơn"
     ],
     wrong: [
-      "Cúi thấp không giúp em đi nhanh hơn, mà giúp em ít hít phải khói độc.",
-      "Cúi thấp là để tránh lớp khói độc ở phía trên, giúp em dễ thở hơn.",
-      "Cúi thấp không giúp em nghe rõ hơn, mà giúp em ít hít phải khói độc."
+      "Cúi thấp không giúp em đi nhanh hơn, mà để tránh hơi nóng và khói dày ở phía trên đấy!", // L2 tr.23
+      "Không phải để giữ tóc đâu! Cúi thấp giúp em tránh lớp khói dày ở trên, ít hít phải khói độc.", // L2 tr.23
+      "Cúi thấp không giúp em nghe rõ hơn. Ở phía dưới có nhiều ô-xi nên em dễ thở hơn đấy!" // L2 tr.23
     ],
     why: "Khói nóng thường bay lên cao nên ở gần mặt sàn sẽ ít khói hơn. Cúi thấp người giúp em hạn chế hít phải khói độc khi thoát hiểm."
   },
@@ -126,9 +128,9 @@ window.QUESTIONS = [
       "Có, nếu bạn nhắm mắt khi chạy"
     ],
     wrong: [
-      "Khăn ẩm chỉ cản được một phần, không ngăn được hết khói độc đâu!",
-      "Chạy nhanh vẫn hít phải khói độc. Em cần tránh lối đi có khói dày đặc nhé!",
-      "Nhắm mắt vẫn hít phải khói độc, lại không nhìn thấy đường. Em đừng làm vậy nhé!"
+      "Khăn thấm nước chỉ giúp em hạn chế hít phải khói, không ngăn được hết khói độc đâu!", // L2 tr.14
+      "Khi chạy, em thở bằng cả mũi và miệng nên khí độc càng dễ vào người. Đừng chạy vào khói nhé!", // L2 tr.23; L5 tr.8
+      "Nhắm mắt thì vẫn hít phải khói độc! Lối thoát an toàn là lối ra không có khói, em nhớ nhé!" // L2 tr.10; L5 tr.19
     ],
     why: "Khăn ẩm không thể bảo vệ em hoàn toàn khỏi khói độc. Em cần tránh những lối đi có khói dày đặc."
   },
@@ -143,9 +145,9 @@ window.QUESTIONS = [
       "Nhắc mọi người tránh xa khu vực bếp"
     ],
     wrong: [
-      "Rời khỏi bếp là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.",
-      "Báo ngay cho người lớn là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.",
-      "Nhắc mọi người tránh xa là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện."
+      "Rời khỏi bếp là việc NÊN làm! Khi có mùi gas, điều KHÔNG được làm là bật đèn, bật quạt.", // L3 tr.22
+      "Báo ngay cho bố mẹ là việc NÊN làm! Còn bật quạt lúc có mùi gas thì dễ gây cháy nổ đấy.", // L3 tr.18, 22
+      "Nhắc mọi người tránh xa là việc NÊN làm! Bật quạt điện mới là việc nguy hiểm, em nhớ nhé!" // L3 tr.22
     ],
     why: "Bật hoặc tắt thiết bị điện có thể tạo ra tia lửa gây cháy nổ. Em hãy nhanh chóng rời khỏi bếp và báo cho người lớn ngay nhé!"
   },
@@ -160,9 +162,9 @@ window.QUESTIONS = [
       "Dùng khăn ẩm che mũi rồi chạy ra hành lang có khói"
     ],
     wrong: [
-      "Quạt không đẩy hết được khói mà còn có thể làm lửa cháy to hơn!",
-      "Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!",
-      "Khăn ẩm không ngăn được hết khói độc. Em hãy ở trong phòng, đóng cửa và gọi cứu giúp!"
+      "Không được quạt cho khói bay đi! Em hãy lấy khăn ướt chèn vào khe cửa để ngăn khói nhé!", // L2 tr.15, 18
+      "Ngoài cửa đang có khói, mở hé là khói tràn vào ngay! Em hãy đóng cửa và chèn kín khe nhé!", // L2 tr.10, 18
+      "Hành lang có khói không phải lối thoát an toàn! Em hãy ở lại, chèn khe cửa và gọi 114 nhé!" // L2 tr.10, 18, 21
     ],
     why: "Em hãy giữ cửa đóng, dùng khăn ẩm có sẵn để hạn chế khói lọt vào và gọi 114 để được cứu giúp nhé!"
   },
@@ -177,9 +179,9 @@ window.QUESTIONS = [
       "Không có gì xảy ra vì khăn chưa chạm vào lửa"
     ],
     wrong: [
-      "Để khăn sát bếp cho khô rất nguy hiểm, vì khăn dễ bắt lửa và gây cháy!",
-      "Khăn không làm lửa nhỏ lại, mà có thể bắt lửa và làm đám cháy to hơn!",
-      "Dù chưa chạm vào lửa, khăn để sát bếp vẫn có thể bén lửa đấy!"
+      "Để khăn gần bếp lửa cho khô là một nguyên nhân gây cháy đấy! Em hãy để khăn ra xa nhé!", // L4 tr.9
+      "Vải rất dễ bắt lửa nên khăn không làm lửa nhỏ đi, mà làm lửa cháy to hơn đấy!", // L4 tr.5
+      "Chưa chạm vào lửa, khăn vẫn có thể cháy vì gặp hơi nóng của bếp! Em hãy để khăn ra xa nhé!" // L4 tr.5, 18
     ],
     why: "Khăn vải là vật dễ cháy nên cần được đặt cách xa nguồn lửa."
   }
