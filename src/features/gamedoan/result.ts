@@ -85,8 +85,8 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number): Ga
     };
   }
   // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 29
-  // steps, −10 per extra step, out of 34 shared moves.
-  const total = num(data, 'total') ?? 34;
+  // steps, −10 per extra step, never below 50, out of 36 shared moves.
+  const total = num(data, 'total') ?? 36;
   const left = num(data, 'moves') ?? 0;
   const score = won ? Math.max(0, Math.min(100, num(data, 'score') ?? 0)) : 0;
   return {

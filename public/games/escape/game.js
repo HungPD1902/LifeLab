@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s), assets='assets/';
 // under the exit cell, the lift under the elevator cell. `fog` lists the rows
 // hidden under a "?" cover until the hint is used or the player walks into them. Shortest
 // routes (Figma 1890:8605): 9 + 10 + 10 = 29 steps, the step down to the stairs being free;
-// all three share 34. Fire always blocks the way, smoke blocks it until the towel is picked up.
+// all three share 36. Fire always blocks the way, smoke blocks it until the towel is picked up.
 const levels=[
  {title:'Gọi cứu hộ 114',cols:4,rows:5,start:2,exit:19,elevator:16,fog:[3,4],phone:6,fire:[4,11,18],smoke:[],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
  {title:'Vượt qua khói',cols:4,rows:5,start:1,exit:19,elevator:16,fog:[3,4],towel:2,fire:[4,11,15],smoke:[6,9,12,18],walls:[],edges:[[8,12,'door'],[9,13,'wall'],[10,14,'wall'],[11,15,'wall']]},
@@ -19,7 +19,7 @@ const TUT_STEPS=[
  ['down','Giỏi lắm! Ấn nút <b>đi xuống</b> và nhớ <b>tránh ô có lửa</b> nhé!']];
 let tut=false,tutStep=0,tutDone=false,fireHidden=false,flaring=false,phoneHidden=false,opening=false,phonePop=false,openTimer;
 const L=()=>levels[stage];
-const MOVES=34,BEST=29;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
+const MOVES=36,BEST=29;const seenPop=new Set();function onceArt(k,text,btns,skip){if(seenPop.has(k)){skip?.();return}seenPop.add(k);artPopup(k,text,btns)}
 const dirs={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 // Runs once the 114 call is answered (the tutorial goes on from there).
 let afterCall=null;
@@ -84,8 +84,9 @@ function win(){
 function phone(after){
  artPopup('phone','Điện thoại',[['Xác nhận',()=>{called=true;render();say('Đã gọi 114. Hãy đến thang bộ.');if(after){after();return}const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]]);
 }
-// Score: 100 for the shortest 29 steps (5 left), 10 less for each extra step (34 steps: 50).
-function points(){return Math.max(0,100-Math.max(0,MOVES-moves-BEST)*10)}
+// Score: 100 for the shortest 29 steps (7 left), 10 less for each extra step, never below 50 for a
+// finished run (34 to 36 steps).
+function points(){return Math.max(50,100-Math.max(0,MOVES-moves-BEST)*10)}
 // A cell that cannot be entered: no move is spent, a notice on the board says why.
 function blocked(text){say(text);$('.move-toast')?.remove();const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
 // Standing above the stairs with no moves left is not a loss: the step down is free.
@@ -186,14 +187,14 @@ function focusTour(els,text,done){const f=document.createElement('div');f.classN
  timers.push(setTimeout(()=>{p.hidden=false;f.querySelector('.tap-go').hidden=false;Sfx.play('pop');place();p.classList.add('in');f.classList.add('ready')},t));
  f.onclick=()=>{if(!f.classList.contains('ready'))return;Sfx.play('tap');timers.forEach(clearTimeout);removeEventListener('resize',place);f.remove();done?.()}}
 // The first thing a child sees: the board with nothing on it, then the fire flaring up, then the
-// phone, with a notice to call as soon as there is a fire. `done` goes on with the tutorial.
+// phone. `done` goes on with the tutorial (the phone's own card, once picked up, says to call 114).
 // Waits while a popup is open, so nothing happens behind it.
 function later(fn,ms){openTimer=setTimeout(()=>{if(window.LifeLabPause?.isOpen||!$('#overlay').hidden)later(fn,300);else fn()},ms)}
 function openingScene(done){
  opening=true;say('Bé hãy quan sát ngôi nhà nhé.');
  later(()=>{fireHidden=false;flaring=true;Sfx.play('fire');render();say('Ôi! Có cháy rồi!');
   later(()=>{flaring=false;phoneHidden=false;phonePop=true;Sfx.play('phone');render();say('Có điện thoại kìa!');
-   later(()=>{opening=phonePop=false;render();focusTour([()=>$('#board').children[L().phone]],'Khi có cháy, bé <b>phải gọi điện thoại</b> cho <b>114</b> ngay nhé!',done)},1000)},1500)},1200);
+   later(()=>{opening=phonePop=false;render();done()},1000)},1500)},1200);
 }
 // Tutorial: the player first, then the stairs, then the goal popup.
 function tutBegin(){tut=true;tutStep=0;say('Lối ra ở thang bộ.');focusTour([()=>$('#board').children[pos],()=>$('#stairExit')],'Bé hãy tìm <b>đường ngắn nhất</b> đến lối ra nhé!',()=>{document.body.classList.add('tut');tutShow()})}

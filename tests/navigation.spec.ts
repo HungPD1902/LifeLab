@@ -139,6 +139,32 @@ for (const { from, open, home } of [
   });
 }
 
+// The phone's (or browser's) own back button leaves a game for the 4 lessons too.
+for (const [lesson, game] of [
+  [/^Nhận biết - /, /\/game(?:\?|$)/],
+  [/^Kỹ năng thoát hiểm - /, /game-2/],
+  [/^Xử lý tình huống - /, /game-3/],
+  [/^Kiểm tra - /, /game-4/],
+]) {
+  test(`the device back button leaves ${game.source} for the 4 lessons`, async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('lifelab.lessonsDone', '4'));
+    await page.goto('/home');
+    const press = (name: string | RegExp) =>
+      page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
+    await press('An toàn');
+    await press('An toàn khi có cháy');
+    await press(lesson);
+    await press('Bắt đầu học');
+    await expect(page).toHaveURL(game);
+    await expect(page.locator('iframe')).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/skill-detail/);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await press('Quay lại');
+    await expect(page).toHaveURL(/\/home$/);
+  });
+}
+
 test('a group page opened from the home page goes back to it', async ({ page }) => {
   await page.goto('/home');
   const press = (name: string) =>

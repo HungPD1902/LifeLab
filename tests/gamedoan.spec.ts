@@ -103,7 +103,7 @@ async function clearCovers(game: FrameLocator) {
 test('playing all three game 2 maps ends with a full score; back returns to the lessons', async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000); // Three maps, about 35 s on an idle computer.
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/game-2');
@@ -136,7 +136,7 @@ test('playing all three game 2 maps ends with a full score; back returns to the 
   expect(errors).toEqual([]);
 });
 
-test('game 2 opens on the empty board, then the fire, then the phone and its notice', async ({
+test('game 2 opens on the empty board, then the fire, then the phone, then the tutorial', async ({
   page,
 }) => {
   await page.goto('/game-2');
@@ -150,9 +150,7 @@ test('game 2 opens on the empty board, then the fire, then the phone and its not
   await expect(fire).toHaveCount(2);
   await expect(phone).toHaveCount(0);
   await expect(phone).toHaveCount(1);
-  await expect(game.getByText(/phải gọi điện thoại/)).toBeVisible();
-  await game.locator('.tut-focus.ready').click({ position: { x: 10, y: 10 } });
-  // Then the tutorial, as before.
+  // No notice for the phone: the tutorial comes next.
   await expect(game.getByText(/đường ngắn nhất đến lối ra/)).toBeVisible();
 });
 
@@ -213,6 +211,7 @@ test('game 1 has no zoom by hand: a second finger does nothing, one finger pans'
 test('game 4 shows a picture for each of its 10 questions, with music and a sound per answer', async ({
   page,
 }) => {
+  test.setTimeout(60000); // Ten questions, about 12 s on an idle computer.
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // Counts the notes and keeps the music element.
@@ -394,12 +393,98 @@ test('game 4 explains the very answer picked: each of the 30 wrong ones has its 
 test('game 2 slides the next map in, then shows its card', async ({ page }) => {
   await page.goto('/games/escape/lifelab.html');
   await expect(page.locator('#board .cell')).toHaveCount(20);
-  await page.evaluate((source) => void (0, eval)(source), `$('#overlay').hidden = true; win()`);
-  await expect(page.locator('.leaving')).toHaveCount(2);
-  await expect(page.locator('.stage-number')).toHaveText('2/3');
-  await expect(page.locator('#overlay')).toBeHidden();
+  // Read in the same moment: the slide is over in less than a second.
+  const sliding = await page.evaluate(
+    (source) => (0, eval)(source) as unknown,
+    `$('#overlay').hidden = true; win();
+     [document.querySelectorAll('.leaving').length, $('.stage-number').textContent, $('#overlay').hidden]`,
+  );
+  expect(sliding).toEqual([2, '2/3', true]);
   await expect(page.locator('#modalTitle')).toHaveText('Map 2');
   await expect(page.locator('.leaving')).toHaveCount(0);
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
   await expect(page.locator('.tut-focus')).toBeVisible();
+});
+
+test('game 2 gives 36 moves and scores 100 for 29 steps, 10 less per extra step, 50 at least', async ({
+  page,
+}) => {
+  await page.goto('/games/escape/lifelab.html');
+  await expect(page.locator('#moves')).toHaveText('36/36');
+  const scores = await page.evaluate(
+    (source) => (0, eval)(source) as number[],
+    '[29, 30, 31, 32, 33, 34, 35, 36].map((steps) => { moves = MOVES - steps; return points(); })',
+  );
+  expect(scores).toEqual([100, 90, 80, 70, 60, 50, 50, 50]);
+  // The lesson's page says the same number.
+  await page.goto('/lesson-2');
+  await expect(page.getByText('36 lượt', { exact: true })).toBeVisible();
+});
+
+test('game 3 offers "Bắt đầu chơi" first, and going on or starting over once a run was left', async ({
+  page,
+}) => {
+  test.setTimeout(90000); // Loads the game four times.
+  const menu = page.locator('#ll-menu');
+  const buttons = menu.locator('.m-actions button');
+  const lives = page.locator('.h-num');
+  const saved = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('situations-run-v1') ?? 'null'));
+  // The films are not what is tested: jump to the end of whichever is playing.
+  await page.addInitScript(() => {
+    setInterval(() => {
+      for (const film of document.querySelectorAll<HTMLVideoElement>('#media video'))
+        if (!film.paused && film.duration - film.currentTime > 1)
+          film.currentTime = film.duration - 0.4;
+    }, 300);
+  });
+  const open = async () => {
+    await page.goto('/games/khoi-doc/lifelab.html');
+    // Loaded: the buttons then start the game at once.
+    await expect(page.locator('.ll-pop button')).toBeEnabled({ timeout: 20000 });
+  };
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open();
+  await expect(buttons).toHaveText(['Bắt đầu chơi']);
+  await buttons.first().click();
+  await expect(menu).toHaveCount(0);
+  expect(await saved()).toBeNull(); // Nothing has been played yet.
+  await page.locator('.ll-pop button').click();
+  await expect.poll(saved).toMatchObject({ at: 0, mistakes: 0 });
+
+  // Left in the 4th situation, with two lives gone and one answer already ruled out.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'situations-run-v1',
+      JSON.stringify({ at: 3, mistakes: 2, off: ['B'], met: true }),
+    ),
+  );
+  await open();
+  await expect(buttons).toHaveText(['Tiếp tục', 'Bắt đầu lại']);
+  await buttons.first().click();
+  await expect(lives).toHaveText('3');
+  const cards = page.locator('.choice:not(.locked) .card');
+  await expect(cards).toHaveCount(3, { timeout: 20000 });
+  await expect(cards.nth(1)).toHaveClass(/\boff\b/);
+  await expect(cards.first()).toContainText(/đóng cửa/i);
+  // A wrong answer counts at once, a right one moves the run on.
+  await cards.nth(2).click();
+  expect(await saved()).toMatchObject({ at: 3, mistakes: 3, off: ['B', 'C'] });
+
+  await open();
+  await buttons.last().click();
+  await expect(lives).toHaveText('5');
+  await expect.poll(saved).toMatchObject({ at: 0, mistakes: 0, off: [] });
+
+  // Only the last film was left: the run ends, and the next visit starts afresh.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'situations-run-v1',
+      JSON.stringify({ at: 5, mistakes: 1, off: [], met: true }),
+    ),
+  );
+  await open();
+  await buttons.first().click();
+  await expect(page.locator('.scr.res')).toHaveCount(1, { timeout: 20000 });
+  expect(await saved()).toBeNull();
 });

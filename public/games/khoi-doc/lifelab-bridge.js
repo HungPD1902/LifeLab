@@ -147,7 +147,7 @@
       HUD.pz.classList.add('ll-hidden');
       window.LifeLabPause.open({
         resume: () => HUD.resume(),
-        restart: () => { const f = document.getElementById('fader'); if (f) f.classList.add('on'); setTimeout(() => location.reload(), 380); },
+        restart: () => { window.LifeLabSave?.clear(); const f = document.getElementById('fader'); if (f) f.classList.add('on'); setTimeout(() => location.reload(), 380); },
         exit: () => post('back'),
       });
       // Inside the (possibly turned) viewport, so the popup stands the same way as the game.
@@ -272,9 +272,12 @@
   swapScreens();
 
   // Figma "Game 3 · HUD" (1404:4552): the game menu on the sunny balcony, shown first. It is
-  // laid out on the 844 × 390 design and scaled 2× onto the stage. "Tiếp tục" opens the
-  // explanation popup as before; "Bắt đầu lại" starts the game straight away (the start button
-  // is pressed inside the tap, so sound and video unlock). The game keeps no saved progress.
+  // laid out on the 844 × 390 design and scaled 2× onto the stage. With no run under way it has
+  // one button (Figma 1:2699), "Bắt đầu chơi", which opens the explanation popup. A run left half
+  // way (SAVE in main.js) gives two (Figma 1:2511): "Tiếp tục" goes on with it, "Bắt đầu lại"
+  // starts over; both begin straight away (the start button is pressed inside the tap, so sound
+  // and video unlock).
+  const halfway = !!window.LifeLabSave?.read();
   const menu = document.createElement('div');
   menu.id = 'll-menu';
   menu.setAttribute('role', 'dialog');
@@ -286,10 +289,14 @@
     <img class="m-sh-mascot" src="lifelab/menu/shadow-mascot.svg" alt="" draggable="false">
     <img class="m-mascot" src="lifelab/menu/mascot.png" alt="" draggable="false">
     <img class="m-logo" src="lifelab/menu/logo.svg" alt="LifeLab" draggable="false">
-    <div class="m-actions">
-      <button type="button" class="ll-pause-btn primary" data-m="go">Tiếp tục</button>
+    ${halfway
+      ? `<div class="m-actions">
+      <button type="button" class="ll-pause-btn primary" data-m="continue">Tiếp tục</button>
       <button type="button" class="ll-pause-btn outline" data-m="again">Bắt đầu lại</button>
-    </div>
+    </div>`
+      : `<div class="m-actions one">
+      <button type="button" class="ll-pause-btn primary" data-m="start">Bắt đầu chơi</button>
+    </div>`}
     <button type="button" class="m-back" aria-label="Quay lại bài 3"><img src="lifelab/hud-back.svg" alt="" draggable="false"></button>
     <i class="m-vignette"></i>`;
   const menuCss = document.createElement('style');
@@ -305,6 +312,7 @@
     #ll-menu .m-mascot{left:401px;top:221px;width:138px;height:130px}
     #ll-menu .m-logo{left:113px;top:48px;width:317px;height:119px}
     #ll-menu .m-actions{position:absolute;left:165px;top:213px;width:185px;display:flex;flex-direction:column;gap:12px}
+    #ll-menu .m-actions.one{left:163px;top:238px}
     #ll-menu .ll-pause-btn{height:48px;font-size:22px;line-height:28px;border-radius:24px;padding:0 24px 3px}
     #ll-menu .m-back{position:absolute;left:48px;top:20px;width:32px;height:33px;padding:0;border:0;background:none;cursor:pointer}
     #ll-menu .m-back img{position:static;width:100%;height:100%}
@@ -314,10 +322,15 @@
   stage.append(menu);
   const closeMenu = () => { menu.classList.add('out'); setTimeout(() => menu.remove(), 320); };
   menu.querySelector('.m-back').addEventListener('click', (event) => { event.stopPropagation(); post('back'); });
-  menu.querySelector('[data-m="go"]').addEventListener('click', (event) => { event.stopPropagation(); closeMenu(); });
-  menu.querySelector('[data-m="again"]').addEventListener('click', (event) => {
+  menu.querySelector('.m-actions').addEventListener('click', (event) => {
     event.stopPropagation();
+    const pressed = event.target.closest('[data-m]')?.dataset.m;
+    if (!pressed || menu.classList.contains('out')) return;
     closeMenu();
+    if (pressed === 'start') return;
+    window.llContinue = pressed === 'continue';
+    if (pressed === 'again') window.LifeLabSave?.clear();
+    // Still loading: the explanation popup stays, and its button starts the same run once ready.
     const go = ui.querySelector('.ll-pop button');
     if (go && !go.disabled) go.click();
   });

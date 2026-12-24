@@ -485,7 +485,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   // Values follow the real games.
   const time = [
     { value: '3 phút', label: 'Thời gian' },
-    { value: '34 lượt', label: 'Lượt đi' },
+    { value: '36 lượt', label: 'Lượt đi' },
     // Game 3 has no clock: five wrong choices end the run.
     { value: '5 lượt', label: 'Lượt chọn sai tối đa', wrong: true },
     { value: '5 phút', label: 'Thời gian' },
@@ -501,7 +501,9 @@ export function SkillScreen({ id }: { id: ScreenId }) {
         <Button
           label={step > lessonsDone + 1 ? 'Chưa mở khoá' : 'Bắt đầu học'}
           locked={step > lessonsDone + 1}
-          onPress={() => router.push(games[Math.min(4, Math.max(1, step)) as GameNumber].route)}
+          // The game takes this page's place, so the phone's own back (button or swipe) also
+          // leaves the game for the page with the 4 lessons.
+          onPress={() => router.replace(games[Math.min(4, Math.max(1, step)) as GameNumber].route)}
         />
       }
     >

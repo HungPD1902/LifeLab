@@ -16,8 +16,9 @@
   let landing = 0;
 
   // ---- The card slams in from in front of the screen (end.css); SLAM_MS later it lands, with a
-  // thud. Winning: 10 s of fireworks and confetti over the card, with a fanfare, bangs, applause
-  // and bells. Losing: a short sad tune. All sound is made in Web Audio, and everything ends
+  // thud. Winning: 10 s of fireworks and confetti over the card, with a brass fanfare, bangs,
+  // applause and bells. Losing: a drooping "wah wah wah waaah", then a hopeful turn up. Both are
+  // about as loud as the games' own music. All sound is made in Web Audio, and everything ends
   // early when the popup closes.
   const SLAM_MS = 300;
   const PARTY_MS = 10000;
@@ -47,9 +48,17 @@
     if (!audio || !level) return { thud() {}, win() {}, lose() {}, bang() {}, stop() {} };
     const out = audio.createGain();
     const limiter = audio.createDynamicsCompressor();
-    out.gain.value = level;
+    const master = audio.createGain();
+    // The limiter only catches the peaks; the child's volume setting comes after it, so it counts.
+    limiter.threshold.value = -9;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.15;
+    master.gain.value = level;
     out.connect(limiter);
-    limiter.connect(audio.destination);
+    limiter.connect(master);
+    master.connect(audio.destination);
     const note = (freq, at, length, gain, type = 'triangle') => {
       const osc = audio.createOscillator();
       const env = audio.createGain();
@@ -57,6 +66,7 @@
       osc.frequency.value = freq;
       env.gain.setValueAtTime(0.0001, at);
       env.gain.exponentialRampToValueAtTime(gain, at + 0.02);
+      env.gain.exponentialRampToValueAtTime(gain * 0.4, at + length * 0.75);
       env.gain.exponentialRampToValueAtTime(0.0001, at + length);
       osc.connect(env);
       env.connect(out);
@@ -91,6 +101,38 @@
       [659, 28, 1.5], [784, 29, 1.5], [1047, 30, 1.5], [1319, 31, 4], [1175, 35, 2], [1319, 37, 2],
       [523, 39, 16], [659, 39, 16], [784, 39, 16], [1047, 39, 16], [1568, 39, 16],
     ];
+    // The brass under the tune: [chord, beat, length in beats]. "Ta ta ta TAAA" to open with.
+    const brass = [
+      [[262, 523, 659, 784], 0, 0.8], [[262, 523, 659, 784], 1, 0.8], [[262, 523, 659, 784], 2, 0.8], [[262, 523, 659, 784, 1047], 3, 4],
+      [[294, 587, 698, 880], 17, 4],
+      [[330, 659, 784, 1047], 31, 4],
+      [[262, 392, 523, 659, 784, 1047], 39, 14],
+    ];
+    const chord = (freqs, at, length, gain) => {
+      const soft = audio.createBiquadFilter();
+      const env = audio.createGain();
+      soft.type = 'lowpass';
+      soft.frequency.setValueAtTime(900, at);
+      soft.frequency.linearRampToValueAtTime(3800, at + 0.06);
+      soft.frequency.linearRampToValueAtTime(1500, at + length);
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.exponentialRampToValueAtTime(gain, at + 0.025);
+      env.gain.setValueAtTime(gain, at + length * 0.7);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      soft.connect(env);
+      env.connect(out);
+      for (const freq of freqs) {
+        for (const detune of [-6, 6]) {
+          const osc = audio.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = freq;
+          osc.detune.value = detune;
+          osc.connect(soft);
+          osc.start(at);
+          osc.stop(at + length + 0.05);
+        }
+      }
+    };
     // A note that slides from one pitch to another, like a muted trombone.
     const slide = (from, to, at, length, gain) => {
       const osc = audio.createOscillator();
@@ -100,12 +142,14 @@
       osc.frequency.setValueAtTime(from, at);
       osc.frequency.exponentialRampToValueAtTime(to, at + length);
       soft.type = 'lowpass';
-      soft.frequency.setValueAtTime(500, at);
-      soft.frequency.linearRampToValueAtTime(1300, at + length * 0.3);
-      soft.frequency.linearRampToValueAtTime(400, at + length);
+      // Open and close, for the "wah"; high enough for a phone's small speaker.
+      soft.Q.value = 4;
+      soft.frequency.setValueAtTime(450, at);
+      soft.frequency.linearRampToValueAtTime(2200, at + length * 0.35);
+      soft.frequency.linearRampToValueAtTime(500, at + length);
       env.gain.setValueAtTime(0.0001, at);
       env.gain.exponentialRampToValueAtTime(gain, at + 0.05);
-      env.gain.setValueAtTime(gain, at + length * 0.6);
+      env.gain.setValueAtTime(gain, at + length * 0.75);
       env.gain.exponentialRampToValueAtTime(0.0001, at + length);
       osc.connect(soft);
       soft.connect(env);
@@ -132,23 +176,25 @@
       win() {
         const start = audio.currentTime + 0.12;
         for (const [freq, beat, length] of tune) {
-          note(freq, start + beat * 0.17, length * 0.17, 0.16);
-          note(freq / 2, start + beat * 0.17, length * 0.17, 0.06, 'square');
+          note(freq, start + beat * 0.17, length * 0.17, 0.4);
+          note(freq / 2, start + beat * 0.17, length * 0.17, 0.12, 'square');
         }
+        for (const [freqs, beat, length] of brass) chord(freqs, start + beat * 0.17, length * 0.17, 0.09);
         // Bells running up under the last chord.
-        for (let i = 0; i < 12; i++) note([1047, 1319, 1568, 2093][i % 4] * (i > 7 ? 1.5 : 1), start + 6.9 + i * 0.13, 0.6, 0.05, 'sine');
+        for (let i = 0; i < 12; i++) note([1047, 1319, 1568, 2093][i % 4] * (i > 7 ? 1.5 : 1), start + 6.9 + i * 0.13, 0.6, 0.14, 'sine');
         // Applause: many small claps, thinning out.
-        for (let i = 0; i < 150; i++) hiss('bandpass', 900 + Math.random() * 1500, start + 0.2 + 5 * Math.pow(Math.random(), 1.4), 0.07, 0.1 + Math.random() * 0.1);
+        for (let i = 0; i < 150; i++) hiss('bandpass', 900 + Math.random() * 1500, start + 0.2 + 5 * Math.pow(Math.random(), 1.4), 0.07, 0.2 + Math.random() * 0.2);
       },
-      // Three falling steps and a long droop, then two soft notes up: try again.
+      // Three falling steps and a long droop, then three notes up: try again.
       lose() {
         const start = audio.currentTime + 0.2;
-        slide(311, 294, start, 0.42, 0.22);
-        slide(294, 277, start + 0.48, 0.42, 0.22);
-        slide(277, 262, start + 0.96, 0.42, 0.22);
-        slide(262, 185, start + 1.44, 1.3, 0.24);
-        note(392, start + 3, 0.5, 0.08, 'sine');
-        note(523, start + 3.25, 0.9, 0.08, 'sine');
+        for (const [from, to, at, length] of [[311, 294, 0, 0.42], [294, 277, 0.48, 0.42], [277, 262, 0.96, 0.42], [262, 185, 1.44, 1.3]]) {
+          slide(from, to, start + at, length, 0.4);
+          slide(from * 2, to * 2, start + at, length, 0.12);
+        }
+        note(392, start + 3, 0.5, 0.35);
+        note(523, start + 3.25, 0.5, 0.35);
+        note(659, start + 3.5, 1.1, 0.35);
       },
       bang() {
         const now = audio.currentTime;
@@ -158,8 +204,8 @@
         }
       },
       stop() {
-        out.gain.setTargetAtTime(0, audio.currentTime, 0.08);
-        setTimeout(() => limiter.disconnect(), 600);
+        master.gain.setTargetAtTime(0, audio.currentTime, 0.08);
+        setTimeout(() => master.disconnect(), 600);
       },
     };
   }

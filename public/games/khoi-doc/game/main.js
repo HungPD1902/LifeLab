@@ -682,7 +682,7 @@ const HUD = {
     this.paintSound();
     for (const b of [go, again, this.snd]) wireButton(b);
     go.addEventListener('click', () => { SFX.play('tap'); this.resume(); });
-    again.addEventListener('click', () => { SFX.play('tap'); $('#fader').classList.add('on'); setTimeout(() => location.reload(), 380); });
+    again.addEventListener('click', () => { SFX.play('tap'); $('#fader').classList.add('on'); SAVE.clear(); setTimeout(() => location.reload(), 380); });
     this.snd.addEventListener('click', () => { MUTE = !MUTE; this.applySound(); this.paintSound(); SFX.play('tap'); });
     this.pz.addEventListener('click', e => { if (e.target === this.pz) this.resume(); });
   },
@@ -1058,15 +1058,38 @@ async function result(mistakes, done = SITS.length) {
   await waitTap($('.rbtns .btn', s), null);
 }
 
+/* ---------------------------------------------------- saved run */
+// A run left half way, kept on this device until it is finished or started over: the situation
+// to go on with, the wrong choices so far and the answers already ruled out in that situation.
+const SAVE = {
+  key: 'situations-run-v1',
+  read() {
+    try {
+      const s = JSON.parse(localStorage.getItem(this.key));
+      const ok = s && Number.isInteger(s.at) && s.at >= 0 && s.at <= SITS.length &&
+        Number.isInteger(s.mistakes) && s.mistakes >= 0 && s.mistakes < LIVES && Array.isArray(s.off);
+      return ok ? { at: s.at, mistakes: s.mistakes, off: s.off.filter(l => LETTERS.includes(l)), met: !!s.met } : null;
+    } catch (e) { return null; }
+  },
+  write(s) { try { localStorage.setItem(this.key, JSON.stringify({ met: true, ...s })); } catch (e) { /* ignore */ } },
+  clear() { try { localStorage.removeItem(this.key); } catch (e) { /* ignore */ } },
+};
+window.LifeLabSave = SAVE;   // the menu in lifelab-bridge.js
+
 /* ---------------------------------------------------- story */
 async function situation(i, state) {
   const sit = SITS[i];
-  const off = new Set();
+  const off = new Set(state.off);
+  state.off = [];
   for (;;) {
     HUD.show(false);                             // the choice has the screen to itself
     setDim(true);
     const letter = await choice(i, off);
     const ok = letter === sit.ok;
+    // Saved as soon as the choice is made, so leaving during its film does not take it back.
+    if (ok) SAVE.write({ at: i + 1, mistakes: state.mistakes, off: [] });
+    else if (state.mistakes + 1 >= LIVES) SAVE.clear();
+    else SAVE.write({ at: i, mistakes: state.mistakes + 1, off: [...off, letter] });
     const playing = V.play(sit.v[letter]);      // start right away (inside the tap) while the cards fade
     await sleep(260);
     clearUI(); setDim(false);
@@ -1088,18 +1111,27 @@ async function situation(i, state) {
 }
 
 async function run() {
-  const state = { mistakes: 0 };
+  // "Tiếp tục" on the menu (window.llContinue) goes on with the run that was left.
+  const saved = window.llContinue ? SAVE.read() : null;
+  window.llContinue = false;
+  const state = { mistakes: saved ? saved.mistakes : 0, off: saved ? saved.off : [] };
+  const from = saved ? saved.at : 0;
+  if (!saved) SAVE.write({ at: 0, mistakes: 0, off: [], met: false });
   clearUI(); setDim(false);
-  HUD.count(LIVES, false);
+  HUD.count(LIVES - state.mistakes, false);
   HUD.show(true);
-  let el = await V.play(INTRO);
-  snap(el);
-  // Reddy's greeting is shown once; a replay from the end popup (LifeLab) goes on without it.
-  if (!window.llReplay) await mascotIntro();
-  clearUI();
-  showBackdrop();
-  let done = 0;
-  for (let i = 0; i < SITS.length; i++) {
+  let el;
+  if (from === 0) {
+    el = await V.play(INTRO);
+    snap(el);
+    // Reddy's greeting is shown once; a replay from the end popup (LifeLab) goes on without it.
+    if (!window.llReplay && !(saved && saved.met)) await mascotIntro();
+    if (!saved || !saved.met) SAVE.write({ at: 0, mistakes: 0, off: [] });
+    clearUI();
+    showBackdrop();
+  }
+  let done = from;
+  for (let i = from; i < SITS.length; i++) {
     if (i > 0) {
       const p = V.play(SITS[i].lead);
       setDim(false);
@@ -1117,6 +1149,7 @@ async function run() {
     await p;
   }
   HUD.show(false);
+  SAVE.clear();
   await result(state.mistakes, done);
   clearUI();
   const f = $('#fader');

@@ -75,3 +75,43 @@ for (const { path, rows, ready, key } of soundSettings) {
     }
   });
 }
+
+for (const won of [true, false]) {
+  test(`the end popup is clearly heard when the run is ${won ? 'completed' : 'not completed'}`, async ({
+    page,
+  }) => {
+    // Listens to everything that goes to the speakers, keeping the loudest moment.
+    await page.addInitScript(() => {
+      const w = window as unknown as { loudest: number };
+      w.loudest = 0;
+      const connect = AudioNode.prototype.connect as (...args: unknown[]) => AudioNode;
+      AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+        if (args[0] === this.context.destination) {
+          const ear = this.context.createAnalyser();
+          const wave = new Float32Array(ear.fftSize);
+          connect.call(this, ear);
+          setInterval(() => {
+            ear.getFloatTimeDomainData(wave);
+            const power = wave.reduce((sum, v) => sum + v * v, 0) / wave.length;
+            w.loudest = Math.max(w.loudest, Math.sqrt(power));
+          }, 30);
+        }
+        return connect.apply(this, args);
+      } as typeof AudioNode.prototype.connect;
+    });
+    await page.goto('/games/escape/lifelab.html');
+    await expect(page.locator('#board .cell')).toHaveCount(20);
+    await page.mouse.click(5, 5); // Sound may only start from a tap.
+    await page.evaluate(
+      (source) => void (0, eval)(source),
+      `LifeLabEnd.show({ won: ${won}, score: 90, stars: 90, pieces: 9 })`,
+    );
+    await expect(page.locator('.ll-end.landed')).toBeVisible();
+    await page.evaluate(() => ((window as unknown as { loudest: number }).loudest = 0)); // Not the thud.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { loudest: number }).loudest), {
+        timeout: 10000,
+      })
+      .toBeGreaterThan(0.15);
+  });
+}
