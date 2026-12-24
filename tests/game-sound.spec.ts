@@ -20,7 +20,9 @@ test('game 1 shows its tutorial every time it is opened', async ({ page }) => {
   }
 });
 
-test('the pause popup of games 1, 2 and 4 sets the volume and remembers it', async ({ page }) => {
+test('the settings of games 1, 2 and 4 hold the volume only and remember it; back pauses', async ({
+  page,
+}) => {
   const games = [
     {
       path: '/game',
@@ -48,6 +50,9 @@ test('the pause popup of games 1, 2 and 4 sets the volume and remembers it', asy
             : '[aria-label="Cài đặt"]';
       await game.locator(open).evaluate((el: HTMLElement) => el.click());
       await expect(game.locator('.ll-vol input')).toHaveCount(rows);
+      const choice = (name: string) => game.getByRole('button', { name, exact: true });
+      await expect(choice('Chơi lại')).toHaveCount(0);
+      await expect(choice('Thoát trò chơi')).toHaveCount(0);
       const slider = game.getByRole('slider', { name: key });
       if (visit === 1) {
         await slider.fill('10');
@@ -56,6 +61,15 @@ test('the pause popup of games 1, 2 and 4 sets the volume and remembers it', asy
       } else {
         await expect(slider).toHaveValue('10');
         await expect(game.locator('.ll-vol-mute')).toHaveAttribute('aria-label', 'Bật âm thanh');
+        await choice('Xong').click();
+        await expect(game.locator('.ll-vol')).toHaveCount(0);
+        await game
+          .getByRole('button', { name: 'Quay lại', exact: true })
+          .evaluate((el: HTMLElement) => el.click());
+        await expect(choice('Tiếp tục')).toBeVisible();
+        await expect(choice('Chơi lại')).toBeVisible();
+        await expect(choice('Thoát trò chơi')).toBeVisible();
+        await expect(game.locator('.ll-vol')).toHaveCount(0);
       }
     }
   }

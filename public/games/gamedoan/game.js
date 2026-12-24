@@ -226,12 +226,20 @@ function reset(){
  document.querySelectorAll('.confetti,.penalty,.hazard-outline').forEach(n=>n.remove());
  renderRoom('living');updateHud();updateNotebook();intro();
 }
-// The volume sliders of the pause popup (../shared/volume.js) drive this game's own settings.
+// The volume sliders of the settings popup (../shared/volume.js) drive this game's own settings.
 const volumeMix={get:k=>gameAudio.settings[k],set:(k,v)=>gameAudio.setVolume(k,v),get muted(){return !soundEnabled},set muted(v){if(v===soundEnabled)toggleSound();},preview:k=>{if(k==='effects')audio();}};
+// The back button: Figma "Game 1 · Tạm dừng" (2181:8467), the shared pause popup (../shared/pause.js).
+// Before the search starts there is no clock to stop, so the popup leaves the state alone.
 function pause(){
+ if(state==='hint'){clearLessonTimers();setState('search');}
+ const searching=state==='search';
+ if(searching){tick();if(state!=='search')return;setState('pause');}
+ window.LifeLabPause.open({resume:()=>{if(searching)setState('search');},restart:()=>window.LearningApp?window.LearningApp.startGame():reset(),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:1},'*')});
+}
+// The settings button: the sound levels only.
+function soundSettings(){
  if(state!=='search')return;tick();if(state!=='search')return;setState('pause');
- // Figma "Game 1 · Tạm dừng" (2181:8467): the shared pause popup (../shared/pause.js).
- window.LifeLabPause.open({volume:{mix:volumeMix,rows:[['music','Nhạc nền'],['effects','Hiệu ứng'],['voice','Giọng đọc']]},resume:()=>setState('search'),restart:()=>window.LearningApp?window.LearningApp.startGame():reset(),exit:()=>window.parent.postMessage({type:'lifelab:game:back',game:1},'*')});
+ window.LifeLabPause.settings({mix:volumeMix,rows:[['music','Nhạc nền'],['effects','Hiệu ứng'],['voice','Giọng đọc']],resume:()=>setState('search')});
 }
 // In the app the end popup (../shared/end.js) brings its own confetti and sounds, as in games 2-4.
 function finish(won){clearLessonTimers();setState('result');remaining=Math.max(0,remaining);updateHud();const seconds=Math.ceil(remaining);const stars=won?(remaining>=75?3:remaining>=45?2:1):0;const reward=won?({1:10,2:15,3:20})[stars]:5;const added=Math.max(0,reward-profile.bestReward);const coin=won&&profile.bestReward>=20?1:0;profile.bestReward=Math.max(profile.bestReward,reward);profile.coins+=coin;profile.plays++;save();resultData={won,seconds,stars,added,coin,elapsed:gameElapsed,mistakes:wrongClicks};showResult();if(won&&!window.LearningApp){audio('correct');for(let i=0;i<35;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#ffc969','#e98757','#83b78d','#fff5cc'][i%4];c.style.animationDelay=Math.random()*.8+'s';$('scene').append(c);setTimeout(()=>c.remove(),4000);}}}
@@ -255,7 +263,7 @@ function showNotebook(){
 const NOTEBOOK_CROP={socket:42,cigarette:50,wire:45,'bedroom-charging':87,'bedroom-iron':42,'kitchen-matches':65,'kitchen-kettle':50,'kitchen-pot':49};
 $('notebook-button').onclick=showNotebook;
 function focusDialog(){const modal=$('overlay').querySelector('.modal');if(modal){modal.tabIndex=-1;modal.focus({preventScroll:true});}}
-function tick(){const now=performance.now();if(state==='search'){const elapsed=Math.min(remaining,(now-lastTick)/1000);gameElapsed+=elapsed;remaining=Math.max(0,remaining-elapsed);updateHud();if(remaining<=0)finish(false);}lastTick=now;}
+function tick(){const now=performance.now();if(state==='search'&&!window.LifeLabPause?.isOpen){const elapsed=Math.min(remaining,(now-lastTick)/1000);gameElapsed+=elapsed;remaining=Math.max(0,remaining-elapsed);updateHud();if(remaining<=0)finish(false);}lastTick=now;}
 function toggleSound(){
  soundEnabled=!soundEnabled;
  gameAudio.setMuted(!soundEnabled);
@@ -264,7 +272,7 @@ function toggleSound(){
  if($('sound-icon'))$('sound-icon').src='assets/design-system/'+(soundEnabled?'volume':'mute')+'.svg';
  activeLesson?.setSound();
 }
-$('hint').onclick=hint;$('pause').onclick=pause;if($('house-back'))$('house-back').onclick=pause;
+$('hint').onclick=hint;$('pause').onclick=soundSettings;if($('house-back'))$('house-back').onclick=pause;
 $('room-prev').onclick=()=>switchRoom(-1);$('room-next').onclick=()=>switchRoom(1);
 document.addEventListener('visibilitychange',()=>{gameAudio.setHidden(document.hidden);activeLesson?.setHidden(document.hidden);if(document.hidden&&state==='search')pause();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(state==='search')pause();else if(state==='pause')$('resume')?.click();}if(e.key==='Tab'&&$('overlay').children.length){const buttons=[...$('overlay').querySelectorAll('button:not(:disabled),[href]')];if(!buttons.length){e.preventDefault();return;}const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('overlay').querySelector('.modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!$('overlay').contains(document.activeElement))){e.preventDefault();first.focus();}}});

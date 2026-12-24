@@ -17,8 +17,9 @@
     back.className = 'lifelab-back';
     back.type = 'button';
     back.innerHTML = chevron.innerHTML;
-    back.setAttribute('aria-label', 'Về bài 2');
-    back.onclick = () => post('back');
+    back.setAttribute('aria-label', 'Quay lại');
+    // Pause popup: go on, play again or leave the game.
+    back.onclick = () => pauseMenu();
     chevron.replaceWith(back);
     const style = document.createElement('style');
     style.textContent =

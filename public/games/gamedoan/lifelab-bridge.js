@@ -5,18 +5,12 @@
   const app = window.LearningApp;
   const post = (type, data = {}) => window.parent.postMessage({ type: `lifelab:game:${type}`, game: 1, ...data }, '*');
 
-  // The header back button leaves the game instead of opening the pause menu.
+  // The header back button (pause popup) works at any time, not only during the search.
   const back = document.getElementById('house-back');
   if (back) {
-    back.setAttribute('aria-label', 'Về bài 1');
     const enable = () => { if (back.disabled) back.disabled = false; };
     new MutationObserver(enable).observe(back, { attributes: true, attributeFilter: ['disabled'] });
     enable();
-    back.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      post('back');
-    }, true);
   }
 
   fitSafeArea();

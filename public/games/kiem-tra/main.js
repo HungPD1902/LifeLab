@@ -26,7 +26,7 @@
 
   // ---------- sound (WebAudio, không cần file) ----------
   let ac = null;
-  // The level of the pause popup's slider (../shared/volume.js); 75% is the usual loudness.
+  // The level of the settings popup's slider (../shared/volume.js); 75% is the usual loudness.
   const mix = window.LifeLabVolume?.create("quiz-volume-v1", { effects: 0.75 });
   function tone(freqs, dur = 0.12, type = "sine", vol = 0.18) {
     if (!soundOn) return;
@@ -275,6 +275,12 @@
 
   // ---------- pause ----------
   function openPause() { paused = true; $("pause").hidden = false; }
+  // Nút cài đặt: chỉ có âm thanh (../shared/pause.js); đồng hồ dừng trong lúc mở.
+  function openSettings() {
+    if (!mix || !window.LifeLabPause) return;
+    paused = true;
+    window.LifeLabPause.settings({ mix, rows: [["effects", "Hiệu ứng"]], resume });
+  }
   function resume() { $("pause").hidden = true; paused = reviewing; }
   function hideAll() { ["pause", "review"].forEach((id) => ($(id).hidden = true)); }
   function exitGame() {
@@ -314,7 +320,7 @@
   // ---------- events ----------
   const actions = {
     start: () => { sfx.tap(); start(); },
-    next, check, pause: openPause, resume,
+    next, check, pause: openPause, settings: openSettings, resume,
     restart: () => { sfx.tap(); start(); },
     exit: exitGame,
     review: openReview,
@@ -329,7 +335,7 @@
   // Bàn phím (máy tính): A–F hoặc 1–6 để chọn, Enter để tiếp tục, Esc để tạm dừng
   document.addEventListener("keydown", (e) => {
     const quiz = $("scr-quiz").classList.contains("active");
-    if (!quiz) return;
+    if (!quiz || window.LifeLabPause?.isOpen) return;
     if (e.key === "Escape") return $("pause").hidden ? openPause() : resume();
     if (!$("pause").hidden) return;
     if (e.key === "Enter" || (reviewing && e.key === " ")) { e.preventDefault(); return check(); }
@@ -337,7 +343,7 @@
     if (k >= 0 && !reviewing) select(k % 6);
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && $("scr-quiz").classList.contains("active") && $("pause").hidden) openPause();
+    if (document.hidden && $("scr-quiz").classList.contains("active") && $("pause").hidden && !window.LifeLabPause?.isOpen) openPause();
   });
 
   // Xem nhanh màn kết quả khi phát triển: ?dev=result&ok=7

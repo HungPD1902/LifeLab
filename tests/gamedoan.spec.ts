@@ -16,7 +16,8 @@ test('game 1 opens with the new design and its back button returns to the lesson
   await expect(game.locator('.hud-title')).toHaveText('Bài 1: Nhận biết');
   await expect(game.locator('#timer')).toHaveText('03:00');
   await game.getByRole('button', { name: /Bắt đầu/i }).click();
-  await game.getByRole('button', { name: 'Về bài 1', exact: true }).click();
+  await game.getByRole('button', { name: 'Quay lại', exact: true }).click();
+  await game.getByRole('button', { name: 'Thoát trò chơi', exact: true }).click();
   await expect(page).toHaveURL(/skill-detail/);
   expect(errors).toEqual([]);
 });
@@ -61,7 +62,7 @@ async function clearCovers(game: FrameLocator) {
       if (document.querySelector('.tut-focus.ready')) return 'focus';
       if (document.querySelector('.tut-focus')) return 'wait';
       if (!overlay.hidden) return 'card';
-      return (0, eval)('flaring') ? 'wait' : '';
+      return (0, eval)('opening') ? 'wait' : '';
     });
   for (let now = await cover(); now; now = await cover()) {
     if (now === 'focus') await game.locator('.tut-focus').click({ position: { x: 10, y: 10 } });
@@ -100,9 +101,30 @@ test('playing all three game 2 maps ends with a full score; back returns to the 
   await page.goto('/game-2');
   await expect(game.locator('#board .cell').first()).toBeVisible();
   await clearCovers(game);
-  await page.frameLocator(game2).getByRole('button', { name: 'Về bài 2', exact: true }).click();
+  await game.getByRole('button', { name: 'Quay lại', exact: true }).click();
+  await game.getByRole('button', { name: 'Thoát trò chơi', exact: true }).click();
   await expect(page).toHaveURL(/skill-detail/);
   expect(errors).toEqual([]);
+});
+
+test('game 2 opens on the empty board, then the fire, then the phone and its notice', async ({
+  page,
+}) => {
+  await page.goto('/game-2');
+  const game = page.frameLocator(game2);
+  const fire = game.locator('#board [aria-label="Lửa"]');
+  const phone = game.locator('#board [aria-label="Điện thoại"]');
+  await expect(game.locator('#board .cell')).toHaveCount(20);
+  await game.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(fire).toHaveCount(0);
+  await expect(phone).toHaveCount(0);
+  await expect(fire).toHaveCount(2);
+  await expect(phone).toHaveCount(0);
+  await expect(phone).toHaveCount(1);
+  await expect(game.getByText(/phải gọi điện thoại/)).toBeVisible();
+  await game.locator('.tut-focus.ready').click({ position: { x: 10, y: 10 } });
+  // Then the tutorial, as before.
+  await expect(game.getByText(/đường ngắn nhất đến lối ra/)).toBeVisible();
 });
 
 test('the game gallery lists both games and old links still open game 1', async ({ page }) => {

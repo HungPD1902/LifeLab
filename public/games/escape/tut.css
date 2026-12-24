@@ -39,7 +39,11 @@ body.tut #game #status b{font-weight:700;color:#20B3F3}
 @keyframes tapGoBlink{50%{opacity:.15}}
 .tut-focus:not(.ready) .tap-go{visibility:hidden}
 .goal-pop{padding:16px 20px}
-/* The fire flares up on the board once the tutorial has explained the HUD. */
+/* The opening: the fire flares up on the empty board, then the phone rings its way in. */
+#game .cell.phone-pop img{animation:phonePop .95s cubic-bezier(.3,1.6,.5,1) both}
+#game .cell.phone-pop{animation:phoneGlow .95s ease-out both}
+@keyframes phonePop{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.3)}50%{transform:scale(1.2) rotate(-12deg)}62%{transform:scale(1.2) rotate(12deg)}74%{transform:scale(1.15) rotate(-9deg)}86%{transform:scale(1.05) rotate(6deg)}100%{transform:none}}
+@keyframes phoneGlow{0%{box-shadow:0 0 0 0 rgba(32,179,243,.9)}60%{box-shadow:0 0 18px 8px rgba(32,179,243,.65)}100%{box-shadow:none}}
 #game .cell.flare img{animation:fireFlare .9s cubic-bezier(.3,1.6,.5,1) both}
 #game .cell.flare{animation:fireGlow .9s ease-out both}
 @keyframes fireFlare{0%{opacity:0;transform:scale(.2) translateY(30%)}55%{opacity:1;transform:scale(1.35)}100%{transform:none}}

@@ -74,7 +74,12 @@ test('task filter and lessons open the game before the assessment preview', asyn
     .frameLocator('iframe')
     .getByRole('button', { name: /Bắt đầu/i })
     .click();
-  await page.frameLocator('iframe').getByRole('button', { name: 'Về bài 1', exact: true }).click();
+  // The game's back button pauses first; leaving is one of its choices.
+  await page.frameLocator('iframe').getByRole('button', { name: 'Quay lại', exact: true }).click();
+  await page
+    .frameLocator('iframe')
+    .getByRole('button', { name: 'Thoát trò chơi', exact: true })
+    .click();
   await expect(page).toHaveURL(/skill-detail/);
   // The next lessons look locked until the one before is done, but they open and play.
   await page
