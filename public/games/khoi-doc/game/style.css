@@ -364,13 +364,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .choice .landed{animation:none}
 /* The card pointed at only glows: a wash over it would fade its picture. */
 .card .ci::after{display:none}
-/* While choosing, the cards take the HUD's row: back shrinks into the left margin, settings and the
-   lives (smaller, under it) go to the right one. */
-#hud .h-back,#hud .h-set,#hud .h-count,#hud .h-num{transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,font-size .3s ease,transform .16s cubic-bezier(.3,1.6,.5,1),filter .16s ease}
-#hud.choosing .h-back{left:68px!important;width:56px!important;height:58px!important}
-#hud.choosing .h-set{left:1593px!important}
-#hud.choosing .h-count{left:1568px!important;top:130px!important;width:112px!important;height:46px!important}
-#hud.choosing .h-num{left:1639px!important;top:151px!important;font-size:28px}
+/* While choosing, the HUD keeps its row and the cards stand under it (CARD_TOP in main.js), so the
+   mascot and the question make room below. */
+.choice>.layer{margin-top:30px}
+.choice>.q-bubble{top:576px}
 
 /* A wrong choice (HUD.lose): the "−1" badge (64 × 31 in the design) slams down just under the
    lives pill (centre 1420, 77); as it lands the pill beats twice, glowing red, and its number drops. */

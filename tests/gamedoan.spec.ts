@@ -291,3 +291,59 @@ test('game 1 says when a room has no hazard left, and its hint button carries th
   const arrow = await box('#room-next');
   expect((await box('#scene-toast')).y).toBeGreaterThan(arrow.y + arrow.height);
 });
+
+test('game 1 gives one hint a run: backing out of the ad keeps the button, watching it removes it', async ({
+  page,
+}) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu/i }).click();
+  await game
+    .locator('body')
+    .evaluate(() => (0, eval)(`Tutorial.clear(); clearLessonTimers(); setState('search')`));
+  const hint = game.locator('#hint');
+  await hint.click();
+  await game.getByRole('button', { name: 'Để sau', exact: true }).click();
+  await expect(hint).toBeVisible();
+  await hint.click();
+  await game.getByRole('button', { name: 'Xem quảng cáo', exact: true }).click();
+  await game.getByRole('button', { name: 'Nhận gợi ý', exact: true }).click({ timeout: 10000 });
+  await expect(game.locator('#hint-region')).toBeVisible();
+  await expect(hint).toBeHidden();
+  // Still gone once the hint is over and the search goes on.
+  await expect(game.locator('#hint-region')).toBeHidden();
+  await expect(game.locator('#pause')).toBeEnabled();
+  await expect(hint).toBeHidden();
+});
+
+test('game 3 keeps its lives bar as it is while choosing, clear of the cards', async ({ page }) => {
+  // The game keeps its functions to itself; hand the test the ones that open a choice.
+  await page.route('**/khoi-doc/game/main.js*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      '  HUD.build();',
+      '  Object.assign(window, { HUD, choice, clearUI, setDim }); HUD.build();',
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/games/khoi-doc/lifelab.html');
+  await page.waitForFunction(() => 'HUD' in window);
+  const run = (code: string) => page.evaluate((source) => void (0, eval)(source), code);
+  await run(`document.querySelector('#ll-menu')?.remove(); clearUI(); HUD.show(true)`);
+  const boxes = (selector: string) =>
+    page.locator(selector).evaluateAll((els) =>
+      els.map((el) => {
+        const e = el as HTMLElement;
+        return [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight];
+      }),
+    );
+  const bar = '.h-back, .h-count, .h-num, .h-set';
+  const before = await boxes(bar);
+  await run('setDim(true); choice(0, new Set())');
+  await expect(page.locator('.choice .card')).toHaveCount(3);
+  await page.waitForTimeout(700); // the cards' entrance, and any move of the bar
+  expect(await boxes(bar)).toEqual(before);
+  const barBottom = Math.max(...before.slice(0, 2).map(([, y, , h]) => y + h));
+  for (const [, y] of await boxes('.choice .card')) expect(y).toBeGreaterThan(barBottom);
+});

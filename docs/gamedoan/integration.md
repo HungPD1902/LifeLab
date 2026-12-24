@@ -14,7 +14,7 @@ Nút ‹ trong mỗi game quay về bài tương ứng. Thua thì chỉ có nút
 | Nguồn | Bản đã cập nhật design mới: https://gamedoan.vercel.app | Thư mục Drive "Sourrce code game 2" (bản chạy: giai-cuu-lifelab…chatgpt.site) |
 | Thư mục | `public/games/gamedoan/` | `public/games/escape/` |
 | Route | `/game` | `/game-2` |
-| Luật chơi | 3 phòng, 8 nguy cơ, 01:30; chạm nhầm −5 giây, gợi ý (2 lần) phải xem quảng cáo | 3 màn mê cung, 30 lượt dùng chung; kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ |
+| Luật chơi | 3 phòng, 8 nguy cơ, 01:30; chạm nhầm −5 giây, gợi ý (1 lần mỗi lượt chơi, xem xong nút tự ẩn) phải xem quảng cáo | 3 màn mê cung, 30 lượt dùng chung; kiểm tra cửa, nhặt khăn, gọi 114, chọn thang bộ |
 
 `/gamedoan` liệt kê hai game. `/gamedoan/play` (đường dẫn cũ) chuyển sang `/game`.
 

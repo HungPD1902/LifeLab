@@ -45,8 +45,9 @@ const LESSON_ICON = [
 ];
 // Choice popup (Figma "TH1–TH5", 1410:4745/4574/4725/4594/4616): the question and, per answer, its
 // picture (lifelab/choices/<situation><a|b|c>.webp) and text. 222 × 210 cards, 24 apart from
-// (65, 30); the HUD moves into the side margins meanwhile (#hud.choosing).
-const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 60;
+// (65, 65): under the HUD, which stays as it is over the dark veil (the design had the cards in
+// its row). The mascot and the question move 15 down for them (.choice in style.css).
+const CARD_W = 444, CARD_H = 420, CARD_X = 130, CARD_STEP = 492, CARD_TOP = 130;
 const CHOICES = [
   ['Có khói lọt qua khe cửa rồi! Nam nên làm gì bây giờ nhỉ?', 'Mở hé cửa kiểm tra<br>hành lang', 'Giữ cửa đóng,<br>lùi ra xa và gọi 114', 'Lấy bình cứu hỏa<br>dập khói'],
   ['Không ổn rồi! Khói vẫn đang lọt qua khe cửa nhiều quá, Nam nên làm gì bây giờ?', 'Dùng khăn hoặc vải ẩm<br>bịt kín khe cửa', 'Lấy đồ chơi yêu thích<br>bỏ vào balo mang đi', 'Chui xuống gầm bàn<br>trốn và đợi người đến'],
@@ -869,7 +870,6 @@ function choice(i, off) {
   return new Promise(resolve => {
     const C = A['c' + (i + 1)], sit = SITS[i];
     const s = makeScreen('choice locked');
-    HUD.root.classList.add('choosing');
     // Once an entrance has played, its animation goes: while it is there the element keeps a layer
     // of its own, which is drawn blurred when the stage is turned a quarter on an upright phone.
     s.addEventListener('animationend', e => {
@@ -1070,7 +1070,7 @@ async function situation(i, state) {
     const ok = letter === sit.ok;
     const playing = V.play(sit.v[letter]);      // start right away (inside the tap) while the cards fade
     await sleep(260);
-    clearUI(); setDim(false); HUD.root.classList.remove('choosing');
+    clearUI(); setDim(false);
     await playing;
     await feedback(i, letter, ok, LIVES - state.mistakes - 1);
     clearUI();

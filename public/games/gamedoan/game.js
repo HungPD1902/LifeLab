@@ -8,7 +8,7 @@ const hazardText = {
 const ROOM_CATALOG={living:{...ROOM_ASSETS,id:'living',title:'Phòng khách',image:'assets/visual/final.webp',safeImage:'assets/visual/safe.webp'},bedroom:EXTRA_ROOM_ASSETS.bedroom,kitchen:EXTRA_ROOM_ASSETS.kitchen};
 const ROOMS=['kitchen','living','bedroom'].map(id=>ROOM_CATALOG[id]);
 let currentRoom=ROOM_CATALOG.living;
-const CONFIG = {duration:180,maxHints:2,penalty:5,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
+const CONFIG = {duration:180,maxHints:1,penalty:5,hintDuration:3000,lessonDuration:17000,recordedNarration:true,
  hazards:Object.values(ROOM_CATALOG).flatMap(room=>room.hazards.map(h=>({...h,...(hazardText[h.id]||EXTRA_ROOM_CONTENT[h.id]),removeAfter:(EXTRA_ROOM_CONTENT[h.id]?.removeAfter)||['bedroom-charging'].includes(h.id),roomId:room.id,sceneImage:room.image,safeImage:h.repairImage||room.safeImage,region:[h.bounds[0]-4,h.bounds[1]-4,h.bounds[2]+8,h.bounds[3]+8],crop:[h.bounds[0]+h.bounds[2]/2,h.bounds[1]+h.bounds[3]/2,600]}))),
  normal:Object.values(ROOM_CATALOG).flatMap(room=>room.normal.map(n=>({...n,roomId:room.id})))
 };
@@ -127,7 +127,7 @@ function updateHud(){
     hudSnapshot.hints=hints;
     $('hint-badge').textContent=String(CONFIG.maxHints-hints);
     $('hint').setAttribute('aria-label','Gợi ý, xem quảng cáo để dùng, còn '+(CONFIG.maxHints-hints)+' lần');
-    // Once every hint of the run is used the button leaves the HUD until the next run.
+    // One hint a run: once its ad has been watched the button leaves the HUD until the next run.
     $('hint').hidden=hints>=CONFIG.maxHints;
   }
 }
