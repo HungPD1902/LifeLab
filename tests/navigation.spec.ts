@@ -96,14 +96,16 @@ test('task filter and lessons open the game before the assessment preview', asyn
   await expect(page.locator('iframe')).toBeVisible();
 });
 
-// Leaving a game goes back to where the course was opened, not always to "Kỹ năng".
+// Leaving a game goes to the 4 lessons; back from them goes to where the course was opened.
 for (const { from, open, home } of [
   { from: '/home', open: ['An toàn', 'An toàn khi có cháy'], home: /\/home$/ },
   { from: '/home', open: ['Thực hành an toàn khi có cháy'], home: /\/home$/ },
   { from: '/tasks', open: ['Thực hành an toàn khi có cháy'], home: /\/tasks$/ },
-  { from: '/skills', open: ['An toàn', 'An toàn khi có cháy'], home: /\/skill-detail/ },
+  { from: '/skills', open: ['An toàn', 'An toàn khi có cháy'], home: /\/skill-category/ },
 ]) {
-  test(`a game opened from ${from} by ${open.join(' › ')} goes back there`, async ({ page }) => {
+  test(`a game opened from ${from} by ${open.join(' › ')} leaves to the lessons, then there`, async ({
+    page,
+  }) => {
     // One lesson done and a game played, so the home page shows its task cards.
     await page.addInitScript(() => {
       sessionStorage.setItem('lifelab.lessonsDone', '1');
@@ -130,8 +132,10 @@ for (const { from, open, home } of [
       .getByRole('button', { name: 'Quay lại', exact: true })
       .evaluate((el: HTMLElement) => el.click());
     await game.getByRole('button', { name: 'Thoát trò chơi', exact: true }).click();
-    await expect(page).toHaveURL(home);
+    await expect(page).toHaveURL(/skill-detail/);
     await expect(page.locator('iframe')).toHaveCount(0);
+    await press('Quay lại');
+    await expect(page).toHaveURL(home);
   });
 }
 

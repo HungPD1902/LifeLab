@@ -27,7 +27,7 @@ import {
 import { categories, lessons, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
 import { PIECES } from '../features/gamedoan/rewards';
-import { back, go, useBackToLessons, useLeaveGame } from '../navigation';
+import { back, go, useBackFromLessons, useBackToLessons } from '../navigation';
 import { useDemo, useLearnerProgress } from '../state/demo';
 import { games, type GameNumber } from '../features/gamedoan/screens';
 import { parseRun } from '../features/gamedoan/result';
@@ -207,7 +207,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
   const { lessonsDone } = useDemo();
   const learner = useLearnerProgress();
   const backToLessons = useBackToLessons();
-  const leaveGame = useLeaveGame();
+  const backFromLessons = useBackFromLessons();
   // The lesson to play next (all four done: the last one, to replay).
   const nextLesson = Math.min(4, lessonsDone + 1);
   if (id === 'skill-search') return <SkillSearch />;
@@ -283,7 +283,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     return (
       <Screen
         title={title}
-        onBack={() => back('skills')}
+        onBack={backFromLessons}
         footer={
           <Button
             label={
@@ -344,8 +344,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     return (
       <Screen
         title="Kết quả"
-        // Back leaves for the page the game was opened from; "Tiếp tục" goes on to the 4 lessons.
-        onBack={() => leaveGame(title)}
+        // Both ways out lead to the page with the 4 lessons.
+        onBack={() => backToLessons(title)}
         footer={
           <>
             <Button label="Tiếp tục" size="medium" onPress={() => backToLessons(title)} />

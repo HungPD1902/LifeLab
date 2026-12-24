@@ -43,27 +43,26 @@ export function useBackToLessons() {
   };
 }
 
-const skillPages = ['skills', 'skill-search', 'skill-category', 'skill-detail'];
+const coursePages = /^(skill|lesson-|game|result$)/;
 
 /**
- * Leaves a game or its result for the page the learner came from: a course opened from the home
- * page, a task or a class goes back there. One opened from the "Kỹ năng" tab (or straight from a
- * link) goes back to its 4 lessons.
+ * Back from the page with the 4 lessons: to the page the learner started from. A course opened
+ * from the home page, the tasks or a class goes straight back there, past the group or search page
+ * in between; one opened from the "Kỹ năng" tab goes back one page.
  */
-export function useLeaveGame() {
+export function useBackFromLessons() {
   const navigation = useNavigation();
-  const backToLessons = useBackToLessons();
-  return (title?: string) => {
+  return () => {
     const state = navigation.getState();
     const names =
       state?.routes.map(
         (route) => (route.params as { screen?: string } | undefined)?.screen ?? route.name,
       ) ?? [];
-    // The last visit to the skill pages, and the page just before it.
-    let first = names.findLastIndex((name) => skillPages.includes(name));
-    while (first > 0 && skillPages.includes(names[first - 1])) first--;
+    // The first page of this visit to the course; the one before it is where the learner was.
+    let first = state?.index ?? 0;
+    while (first > 0 && coursePages.test(names[first - 1])) first--;
     if (state && first > 0 && names[first] !== 'skills') router.dismiss(state.index - first + 1);
-    else backToLessons(title);
+    else back('skills');
   };
 }
 

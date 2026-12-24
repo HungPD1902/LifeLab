@@ -45,16 +45,13 @@ test('winning game 1 shows the end popup, whose "Tiếp tục" opens the result'
   await expect(page).toHaveURL(/skill-detail/);
 });
 
-test('the result of a game opened from the home page: back goes home, "Tiếp tục" to the lessons', async ({
+test('the result of a game opened from the home page leads to the lessons, and they lead home', async ({
   page,
 }) => {
   test.setTimeout(60000); // Two rounds, each loading the game.
   const press = (name: string) =>
     page.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
-  for (const [way, url] of [
-    ['Quay lại', /\/home$/],
-    ['Tiếp tục', /skill-detail/],
-  ] as const) {
+  for (const way of ['Quay lại', 'Tiếp tục']) {
     await page.goto('/home');
     await press('An toàn');
     await press('An toàn khi có cháy');
@@ -68,7 +65,9 @@ test('the result of a game opened from the home page: back goes home, "Tiếp t�
     await game.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
     await expect(page).toHaveURL(/\/result/);
     await press(way);
-    await expect(page).toHaveURL(url);
+    await expect(page).toHaveURL(/skill-detail/);
+    await press('Quay lại');
+    await expect(page).toHaveURL(/\/home$/);
   }
 });
 
@@ -290,6 +289,13 @@ test('game 1 says when a room has no hazard left, and its hint button carries th
   const box = async (selector: string) => (await game.locator(selector).boundingBox())!;
   const arrow = await box('#room-next');
   expect((await box('#scene-toast')).y).toBeGreaterThan(arrow.y + arrow.height);
+  // It waits for the child, also behind the settings, and goes once they are in another room.
+  await page.waitForTimeout(4500);
+  await expect(toast).toBeVisible();
+  await run(`setState('pause'); setState('search')`);
+  await expect(toast).toBeVisible();
+  await game.locator('#room-next').click();
+  await expect(toast).toBeHidden();
 });
 
 test('game 1 gives one hint a run: backing out of the ad keeps the button, watching it removes it', async ({
