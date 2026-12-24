@@ -279,6 +279,7 @@ export function Button({
   icon,
   iconRight,
   disabled,
+  locked,
   danger,
   tint,
   style,
@@ -295,6 +296,8 @@ export function Button({
   icon?: string;
   iconRight?: string;
   disabled?: boolean;
+  /** Drawn like a disabled button, but it still works. */
+  locked?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const design = useDesign();
@@ -310,7 +313,8 @@ export function Button({
   const fontSize = dimension === 'large' ? 22 : dimension === 'medium' ? 20 : 16;
   const iconSize = dimension === 'large' ? 24 : dimension === 'medium' ? 20 : 16;
   const btnRadius = buttonSizes[dimension] / 2;
-  const fg = disabled
+  const grey = disabled || locked;
+  const fg = grey
     ? colors.neutral[500]
     : primary
       ? '#fff'
@@ -336,12 +340,12 @@ export function Button({
               borderWidth: 0,
               // Inner shadow 0,-3 of the Figma buttons, drawn as a bottom edge.
               borderBottomWidth: textVariant ? 0 : pressed && !disabled ? 1 : 3,
-              borderBottomColor: disabled
+              borderBottomColor: grey
                 ? colors.neutral[500]
                 : primary
                   ? (tint?.edge ?? colors.primary[600])
                   : colors.primary[600],
-              backgroundColor: disabled
+              backgroundColor: grey
                 ? colors.neutral[200]
                 : primary
                   ? pressed
@@ -357,7 +361,7 @@ export function Button({
               transform: pressed && !disabled && !textVariant ? [{ translateY: 2 }] : undefined,
             },
             (outline || soft) &&
-              !disabled && {
+              !grey && {
                 borderWidth: 1,
                 // Figma "button 2": 1px Text/secondary outline, 2px more along the bottom.
                 borderColor: danger ? figma.red[400] : colors.primary[600],

@@ -1146,8 +1146,8 @@ export function LessonItem({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title} - ${statusLabel}`}
-      aria-disabled={isLocked}
-      disabled={isLocked || !onPress}
+      // A locked lesson only looks locked: teachers trying the app may play any game at once.
+      disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [
         {

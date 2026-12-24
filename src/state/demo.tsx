@@ -18,8 +18,8 @@ function saveSession(key: string, value: string) {
   } catch {}
 }
 
-// Lessons of "An toàn khi có cháy" unlock in order: winning game N finishes lesson N and opens
-// lesson N + 1.
+// Lessons of "An toàn khi có cháy" count in order: winning game N finishes lesson N and unlocks
+// lesson N + 1. Any game can be played before that; one won early counts once its turn comes.
 const LESSONS_KEY = 'lifelab.lessonsDone';
 const LESSON_COUNT = 4;
 function loadLessonsDone() {
@@ -138,17 +138,21 @@ export function DemoProvider({ children }: PropsWithChildren) {
     'Trần Gia Huy',
     'Lê Bảo Ngọc',
   ]);
-  const [lessonsDone, setLessonsDone] = useState(loadLessonsDone);
-  const completeLesson = useCallback((lesson: number) => {
-    setLessonsDone((done) => {
-      const next = Math.min(LESSON_COUNT, Math.max(done, lesson));
-      if (next !== done) saveLessonsDone(next);
-      return next;
-    });
-  }, []);
   const [earned, setEarned] = useState(loadEarned);
   // The latest value, so that a claim returns its reward at once.
   const earnedRef = useRef(earned);
+  const [lessonsDone, setLessonsDone] = useState(loadLessonsDone);
+  const completeLesson = useCallback((lesson: number) => {
+    // A game has a record once it has been won.
+    const won = earnedRef.current.games;
+    setLessonsDone((done) => {
+      if (lesson !== done + 1) return done;
+      let next = lesson;
+      while (next < LESSON_COUNT && won[next + 1]) next++;
+      saveLessonsDone(next);
+      return next;
+    });
+  }, []);
   const storeEarned = useCallback((value: Earned) => {
     earnedRef.current = value;
     setEarned(value);

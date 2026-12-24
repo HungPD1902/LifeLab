@@ -337,7 +337,8 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     // A finished game run (from the game player), else the Figma sample values.
     const run = parseRun(params.run);
     const lesson = run?.game ?? 1;
-    const done = run ? Math.max(lessonsDone, run.won ? run.game : run.game - 1) : 3;
+    // Lessons can be played in any order, so a win ticks its own lesson, not the ones before it.
+    const isDone = (i: number) => (run ? i <= lessonsDone || (run.won && i === lesson) : i <= 3);
     const learned = knowledge[lesson];
     return (
       <Screen
@@ -385,12 +386,12 @@ export function SkillScreen({ id }: { id: ScreenId }) {
               />
               {[1, 2, 3, 4].map((i) => {
                 // Filled: the lesson just finished. Ticked: finished before. Else locked.
-                const current = i === lesson && i <= done;
+                const current = i === lesson && isDone(i);
                 return (
                   <View key={i} style={{ width: 54, alignItems: 'center', gap: 4 }}>
                     <View
                       accessibilityLabel={
-                        i <= done ? `Bài ${i} đã hoàn thành` : `Bài ${i} chưa hoàn thành`
+                        isDone(i) ? `Bài ${i} đã hoàn thành` : `Bài ${i} chưa hoàn thành`
                       }
                       style={{
                         width: 28,
@@ -404,7 +405,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                       }}
                     >
                       <Icon
-                        name={i <= done ? 'check' : 'lock'}
+                        name={isDone(i) ? 'check' : 'lock'}
                         size={18}
                         color={current ? '#fff' : '#1989E2'}
                       />
@@ -498,7 +499,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
       footer={
         <Button
           label={step > lessonsDone + 1 ? 'Chưa mở khoá' : 'Bắt đầu học'}
-          disabled={step > lessonsDone + 1}
+          locked={step > lessonsDone + 1}
           onPress={() => router.push(games[Math.min(4, Math.max(1, step)) as GameNumber].route)}
         />
       }

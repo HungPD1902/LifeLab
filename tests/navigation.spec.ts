@@ -76,12 +76,19 @@ test('task filter and lessons open the game before the assessment preview', asyn
     .click();
   await page.frameLocator('iframe').getByRole('button', { name: 'Về bài 1', exact: true }).click();
   await expect(page).toHaveURL(/skill-detail/);
-  // The next lessons stay locked until the one before is done.
+  // The next lessons look locked until the one before is done, but they open and play.
+  await page
+    .getByRole('button', { name: 'Kiểm tra - Chưa mở khoá', exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(page).toHaveURL(/lesson-4/);
   await page.goto('/lesson-2');
   await expect(
     page.getByText('Bài 2: Kỹ năng thoát hiểm cơ bản', { exact: true }).filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Chưa mở khoá', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Chưa mở khoá', exact: true }).click();
+  await expect(page).toHaveURL(/\/game-?2(?:\?|$)/);
+  await expect(page.locator('iframe')).toBeVisible();
 });
 
 test('create a class, create a task and reject a pending member', async ({ page }) => {
@@ -287,4 +294,31 @@ test('member history opens the skill and small screens keep footer usable', asyn
   await expect(page.getByRole('button', { name: 'Tạo lớp', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
   await expect(page.getByText('Vui lòng nhập tên lớp.').filter({ visible: true })).toBeVisible();
+});
+
+test('a lesson won early keeps the list locked and counts once its turn comes', async ({
+  page,
+}) => {
+  const win = async (game: number) => {
+    await page.goto(game === 1 ? '/game' : `/game-${game}`);
+    await page.locator('iframe').waitFor();
+    await page
+      .frameLocator('iframe')
+      .locator('body')
+      .evaluate(() =>
+        window.parent.postMessage({ type: 'lifelab:game:result', won: true, elapsed: 30 }, '*'),
+      );
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem('lifelab.rewards.v2') ?? ''))
+      .toContain(`"${game}":`);
+    await page.goto('/skill-detail');
+  };
+  const shown = (text: string) => page.getByText(text, { exact: true }).filter({ visible: true });
+  await win(3);
+  await expect(shown('0/4 bài')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Chưa mở khoá$/ })).toHaveCount(3);
+  await win(1);
+  await expect(shown('1/4 bài')).toBeVisible();
+  await win(2);
+  await expect(shown('3/4 bài')).toBeVisible();
 });
