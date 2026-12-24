@@ -61,3 +61,7 @@ export const skills = [
     progress: 0,
   },
 ];
+
+// Only the fire safety course has lessons so far. The other skills look the same on every
+// list, but pressing them does nothing.
+export const canLearn = (title: string) => title.toLowerCase().includes('cháy');

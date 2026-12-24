@@ -617,15 +617,7 @@ function Collection({ detail }: { detail: boolean }) {
       <Gap size={12} />
       <View style={S.grid}>
         {items
-          .filter(
-            (i) =>
-              filter === 'Tất cả' ||
-              (i.name.includes('Trang phục')
-                ? 'Trang phục'
-                : i.name.includes('Ba lô')
-                  ? 'Đồ dùng'
-                  : 'Phụ kiện') === filter,
-          )
+          .filter((i) => filter === 'Tất cả' || i.kind === filter)
           .map((i) => (
             <Card
               key={i.name}
@@ -644,7 +636,11 @@ function Collection({ detail }: { detail: boolean }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
-                ></View>
+                >
+                  {i.art && (
+                    <Image source={i.art} resizeMode="contain" style={{ width: 110, height: 92 }} />
+                  )}
+                </View>
               </Pressable>
               <T bold size={13}>
                 {i.name}
@@ -674,6 +670,7 @@ function Collection({ detail }: { detail: boolean }) {
         <ItemDetailCard
           title={item.name}
           category={item.category}
+          art={item.art}
           description={
             item.unlocked
               ? 'Vật phẩm đã được mở khóa trong bộ sưu tập.'
@@ -701,6 +698,9 @@ function Mascot({ detail }: { detail: boolean }) {
   // Pieces grow only their own group's mascot; the games so far are all "An toàn".
   const pieces = selected === 1 ? earned.pieces : 0;
   const { stage, target } = mascotStage(pieces);
+  // The outfits drawn for this mascot; so far only "An toàn" has some.
+  const outfits = items.filter((i) => i.unlocked && i.category === mascots[selected].name);
+  const worn = detail ? undefined : outfits.find((i) => i.name === equipped)?.art;
   return (
     <Screen
       title={detail ? 'Mascot' : mascots[selected].name}
@@ -736,8 +736,9 @@ function Mascot({ detail }: { detail: boolean }) {
             onPress={() => back('mascot-detail')}
           >
             <Image
-              source={mascots[selected].art}
-              style={{ width: detail ? 196 : 200, height: detail ? 196 : 200 }}
+              source={worn ?? mascots[selected].art}
+              resizeMode="contain"
+              style={{ width: detail ? 196 : 212, height: detail ? 196 : 200 }}
             />
           </Pressable>
           <IconButton
@@ -795,48 +796,56 @@ function Mascot({ detail }: { detail: boolean }) {
         // Unlocked items, two side by side. The equipped card is white with a Border/medium
         // outline and a dark "Đã trang bị" chip; the others are Bgr/surface with a button.
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 24 }}>
-          {items
-            .filter((i) => i.unlocked)
-            .map((i) => {
-              const on = equipped === i.name;
-              return (
-                <View
-                  key={i.name}
-                  style={{
-                    flexBasis: '40%',
-                    flexGrow: 1,
-                    gap: 8,
-                    padding: on ? 10.5 : 15,
-                    borderRadius: 8,
-                    borderWidth: on ? 1.5 : 1,
-                    borderColor: on ? colors.primary[600] : colors.primary[200],
-                    backgroundColor: on ? '#fff' : colors.primary[50],
-                    ...(on ? figma.card2Shadow : figma.cardShadow),
-                  }}
+          {outfits.map((i) => {
+            const on = equipped === i.name;
+            return (
+              <View
+                key={i.name}
+                style={{
+                  flexBasis: '40%',
+                  flexGrow: 1,
+                  gap: 8,
+                  padding: on ? 10.5 : 15,
+                  paddingTop: on ? 18.5 : 15,
+                  borderRadius: 8,
+                  borderWidth: on ? 1.5 : 1,
+                  borderColor: on ? colors.primary[600] : colors.primary[200],
+                  backgroundColor: on ? '#fff' : colors.primary[50],
+                  ...(on ? figma.card2Shadow : figma.cardShadow),
+                }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={i.name}
+                  onPress={() => go('item-detail', { item: i.name })}
+                  style={{ gap: 8 }}
                 >
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={i.name}
-                    onPress={() => go('item-detail', { item: i.name })}
-                    style={{ gap: 8 }}
-                  >
-                    <View
-                      style={{ height: 100, borderRadius: 8, backgroundColor: colors.primary[300] }}
+                  <View style={{ height: 100, alignItems: 'center', justifyContent: 'flex-end' }}>
+                    <Image
+                      source={i.art}
+                      resizeMode="contain"
+                      style={{ width: 100, height: i.name === 'Phao bơi' ? 76 : 96 }}
                     />
-                    <T size={14} numberOfLines={2} style={{ lineHeight: 22, minHeight: 20 }}>
-                      {i.name}
-                    </T>
-                  </Pressable>
-                  {on ? (
-                    <View style={{ alignItems: 'flex-start', marginTop: -4 }}>
-                      <Badge dark>Đã trang bị</Badge>
-                    </View>
-                  ) : (
-                    <Button label="Trang bị" size="medium" onPress={() => setEquipped(i.name)} />
-                  )}
-                </View>
-              );
-            })}
+                  </View>
+                  <T size={14} numberOfLines={2} style={{ lineHeight: 22, minHeight: 20 }}>
+                    {i.name}
+                  </T>
+                </Pressable>
+                {on ? (
+                  <View style={{ alignItems: 'flex-start', marginTop: -4 }}>
+                    <Badge dark>Đã trang bị</Badge>
+                  </View>
+                ) : (
+                  <Button label="Trang bị" size="medium" onPress={() => setEquipped(i.name)} />
+                )}
+              </View>
+            );
+          })}
+          {!outfits.length && (
+            <T center size={14} style={{ flex: 1, lineHeight: 22 }}>
+              Mascot này chưa có trang phục.
+            </T>
+          )}
         </View>
       )}
     </Screen>

@@ -124,7 +124,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
   };
   const saveTask = (task: Task) =>
     setClassTasks((list) => [task, ...list.filter((t) => t.id !== task.id)]);
-  const [equipped, setEquipped] = useState('Ba lô cắm trại');
+  const [equipped, setEquipped] = useState('Phao bơi');
   const [mascot, storeMascot] = useState(loadMascot);
   const [mascotDraft, setMascotDraft] = useState<number | null>(null);
   const setMascot = (value: number) => {
@@ -176,7 +176,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
     setCurrentClass(null);
     setSavedClasses([]);
     setClassTasks(tasks);
-    setEquipped('Ba lô cắm trại');
+    setEquipped('Phao bơi');
     setMascot(DEFAULT_MASCOT);
     setNotifications(true);
     setPendingMembers(['Nguyễn Minh Anh', 'Trần Gia Huy', 'Lê Bảo Ngọc']);

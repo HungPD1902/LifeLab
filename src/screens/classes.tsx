@@ -50,6 +50,7 @@ import {
 import { QrScanner } from '../components/qr-scanner';
 import { members, tasks } from '../data/content';
 import type { ScreenId } from '../data/screens';
+import { canLearn } from '../data/skills';
 import { back, go } from '../navigation';
 import { useCountUp } from '../components/motion';
 import { useDemo, useLearnerProgress } from '../state/demo';
@@ -928,6 +929,7 @@ function MemberDetail() {
               key={title}
               accessibilityRole="button"
               accessibilityLabel={title}
+              disabled={role === 'member' && !canLearn(title)}
               onPress={() =>
                 role === 'member'
                   ? go('skill-detail', { title })

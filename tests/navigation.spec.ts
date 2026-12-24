@@ -234,10 +234,14 @@ test('regression: mascot selection is preserved in customization', async ({ page
   await expect(page).toHaveURL(/\/mascot$/);
   // The name is both the page title and under the mascot.
   await expect(page.getByText('Tự lập', { exact: true }).filter({ visible: true })).toHaveCount(2);
-  await page
-    .getByRole('button', { name: 'Trang bị', exact: true })
-    .filter({ visible: true })
-    .click();
+  // Only "An toàn" has outfits: the swim ring is on, the shield can be put on instead.
+  await expect(page.getByText('Mascot này chưa có trang phục.')).toBeVisible();
+  await page.getByRole('button', { name: 'Mascot tiếp theo' }).filter({ visible: true }).click();
+  await expect(page.getByRole('button', { name: 'Phao bơi', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Khiên bảo vệ', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Trang bị', exact: true }).click();
+  await expect(page.getByText('Đã trang bị', { exact: true })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Mascot trước' }).filter({ visible: true }).click();
   await page
     .getByRole('button', { name: 'Đổi mascot', exact: true })
     .filter({ visible: true })
@@ -252,10 +256,30 @@ test('regression: mascot selection is preserved in customization', async ({ page
   await expect(page.getByRole('radio', { name: 'Mascot Tự lập', exact: true })).toBeChecked();
 });
 
+test('only the fire safety course opens from the skill lists', async ({ page }) => {
+  for (const [path, name] of [
+    ['/skills', 'An toàn giao thông'],
+    ['/skill-category?category=Sức khỏe', 'Sơ cứu vết trầy xước'],
+    ['/skill-search', 'Sơ cứu vết trầy xước'],
+    ['/suggestions', 'Lắng nghe để hiểu bạn'],
+    ['/tasks', 'Kỹ năng giao tiếp nhóm'],
+  ]) {
+    await page.goto(path);
+    const card = page.getByRole('button', { name, exact: true }).filter({ visible: true });
+    await expect(card).toBeDisabled();
+    await card.click({ force: true });
+    await expect(page).not.toHaveURL(/skill-detail/);
+  }
+});
+
 test('member history opens the skill and small screens keep footer usable', async ({ page }) => {
   await page.goto('/class-members-view');
   await page.getByRole('button', { name: 'Nguyễn Văn An', exact: true }).click();
-  await page.getByRole('button', { name: 'Tự sơ cứu vết thương', exact: true }).click();
+  // Only the fire safety course opens; the others are shown but cannot be pressed.
+  await expect(
+    page.getByRole('button', { name: 'Tự sơ cứu vết thương', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'Thực hành an toàn khi có cháy', exact: true }).click();
   await expect(page).toHaveURL(/skill-detail/);
   await expect(page.getByRole('button', { name: 'Chỉnh sửa', exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 568 });

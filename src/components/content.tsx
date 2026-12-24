@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { categories, tasks } from '../data/content';
+import { canLearn } from '../data/skills';
 import { go } from '../navigation';
 import { useLearnerProgress } from '../state/demo';
 import { useDesign, usePalette } from '../design-system/theme';
@@ -173,6 +174,7 @@ export function TaskCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={task.title}
+      disabled={!onPress && !canLearn(task.title)}
       onPress={open}
       style={({ pressed }) => [
         {
@@ -322,7 +324,7 @@ function WireframeTaskCard({
           small
           variant={compact || (task.progress > 0 && !done) ? 'primary' : 'outline'}
           label={done ? 'Xem lại' : task.progress ? 'Tiếp tục' : 'Bắt đầu'}
-          onPress={onPress ?? (() => go('skill-detail'))}
+          onPress={onPress ?? (() => go('skill-detail', { title: task.title }))}
         />
       </Row>
     </Card>
@@ -347,6 +349,7 @@ export function SkillCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
+        disabled={!canLearn(title)}
         onPress={onPress}
         style={({ pressed }) => [
           {
@@ -552,6 +555,7 @@ export function SuggestionsList() {
           key={item.title}
           accessibilityRole="button"
           accessibilityLabel={item.title}
+          disabled={!canLearn(item.title)}
           onPress={() => go('skill-detail', { title: item.title })}
           style={{
             backgroundColor: '#FFFFFF',
@@ -1226,9 +1230,12 @@ export function ItemDetailCard({
   status = 'unlocked',
   buttonLabel,
   onAction,
+  art,
 }: {
   title?: string;
   category?: string;
+  /** The mascot wearing the item; a briefcase when left out. */
+  art?: number;
   description?: string;
   status?: 'equipped' | 'unlocked' | 'locked';
   buttonLabel?: string;
@@ -1265,11 +1272,15 @@ export function ItemDetailCard({
           justifyContent: 'center',
         }}
       >
-        <Icon
-          name="briefcase"
-          size={44}
-          color={isUnlocked ? colors.primary[400] : colors.neutral[400]}
-        />
+        {art ? (
+          <Image source={art} resizeMode="contain" style={{ width: 130, height: 100 }} />
+        ) : (
+          <Icon
+            name="briefcase"
+            size={44}
+            color={isUnlocked ? colors.primary[400] : colors.neutral[400]}
+          />
+        )}
       </View>
 
       <View style={{ gap: 4 }}>

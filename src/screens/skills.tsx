@@ -16,7 +16,7 @@ import {
   T,
 } from '../components/ui';
 import { colors, figma, themeColors } from '../design-system/tokens';
-import { skills } from '../data/skills';
+import { canLearn, skills } from '../data/skills';
 import {
   CategoryGrid,
   skillGroups,
@@ -133,6 +133,7 @@ function SearchCard({ task, onPress }: { task: (typeof tasks)[number]; onPress: 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={task.title}
+      disabled={!canLearn(task.title)}
       onPress={onPress}
       style={({ pressed }) => [
         {

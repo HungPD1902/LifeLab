@@ -1,12 +1,14 @@
 import { router, useNavigation } from 'expo-router';
 import { Platform } from 'react-native';
 import type { ScreenId } from './data/screens';
+import { canLearn } from './data/skills';
 
 export function go(
   screen: ScreenId | 'screens',
   params: Record<string, string> = {},
   replace = false,
 ) {
+  if (screen === 'skill-detail' && params.title && !canLearn(params.title)) return;
   const pathname = screen === 'splash' ? '/' : `/${screen}`;
   const href = { pathname: pathname as '/[screen]', params };
   if (replace) router.replace(href);

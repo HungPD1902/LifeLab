@@ -83,8 +83,27 @@ export const members = [
   { name: 'Trần Gia Huy', progress: 0, role: 'Học viên' },
 ];
 export const items = [
-  { name: 'Ba lô cắm trại', category: 'Tự lập', icon: 'briefcase', unlocked: true },
-  { name: 'Trang phục cứu hỏa', category: 'An toàn', icon: 'truck', unlocked: true },
-  { name: 'Mũ đầu bếp', category: 'Sức khỏe', icon: 'coffee', unlocked: false },
-  { name: 'Phụ kiện tình bạn', category: 'Xã hội', icon: 'heart', unlocked: false },
+  // `art`: the category's mascot wearing the item (Figma "Trang bị mascot").
+  {
+    name: 'Phao bơi',
+    category: 'An toàn',
+    kind: 'Đồ dùng',
+    unlocked: true,
+    art: require('../../assets/figma/outfit-phao-boi.png'),
+  },
+  {
+    name: 'Khiên bảo vệ',
+    category: 'An toàn',
+    kind: 'Trang phục',
+    unlocked: true,
+    art: require('../../assets/figma/outfit-khien-bao-ve.png'),
+  },
+  { name: 'Mũ đầu bếp', category: 'Sức khỏe', kind: 'Phụ kiện', unlocked: false, art: undefined },
+  {
+    name: 'Phụ kiện tình bạn',
+    category: 'Xã hội',
+    kind: 'Phụ kiện',
+    unlocked: false,
+    art: undefined,
+  },
 ] as const;

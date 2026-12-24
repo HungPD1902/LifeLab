@@ -227,12 +227,7 @@ export function HomeDetailScreen({ id }: { id: ScreenId }) {
       />
       <View style={{ gap: 12 }}>
         {visible.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            suggestion={suggestions}
-            onPress={() => go('skill-detail', { title: task.title })}
-          />
+          <TaskCard key={task.id} task={task} suggestion={suggestions} />
         ))}
       </View>
     </Screen>
