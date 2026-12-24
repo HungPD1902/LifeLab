@@ -6,7 +6,7 @@ Các nguồn do người dùng chọn:
 | --- | --- | --- |
 | `pop.mp3` | [BUBBLE POP SOUND EFFECT - FREE — Sound FX](https://www.youtube.com/watch?v=Ge2zHoXskC8) | 1,80–2,10 giây, bỏ đoạn chờ đầu |
 | `meow.mp3` | [Cat Meow Sound Effect — SoundEffectsFactory](https://www.youtube.com/watch?v=su6_bKJJk74) | 0,95–2,05 giây, tiếng meow đầu |
-| `boba-date.mp3` | [boba date — Stream Cafe](https://www.youtube.com/watch?v=JOXUEZloyZE) | 3 phút đầu, fade ở hai đầu, phát lặp |
+| `boba-date.mp3` | [boba date — Stream Cafe](https://www.youtube.com/watch?v=JOXUEZloyZE) | 3 phút đầu, fade ở hai đầu, phát lặp; dùng chung cho game 1, 2 và 4 |
 | `countdown.mp3` | [15 Seconds · Animation Countdown Timer from 15 to 0 With Sound Effects 4k](https://www.youtube.com/watch?v=rXT92exWQNA) | 15 giây đầu lặp hai lần, giữ tốc độ gốc thành 30 giây. Nguồn ghi giấy phép Creative Commons Attribution |
 
 Nguồn giữ nguyên tác giả; đây không phải âm thanh do dự án sáng tác. Tệp phát cục bộ để phản hồi chạm không phải chờ YouTube. `tests/prepare-audio.py` cắt/nén từ các MP3 nguồn theo video ID; công cụ chuẩn bị cần `imageio-ffmpeg`, game không cần thư viện ngoài.

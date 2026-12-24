@@ -255,7 +255,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 
 /* ---------- Câu hỏi theo Figma "Game 4 · Quiz" (1948:10355 chưa chọn, 10511 đã chọn,
    10602 sai, 10714 đúng), 390 × 844. Đặt cuối file để thắng các luật phía trên. ---------- */
-#scr-quiz{background:#F7FCFF;font-family:LLPauseQuicksand,Quicksand,system-ui,sans-serif}
+#scr-quiz{background:#F5F8FF;font-family:LLPauseQuicksand,Quicksand,system-ui,sans-serif}
 #scr-quiz .topbar{height:53px;padding:0 18px;border-bottom:0}
 #scr-quiz .topbar h1{font:600 18px/26px LLPauseQuicksand,Quicksand,system-ui,sans-serif;color:#004571}
 /* Thiết kế không có hai ô "Câu đúng" / "Thời gian"; game vẫn đếm để gửi kết quả. */
@@ -265,10 +265,17 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 #scr-quiz .dots i.cur{background:#64CEFC;box-shadow:none}
 #scr-quiz .dots i.ok{background:#8CBC4D}
 #scr-quiz .dots i.bad{background:#DF2F1F}
-#scr-quiz .quiz-body{padding:20px 20px 16px}
+#scr-quiz .quiz-body{display:flex;flex-direction:column;padding:20px 20px 16px}
+#scr-quiz .quiz-body>*{flex:none}
+
+/* Hình minh hoạ 350 × 150, bo 17 ("Quiz · Đã chọn.svg"). Màn thấp hoặc khi hiện lời giải thích thì
+   hình tự thu lại, nhường chỗ cho câu hỏi và 4 đáp án. */
+#scr-quiz .qpic{display:block;flex:0 1 auto;width:100%;aspect-ratio:7/3;min-height:84px;object-fit:cover;border-radius:17px;margin:0 0 20px;transition:height .2s}
+#scr-quiz .qpic[hidden]{display:none}
+#scr-quiz .ask.enter~.qpic{animation:pop .35s ease-out}
 
 /* Mascot 109 × 102 và bóng thoại 240 × 89 (giãn theo câu hỏi dài). */
-#scr-quiz .ask{--mw:107px;align-items:flex-start;gap:0;margin:0 0 20px;padding:0;min-height:102px}
+#scr-quiz .ask{--mw:107px;align-items:flex-start;gap:0;margin:0 0 16px;padding:0;min-height:102px}
 #scr-quiz .ask-mascot{filter:none;margin-right:2px}
 #scr-quiz .bubble{min-width:0;min-height:89px;display:flex;flex-direction:column;justify-content:center;
   padding:12px 8px 12px 22px;border:0;border-radius:0;background:url(img/bubble.svg) center/calc(100% + 3px) calc(100% + 3px) no-repeat}
@@ -315,5 +322,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 @media (max-height:700px){
   #scr-quiz .ask{--mw:84px;min-height:80px;margin-bottom:12px}
   #scr-quiz .bubble{min-height:72px}
-  #scr-quiz .quiz-body{padding-top:12px}
+  #scr-quiz .quiz-body{padding-top:12px;padding-bottom:8px}
+  #scr-quiz .qpic{margin-bottom:12px}
 }
+/* Thu gọn khi không đủ chỗ (fit() trong main.js). */
+#scr-quiz .tight .ask{--mw:72px;min-height:68px;margin-bottom:10px}
+#scr-quiz .tight .bubble{min-height:60px;padding:8px 8px 8px 20px}
+#scr-quiz .tight .qtext{font-size:15px;line-height:20px}
+#scr-quiz .tight .qpic{min-height:56px;margin-bottom:10px}
+#scr-quiz .tight .answers{gap:6px}
+#scr-quiz .tight .ans{min-height:46px;padding:6px 14px 8px;font-size:15px;line-height:19px}
+#scr-quiz .tight .ans.sel{padding:7px 15px 9px}
+#scr-quiz .tight .ans .m{width:28px;height:28px;background-size:28px}
+#scr-quiz .nopic .qpic{display:none}

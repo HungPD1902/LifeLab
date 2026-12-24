@@ -24,34 +24,61 @@
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
   }
 
-  // ---------- sound (WebAudio, không cần file) ----------
-  let ac = null;
-  // The level of the settings popup's slider (../shared/volume.js); 75% is the usual loudness.
-  const mix = window.LifeLabVolume?.create("quiz-volume-v1", { effects: 0.75 });
-  function tone(freqs, dur = 0.12, type = "sine", vol = 0.18) {
-    if (!soundOn) return;
-    if (mix) vol *= mix.muted ? 0 : mix.get("effects") / 0.75;
-    if (!vol) return;
+  // ---------- sound ----------
+  // Hiệu ứng tạo bằng WebAudio nên bấm là nghe ngay; nhạc nền là bản của game 1 và 2. Trình duyệt
+  // chỉ cho phát tiếng sau lần chạm đầu tiên (wake).
+  let ac = null, out = null, unlocked = false, musicOn = false;
+  // The levels of the settings popup (../shared/volume.js); effects at 75% is the usual loudness.
+  const mix = window.LifeLabVolume?.create("quiz-volume-v1", { music: 0.3, effects: 0.75 });
+  const music = new Audio("../gamedoan/assets/audio/boba-date.mp3");
+  music.loop = true; music.preload = "none";
+  const fxLevel = () => (!soundOn || mix?.muted ? 0 : (mix ? mix.get("effects") : 0.75) / 0.75);
+  function syncSound() {
+    const level = mix ? mix.get("music") : 0.3;
+    if (mix) window.LifeLabVolume.apply(music, level); else music.volume = level;
+    if (out) out.gain.value = fxLevel();
+    if (musicOn && unlocked && soundOn && !mix?.muted && level > 0 && !document.hidden) {
+      if (music.paused) music.play().catch(() => {});
+    } else music.pause();
+  }
+  function setMusic(on) { musicOn = on; syncSound(); }
+  function wake() {
+    unlocked = true;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      let t = ac.currentTime;
-      freqs.forEach((f) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = type; o.frequency.value = f;
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
-        t += dur * 0.8;
-      });
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        out = ac.createGain(); out.connect(ac.destination);
+      }
+      if (ac.state !== "running") ac.resume().catch(() => {});
+    } catch (e) { /* ignore */ }
+    syncSound();
+  }
+  for (const t of ["pointerdown", "touchend", "keydown", "click"]) addEventListener(t, wake, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", syncSound);
+  // Một nốt: từ tần số `f` trượt tới `to`, dài `len` giây, bắt đầu sau `at` giây.
+  function note(f, at, len, type = "sine", vol = 0.2, to = f) {
+    if (!ac || !out || !fxLevel() || document.hidden) return;
+    try {
+      const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.02);
     } catch (e) { /* ignore */ }
   }
+  const PICK = [523, 587, 659, 784, 880, 988];
   const sfx = {
-    tap: () => tone([520], 0.06, "triangle", 0.1),
-    ok: () => tone([660, 880, 1175], 0.13, "triangle"),
-    bad: () => tone([300, 220], 0.18, "square", 0.08),
-    win: () => tone([523, 659, 784, 1047, 1319], 0.14, "triangle")
+    tap: () => note(480, 0, 0.09, "sine", 0.26, 880),
+    // Chọn đáp án: tiếng "bóp" tròn, mỗi ô từ trên xuống một nốt riêng.
+    select: (i) => { const f = PICK[i % PICK.length]; note(f * 0.7, 0, 0.13, "triangle", 0.34, f * 1.15); note(f * 2, 0.05, 0.16, "sine", 0.12); },
+    ok: () => { [659, 880, 1319].forEach((f, i) => note(f, i * 0.09, 0.3, "triangle", 0.3)); note(2637, 0.3, 0.4, "sine", 0.07); note(3136, 0.38, 0.45, "sine", 0.05); },
+    bad: () => { note(330, 0, 0.2, "triangle", 0.32, 300); note(247, 0.17, 0.34, "triangle", 0.32, 208); },
+    star: (i) => note(700 + i * 180, 0, 0.16, "triangle", 0.2),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * 0.11, 0.3, "triangle", 0.26))
   };
-
-  if (mix) mix.preview = () => sfx.ok();
+  if (mix) {
+    mix.onchange = syncSound;
+    mix.preview = (k) => { if (k === "effects") sfx.ok(); };
+  }
 
   // ---------- timer ----------
   function startTimer() {
@@ -61,6 +88,13 @@
   function stopTimer() { clearInterval(timer); timer = null; }
 
   // ---------- game flow ----------
+  // Mỗi câu giữ sẵn một thẻ <img> đã tải. Đổi `src` của một thẻ chung thì trong lúc tải, hình của
+  // câu trước vẫn còn hiện dưới câu hỏi mới.
+  const pictures = new Map(QS.filter((q) => q.img).map((q) => {
+    const im = new Image();
+    im.className = "qpic"; im.id = "qpic"; im.alt = q.alt || ""; im.src = "img/cau/" + q.img;
+    return [q.img, im];
+  }));
   function start() {
     order = QS.map((q) => {
       const n = q.multi || 1;
@@ -77,6 +111,7 @@
     show("scr-quiz");
     renderQuestion();
     startTimer();
+    setMusic(true);
   }
 
   function renderQuestion() {
@@ -85,6 +120,8 @@
     $("btn-check").disabled = true;
     $("qtext").textContent = q.q;
     $("qhint").hidden = !q.multi;
+    if (q.img) $("qpic").replaceWith(pictures.get(q.img));
+    $("qpic").hidden = !q.img;
     const card = $("qcard");
     card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
     [...$("dots").children].forEach((d, i) => d.classList.toggle("cur", i === idx));
@@ -100,8 +137,22 @@
       b.addEventListener("click", () => select(i));
       box.appendChild(b);
     });
-    document.querySelector(".quiz-body").scrollTop = 0;
+    fit();
   }
+
+  // Máy nhỏ hoặc câu dài: thu gọn dần (chữ và ô nhỏ hơn; khi đọc giải thích thì cất hình) để bé
+  // thấy đủ 4 đáp án mà không phải cuộn.
+  function fit() {
+    const body = document.querySelector(".quiz-body");
+    const over = () => body.scrollHeight > body.clientHeight + 1;
+    body.classList.remove("tight", "nopic");
+    body.scrollTop = 0;
+    if (over()) body.classList.add("tight");
+    if (reviewing && over()) body.classList.add("nopic");
+    // Vẫn chưa đủ chỗ thì ít nhất đáp án đúng phải nhìn thấy được.
+    if (reviewing && over()) body.querySelector(".ans.ok")?.scrollIntoView({ block: "nearest" });
+  }
+  addEventListener("resize", () => { if (order.length && idx < order.length) fit(); });
 
   // Bước 1: chạm để chọn (có thể đổi ý). Câu tích nhiều ô: chạm lần nữa để bỏ tích.
   function select(i) {
@@ -110,7 +161,7 @@
     if (i >= q.opts.length) return;
     if (q.multi) { if (selected.has(i)) selected.delete(i); else selected.add(i); }
     else selected = new Set([i]);
-    sfx.tap();
+    sfx.select(i);
     [...$("answers").children].forEach((b, k) => b.classList.toggle("sel", selected.has(k)));
     $("btn-check").disabled = selected.size === 0;
   }
@@ -176,6 +227,7 @@
     btn.disabled = false;
     $("qcard").classList.add("celebrate");
     $(ok ? "ask-win" : "ask-sad").hidden = false;   // mascot đứng yên, chỉ đổi nét mặt
+    fit();
   }
 
   function resetFeedback() {
@@ -188,7 +240,6 @@
   }
 
   function next() {
-    sfx.tap();
     resetFeedback();
     paused = false;
     idx++;
@@ -208,6 +259,7 @@
 
   function finish() {
     stopTimer();
+    setMusic(false);   // popup kết quả (../shared/end.js) có tiếng riêng
     const nOk = answers.filter((a) => a.ok).length;
     const score = nOk * 10;
     const r = rating(nOk);
@@ -245,7 +297,7 @@
     };
     requestAnimationFrame(step);
     [...$("res-stars").children].forEach((s, i) => {
-      if (i < r.stars) fxTimers.push(setTimeout(() => { s.classList.add("on"); tone([700 + i * 180], 0.12, "triangle"); }, 900 + i * 300));
+      if (i < r.stars) fxTimers.push(setTimeout(() => { s.classList.add("on"); sfx.star(i); }, 900 + i * 300));
     });
     if (r.stars >= 1) fxTimers.push(setTimeout(() => { sfx.win(); confetti(r.stars * 50); }, 900));
   }
@@ -279,12 +331,12 @@
   function openSettings() {
     if (!mix || !window.LifeLabPause) return;
     paused = true;
-    window.LifeLabPause.settings({ mix, rows: [["effects", "Hiệu ứng"]], resume });
+    window.LifeLabPause.settings({ mix, rows: [["music", "Nhạc nền"], ["effects", "Hiệu ứng"]], resume });
   }
   function resume() { $("pause").hidden = true; paused = reviewing; }
   function hideAll() { ["pause", "review"].forEach((id) => ($(id).hidden = true)); }
   function exitGame() {
-    stopTimer(); hideAll(); show("scr-intro");
+    stopTimer(); setMusic(false); hideAll(); show("scr-intro");
     // Khi nhúng vào app LifeLab: gửi sự kiện để app đóng game
     try { window.parent !== window && window.parent.postMessage({ type: "game4:exit" }, "*"); } catch (e) {}
   }
@@ -319,9 +371,9 @@
 
   // ---------- events ----------
   const actions = {
-    start: () => { sfx.tap(); start(); },
+    start,
     next, check, pause: openPause, settings: openSettings, resume,
-    restart: () => { sfx.tap(); start(); },
+    restart: start,
     exit: exitGame,
     review: openReview,
     "close-review": () => ($("review").hidden = true)
@@ -330,7 +382,12 @@
     const b = e.target.closest("[data-act]");
     if (b && actions[b.dataset.act]) actions[b.dataset.act]();
   });
-  $("sound-on")?.addEventListener("change", (e) => (soundOn = e.target.checked));
+  // Mọi nút đều có tiếng bấm; đáp án và "Kiểm tra" có tiếng riêng (chọn, đúng, sai).
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button");
+    if (b && e.isTrusted && !b.classList.contains("ans") && !(b.id === "btn-check" && !reviewing)) sfx.tap();
+  }, true);
+  $("sound-on")?.addEventListener("change", (e) => { soundOn = e.target.checked; syncSound(); });
 
   // Bàn phím (máy tính): A–F hoặc 1–6 để chọn, Enter để tiếp tục, Esc để tạm dừng
   document.addEventListener("keydown", (e) => {

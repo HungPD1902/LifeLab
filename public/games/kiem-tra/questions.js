@@ -1,178 +1,187 @@
 /* =========================================================
-   GAME 4 – ÔN TẬP TỔNG HỢP: 10 câu hỏi, xếp từ dễ đến khó
-   Nội dung theo bộ sách "Kĩ năng phòng cháy và chữa cháy cho
-   học sinh tiểu học" (lớp 1–5) — nguồn từng câu: docs/game4-cau-hoi.md
+   GAME 4 – ÔN TẬP TỔNG HỢP: 10 câu hỏi
+   Câu hỏi, đáp án và `why` lấy nguyên văn từ tài liệu của nhóm:
+   https://docs.google.com/document/d/1aqXVC3ygzMsFj_rMRTD7R4Iy9pVFvgrrcbkHhHseGNI
+   Ghi chú từng câu: docs/game4-cau-hoi.md
    Sửa nội dung câu hỏi ngay trong file này.
    - topic  : 1 = Game 1 (Nhận diện nguy cơ cháy)
               2 = Game 2 (Tìm đường thoát hiểm)
               3 = Game 3 (Xử lý khói trong căn hộ)
+   - img    : hình minh hoạ 700 × 300 trong img/cau/; alt: lời mô tả hình.
    - options: các đáp án; đáp án ĐẦU TIÊN là đáp án đúng.
               (Thứ tự đáp án được xáo trộn mỗi lượt chơi.)
    - multi  : (tuỳ chọn, hiện không câu nào dùng) câu tích nhiều ô — có bao
               nhiêu đáp án đúng; đó là `multi` đáp án ĐẦU TIÊN trong options.
    - wrong  : lời giải thích riêng cho từng đáp án sai, theo thứ tự các
-              đáp án sai trong options (1 câu ngắn, theo sách).
-   - why    : lời giải thích của mascot (1–2 câu ngắn), khi chọn đúng
-              hoặc khi câu tích nhiều ô còn thiếu đáp án đúng.
+              đáp án sai trong options (1–2 câu ngắn, không có trong tài liệu).
+   - why    : lời giải thích của mascot, khi chọn đúng hoặc khi câu tích
+              nhiều ô còn thiếu đáp án đúng.
    ========================================================= */
 window.QUESTIONS = [
-  // ---------- Dễ ----------
   {
-    topic: 1, // Lớp 4 Phụ lục tr. 24; Lớp 2 CĐ3 tr. 15
-    q: "Bé thấy ổ điện đang bốc khói. Bé nên làm gì?",
+    topic: 1,
+    img: "cau-1.webp", alt: "Ổ cắm điện đang bốc khói",
+    q: "Khi phát hiện ổ cắm điện đang bốc khói, em nên làm gì?",
     options: [
-      "Tránh xa và gọi người lớn ngay",
-      "Lấy nước dội vào ổ điện",
-      "Rút phích cắm ra",
-      "Thổi mạnh cho hết khói"
+      "Tránh xa và báo ngay cho người lớn",
+      "Dùng nước để dập tắt khói",
+      "Tự rút phích cắm ra khỏi ổ điện",
+      "Thổi mạnh để khói bay đi"
     ],
     wrong: [
-      "Không dội nước vào đồ điện đang cháy, bé có thể bị điện giật đấy!",
-      "Chạm vào ổ điện đang bốc khói rất nguy hiểm. Để người lớn ngắt điện nhé!",
-      "Không được thổi hay quạt khói, lửa sẽ cháy to hơn. Gọi người lớn ngay!"
+      "Không dùng nước với đồ điện đang bốc khói, em có thể bị điện giật đấy!",
+      "Chạm vào ổ điện đang bốc khói rất nguy hiểm. Em hãy để người lớn ngắt điện nhé!",
+      "Thổi khói có thể làm lửa cháy to hơn. Em hãy tránh xa và báo người lớn ngay!"
     ],
-    why: "Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!"
+    why: "Ổ cắm điện bốc khói có thể gây cháy hoặc điện giật. Em không được chạm vào ổ điện, hãy tránh xa và báo ngay cho người lớn nhé!"
   },
   {
-    topic: 2, // Lớp 1 CĐ3 tr. 16, 18; Lớp 2 CĐ4 tr. 21
-    q: "Bé thấy khói bốc ra từ nhà hàng xóm. Bé sẽ gọi số nào?",
+    topic: 2,
+    img: "cau-2.webp", alt: "Ngôi nhà hàng xóm đang cháy và một chiếc điện thoại",
+    q: "Em phát hiện nhà hàng xóm đang cháy. Em cần gọi số nào để báo cháy?",
     options: ["114", "117", "115", "111"],
     wrong: [
-      "117 là số báo giờ, không phải số báo cháy. Bé nhớ gọi 114 nhé!",
-      "115 là số gọi xe cấp cứu. Khi có cháy, bé gọi 114 nhé!",
-      "111 là tổng đài bảo vệ trẻ em. Khi có cháy, bé gọi 114 nhé!"
+      "117 không phải là số báo cháy. Khi có cháy, em nhớ gọi 114 nhé!",
+      "115 là số gọi xe cấp cứu. Khi có cháy, em gọi 114 nhé!",
+      "111 là tổng đài bảo vệ trẻ em. Khi có cháy, em gọi 114 nhé!"
     ],
-    why: "114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!"
+    why: "114 là số điện thoại báo cháy. Khi đã ở nơi an toàn, em hãy gọi 114 và nói rõ địa chỉ xảy ra cháy nhé!"
   },
   {
-    topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 2 CĐ2 tr. 10, tr. 23
-    q: "Nhà đang cháy. Bé nên xuống tầng bằng đường nào?",
+    topic: 2,
+    img: "cau-3.webp", alt: "Cầu thang bộ và thang máy",
+    q: "Khi chung cư xảy ra cháy, cầu thang bộ vẫn an toàn và thang máy vẫn hoạt động. Em nên chọn cách nào để thoát hiểm?",
     options: [
-      "Thang bộ không có khói",
-      "Thang máy cho nhanh",
-      "Trèo ra cửa sổ rồi nhảy xuống",
-      "Trốn vào nhà vệ sinh chờ"
+      "Di chuyển xuống dưới bằng cầu thang bộ",
+      "Sử dụng thang máy để xuống nhanh hơn",
+      "Trèo qua cửa sổ rồi nhảy xuống",
+      "Trốn trong nhà vệ sinh chờ người đến cứu"
     ],
     wrong: [
-      "Thang máy có thể dừng giữa chừng và bị khói bay vào. Bé đi thang bộ nhé!",
+      "Thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy đi cầu thang bộ nhé!",
       "Tuyệt đối không nhảy từ trên cao xuống, rất nguy hiểm!",
       "Trốn trong nhà vệ sinh không ngăn được khói, lại khó được tìm thấy!"
     ],
-    why: "Khi cháy, thang máy dễ mất điện và kẹt lại. Bé nhớ đi thang bộ nha!"
-  },
-  // ---------- Trung bình ----------
-  {
-    topic: 1, // Lớp 1 CĐ2 tr. 9–10; Lớp 4 CĐ4 tr. 19–20; Lớp 3 Bài 4 tr. 18; Lớp 5 CĐ3 tr. 15
-    q: "Điện thoại của bé đang sạc pin. Việc nào sau đây là đúng?",
-    options: [
-      "Chờ sạc xong, rút sạc rồi mới dùng",
-      "Vừa sạc vừa xem phim",
-      "Cắm sạc qua đêm cạnh gối",
-      "Cắm chung ổ với thật nhiều đồ điện"
-    ],
-    wrong: [
-      "Vừa sạc vừa dùng làm máy rất nóng, có thể gây cháy nổ đấy!",
-      "Sạc qua đêm cạnh gối dễ làm máy nóng và gây cháy khi bé đang ngủ!",
-      "Cắm nhiều đồ điện vào một ổ dễ làm ổ quá tải và gây cháy!"
-    ],
-    why: "Máy nóng lên khi sạc. Sạc xong mới dùng thì an toàn hơn!"
+    why: "Khi xảy ra cháy, thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy sử dụng cầu thang bộ nếu lối đi vẫn an toàn nhé!"
   },
   {
-    topic: 2, // Lớp 2 CĐ2 tr. 10
-    q: "Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé nên làm gì?",
+    topic: 1,
+    img: "cau-4.webp", alt: "Điện thoại đang cắm sạc",
+    q: "Khi sạc điện thoại, em nên làm gì để đảm bảo an toàn?",
     options: [
-      "Không mở, tìm lối thoát khác",
-      "Mở thật nhanh rồi chạy qua",
-      "Đứng chờ cửa nguội rồi mở",
-      "Đạp mạnh cho cửa bật ra"
+      "Chờ sạc xong, rút sạc rồi mới sử dụng",
+      "Vừa sạc điện thoại vừa chơi game",
+      "Đặt điện thoại đang sạc dưới gối",
+      "Cắm sạc chung ổ với nhiều thiết bị điện khác"
     ],
     wrong: [
-      "Tay nắm nóng là lửa ở ngay sau cửa. Mở ra, lửa và khói sẽ ùa vào!",
-      "Chờ cửa nguội sẽ mất thời gian. Bé hãy tìm lối thoát khác ngay!",
-      "Lửa đang ở sau cửa, đạp cửa ra rất nguy hiểm. Bé tìm lối khác nhé!"
+      "Vừa sạc vừa chơi game làm điện thoại nóng lên, có thể gây cháy nổ đấy!",
+      "Điện thoại đang sạc dưới gối rất dễ bị nóng và gây cháy!",
+      "Cắm nhiều thiết bị vào một ổ dễ làm ổ điện quá tải và gây cháy!"
     ],
-    why: "Tay nắm nóng là lửa đang ở sau cửa. Bé tìm đường khác ngay!"
+    why: "Vừa sạc vừa chơi game có thể khiến điện thoại nóng lên. Em nên chờ sạc xong rồi mới sử dụng nhé!"
   },
   {
-    topic: 3, // Lớp 2 Phụ lục câu 3 tr. 23; Lớp 1 CĐ4 tr. 21
-    q: "Vì sao đi qua chỗ có khói, bé phải cúi thấp người?",
+    topic: 2,
+    img: "cau-5.webp", alt: "Tay nắm cửa đang rất nóng",
+    q: "Khi kiểm tra cửa trước khi mở, em thấy tay nắm rất nóng. Em nên làm gì?",
     options: [
-      "Sát sàn ít khói, dễ thở hơn",
-      "Khói nằm sát sàn, cúi để nhìn rõ",
-      "Để chạy được nhanh hơn",
-      "Để lửa không bén vào tóc"
+      "Giữ cửa đóng và tìm lối khác an toàn",
+      "Hé cửa để nhìn ra ngoài",
+      "Dùng khăn lót tay để mở cửa",
+      "Đợi tay nắm nguội rồi đi qua cửa đó"
     ],
     wrong: [
-      "Ngược rồi! Khói nóng bay lên cao, sát sàn mới ít khói và dễ thở.",
-      "Cúi thấp không phải để chạy nhanh, mà để tránh hít khói độc.",
-      "Cúi thấp là để tránh lớp khói độc ở phía trên, giúp bé dễ thở hơn."
+      "Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!",
+      "Khăn chỉ giúp đỡ nóng tay, còn lửa có thể ở ngay sau cửa. Em đừng mở nhé!",
+      "Chờ đợi làm mất thời gian thoát hiểm. Em hãy tìm lối khác an toàn ngay!"
     ],
-    why: "Khói bay lên cao, nên sát sàn ít khói và dễ thở hơn."
+    why: "Tay nắm nóng là dấu hiệu phía bên kia có thể nguy hiểm. Em đừng mở cửa này nhé!"
   },
   {
-    topic: 2, // Lớp 1 CĐ4 tr. 22; Lớp 5 CĐ1 tr. 5, 8; Lớp 2 tr. 22–23
-    q: "Nếu lửa bén vào quần áo, bé nên làm gì?",
+    topic: 3,
+    img: "cau-6.webp", alt: "Bạn nhỏ cúi thấp người dưới lớp khói",
+    q: "Khi thoát khỏi đám cháy, vì sao em cần cúi thấp người nếu gặp khói?",
     options: [
-      "Dừng lại, nằm xuống, che mặt, lăn tròn",
-      "Chạy thật nhanh đi tìm nước",
-      "Chạy vòng quanh cho gió thổi tắt lửa",
-      "Đứng yên, lấy tay phủi lửa"
+      "Để hạn chế hít phải khói độc",
+      "Để di chuyển nhanh hơn",
+      "Để tránh bị lửa bén vào tóc",
+      "Để dễ nghe tiếng người gọi hơn"
     ],
     wrong: [
-      "Chạy sẽ làm lửa cháy to hơn. Bé hãy dừng lại, nằm xuống, lăn tròn!",
-      "Gió không làm tắt lửa mà làm lửa to hơn. Bé hãy nằm xuống, lăn tròn!",
-      "Lấy tay phủi lửa dễ bị bỏng. Bé hãy nằm xuống, che mặt, lăn tròn!"
+      "Cúi thấp không giúp em đi nhanh hơn, mà giúp em ít hít phải khói độc.",
+      "Cúi thấp là để tránh lớp khói độc ở phía trên, giúp em dễ thở hơn.",
+      "Cúi thấp không giúp em nghe rõ hơn, mà giúp em ít hít phải khói độc."
     ],
-    why: "Chạy làm lửa to hơn. Bé hãy dừng lại, nằm xuống, che mặt rồi lăn tròn nha!"
-  },
-  // ---------- Khó ----------
-  {
-    topic: 1, // Lớp 3 Phụ lục tr. 22; Lớp 4 CĐ4 tr. 19; Lớp 3 Bài 4 tr. 18; Lớp 5 CĐ3 tr. 15
-    q: "Bé ngửi thấy mùi gas trong bếp. Việc nào bé KHÔNG được làm?",
-    options: [
-      "Bật đèn, bật quạt cho thoáng",
-      "Mở cửa cho gas bay ra",
-      "Báo ngay cho bố mẹ",
-      "Nhờ người lớn khóa van bình gas"
-    ],
-    wrong: [
-      "Mở cửa cho gas bay ra là việc nên làm đấy! Việc cấm là bật đèn, quạt.",
-      "Báo ngay cho bố mẹ là việc nên làm đấy! Việc cấm là bật đèn, quạt.",
-      "Nhờ người lớn khóa van gas là việc nên làm! Việc cấm là bật đèn, quạt."
-    ],
-    why: "Bật đèn, quạt có thể tạo tia lửa làm gas bốc cháy. Bé hãy mở cửa và báo bố mẹ ngay!"
+    why: "Khói nóng thường bay lên cao nên ở gần mặt sàn sẽ ít khói hơn. Cúi thấp người giúp em hạn chế hít phải khói độc khi thoát hiểm."
   },
   {
-    topic: 3, // Lớp 2 CĐ4 tr. 18, 20; Lớp 2 Phụ lục câu 7, 9 tr. 23
-    q: "Khói lọt qua khe cửa, bé không ra ngoài được. Bé nên làm gì?",
+    topic: 3,
+    img: "cau-7.webp", alt: "Bạn Minh dùng khăn ẩm che mũi giữa khói dày đặc",
+    q: "Khi có cháy, bạn Minh định chạy vào hành lang đầy khói vì đã có khăn ẩm che mũi. Theo em, bạn Minh có nên làm vậy không?",
     options: [
-      "Chèn khăn ướt vào khe, ra cửa sổ gọi to",
-      "Chèn khăn khô vào khe rồi trốn vào tủ",
-      "Mở cửa xem lửa ở đâu rồi mới chạy ra",
-      "Ra cửa sổ rồi trèo xuống tầng dưới"
+      "Không, vì khăn ẩm không thể ngăn hết khói độc",
+      "Có, vì khăn ẩm ngăn được mọi loại khói",
+      "Có, nếu bạn chạy thật nhanh",
+      "Có, nếu bạn nhắm mắt khi chạy"
     ],
     wrong: [
-      "Khăn phải thấm nước mới chặn được khói. Trốn trong tủ lại khó được tìm thấy!",
-      "Không mở cửa nhé! Khói và lửa bên ngoài sẽ ùa ngay vào phòng.",
-      "Tuyệt đối không leo trèo hay nhảy từ trên cao, rất nguy hiểm!"
+      "Khăn ẩm chỉ cản được một phần, không ngăn được hết khói độc đâu!",
+      "Chạy nhanh vẫn hít phải khói độc. Em cần tránh lối đi có khói dày đặc nhé!",
+      "Nhắm mắt vẫn hít phải khói độc, lại không nhìn thấy đường. Em đừng làm vậy nhé!"
     ],
-    why: "Khăn ướt chặn khói ở khe cửa. Ra cửa sổ vẫy khăn, gọi to để chú cứu hỏa thấy bé!"
+    why: "Khăn ẩm không thể bảo vệ em hoàn toàn khỏi khói độc. Em cần tránh những lối đi có khói dày đặc."
   },
   {
-    topic: 3, // Lớp 1 CĐ4 tr. 21, 24; Lớp 2 CĐ2 tr. 10, CĐ3 tr. 15, Phụ lục câu 3, 6 tr. 23
-    q: "Bé đi qua hành lang đầy khói. Cách nào an toàn nhất?",
+    topic: 1,
+    img: "cau-8.webp", alt: "Bình gas đang rò khí",
+    q: "Khi ngửi thấy mùi gas trong bếp, em KHÔNG được làm gì?",
     options: [
-      "Khăn ướt che mũi, cúi thấp, men tường",
-      "Khăn khô che mũi, cúi thấp, men tường",
-      "Khăn ướt che mũi, đứng thẳng chạy ra",
-      "Cúi thấp, chạy vào thang máy cho nhanh"
+      "Bật quạt điện để thổi bớt mùi gas",
+      "Nhanh chóng rời khỏi khu vực bếp",
+      "Báo ngay cho bố mẹ hoặc người lớn",
+      "Nhắc mọi người tránh xa khu vực bếp"
     ],
     wrong: [
-      "Khăn phải thấm nước mới cản được khói độc. Bé nhớ dùng khăn ướt nhé!",
-      "Khói bay lên cao, đứng thẳng sẽ hít phải nhiều khói. Bé hãy cúi thấp nhé!",
-      "Thang máy có thể dừng giữa chừng và bị khói bay vào. Đi thang bộ nhé!"
+      "Rời khỏi bếp là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.",
+      "Báo ngay cho người lớn là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.",
+      "Nhắc mọi người tránh xa là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện."
     ],
-    why: "Che mũi, cúi thấp để ít hít khói. Đi men tường để không lạc đường."
+    why: "Bật hoặc tắt thiết bị điện có thể tạo ra tia lửa gây cháy nổ. Em hãy nhanh chóng rời khỏi bếp và báo cho người lớn ngay nhé!"
+  },
+  {
+    topic: 3,
+    img: "cau-9.webp", alt: "Khói lọt qua khe dưới cánh cửa",
+    q: "Em bị kẹt trong phòng khi có cháy. Khói đang lọt qua khe cửa. Em nên làm gì?",
+    options: [
+      "Chèn khăn ẩm vào khe cửa và gọi cứu giúp",
+      "Bật quạt để thổi khói ra ngoài",
+      "Mở hé cửa để kiểm tra tình hình bên ngoài",
+      "Dùng khăn ẩm che mũi rồi chạy ra hành lang có khói"
+    ],
+    wrong: [
+      "Quạt không đẩy hết được khói mà còn có thể làm lửa cháy to hơn!",
+      "Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!",
+      "Khăn ẩm không ngăn được hết khói độc. Em hãy ở trong phòng, đóng cửa và gọi cứu giúp!"
+    ],
+    why: "Em hãy giữ cửa đóng, dùng khăn ẩm có sẵn để hạn chế khói lọt vào và gọi 114 để được cứu giúp nhé!"
+  },
+  {
+    topic: 1,
+    img: "cau-10.webp", alt: "Chiếc khăn vải đặt sát bếp đang cháy lửa",
+    q: "Em phát hiện chiếc khăn vải đặt sát bếp đang cháy lửa. Điều gì có thể xảy ra?",
+    options: [
+      "Chiếc khăn có thể bắt lửa và gây cháy",
+      "Chiếc khăn sẽ khô nhanh hơn",
+      "Chiếc khăn sẽ làm ngọn lửa nhỏ lại",
+      "Không có gì xảy ra vì khăn chưa chạm vào lửa"
+    ],
+    wrong: [
+      "Để khăn sát bếp cho khô rất nguy hiểm, vì khăn dễ bắt lửa và gây cháy!",
+      "Khăn không làm lửa nhỏ lại, mà có thể bắt lửa và làm đám cháy to hơn!",
+      "Dù chưa chạm vào lửa, khăn để sát bếp vẫn có thể bén lửa đấy!"
+    ],
+    why: "Khăn vải là vật dễ cháy nên cần được đặt cách xa nguồn lửa."
   }
 ];
 

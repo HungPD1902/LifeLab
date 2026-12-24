@@ -20,20 +20,21 @@ test('game 1 shows its tutorial every time it is opened', async ({ page }) => {
   }
 });
 
-test('the settings of games 1, 2 and 4 hold the volume only and remember it; back pauses', async ({
-  page,
-}) => {
-  const games = [
-    {
-      path: '/game',
-      rows: 3,
-      ready: `Tutorial.clear(); setState('search')`,
-      key: 'Âm lượng nhạc nền',
-    },
-    { path: '/game-2', rows: 2, ready: '', key: 'Âm lượng nhạc nền' },
-    { path: '/game-4', rows: 1, ready: '', key: 'Âm lượng hiệu ứng' },
-  ];
-  for (const { path, rows, ready, key } of games) {
+// One test per game: each opens its game twice, and a game takes seconds to load.
+const soundSettings = [
+  {
+    path: '/game',
+    rows: 3,
+    ready: `Tutorial.clear(); setState('search')`,
+    key: 'Âm lượng nhạc nền',
+  },
+  { path: '/game-2', rows: 2, ready: '', key: 'Âm lượng nhạc nền' },
+  { path: '/game-4', rows: 2, ready: '', key: 'Âm lượng nhạc nền' },
+];
+for (const { path, rows, ready, key } of soundSettings) {
+  test(`the settings of ${path} hold the volume only and remember it; back pauses`, async ({
+    page,
+  }) => {
     for (const visit of [1, 2]) {
       await page.goto(path);
       const game = frame(page);
@@ -72,5 +73,5 @@ test('the settings of games 1, 2 and 4 hold the volume only and remember it; bac
         await expect(game.locator('.ll-vol')).toHaveCount(0);
       }
     }
-  }
-});
+  });
+}

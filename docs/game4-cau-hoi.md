@@ -1,137 +1,109 @@
-# Game 4 · Kiểm tra kiến thức — bộ câu hỏi có nguồn sách
+# Game 4 · Kiểm tra kiến thức — bộ câu hỏi
 
-10 câu, xếp **từ dễ đến khó**, ôn lại 3 game: **Game 1** Nhận diện nguy cơ, **Game 2** Thoát hiểm, **Game 3** Xử lý khói.
-Mọi đáp án đối chiếu với bộ sách *Kĩ năng phòng cháy và chữa cháy cho học sinh tiểu học* (lớp 1–5, NXB Giáo dục Việt Nam).
+10 câu ôn lại 3 game: **Game 1** Nhận diện nguy cơ, **Game 2** Thoát hiểm, **Game 3** Xử lý khói.
 
-- ✅ đáp án đúng, ✗ đáp án sai; mỗi đáp án ghi lí do và trang sách làm căn cứ.
-- *(đáp án nhiễu)*: lựa chọn sai do mình đặt ra, sách không nhắc trực tiếp.
-- Cả 10 câu đều chọn 1 đáp án (khảo sát cho thấy bé loay hoay với dạng tích nhiều ô). Câu 9, 10 khó nhờ đáp án nhiễu gần giống đáp án đúng.
-- Số trang là số in ở chân trang sách. Lớp 1, 2, 4, 5 chia theo Chủ đề (CĐ), lớp 3 chia theo Bài.
+- **Bản chính để sửa:** [tài liệu câu hỏi trên Google Docs](https://docs.google.com/document/d/1aqXVC3ygzMsFj_rMRTD7R4Iy9pVFvgrrcbkHhHseGNI/edit). Câu hỏi, đáp án và "Giải thích" lấy nguyên văn từ đó; trong game nằm ở `public/games/kiem-tra/questions.js`.
+- ✅ đáp án đúng, ✗ đáp án sai. Dòng sau dấu — ở đáp án sai là lời hiện khi bé chọn nhầm; các lời này **không có trong tài liệu**, được viết thêm dựa trên phần giải thích.
+- Cả 10 câu đều chọn 1 đáp án, thứ tự đáp án được xáo trộn mỗi lượt.
+- Hình minh hoạ (700 × 300): `public/games/kiem-tra/img/cau/`.
+- Bộ câu hỏi trước (có trang sách làm căn cứ cho từng đáp án) xem trong lịch sử git của tệp này.
 
-Bản chính để sửa: https://claude.ai/artifact/24WatoXJk3CT3RtvVwDebv
+## Câu 1 · Game 1 · Nhận diện nguy cơ
+**Câu hỏi:** Khi phát hiện ổ cắm điện đang bốc khói, em nên làm gì?
 
----
+- ✅ Tránh xa và báo ngay cho người lớn
+- ✗ Dùng nước để dập tắt khói — Không dùng nước với đồ điện đang bốc khói, em có thể bị điện giật đấy!
+- ✗ Tự rút phích cắm ra khỏi ổ điện — Chạm vào ổ điện đang bốc khói rất nguy hiểm. Em hãy để người lớn ngắt điện nhé!
+- ✗ Thổi mạnh để khói bay đi — Thổi khói có thể làm lửa cháy to hơn. Em hãy tránh xa và báo người lớn ngay!
 
-## Dễ
+**Giải thích:** Ổ cắm điện bốc khói có thể gây cháy hoặc điện giật. Em không được chạm vào ổ điện, hãy tránh xa và báo ngay cho người lớn nhé!
 
-### Câu 1 · Game 1 · Nhận diện nguy cơ
-**Câu hỏi:** Bé thấy ổ điện đang bốc khói. Bé nên làm gì?
+## Câu 2 · Game 2 · Thoát hiểm
+**Câu hỏi:** Em phát hiện nhà hàng xóm đang cháy. Em cần gọi số nào để báo cháy?
 
-- ✅ Tránh xa và gọi người lớn ngay — khi thiết bị điện cháy, việc đầu tiên là gọi người lớn. *Lớp 4, Phụ lục mục 1, tr. 24.*
-- ✗ Lấy nước dội vào ổ điện — tuyệt đối không dùng nước khi thiết bị điện cháy. *Lớp 4, Phụ lục mục 1, tr. 24.*
-- ✗ Rút phích cắm ra — *(đáp án nhiễu)* chạm vào ổ điện đang bốc khói rất nguy hiểm; ngắt điện là việc của người lớn.
-- ✗ Thổi mạnh cho hết khói — không được thổi hoặc quạt cho khói bay đi. *Lớp 2, CĐ3, tr. 15.*
+- ✅ 114
+- ✗ 117 — 117 không phải là số báo cháy. Khi có cháy, em nhớ gọi 114 nhé!
+- ✗ 115 — 115 là số gọi xe cấp cứu. Khi có cháy, em gọi 114 nhé!
+- ✗ 111 — 111 là tổng đài bảo vệ trẻ em. Khi có cháy, em gọi 114 nhé!
 
-**Giải thích:** Ổ điện bốc khói rất nguy hiểm. Bé hãy tránh xa và gọi người lớn ngay!
+**Giải thích:** 114 là số điện thoại báo cháy. Khi đã ở nơi an toàn, em hãy gọi 114 và nói rõ địa chỉ xảy ra cháy nhé!
 
-### Câu 2 · Game 2 · Thoát hiểm
-**Câu hỏi:** Bé thấy khói bốc ra từ nhà hàng xóm. Bé sẽ gọi số nào?
+## Câu 3 · Game 2 · Thoát hiểm
+**Câu hỏi:** Khi chung cư xảy ra cháy, cầu thang bộ vẫn an toàn và thang máy vẫn hoạt động. Em nên chọn cách nào để thoát hiểm?
 
-- ✅ 114 — số của đội cảnh sát PCCC. *Lớp 1, CĐ3, tr. 16 và 18; Lớp 2, CĐ4, tr. 21.*
-- ✗ 117 — *(đáp án nhiễu)* không phải số báo cháy.
-- ✗ 115 — *(đáp án nhiễu)* cấp cứu y tế.
-- ✗ 111 — *(đáp án nhiễu)* tổng đài bảo vệ trẻ em.
+- ✅ Di chuyển xuống dưới bằng cầu thang bộ
+- ✗ Sử dụng thang máy để xuống nhanh hơn — Thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy đi cầu thang bộ nhé!
+- ✗ Trèo qua cửa sổ rồi nhảy xuống — Tuyệt đối không nhảy từ trên cao xuống, rất nguy hiểm!
+- ✗ Trốn trong nhà vệ sinh chờ người đến cứu — Trốn trong nhà vệ sinh không ngăn được khói, lại khó được tìm thấy!
 
-**Giải thích:** 114 là số gọi chú cứu hỏa. Thấy cháy, bé gọi ngay số này!
+**Giải thích:** Khi xảy ra cháy, thang máy có thể mất điện và khiến em bị mắc kẹt bên trong. Em hãy sử dụng cầu thang bộ nếu lối đi vẫn an toàn nhé!
 
-### Câu 3 · Game 2 · Thoát hiểm
-**Câu hỏi:** Nhà đang cháy. Bé nên xuống tầng bằng đường nào?
+## Câu 4 · Game 1 · Nhận diện nguy cơ
+**Câu hỏi:** Khi sạc điện thoại, em nên làm gì để đảm bảo an toàn?
 
-- ✅ Thang bộ không có khói. *Lớp 1, CĐ4, tr. 22.*
-- ✗ Thang máy cho nhanh — thang máy ngừng chạy, khói có thể bay vào. *Lớp 2, CĐ2, tr. 10; Phụ lục câu 2, tr. 23.*
-- ✗ Trèo ra cửa sổ rồi nhảy xuống — tuyệt đối không nhảy từ trên cao. *Lớp 2, CĐ4, tr. 18 và 21.*
-- ✗ Trốn vào nhà vệ sinh chờ — không trốn trong nhà vệ sinh, phòng kín. *Lớp 1, CĐ2, tr. 12; Lớp 2, CĐ4, tr. 20.*
+- ✅ Chờ sạc xong, rút sạc rồi mới sử dụng
+- ✗ Vừa sạc điện thoại vừa chơi game — Vừa sạc vừa chơi game làm điện thoại nóng lên, có thể gây cháy nổ đấy!
+- ✗ Đặt điện thoại đang sạc dưới gối — Điện thoại đang sạc dưới gối rất dễ bị nóng và gây cháy!
+- ✗ Cắm sạc chung ổ với nhiều thiết bị điện khác — Cắm nhiều thiết bị vào một ổ dễ làm ổ điện quá tải và gây cháy!
 
-**Giải thích:** Khi cháy, thang máy dễ mất điện và kẹt lại. Bé nhớ đi thang bộ nha!
+**Giải thích:** Vừa sạc vừa chơi game có thể khiến điện thoại nóng lên. Em nên chờ sạc xong rồi mới sử dụng nhé!
 
----
+## Câu 5 · Game 2 · Thoát hiểm
+**Câu hỏi:** Khi kiểm tra cửa trước khi mở, em thấy tay nắm rất nóng. Em nên làm gì?
 
-## Trung bình
+- ✅ Giữ cửa đóng và tìm lối khác an toàn
+- ✗ Hé cửa để nhìn ra ngoài — Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!
+- ✗ Dùng khăn lót tay để mở cửa — Khăn chỉ giúp đỡ nóng tay, còn lửa có thể ở ngay sau cửa. Em đừng mở nhé!
+- ✗ Đợi tay nắm nguội rồi đi qua cửa đó — Chờ đợi làm mất thời gian thoát hiểm. Em hãy tìm lối khác an toàn ngay!
 
-### Câu 4 · Game 1 · Nhận diện nguy cơ
-**Câu hỏi:** Điện thoại của bé đang sạc pin. Việc nào sau đây là đúng?
+**Giải thích:** Tay nắm nóng là dấu hiệu phía bên kia có thể nguy hiểm. Em đừng mở cửa này nhé!
 
-- ✅ Chờ sạc xong, rút sạc rồi mới dùng. *Lớp 1, CĐ2, tr. 10; Lớp 4, CĐ4, tr. 19–20.*
-- ✗ Vừa sạc vừa xem phim — nguyên nhân gây cháy. *Lớp 1, CĐ2, tr. 9; Lớp 3, Bài 4, tr. 18.*
-- ✗ Cắm sạc qua đêm cạnh gối — nguyên nhân gây cháy. *Lớp 1, CĐ2, tr. 9; Lớp 4, CĐ4, tr. 20.*
-- ✗ Cắm chung ổ với thật nhiều đồ điện — không cắm nhiều thiết bị vào một ổ. *Lớp 1, CĐ2, tr. 9–10; Lớp 5, CĐ3, tr. 15.*
+## Câu 6 · Game 3 · Xử lý khói
+**Câu hỏi:** Khi thoát khỏi đám cháy, vì sao em cần cúi thấp người nếu gặp khói?
 
-**Giải thích:** Máy nóng lên khi sạc. Sạc xong mới dùng thì an toàn hơn!
+- ✅ Để hạn chế hít phải khói độc
+- ✗ Để di chuyển nhanh hơn — Cúi thấp không giúp em đi nhanh hơn, mà giúp em ít hít phải khói độc.
+- ✗ Để tránh bị lửa bén vào tóc — Cúi thấp là để tránh lớp khói độc ở phía trên, giúp em dễ thở hơn.
+- ✗ Để dễ nghe tiếng người gọi hơn — Cúi thấp không giúp em nghe rõ hơn, mà giúp em ít hít phải khói độc.
 
-### Câu 5 · Game 2 · Thoát hiểm
-**Câu hỏi:** Đang tìm lối thoát, bé chạm thấy tay nắm cửa rất nóng. Bé nên làm gì?
+**Giải thích:** Khói nóng thường bay lên cao nên ở gần mặt sàn sẽ ít khói hơn. Cúi thấp người giúp em hạn chế hít phải khói độc khi thoát hiểm.
 
-- ✅ Không mở, tìm lối thoát khác. *Lớp 2, CĐ2, tr. 10.*
-- ✗ Mở thật nhanh rồi chạy qua — trái với lời dặn ở *Lớp 2, CĐ2, tr. 10.*
-- ✗ Đứng chờ cửa nguội rồi mở — *(đáp án nhiễu)* mất thời gian; sách dạy tìm lối khác ngay.
-- ✗ Đạp mạnh cho cửa bật ra — *(đáp án nhiễu)* cửa nóng nghĩa là lửa ở ngay phía sau.
+## Câu 7 · Game 3 · Xử lý khói
+**Câu hỏi:** Khi có cháy, bạn Minh định chạy vào hành lang đầy khói vì đã có khăn ẩm che mũi. Theo em, bạn Minh có nên làm vậy không?
 
-**Giải thích:** Tay nắm nóng là lửa đang ở sau cửa. Bé tìm đường khác ngay!
+- ✅ Không, vì khăn ẩm không thể ngăn hết khói độc
+- ✗ Có, vì khăn ẩm ngăn được mọi loại khói — Khăn ẩm chỉ cản được một phần, không ngăn được hết khói độc đâu!
+- ✗ Có, nếu bạn chạy thật nhanh — Chạy nhanh vẫn hít phải khói độc. Em cần tránh lối đi có khói dày đặc nhé!
+- ✗ Có, nếu bạn nhắm mắt khi chạy — Nhắm mắt vẫn hít phải khói độc, lại không nhìn thấy đường. Em đừng làm vậy nhé!
 
-### Câu 6 · Game 3 · Xử lý khói
-**Câu hỏi:** Vì sao đi qua chỗ có khói, bé phải cúi thấp người?
+**Giải thích:** Khăn ẩm không thể bảo vệ em hoàn toàn khỏi khói độc. Em cần tránh những lối đi có khói dày đặc.
 
-- ✅ Sát sàn ít khói, dễ thở hơn — khói dày ở trên, phía dưới nhiều ô-xi hơn. *Lớp 2, Phụ lục câu 3, tr. 23; Lớp 1, CĐ4, tr. 21.*
-- ✗ Khói nằm sát sàn, cúi để nhìn rõ — ngược với sách. *Lớp 2, tr. 23.*
-- ✗ Để chạy được nhanh hơn — *(đáp án nhiễu)*
-- ✗ Để lửa không bén vào tóc — *(đáp án nhiễu)*
+## Câu 8 · Game 1 · Nhận diện nguy cơ
+**Câu hỏi:** Khi ngửi thấy mùi gas trong bếp, em KHÔNG được làm gì?
 
-**Giải thích:** Khói bay lên cao, nên sát sàn ít khói và dễ thở hơn.
+- ✅ Bật quạt điện để thổi bớt mùi gas
+- ✗ Nhanh chóng rời khỏi khu vực bếp — Rời khỏi bếp là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.
+- ✗ Báo ngay cho bố mẹ hoặc người lớn — Báo ngay cho người lớn là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.
+- ✗ Nhắc mọi người tránh xa khu vực bếp — Nhắc mọi người tránh xa là việc nên làm đấy! Việc KHÔNG được làm là bật quạt điện.
 
-### Câu 7 · Game 2 · Thoát hiểm
-**Câu hỏi:** Nếu lửa bén vào quần áo, bé nên làm gì?
+**Giải thích:** Bật hoặc tắt thiết bị điện có thể tạo ra tia lửa gây cháy nổ. Em hãy nhanh chóng rời khỏi bếp và báo cho người lớn ngay nhé!
 
-- ✅ Dừng lại, nằm xuống, che mặt, lăn tròn. *Lớp 1, CĐ4, tr. 22; Lớp 5, CĐ1, tr. 5.*
-- ✗ Chạy thật nhanh đi tìm nước — chạy làm lửa to hơn, dễ hít khói độc. *Lớp 2, Phụ lục câu 4, tr. 23; Lớp 5, CĐ1, tr. 8.*
-- ✗ Chạy vòng quanh cho gió thổi tắt lửa — cách làm sai. *Lớp 2, Phụ lục câu 4, tr. 22–23.*
-- ✗ Đứng yên, lấy tay phủi lửa — *(đáp án nhiễu)* dễ bị bỏng tay.
+## Câu 9 · Game 3 · Xử lý khói
+**Câu hỏi:** Em bị kẹt trong phòng khi có cháy. Khói đang lọt qua khe cửa. Em nên làm gì?
 
-**Giải thích:** Chạy làm lửa to hơn. Bé hãy dừng lại, nằm xuống, che mặt rồi lăn tròn nha!
+- ✅ Chèn khăn ẩm vào khe cửa và gọi cứu giúp
+- ✗ Bật quạt để thổi khói ra ngoài — Quạt không đẩy hết được khói mà còn có thể làm lửa cháy to hơn!
+- ✗ Mở hé cửa để kiểm tra tình hình bên ngoài — Chỉ hé cửa thôi, khói và lửa cũng có thể ùa vào. Em hãy giữ cửa đóng nhé!
+- ✗ Dùng khăn ẩm che mũi rồi chạy ra hành lang có khói — Khăn ẩm không ngăn được hết khói độc. Em hãy ở trong phòng, đóng cửa và gọi cứu giúp!
 
----
+**Giải thích:** Em hãy giữ cửa đóng, dùng khăn ẩm có sẵn để hạn chế khói lọt vào và gọi 114 để được cứu giúp nhé!
 
-## Khó
+## Câu 10 · Game 1 · Nhận diện nguy cơ
+**Câu hỏi:** Em phát hiện chiếc khăn vải đặt sát bếp đang cháy lửa. Điều gì có thể xảy ra?
 
-### Câu 8 · Game 1 · Nhận diện nguy cơ
-**Câu hỏi:** Bé ngửi thấy mùi gas trong bếp. Việc nào bé **KHÔNG** được làm?
+- ✅ Chiếc khăn có thể bắt lửa và gây cháy
+- ✗ Chiếc khăn sẽ khô nhanh hơn — Để khăn sát bếp cho khô rất nguy hiểm, vì khăn dễ bắt lửa và gây cháy!
+- ✗ Chiếc khăn sẽ làm ngọn lửa nhỏ lại — Khăn không làm lửa nhỏ lại, mà có thể bắt lửa và làm đám cháy to hơn!
+- ✗ Không có gì xảy ra vì khăn chưa chạm vào lửa — Dù chưa chạm vào lửa, khăn để sát bếp vẫn có thể bén lửa đấy!
 
-- ✅ Bật đèn, bật quạt cho thoáng — việc cấm làm khi có mùi gas. *Lớp 3, Phụ lục mục 1, tr. 22; Lớp 4, CĐ4, tr. 19.*
-- ✗ Mở cửa cho gas bay ra — việc nên làm. *Lớp 3, Phụ lục, tr. 22; Lớp 5, CĐ3, tr. 15.*
-- ✗ Báo ngay cho bố mẹ — việc nên làm. *Lớp 3, Bài 4, tr. 18.*
-- ✗ Nhờ người lớn khóa van bình gas — việc nên làm. *Lớp 3, Phụ lục, tr. 22; Lớp 5, CĐ3, tr. 15.*
-
-**Giải thích:** Bật đèn, quạt có thể tạo tia lửa làm gas bốc cháy. Bé hãy mở cửa và báo bố mẹ ngay!
-
-### Câu 9 · Game 3 · Xử lý khói
-**Câu hỏi:** Khói lọt qua khe cửa, bé không ra ngoài được. Bé nên làm gì?
-
-- ✅ Chèn khăn ướt vào khe, ra cửa sổ gọi to. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
-- ✗ Chèn khăn khô vào khe rồi trốn vào tủ — khăn phải thấm nước; không trốn trong tủ. *Lớp 2, CĐ4, tr. 18 và 20; Phụ lục câu 7, tr. 23.*
-- ✗ Mở cửa xem lửa ở đâu rồi mới chạy ra — *(đáp án nhiễu)* khói và lửa ùa vào phòng. *Lớp 2, CĐ2, tr. 10.*
-- ✗ Ra cửa sổ rồi trèo xuống tầng dưới — tuyệt đối không leo, nhảy từ trên cao. *Lớp 2, CĐ4, tr. 18; Phụ lục câu 9, tr. 23.*
-
-**Giải thích:** Khăn ướt chặn khói ở khe cửa. Ra cửa sổ vẫy khăn, gọi to để chú cứu hỏa thấy bé!
-
-### Câu 10 · Game 3 · Xử lý khói
-**Câu hỏi:** Bé đi qua hành lang đầy khói. Cách nào an toàn nhất?
-
-- ✅ Khăn ướt che mũi, cúi thấp, men tường. *Lớp 1, CĐ4, tr. 21 và Ghi nhớ tr. 24.*
-- ✗ Khăn khô che mũi, cúi thấp, men tường — khăn phải thấm nước. *Lớp 2, CĐ3, tr. 15; Phụ lục câu 6, tr. 23.*
-- ✗ Khăn ướt che mũi, đứng thẳng chạy ra — khói dày ở phía trên. *Lớp 2, Phụ lục câu 3, tr. 23.*
-- ✗ Cúi thấp, chạy vào thang máy cho nhanh — thang máy không phải lối thoát an toàn. *Lớp 2, CĐ2, tr. 10.*
-
-**Giải thích:** Che mũi, cúi thấp để ít hít khói. Đi men tường để không lạc đường.
-
----
-
-## Nguồn
-
-Bộ sách *Kĩ năng phòng cháy và chữa cháy cho học sinh tiểu học*, nhóm tác giả Trần Thị Thanh Huyền, Nguyễn Thị Minh Hoài, Nguyễn Hữu Tâm; NXB Giáo dục Việt Nam và Công ty CP Đầu tư và Phát triển Giáo dục Phương Nam.
-
-| Cuốn | Phần được dùng | Dùng cho câu |
-| --- | --- | --- |
-| Lớp 1 | CĐ2 Biện pháp phòng cháy; CĐ3 Tín hiệu báo cháy; CĐ4 Kĩ năng thoát nạn | 2, 3, 4, 6, 7, 10 |
-| Lớp 2 | CĐ2 Lối thoát nạn an toàn; CĐ3 Di chuyển thoát nạn; CĐ4 Thực hành thoát nạn; Phụ lục đúng – sai | 1, 2, 3, 5, 6, 7, 9, 10 |
-| Lớp 3 | Bài 4 Ý thức phòng tránh cháy nổ; Phụ lục phòng cháy ở nhà | 4, 8 |
-| Lớp 4 | CĐ4 Ý thức ngăn ngừa cháy; Phụ lục hỏi – đáp | 1, 4, 8 |
-| Lớp 5 | CĐ1 Lửa cháy vào quần áo; CĐ3 Biện pháp an toàn PCCC | 4, 7, 8 |
+**Giải thích:** Khăn vải là vật dễ cháy nên cần được đặt cách xa nguồn lửa.

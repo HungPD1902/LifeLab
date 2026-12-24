@@ -23,7 +23,10 @@ test('game 1 opens with the new design and its back button returns to the lesson
 });
 
 async function endGame1(game: FrameLocator, result: object) {
-  await expect.poll(() => game.locator('body').evaluate(() => 'LearningApp' in window)).toBe(true);
+  // Loading the game, not a behaviour under test: allow for a busy machine.
+  await expect
+    .poll(() => game.locator('body').evaluate(() => 'LearningApp' in window), { timeout: 15_000 })
+    .toBe(true);
   await game.locator('body').evaluate((_, r) => {
     const app = (window as unknown as { LearningApp: { showGameResult: (r: object) => void } })
       .LearningApp;
@@ -179,4 +182,55 @@ test('game 1 has no zoom by hand: a second finger does nothing, one finger pans'
   });
   expect(result.zoom).toBeCloseTo(1, 2);
   expect(result.dragged).toBeCloseTo(-40, 0);
+});
+
+test('game 4 shows a picture for each of its 10 questions, with music and a sound per answer', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // Counts the notes and keeps the music element.
+  await page.addInitScript(() => {
+    const w = window as unknown as { notes: number; music: HTMLAudioElement };
+    w.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      w.notes++;
+      start.call(this, when);
+    };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      w.music = this as HTMLAudioElement;
+      return play.call(this);
+    };
+  });
+  await page.goto('/game-4');
+  const game = page.frameLocator('iframe');
+  const inGame = <T>(code: string) =>
+    game.locator('body').evaluate((_, source) => (0, eval)(source), code) as Promise<T>;
+  await game.getByRole('button', { name: 'Bắt đầu nào!' }).click();
+  await expect.poll(() => inGame('!!window.music && !music.paused')).toBe(true);
+  for (let i = 0; i < 10; i++) {
+    const picture = game.locator('#qpic');
+    await expect(picture).toHaveAttribute('src', `img/cau/cau-${i + 1}.webp`);
+    // What is drawn, at once: a picture still loading would leave the previous one on screen.
+    const drawn = () =>
+      picture.evaluate((el: HTMLImageElement) => [el.complete, el.naturalWidth, el.currentSrc]);
+    const ready = [true, 700, expect.stringMatching(new RegExp(`/cau-${i + 1}\\.webp$`))];
+    if (i === 0) await expect.poll(drawn).toEqual(ready);
+    else expect(await drawn()).toEqual(ready);
+    const right = await inGame<string>(`QUESTIONS[${i}].options[${i === 0 ? 1 : 0}]`);
+    const notes = await inGame<number>('notes');
+    await game.locator('.ans', { has: page.getByText(right, { exact: true }) }).click();
+    expect(await inGame<number>('notes')).toBeGreaterThan(notes);
+    await game.locator('#btn-check').click();
+    await expect(game.locator('#fb-title')).toHaveText(i === 0 ? 'Chưa đúng rồi!' : 'Chính xác');
+    await expect(game.locator('#fb-why')).toHaveText(
+      await inGame<string>(`QUESTIONS[${i}].${i === 0 ? 'wrong[0]' : 'why'}`),
+    );
+    await game.locator('#btn-check').click();
+  }
+  await expect(game.locator('.ll-end-score')).toHaveText('90');
+  expect(await inGame('music.paused')).toBe(true);
+  expect(errors).toEqual([]);
 });
