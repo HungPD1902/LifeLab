@@ -194,7 +194,7 @@ function showLesson(h,review=false){
     if(found.size===CONFIG.hazards.length)finish(true);
     // First run: after the cigarette the tutorial points at the notebook.
     else if(typeof Tutorial!=='undefined'&&Tutorial.book())return;
-    else {setState('search');$('camera').focus({preventScroll:true});if(roomHazards().every(item=>found.has(item.id)))showToast('Bé kéo map để tiếp tục khám phá các phòng nhé!',2600);}
+    else {setState('search');$('camera').focus({preventScroll:true});if(roomHazards().every(item=>found.has(item.id)))showToast('Phòng này đã hết mối nguy rồi! Bé đổi phòng để tìm mối nguy khác nhé!',4000);}
   };
   $('skip-lesson').onclick=()=>complete();
   activeLesson=playLesson(h,popupText,complete);

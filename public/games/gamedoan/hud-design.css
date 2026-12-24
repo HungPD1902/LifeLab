@@ -22,7 +22,8 @@ body .app .scene .compact-hud .timer-capsule{gap:8px!important}
 body .app .scene .compact-hud #progress,body .app .scene .compact-hud #timer{font:700 20px/28px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important;letter-spacing:0!important}
 body .app .scene .compact-hud .progress-block small,body .app .scene .compact-hud .timer-caption{font:500 14px/18px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important;color:#004571!important}
 
-/* Round tools ("icon button"): notebook (with its count) and hint (with the hints left), 56px,
+/* Round tools ("icon button"): notebook (with its count) and hint (an ad badge: it is paid for
+   with an ad), 56px,
    6px apart, 16px under the cards. Each SVG is the whole button (disc, ring, ledge and icon) with
    no SVG filter: filters are drawn as a low-resolution bitmap and looked broken up on phones. */
 body .app .scene .game-tools{left:20px!important;top:126px!important}
@@ -30,6 +31,10 @@ body .app .scene #hint{left:20px!important;top:192px!important}
 body .app .scene .game-tools #notebook-button,body .app .scene #hint{width:56px!important;height:60px!important;min-width:56px!important;min-height:60px!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 body .app .scene .game-tools #notebook-button:active,body .app .scene #hint:active{transform:translateY(1px)}
 body .app .scene .game-tools .notebook-art,body .app .scene #hint img{display:block!important;width:56px!important;height:60px!important;margin:0!important;filter:none!important}
+/* The hint's ad badge stands out 5px above and 6px right of its 56 × 60 disc. */
+body .app .scene #hint{display:block!important}
+body .app .scene #hint[hidden],body .app .scene #hint .tool-badge{display:none!important}
+body .app .scene #hint img{position:absolute!important;left:0!important;top:-5px!important;width:62px!important;height:65px!important;max-width:none!important}
 body .app .scene .tool-badge{position:absolute!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;top:-1px!important;right:0!important;width:19px!important;height:19px!important;min-width:19px!important;padding:0!important;border-radius:50%!important;background:#fff!important;border:1.5px solid #0075B5!important;color:#004571!important;font:700 12px/16px LLQuicksand,'Be Vietnam Pro',Arial,sans-serif!important}
 body .app .scene .lifelab-zoom{display:none!important}
 
@@ -41,6 +46,10 @@ body .app .scene .lifelab-zoom{display:none!important}
 .room-arrow img,.room-arrow-left img{width:40px!important;height:40px!important;filter:none!important}
 
 .room-arrow-left img{transform:scaleX(-1)!important}
+
+/* The mascot's message sits just above the footer: higher up it covered the side arrows on small
+   phones, just when it asks the child to change rooms. */
+body .app .scene .scene-toast{bottom:80px}
 
 /* The room in its overview fills the width less 20px each side; the side arrows stay. */
 body .app .scene .scene-art{width:calc(100% - 40px)!important;top:calc(50% + 30px)!important}

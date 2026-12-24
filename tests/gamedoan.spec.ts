@@ -261,3 +261,33 @@ test('game 4 shows a picture for each of its 10 questions, with music and a soun
   expect(await inGame('music.paused')).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('game 1 says when a room has no hazard left, and its hint button carries the ad badge', async ({
+  page,
+}) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu/i }).click();
+  const run = (code: string) =>
+    game.locator('body').evaluate((_, source) => (0, eval)(source), code) as Promise<unknown>;
+  await run(`Tutorial.clear(); clearLessonTimers(); setState('search')`);
+  const hint = game.locator('#hint');
+  await expect(hint).toBeVisible();
+  await expect(hint.locator('img')).toHaveAttribute('src', /hud-bulb-ad\.svg/);
+  await expect(hint.locator('#hint-badge')).toBeHidden();
+  const toast = game.locator('#scene-toast');
+  const ids = (await run('roomHazards().map((h) => h.id)')) as string[];
+  for (const [i, id] of ids.entries()) {
+    await run(`discover(CONFIG.hazards.find((h) => h.id === '${id}'))`);
+    await game.locator('#skip-lesson').evaluate((el: HTMLElement) => el.click());
+    if (i < ids.length - 1) await expect(toast).toBeHidden();
+  }
+  await expect(toast).toHaveText(
+    'Phòng này đã hết mối nguy rồi! Bé đổi phòng để tìm mối nguy khác nhé!',
+  );
+  // It asks to change rooms, so it must not cover the arrows, also on a small phone.
+  await page.setViewportSize({ width: 360, height: 640 });
+  const box = async (selector: string) => (await game.locator(selector).boundingBox())!;
+  const arrow = await box('#room-next');
+  expect((await box('#scene-toast')).y).toBeGreaterThan(arrow.y + arrow.height);
+});
