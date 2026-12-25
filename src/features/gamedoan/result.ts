@@ -1,11 +1,12 @@
 // One finished game run, shown on the "Kết quả" screen. Every finished run (win or loss)
 // opens that screen; the run travels as a JSON route param.
 import type { Reward } from './rewards';
+import { lessonScore } from './scoring';
 
 export type GameRun = {
   game: 1 | 2 | 3 | 4;
   won: boolean;
-  /** Score out of 100. */
+  /** Score out of 100 (scoring.ts); 0 for an unfinished run. */
   score: number;
   /** Best score of the lesson, from its reward record (GameDoanPlayer fills it in). */
   best: number;
@@ -28,14 +29,12 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number): Ga
   const won = Boolean(data.won);
   const time = clock(Math.max(0, Math.round(num(data, 'elapsed') ?? seconds)));
   if (game === 1) {
-    // Scored on the time left when every hazard is found, in steps of 15 seconds: 1:30 → 100,
-    // 1:15 → 90, 1:00 → 80, 0:45 → 70, 0:30 → 60, less → 50. Wrong taps and the hint already
-    // cost seconds. Out of time is an unfinished run: 0.
+    // Scored on the time left when every hazard is found; wrong taps already cost seconds.
     const found = num(data, 'found') ?? 0;
     const total = Math.max(1, num(data, 'total') ?? 1);
     const mistakes = num(data, 'mistakes') ?? 0;
     const left = Math.max(0, num(data, 'left') ?? 0);
-    const score = won ? Math.min(100, Math.max(50, 40 + Math.floor(left / 15) * 10)) : 0;
+    const score = won ? lessonScore(1, left) : 0;
     return {
       game,
       won,
@@ -49,10 +48,10 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number): Ga
     };
   }
   if (game === 4) {
-    // Same as the quiz's own score: 10 points per correct answer; finished from 3 correct.
+    // Scored on the correct answers: 10 points each, finished from 5 of the 10.
     const total = num(data, 'total') ?? 10;
     const correct = num(data, 'correct') ?? 0;
-    const score = Math.round((correct / Math.max(1, total)) * 100);
+    const score = won ? lessonScore(4, correct) : 0;
     return {
       game,
       won,
@@ -66,12 +65,11 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number): Ga
     };
   }
   if (game === 3) {
-    // 5 lives, one lost per wrong choice: 100 with all five left, −10 per lost life, 60 with
-    // one. No life left is an unfinished run: 0.
+    // Scored on the lives left of 5, one lost per wrong choice; none left is an unfinished run.
     const mistakes = num(data, 'mistakes') ?? 0;
     const total = num(data, 'total') ?? 5;
     const done = num(data, 'done') ?? total;
-    const score = won ? Math.max(0, 100 - mistakes * 10) : 0;
+    const score = won ? lessonScore(3, 5 - mistakes) : 0;
     return {
       game,
       won,
@@ -84,11 +82,10 @@ export function makeRun(game: 1 | 2 | 3 | 4, data: Payload, seconds: number): Ga
       ],
     };
   }
-  // Game 2: same as the game's own score, counted on a win only: 100 for the shortest 29
-  // steps, −10 per extra step, never below 50, out of 36 shared moves.
+  // Game 2: scored on the moves left of the 36 shared by its three maps.
   const total = num(data, 'total') ?? 36;
   const left = num(data, 'moves') ?? 0;
-  const score = won ? Math.max(0, Math.min(100, num(data, 'score') ?? 0)) : 0;
+  const score = won ? lessonScore(2, left) : 0;
   return {
     game,
     won,

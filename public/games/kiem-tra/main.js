@@ -253,7 +253,6 @@
     if (n >= 9) return { stars: 3, label: "XUẤT SẮC", exp: 15 };
     if (n >= 7) return { stars: 2, label: "TỐT", exp: 12 };
     if (n >= 5) return { stars: 1, label: "HOÀN THÀNH", exp: 8 };
-    if (n >= 3) return { stars: 0, label: "CẦN CẢI THIỆN", exp: 5 };
     return { stars: 0, label: "CHƯA HOÀN THÀNH", exp: 0 };
   }
 
@@ -261,7 +260,7 @@
     stopTimer();
     setMusic(false);   // popup kết quả (../shared/end.js) có tiếng riêng
     const nOk = answers.filter((a) => a.ok).length;
-    const score = nOk * 10;
+    const score = nOk >= 5 ? nOk * 10 : 0;   // chưa đạt 5 câu: 0 điểm, như app (scoring.ts)
     const r = rating(nOk);
     let best = +localStorage.getItem(BEST_KEY) || 0;
     const isNewBest = score > best;
@@ -275,7 +274,7 @@
     $("rs-ok").textContent = `${nOk}/10`;
     $("rs-bad").textContent = 10 - nOk;
     $("rs-time").textContent = fmt(seconds);
-    $("rw-star").textContent = `+${nOk >= 3 ? score : 0} sao`;
+    $("rw-star").textContent = `+${score} sao`;
     $("rw-exp").textContent = `+${r.exp} mảnh`;
 
     // Kết quả học tập theo từng nhóm kiến thức: đúng hết nhóm thì tích xanh

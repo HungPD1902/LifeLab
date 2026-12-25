@@ -10,9 +10,13 @@ test('game 1 shows its tutorial every time it is opened', async ({ page }) => {
   for (let visit = 0; visit < 2; visit++) {
     const game = frame(page);
     await game.getByRole('button', { name: /Bắt đầu/ }).click();
-    // The whole room shows for 3 s first, then zooms in.
+    // The whole room shows for a moment first, then zooms in.
     await expect(game.getByText(/Bé có 3 phút để tìm 8 nguy cơ/)).toBeVisible({ timeout: 12000 });
     await game.locator('.tut-focus.ready').click({ position: { x: 10, y: 500 } });
+    // The zoom step: a child who does not try it can tap on.
+    await expect(game.getByText(/để phóng to/)).toBeVisible();
+    await expect(game.locator('.tut-zoom.ready')).toBeAttached();
+    await game.locator('#camera').click({ position: { x: 40, y: 400 } });
     await expect(game.getByText(/tàn thuốc còn cháy/)).toBeVisible();
     // Finished once in this browser (what used to hide it for good).
     await run(game, `profile.tutorialV3 = true; save()`);

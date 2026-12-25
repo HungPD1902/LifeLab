@@ -84,9 +84,9 @@ function win(){
 function phone(after){
  artPopup('phone','Điện thoại',[['Xác nhận',()=>{called=true;render();say('Đã gọi 114. Hãy đến thang bộ.');if(after){after();return}const next=afterCall;afterCall=null;if(next)next();else checkEnd()}]]);
 }
-// Score: 100 for the shortest 29 steps (7 left), 10 less for each extra step, never below 50 for a
-// finished run (34 to 36 steps).
-function points(){return Math.max(50,100-Math.max(0,MOVES-moves-BEST)*10)}
+// Score, as in the app's scoring.ts: 50 with no move left, 100 for the shortest 29 steps (7 left),
+// in between by the moves left, rounded to 10 points.
+function points(){const best=MOVES-BEST;return Math.round(5+5*Math.min(best,moves)/best)*10}
 // A cell that cannot be entered: no move is spent, a notice on the board says why.
 function blocked(text){say(text);$('.move-toast')?.remove();const note=document.createElement('div');note.className='move-toast';note.textContent=text;document.querySelector('.board-wrap')?.append(note);setTimeout(()=>note.remove(),2200)}
 // Standing above the stairs with no moves left is not a loss: the step down is free.

@@ -490,7 +490,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
     { value: '5 lượt', label: 'Lượt chọn sai tối đa', wrong: true },
     { value: '5 phút', label: 'Thời gian' },
   ][step - 1];
-  const reward = PIECES[step][0];
+  const reward = PIECES[step as GameNumber][0];
   const lessonTitle = ['Nhận biết', lessons[1], lessons[2], lessons[3]][step - 1];
   return (
     <Screen
@@ -570,7 +570,7 @@ export function SkillScreen({ id }: { id: ScreenId }) {
                   />
                 </Row>
                 <T size={14} style={{ lineHeight: 18 }}>
-                  Phần thưởng
+                  Phần thưởng tối đa
                 </T>
               </View>
             </View>

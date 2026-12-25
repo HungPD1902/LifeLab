@@ -35,7 +35,7 @@ window.LearningApp = (() => {
     const r = currentResult;
     if (!r) return "";
     const pass = r.completed;
-    return frame(header('Kết quả'), `<section class="learn-result"><div class="learn-score-label">Điểm của bé</div><strong class="learn-score">${r.score}</strong><p>${icon('trophy')} Điểm tốt nhất: ${r.best}/100</p><p>${pass ? 'Bé đã tìm đủ 8 nguy cơ trong căn nhà!' : 'Mỗi lần thử, mình lại tiến bộ thêm một chút!'}</p></section><div class="learn-stats"><div><strong>${r.correct}/${r.total}</strong><small>Nguy cơ tìm thấy</small></div><div><strong>${r.mistakes}</strong><small>Lần chạm nhầm</small></div><div><strong>${clockText(r.elapsed)}</strong><small>Thời gian chơi</small></div></div><div class="learn-result-body"><section><h2>Kết quả học tập</h2><div class="learn-result-outcomes"><p>${icon(pass ? 'checked' : 'book')}${pass ? 'Bé đã khám phá và xử lý đủ các nguy cơ.' : 'Cùng ôn lại và thử thêm lần nữa nhé.'}</p><p>${icon('shield')}Nhận biết nguy cơ và quan sát cách xử lý an toàn.</p><button class="ds-button ds-text ds-32" data-action="result-review">${icon('replay')}Xem lại những tình huống trong lượt này.</button></div></section><section><h2>${icon('gift')} Phần thưởng nhận được</h2><div class="learn-rewards"><div class="learn-reward">${icon('bolt')}<strong>+${r.xp} EXP</strong><small>${r.xp ? 'Tiến bộ mới của bé' : 'Đã nhận EXP thành tích này'}</small></div><div class="learn-reward">${icon('trophy')}<strong>${r.stars} / 3 sao</strong><small>${r.coin ? '+1 xu cho Tí' : 'Thành tích lượt chơi'}</small></div></div></section></div>`,action('result-replay',`${icon('replay')} Chơi lại`));
+    return frame(header('Kết quả'), `<section class="learn-result"><div class="learn-score-label">Điểm của bé</div><strong class="learn-score">${r.score}</strong><p>${icon('trophy')} Điểm tốt nhất: ${r.best}/100</p><p>${pass ? 'Bé đã tìm đủ 8 nguy cơ trong căn nhà!' : 'Mỗi lần thử, mình lại tiến bộ thêm một chút!'}</p></section><div class="learn-stats"><div><strong>${r.correct}/${r.total}</strong><small>Nguy cơ tìm thấy</small></div><div><strong>${r.mistakes}</strong><small>Lần chạm nhầm</small></div><div><strong>${clockText(r.elapsed)}</strong><small>Thời gian chơi</small></div></div><div class="learn-result-body"><section><h2>Kết quả học tập</h2><div class="learn-result-outcomes"><p>${icon(pass ? 'checked' : 'book')}${pass ? 'Bé đã khám phá và xử lý đủ các nguy cơ.' : 'Cùng ôn lại và thử thêm lần nữa nhé.'}</p><p>${icon('shield')}Nhận biết nguy cơ và quan sát cách xử lý an toàn.</p><button class="ds-button ds-text ds-32" data-action="result-review">${icon('replay')}Xem lại những tình huống trong lượt này.</button></div></section><section><h2>${icon('gift')} Phần thưởng nhận được</h2><div class="learn-rewards"><div class="learn-reward">${icon('bolt')}<strong>+${r.pieces} mảnh</strong><small>${r.pieces ? 'Tiến bộ mới của bé' : r.completed ? 'Đã nhận mảnh thành tích này' : 'Hoàn thành bài để nhận mảnh'}</small></div><div class="learn-reward">${icon('trophy')}<strong>${r.stars} / 3 sao</strong><small>Thành tích lượt chơi</small></div></div></section></div>`,action('result-replay',`${icon('replay')} Chơi lại`));
   }
   function reviewScreen() {
     const r = currentResult;
@@ -70,10 +70,11 @@ window.LearningApp = (() => {
   function showGameResult(r) {
     // Same as the app's result.ts: by the time left, 1:30 → 100 down to
     // 50 under 0:30 in steps of 15 seconds; out of time is an unfinished run: 0.
-    const score = r.won ? Math.min(100, Math.max(50, 40 + Math.floor(r.seconds / 15) * 10)) : 0;
+    // As in the app's scoring.ts: 50 with no time left, 100 from 90 seconds, rounded to 10.
+    const score = r.won ? Math.round(5 + 5 * Math.min(90, r.seconds) / 90) * 10 : 0;
     course.gameBestScore = Math.max(course.gameBestScore,score);
     try { localStorage.setItem(courseKey, JSON.stringify(course)); } catch {}
-    currentResult = {score,best:course.gameBestScore,correct:found.size,total:CONFIG.hazards.length,mistakes:r.mistakes,elapsed:Math.round(r.elapsed),xp:r.added,coin:r.coin,stars:r.stars,completed:r.won,foundIDs:[...found],wrongIDs:[...wrong]};
+    currentResult = {score,best:course.gameBestScore,correct:found.size,total:CONFIG.hazards.length,mistakes:r.mistakes,elapsed:Math.round(r.elapsed),pieces:r.added,stars:r.stars,completed:r.won,foundIDs:[...found],wrongIDs:[...wrong]};
     navigate('results');
   }
   root.addEventListener('click',event=>{

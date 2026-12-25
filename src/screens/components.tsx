@@ -271,9 +271,9 @@ export function ComponentsShowcaseScreen() {
 
       <Gap size={24} />
       <Section title="8. Tiến trình Mascot (❖ Mascot 3 Giai đoạn)" />
-      <MascotEvolutionRow pieces={120} />
+      <MascotEvolutionRow pieces={60} />
       <Gap size={12} />
-      <MascotStageCard category="An toàn" stage={2} maxStage={3} currentExp={120} maxExp={200} />
+      <MascotStageCard category="An toàn" stage={2} maxStage={3} currentExp={60} maxExp={100} />
 
       <Gap size={24} />
       <Section title="9. Gamification & Tình huống (Streak, Star, Quiz)" />

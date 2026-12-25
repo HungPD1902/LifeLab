@@ -727,8 +727,8 @@ export function MascotStageCard({
   category = 'An toàn',
   stage = 2,
   maxStage = 3,
-  currentExp = 120,
-  maxExp = 200,
+  currentExp = 60,
+  maxExp = 100,
   onPress,
 }: {
   category?: string;
@@ -1321,7 +1321,7 @@ export function ItemDetailCard({
 }
 
 export function MascotEvolutionRow({
-  pieces = 120,
+  pieces = 60,
   onSelectStage,
 }: {
   /** Pieces collected so far; they set the stage (MASCOT_STAGES). */

@@ -1023,10 +1023,11 @@ function waitAnywhere(scr) {
 }
 
 /** Màn hình kết quả. `done`: situations solved; fewer than all five means no life was left.
- *  Points as in the app's result.ts: 100, less 10 per lost life; same ratings (90, 70, 50). */
+ *  Points as in the app's scoring.ts: 50 with one life left, 100 with all five, rounded to 10;
+ *  same ratings (90, 70, 50). */
 async function result(mistakes, done = SITS.length) {
   const won = done === SITS.length;
-  const safety = won ? Math.max(0, 100 - 10 * mistakes) : 0;
+  const safety = won ? Math.round(5 + 5 * (LIVES - 1 - mistakes) / (LIVES - 1)) * 10 : 0;
   const stars = !won ? 0 : safety >= 90 ? 3 : safety >= 70 ? 2 : 1;
   const title = ['CHƯA HOÀN THÀNH', 'HOÀN THÀNH!', 'TỐT LẮM!', 'XUẤT SẮC!'][stars];
   setDim(true, true);

@@ -2,6 +2,7 @@ import { createContext, PropsWithChildren, useCallback, useContext, useRef, useS
 import { Task, tasks } from '../data/content';
 import { DEMO_ACCOUNT } from '../data/demo-account';
 import { rewardFor, type Reward, type RewardRecord } from '../features/gamedoan/rewards';
+import type { GameNo } from '../features/gamedoan/scoring';
 
 // Everything below lasts one session: on the web, the browser tab (sessionStorage, so a reload
 // keeps it and a new visit starts over); on a phone, as long as the app runs.
@@ -31,7 +32,7 @@ function saveLessonsDone(value: number) {
 }
 
 // Stars and mascot pieces earned in this session, and what each game has paid (rewards.ts).
-const REWARDS_KEY = 'lifelab.rewards.v2';
+const REWARDS_KEY = 'lifelab.rewards.v4';
 type Earned = { stars: number; pieces: number; games: Record<string, RewardRecord> };
 const NOTHING_EARNED: Earned = { stars: 0, pieces: 0, games: {} };
 function loadEarned(): Earned {
@@ -92,7 +93,7 @@ type DemoState = {
   /** Stars and mascot pieces earned from games in this session. */
   earned: { stars: number; pieces: number };
   /** Pays the reward of a finished run of `game` and returns it. */
-  claimReward: (game: number, score: number, finished: boolean) => Reward;
+  claimReward: (game: GameNo, score: number, finished: boolean) => Reward;
   /** A brand-new learner (first login of the session): empty Home, every progress at 0%. */
   fresh: boolean;
   /** The learner has finished at least one game run (Home "Đang học" instead of "Mới"). */
@@ -160,7 +161,7 @@ export function DemoProvider({ children }: PropsWithChildren) {
   }, []);
   const [played, setPlayed] = useState(() => loadSession(PLAYED_KEY) === '1');
   const claimReward = useCallback(
-    (game: number, score: number, finished: boolean) => {
+    (game: GameNo, score: number, finished: boolean) => {
       setPlayed(true);
       saveSession(PLAYED_KEY, '1');
       const now = earnedRef.current;

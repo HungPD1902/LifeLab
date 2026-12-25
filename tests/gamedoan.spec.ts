@@ -164,7 +164,7 @@ test('the game gallery lists both games and old links still open game 1', async 
   await expect(page.frameLocator(game1).locator('#game-screen')).toBeVisible();
 });
 
-test('game 1 has no zoom by hand: a second finger does nothing, one finger pans', async ({
+test('game 1: one finger pans, two fingers zoom, and neither counts as a wrong tap', async ({
   page,
 }) => {
   await page.goto('/game');
@@ -193,19 +193,111 @@ test('game 1 has no zoom by hand: a second finger does nothing, one finger pans'
     const box = () => art.getBoundingClientRect();
     const start = box();
     fire('pointerdown', 1, 160);
-    fire('pointerdown', 2, 210);
-    fire('pointermove', 2, 330);
-    const pinched = box().width;
-    fire('pointerup', 2, 330);
     fire('pointermove', 1, 150);
     fire('pointermove', 1, 110);
     const dragged = box().left - start.left;
     await new Promise((r) => setTimeout(r, 100));
     fire('pointerup', 1, 110);
-    return { zoom: pinched / start.width, dragged };
+    await new Promise((r) => setTimeout(r, 400));
+    const pinch = async (from: number, to: number) => {
+      const before = box().width;
+      fire('pointerdown', 1, 100);
+      fire('pointerdown', 2, 100 + from);
+      fire('pointermove', 2, 100 + to);
+      const during = box().width / before;
+      fire('pointerup', 2, 100 + to);
+      fire('pointerup', 1, 100);
+      await new Promise((r) => setTimeout(r, 500));
+      return { during, after: box().width / before };
+    };
+    const out = await pinch(100, 150);
+    const back = await pinch(200, 20);
+    return { dragged, out, whole: box().width <= cam.width, back, wrong: (0, eval)('wrong.size') };
   });
-  expect(result.zoom).toBeCloseTo(1, 2);
   expect(result.dragged).toBeCloseTo(-40, 0);
+  expect(result.out.during).toBeCloseTo(1.5, 1);
+  expect(result.out.after).toBeCloseTo(1.5, 1);
+  // Pinching in stops at the whole room.
+  expect(result.whole).toBe(true);
+  expect(result.wrong).toBe(0);
+});
+
+test('game 1 opens on the whole room briefly, then zooms without redrawing it', async ({
+  page,
+}) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu/ }).click();
+  const run = await game.locator('body').evaluate(async () => {
+    const art = document.querySelector<HTMLElement>('.scene-art')!;
+    const start = performance.now();
+    const whole = art.getBoundingClientRect().width;
+    const laidOut = new Set<number>();
+    let zoomAt = 0;
+    let last = whole;
+    let shrank = 0;
+    while (!document.querySelector('.tut-focus') && performance.now() - start < 9000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const width = art.getBoundingClientRect().width;
+      if (!zoomAt && width > whole * 1.01) zoomAt = performance.now() - start;
+      if (width < last - 0.5) shrank++;
+      last = width;
+      laidOut.add(art.offsetWidth);
+    }
+    return {
+      zoomAt,
+      shrank,
+      sizes: laidOut.size,
+      rest: last / art.offsetWidth,
+      grew: last / whole,
+    };
+  });
+  expect(run.zoomAt).toBeGreaterThan(700);
+  expect(run.zoomAt).toBeLessThan(2600);
+  expect(run.grew).toBeGreaterThan(1.5);
+  // The room only grows, keeps one laid-out size, and rests at exactly the size it is drawn at.
+  expect(run.shrank).toBe(0);
+  expect(run.sizes).toBe(1);
+  expect(run.rest).toBeCloseTo(1, 2);
+});
+
+test('game 1 teaches zooming: the child zooms the room, is praised, and goes on', async ({
+  page,
+}) => {
+  await page.goto('/game');
+  const game = page.frameLocator(game1);
+  await game.getByRole('button', { name: /Bắt đầu/ }).click();
+  await game.locator('.tut-focus.ready').click({ position: { x: 10, y: 500 }, timeout: 12000 });
+  await expect(game.getByText(/để phóng to/)).toBeVisible();
+  const zoomed = await game.locator('#camera').evaluate((camera) => {
+    const width = () => document.querySelector('.scene-art')!.getBoundingClientRect().width;
+    const before = width();
+    const box = camera.getBoundingClientRect();
+    for (let i = 0; i < 4; i++)
+      camera.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY: -100,
+          clientX: box.left + box.width / 2,
+          clientY: box.top + box.height / 2,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    return width() / before;
+  });
+  expect(zoomed).toBeGreaterThan(1.4);
+  await expect(game.getByText(/Giỏi lắm!/)).toBeVisible();
+  // Then the cigarette, with the room back at its usual zoom and the clock still at 3:00.
+  await expect(game.getByText(/tàn thuốc còn cháy/)).toBeVisible({ timeout: 5000 });
+  await expect
+    .poll(() =>
+      game.locator('.scene-art').evaluate((art) => {
+        const el = art as HTMLElement;
+        return Math.round((el.getBoundingClientRect().width / el.offsetWidth) * 100);
+      }),
+    )
+    .toBe(100);
+  await expect(game.locator('#timer')).toHaveText('03:00');
 });
 
 test('game 4 shows a picture for each of its 10 questions, with music and a sound per answer', async ({
@@ -406,16 +498,14 @@ test('game 2 slides the next map in, then shows its card', async ({ page }) => {
   await expect(page.locator('.tut-focus')).toBeVisible();
 });
 
-test('game 2 gives 36 moves and scores 100 for 29 steps, 10 less per extra step, 50 at least', async ({
-  page,
-}) => {
+test('game 2 gives 36 moves and scores 100 for 29 steps down to 50 for 36', async ({ page }) => {
   await page.goto('/games/escape/lifelab.html');
   await expect(page.locator('#moves')).toHaveText('36/36');
   const scores = await page.evaluate(
     (source) => (0, eval)(source) as number[],
     '[29, 30, 31, 32, 33, 34, 35, 36].map((steps) => { moves = MOVES - steps; return points(); })',
   );
-  expect(scores).toEqual([100, 90, 80, 70, 60, 50, 50, 50]);
+  expect(scores).toEqual([100, 90, 90, 80, 70, 60, 60, 50]);
   // The lesson's page says the same number.
   await page.goto('/lesson-2');
   await expect(page.getByText('36 lượt', { exact: true })).toBeVisible();

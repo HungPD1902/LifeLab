@@ -32,7 +32,7 @@
       '<div class="llx-card llx-intro" role="dialog" aria-modal="true" aria-labelledby="ll-intro-title">' +
       '<img class="llx-mascot" src="../shared/img/intro-mascot.png" alt="">' +
       '<h2 class="llx-title" id="ll-intro-title">KIỂM TRA<br>KIẾN THỨC</h2>' +
-      '<p class="llx-text">Đọc câu hỏi, chọn một đáp án rồi bấm Kiểm tra. Hãy hoàn thành các câu hỏi trước khi hết giờ nhé!</p>' +
+      '<p class="llx-text">Đọc câu hỏi, chọn một đáp án rồi bấm Kiểm tra. Đúng từ 5 câu là đạt. Hãy hoàn thành các câu hỏi trước khi hết giờ nhé!</p>' +
       '<button type="button" class="ll-pause-btn primary">Bắt đầu nào!</button></div>';
     const go = layer.querySelector('button');
     go.addEventListener('click', (event) => {
@@ -82,7 +82,7 @@
     const [correct, total] = ($('rs-ok')?.textContent ?? '0/10').split('/').map(Number);
     const [mm, ss] = ($('rs-time')?.textContent ?? '00:00').split(':').map(Number);
     post('result', {
-      won: correct >= 3,
+      won: correct >= 5,
       correct,
       total: total || 10,
       elapsed: mm * 60 + ss,

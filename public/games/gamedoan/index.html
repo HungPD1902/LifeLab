@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="visual.css">
   <link rel="stylesheet" href="design-buttons.css">
   <link rel="stylesheet" href="game-polish.css">
-  <link rel="stylesheet" href="mission-popup.css">
+  <link rel="stylesheet" href="mission-popup.css?v=4">
   <link rel="stylesheet" href="portrait.css">
   <link rel="preload" as="image" href="assets/visual/safe.webp">
   <link rel="preload" as="image" href="assets/design-system/fire-mascot.webp">
-  <link rel="stylesheet" href="../shared/pause.css?v=2"><link rel="stylesheet" href="../shared/popup.css"><link rel="stylesheet" href="../shared/ad.css"><link rel="stylesheet" href="tutorial.css?v=8">
+  <link rel="stylesheet" href="../shared/pause.css?v=2"><link rel="stylesheet" href="../shared/popup.css"><link rel="stylesheet" href="../shared/ad.css"><link rel="stylesheet" href="tutorial.css?v=10">
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true"><defs><symbol id="bear" viewBox="0 0 160 160"><circle cx="38" cy="67" r="22" fill="#aa6038"/><circle cx="122" cy="67" r="22" fill="#aa6038"/><ellipse cx="80" cy="104" rx="57" ry="48" fill="#d99b62"/><ellipse cx="80" cy="120" rx="29" ry="22" fill="#ffe3ba"/><circle cx="59" cy="99" r="5" fill="#352d29"/><circle cx="101" cy="99" r="5" fill="#352d29"/><ellipse cx="80" cy="116" rx="9" ry="6" fill="#352d29"/><path d="M69 129q11 12 22 0" fill="none" stroke="#352d29" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="115" r="9" fill="#efac82"/><circle cx="117" cy="115" r="9" fill="#efac82"/><path d="M34 61q0-43 46-43t46 43" fill="#f5a530"/><path d="M68 23v32h24V23" fill="#ffcf63"/><rect x="23" y="54" width="114" height="17" rx="8" fill="#f5a530"/><path d="M80 35l12 5v12q-3 10-12 14-9-4-12-14V40z" fill="#28654e"/><path d="M80 41l-5 10h5l-2 9 9-13h-6l3-6" fill="#fff0bc"/><path d="M49 146h62l-4 14H53z" fill="#28654e"/></symbol></defs></svg>
@@ -32,7 +32,7 @@
           <div id="scene" class="scene">
             <div id="camera" class="scene-camera" aria-label="Căn phòng, kéo hoặc vuốt ngang và dọc để quan sát" tabindex="0">
             <div class="scene-art">
-            <img id="kitchen" src="assets/visual/final.webp" alt="Phòng khách isometric có sofa, bàn, tivi, quạt và các nguy cơ gây cháy. Chạm vào đồ vật có nguy cơ gây cháy." draggable="false">
+            <img id="kitchen" decoding="sync" src="assets/visual/final.webp" alt="Phòng khách isometric có sofa, bàn, tivi, quạt và các nguy cơ gây cháy. Chạm vào đồ vật có nguy cơ gây cháy." draggable="false">
             <div id="repairs" class="scene-repairs" aria-hidden="true"></div>
             <div id="objects" class="objects"></div>
             <div id="hint-region" class="hint-region" hidden></div>
@@ -75,7 +75,7 @@
   <script src="lessons.js?v=4"></script>
   <script src="mission-popup.js"></script>
   <script src="../shared/pause.js?v=4"></script><script src="../shared/ad.js"></script>
-  <script src="game.js?v=21"></script><script src="tutorial.js?v=15"></script>
-  <script src="screens.js?v=7"></script>
+  <script src="game.js?v=24"></script><script src="tutorial.js?v=17"></script>
+  <script src="screens.js?v=8"></script>
 </body>
 </html>

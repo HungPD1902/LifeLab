@@ -393,7 +393,7 @@ test('a lesson won early keeps the list locked and counts once its turn comes', 
         window.parent.postMessage({ type: 'lifelab:game:result', won: true, elapsed: 30 }, '*'),
       );
     await expect
-      .poll(() => page.evaluate(() => sessionStorage.getItem('lifelab.rewards.v2') ?? ''))
+      .poll(() => page.evaluate(() => sessionStorage.getItem('lifelab.rewards.v4') ?? ''))
       .toContain(`"${game}":`);
     await page.goto('/skill-detail');
   };
